@@ -21,10 +21,10 @@ export function villageEdge(state, path) {
 }
 
 /** Where the sign of an attack stands: beside its road, outside the village, as near as it fits without covering a building. `w`, `h` and
- * the result in world px; `clamp(p)` keeps it on the screen. */
-export function signSpot(state, path, w, h, clamp) {
+ * the result in world px; `clamp(p)` keeps it on the screen; `out` moves it further out (while a wall is drawn, its place stays free). */
+export function signSpot(state, path, w, h, clamp, out = 0) {
   const { step, tries, off } = THEME.attackSide.edge;
-  const from = villageEdge(state, path);
+  const from = villageEdge(state, path) - out;
   let first = null;
   for (let i = 0; i < tries; i++) {
     // The near end of the sign, not its middle, begins at the village edge.

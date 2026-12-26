@@ -1,46 +1,47 @@
 // Morning report: income, keep, walls, damaged buildings, and the keep's last nights as bars.
-import { damageLabel } from './sim/night-report.js';
+import { TEXT, buildingName } from './texts.js';
 
-function castleHistoryChart({ el, fmt }, history) {
+const R = TEXT.report, fmt = TEXT.num;
+
+function castleHistoryChart({ el }, history) {
   if (!history?.length) return null;
   const bars = history.map(({ night, hp, maxHp }) => {
     const damage = Math.ceil(maxHp - hp);
-    return el('li', { 'aria-label': `Nacht ${night}, ${fmt(Math.ceil(hp))} von ${fmt(maxHp)} Burg-LP` },
+    return el('li', { 'aria-label': R.historyOne(night, Math.ceil(hp), maxHp) },
       el('span', { class: damage ? 'history-damage' : 'history-intact', 'aria-hidden': 'true' }, damage ? '−' + fmt(damage) : '✓'),
       el('span', { class: 'history-track', 'aria-hidden': 'true' },
         el('span', { style: `height:${100 * hp / maxHp}%` })),
       el('span', { 'aria-hidden': 'true' }, fmt(night)));
   });
   return el('section', { class: 'report-history' },
-    el('h3', {}, 'Burg-LP der letzten Nächte'),
-    el('ol', { 'aria-label': 'Nächte und Burg-LP vor Reparatur' }, ...bars));
+    el('h3', {}, R.history),
+    el('ol', {}, ...bars));
 }
 
-function reportIncome({ el, fmt }, report) {
+function reportIncome({ el }, report) {
   if (!report.income) return null;
-  const names = { keep: 'Burg', houses: 'Häuser', council: 'Kronrat' };
   const sources = Object.entries(report.incomeSources ?? {}).filter(([, amount]) => amount > 0);
-  return el('section', { class: 'report-income', 'aria-label': 'Einkommen am Morgen' },
-    el('strong', {}, 'Woher das Gold kommt'),
+  return el('section', { class: 'report-income' },
+    el('strong', {}, R.income),
     ...(sources.length ? [
       el('div', { class: 'report-income-bar', 'aria-hidden': 'true' }, ...sources.map(([source, amount]) =>
         el('span', { class: 'income-' + source, style: 'flex-grow:' + amount }))),
       el('ul', { class: 'report-income-key' }, ...sources.map(([source, amount]) =>
         el('li', {}, el('span', { class: 'income-' + source, 'aria-hidden': 'true' }),
-          names[source] + ' +' + fmt(amount)))),
+          R.sources[source] + ' +' + fmt(amount)))),
     ] : []));
 }
 
 function reportDamage(ui, report, state) {
-  const { el, fmt, closeModal, onShowSlot } = ui;
+  const { el, closeModal, onShowSlot } = ui;
   const buildings = report.damagedBuildings;
   if (!buildings?.length) {
-    return el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
-      : report.troopsLost ? 'Burg und Gebäude blieben unbeschädigt.' : 'Keine Verluste.');
+    return el('p', {}, report.strongest != null ? R.mostFrom(TEXT.compass[report.strongest], report.damage)
+      : report.troopsLost ? R.untouched : R.noLoss);
   }
   const rows = buildings.map((row) => {
-    const parts = [el('span', {}, damageLabel(row)),
-      el('b', {}, row.ruined ? 'Zerstört' : '−' + fmt(Math.ceil(row.damage)) + ' LP')];
+    const parts = [el('span', {}, R.where(buildingName(row.type, row.level, row.path), row.kind, row.direction, row.multipleDirections)),
+      el('b', {}, row.ruined ? R.ruined : R.minus(Math.ceil(row.damage)))];
     // By day a tap closes the report and shows the building on the map.
     const shown = state?.phase === 'day' && state.slots[row.slot]?.building?.type === row.type;
     return el('li', {}, ...(shown
@@ -49,21 +50,21 @@ function reportDamage(ui, report, state) {
   });
   const extra = rows.slice(2);
   return el('section', { class: 'report-damage' },
-    el('h3', {}, report.buildingHitsPartial ? 'Gebäudeschäden seit dem Laden' : 'Gebäudeschäden'),
+    el('h3', {}, report.buildingHitsPartial ? R.damagesPartial : R.damages),
     el('ul', {}, ...rows.slice(0, 2)),
     ...(extra.length ? [el('details', {},
-      el('summary', {}, `+ ${fmt(extra.length)} weitere Gebäudeschäden`),
+      el('summary', {}, R.moreDamages(extra.length)),
       el('ul', {}, ...extra))] : []));
 }
 
 /** The morning (or night) report: three numbers, everything else behind one tap. `ui` = { el, fmt, menuButton, closeModal, onShowSlot, onShowTrail }. */
 export function nightReportPanel(ui, report, { advice = '', back = null, state = null } = {}) {
-  const { el, fmt, menuButton, closeModal } = ui;
+  const { el, menuButton, closeModal } = ui;
   const rows = [
-    ['Besiegte Gegner', report.kills],
-    ['Verlorene Soldaten', report.troopsLost],
-    ['Um deine Mauern herumgelaufen', report.walkedAround],
-    ['Pfeile der Wachen', report.guardShots],
+    [R.kills, report.kills],
+    [R.troopsLost, report.troopsLost],
+    [R.around, report.walkedAround],
+    [R.guardShots, report.guardShots],
   ].filter(([, value]) => value > 0);
   const number = (label, value, mood = '') => el('div', {}, el('dd', { class: mood }, value), el('dt', {}, label));
   const lost = report.buildingsLost ?? 0;
@@ -71,23 +72,22 @@ export function nightReportPanel(ui, report, { advice = '', back = null, state =
   const income = reportIncome(ui, report);
   const body = el('div', { class: 'report-body' },
     el('dl', { class: 'report-numbers' },
-      ...(report.income ? [number('Gold', '+' + fmt(report.income), 'good')] : []),
-      ...(report.castleMaxHp ? [number('Burg-Leben', Math.round(100 * report.castleHp / report.castleMaxHp) + ' %', report.castleDamage ? 'bad' : 'good')] : []),
-      number('Gebäude zerstört', fmt(lost), lost ? 'bad' : 'good')),
+      ...(report.income ? [number(R.gold, '+' + fmt(report.income), 'good')] : []),
+      ...(report.castleMaxHp ? [number(R.keep, TEXT.pct(report.castleHp / report.castleMaxHp), report.castleDamage ? 'bad' : 'good')] : []),
+      number(R.lost, fmt(lost), lost ? 'bad' : 'good')),
     ...(advice ? [el('p', {}, advice)] : []),
     ...(report.walkedAround && report.detourAt && state?.phase === 'day' ? [el('button', { class: 'btn wide',
-      onclick: () => { closeModal(); ui.onShowTrail(report.detourAt); } }, 'Zeig mir, wo sie um die Mauer liefen')] : []),
-    el('details', { class: 'report-more' }, el('summary', {}, 'Mehr zur Nacht'),
+      onclick: () => { closeModal(); ui.onShowTrail(report.detourAt); } }, R.showTrail)] : []),
+    el('details', { class: 'report-more' }, el('summary', {}, R.more),
       ...(income ? [income] : []), ...(history ? [history] : []),
       ...(rows.length ? [el('dl', { class: 'night-report' }, ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, fmt(value))]))] : []),
       reportDamage(ui, report, state),
-      ...(report.rebuilt?.count ? [el('p', { class: 'report-safe' }, 'Die Bauhütte baute ' + (report.rebuilt.count === 1 ? 'eine Ruine' : fmt(report.rebuilt.count) + ' Ruinen')
-        + ' wieder auf (' + fmt(report.rebuilt.gold) + ' Gold).')] : [])));
-  const title = report.castleHp === 0 ? 'Nacht ' + report.night : 'Nacht ' + report.night + ' überstanden';
+      ...(report.rebuilt?.count ? [el('p', { class: 'report-safe' }, R.rebuilt(report.rebuilt.count, report.rebuilt.gold))] : [])));
+  const title = report.castleHp === 0 ? R.fell(report.night) : R.survived(report.night);
   return el('div', {
     class: 'panel report-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'night-report-title',
   },
     el('header', { class: 'report-header' }, el('h2', { id: 'night-report-title' }, title)),
     body,
-    el('footer', { class: 'report-actions' }, menuButton(back ? 'Zum Ergebnis' : 'Weiterbauen', back ?? closeModal, true)));
+    el('footer', { class: 'report-actions' }, menuButton(back ? R.toResult : R.on, back ?? closeModal, true)));
 }

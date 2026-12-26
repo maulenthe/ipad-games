@@ -6,6 +6,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { freeRow, belowCovers, signSpot } from './attack-view.js';
 import { byThreat, sideName } from './sim/morning-choice.js';
 import { enemySpriteName, loadSprite } from './sprites.js';
+import { TEXT } from './texts.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -59,13 +60,13 @@ export function createSignPainter(ctx) {
         const far = detourCorner(slot, wall.detour);
         const out = Math.hypot(far.x - slot.x, far.y - slot.y) || 1;
         const push = 34 / z;
-        drawBadge(far.x + (far.x - slot.x) / out * push, far.y + (far.y - slot.y) / out * push, '↷ Umweg +' + wall.detour.extra, z, A.previewText, A.preview);
+        drawBadge(far.x + (far.x - slot.x) / out * push, far.y + (far.y - slot.y) / out * push, '↷ ' + TEXT.signs.detour, z, A.previewText, A.preview);
       }
     }
   }
 
   /** One sign per attacked side: "Osten", then every kind with its face and number. It stands beside the road, outside the walls. */
-  function drawAttackSigns(state, z, hudEdge, attackEdges) {
+  function drawAttackSigns(state, z, hudEdge, attackEdges, out = 0) {
     if (state.phase !== 'day') return;
     const S = THEME.attackSide.sign;
     for (const atk of state.wave.attacks) {
@@ -81,7 +82,7 @@ export function createSignPainter(ctx) {
       const h = face + pad * 0.6;
       const right = Math.min(screen.right, sheetEdge - gap);
       const spot = signSpot(state, path, w, h, (p) => ({ x: Math.max(screen.left + w / 2, Math.min(right - w / 2, p.x)),
-        y: belowCovers(covers, p.x, Math.min(Math.max(p.y, hudEdge + h / 2), screen.bottom - h / 2), w, h, gap) }));
+        y: belowCovers(covers, p.x, Math.min(Math.max(p.y, hudEdge + h / 2), screen.bottom - h / 2), w, h, gap) }), out);
       const { x } = spot;
       const y = freeRow(signs, x, spot.y, w, h, gap, hudEdge);
       ctx.fillStyle = THEME.squad.danger;

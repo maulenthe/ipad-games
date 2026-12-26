@@ -3,8 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { pointOnPath } from '../src/sim/map.js';
-import { damageLabel, noteDamage, openNightReport, recordNightReport } from '../src/sim/night-report.js';
+import { noteDamage, openNightReport, recordNightReport } from '../src/sim/night-report.js';
+import { sideOf } from '../src/sim/morning-choice.js';
 import { place } from './helpers.js';
+import { TEXT } from '../src/texts.js';
 
 test('a damaged wall names the road it stands on, with its slot for the map', () => {
   const state = createState(1, 'normal', 'graupass');
@@ -18,12 +20,13 @@ test('a damaged wall names the road it stands on, with its slot for the map', ()
   const row = state.report.damagedBuildings.find(({ slot }) => slot === wall.id);
   assert.ok(row);
   assert.equal(row.kind, 'wall');
-  assert.equal(damageLabel(row), `${row.name} an der Straße nach ${path.name}`);
+  assert.equal(row.direction, sideOf(state, path.id), 'the side of its own road');
+  assert.equal(TEXT.report.where('Palisade', row.kind, row.direction, row.multipleDirections), 'Palisade im ' + TEXT.compass[row.direction]);
 });
 
 test('other buildings name the road the attack came from', () => {
-  const row = { name: 'Bogenturm', kind: 'build', direction: 'Bachfurt' };
-  assert.equal(damageLabel(row), 'Bogenturm · Angriff aus Bachfurt');
-  assert.equal(damageLabel({ ...row, multipleDirections: true }), 'Bogenturm · vor allem aus Bachfurt');
-  assert.equal(damageLabel({ name: 'Haus' }), 'Haus');
+  const name = TEXT.buildings.archer.name;
+  assert.equal(TEXT.report.where(name, 'build', 0, false), `${name} · aus ${TEXT.compass[0]}`);
+  assert.equal(TEXT.report.where(name, 'build', 4, true), `${name} · vor allem aus ${TEXT.compass[4]}`);
+  assert.equal(TEXT.report.where(name, 'build', null, false), name);
 });

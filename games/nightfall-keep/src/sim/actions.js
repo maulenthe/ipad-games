@@ -1,5 +1,5 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
-// Returns { ok: true } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
+// Returns { ok: true } or { ok: false, reason } with a sentence for the player from texts.js.
 import { inspectSite } from './placement.js';
 import { planWallLine } from './wall-line.js';
 import { housesAside, wallRuns } from './wall-shape.js';
@@ -12,6 +12,7 @@ import { councilReason } from './council.js';
 import { barracksSlots, onBarracksBuilt, postSquad, refreshTroopHp, sectionOf, squadFor } from './troops.js';
 import { finishBattle } from './state.js';
 import { closedReason, nextStage, settlerSite, upgradeClosed } from './keep.js';
+import { TEXT } from '../texts.js';
 
 const fail = (reason) => ({ ok: false, reason });
 // An emptied site keeps its id so saves and running reports stay valid; reuse it.
@@ -64,7 +65,7 @@ function slotFrom(state, id) {
  * Returns { lines, cost } with one planWallLine result per piece, or { reason, at } with the first piece that cannot stand. */
 export function planWallPath(state, points) {
   const { maxCorners } = CONFIG.placement.wallLine;
-  if (!Array.isArray(points) || points.length < 2 || points.length > maxCorners + 2) return { reason: 'Ziehe eine Mauer mit höchstens ' + maxCorners + ' Ecken.', at: 0 };
+  if (!Array.isArray(points) || points.length < 2 || points.length > maxCorners + 2) return { reason: TEXT.no.corners(maxCorners), at: 0 };
   const trial = structuredClone(state);
   const lines = [];
   for (let i = 1; i < points.length; i++) {
@@ -83,7 +84,7 @@ export function planWallPath(state, points) {
 }
 
 export function applyAction(state, action) {
-  if (!action || typeof action !== 'object') return fail('Ungültige Aktion');
+  if (!action || typeof action !== 'object') return fail(TEXT.no.action);
   switch (action.type) {
     case 'buildWallPath': {
       // All pieces or none: the plan has built them on a copy.
@@ -119,14 +120,14 @@ export function applyAction(state, action) {
     }
     case 'place': {
       const type = action.building;
-      if (CONFIG.buildings[type]?.settler) return fail('Das bauen deine Siedler selbst.');
+      if (CONFIG.buildings[type]?.settler) return fail(TEXT.no.settlers);
       if (closedReason(state, type)) return fail(closedReason(state, type));
-      if (type === 'barracks' && barracksSlots(state).length >= CONFIG.troops.maxSquads) return fail('Mehr als ' + CONFIG.troops.maxSquads + ' Trupps führst du nicht.');
+      if (type === 'barracks' && barracksSlots(state).length >= CONFIG.troops.maxSquads) return fail(TEXT.no.squads);
       const { site, reason } = inspectSite(state, type, action.x, action.y);
       if (reason) return fail(reason);
-      if (state.slots.filter(s => s.building).length >= CONFIG.placement.maxBuildings) return fail('Dein Dorf hat die Baugrenze erreicht.');
+      if (state.slots.filter(s => s.building).length >= CONFIG.placement.maxBuildings) return fail(TEXT.no.full);
       const cost = buildCostOf(state, type);
-      if (state.gold < cost) return fail('Nicht genug Gold');
+      if (state.gold < cost) return fail(TEXT.no.gold(cost - state.gold));
       state.gold -= cost;
       const id = freeId(state);
       const slot = { ...site, id, building: newBuilding(state, type) };
@@ -140,11 +141,11 @@ export function applyAction(state, action) {
     case 'relocate': {
       const slot = slotFrom(state, action.slot);
       const building = slot?.building;
-      if (!building || building.ruined) return fail('Wähle ein intaktes Gebäude.');
+      if (!building || building.ruined) return fail(TEXT.no.intact);
       const { site, reason } = inspectSite(state, building.type, action.x, action.y, slot.id);
       if (reason) return fail(reason);
       const cost = Math.ceil(buildCostOf(state, building.type) * CONFIG.placement.moveFactor);
-      if (state.gold < cost) return fail('Nicht genug Gold.');
+      if (state.gold < cost) return fail(TEXT.no.gold(cost - state.gold));
       state.gold -= cost;
       clearWallLine(state, slot);
       delete slot.post;
@@ -155,11 +156,11 @@ export function applyAction(state, action) {
       return { ok: true, slot: slot.id };
     }
     case 'demolish': {
-      if (state.phase !== 'day') return fail('Reiße Gebäude am Tag ab.');
+      if (state.phase !== 'day') return fail(TEXT.no.byDay);
       const slot = slotFrom(state, action.slot);
       const building = slot?.building;
-      if (!building) return fail('Wähle ein Gebäude.');
-      if (CONFIG.buildings[building.type].settler) return fail('Hier wohnen Siedler.');
+      if (!building) return fail(TEXT.no.building);
+      if (CONFIG.buildings[building.type].settler) return fail(TEXT.no.settlersHome);
       const refund = building.ruined ? 0 : Math.floor(CONFIG.buildings[building.type].cost * CONFIG.placement.refundFactor);
       slot.building = null;
       clearWallLine(state, slot);
@@ -170,17 +171,17 @@ export function applyAction(state, action) {
       return { ok: true, refund };
     }
     case 'upgrade': {
-      if (state.phase !== 'day') return fail('Upgrades gehen nur bei Tag');
+      if (state.phase !== 'day') return fail(TEXT.no.byDay);
       const slot = slotFrom(state, action.slot);
       const b = slot?.building;
-      if (!b || b.ruined) return fail('Wähle ein intaktes Gebäude');
-      if (b.type === 'palisade') return fail('Mauern wachsen mit dem Bergfried.');
-      if (b.level >= 3) return fail('Dieses Gebäude hat bereits Stufe 3');
+      if (!b || b.ruined) return fail(TEXT.no.intact);
+      if (b.type === 'palisade') return fail(TEXT.no.wallGrows);
+      if (b.level >= 3) return fail(TEXT.no.top);
       const option = upgradeOptions(state, b).find((entry) => entry.path === action.path);
-      if (!option) return fail('Wähle einen verfügbaren Pfad');
+      if (!option) return fail(TEXT.no.path);
       const closed = upgradeClosed(state, option.level);
       if (closed) return fail(closed);
-      if (state.gold < option.cost) return fail('Nicht genug Gold');
+      if (state.gold < option.cost) return fail(TEXT.no.gold(option.cost - state.gold));
       state.gold -= option.cost;
       b.level = option.level; b.path = option.path;
       refreshMaxHp(state);
@@ -188,12 +189,12 @@ export function applyAction(state, action) {
       return { ok: true };
     }
     case 'rebuild': {
-      if (state.phase !== 'day') return fail('Wiederaufbau geht nur bei Tag');
+      if (state.phase !== 'day') return fail(TEXT.no.byDay);
       const slot = slotFrom(state, action.slot);
       const b = slot?.building;
-      if (!b || !b.ruined) return fail('Hier ist keine Ruine');
+      if (!b || !b.ruined) return fail(TEXT.no.noRuin);
       const cost = rebuildCostOf(state, b.type, b.level, b.path);
-      if (state.gold < cost) return fail('Nicht genug Gold');
+      if (state.gold < cost) return fail(TEXT.no.gold(cost - state.gold));
       state.gold -= cost;
       b.ruined = false;
       b.maxHp = maxHpOf(state, b.type, b.level, b.path);
@@ -202,10 +203,10 @@ export function applyAction(state, action) {
       return { ok: true };
     }
     case 'upgradeKeep': {
-      if (state.phase !== 'day') return fail('Baue den Bergfried am Tag aus.');
+      if (state.phase !== 'day') return fail(TEXT.no.byDay);
       const next = nextStage(state);
-      if (!next) return fail('Der Bergfried ist voll ausgebaut.');
-      if (state.gold < next.cost) return fail('Nicht genug Gold');
+      if (!next) return fail(TEXT.no.keepTop);
+      if (state.gold < next.cost) return fail(TEXT.no.gold(next.cost - state.gold));
       state.gold -= next.cost;
       state.castle.stage = next.stage;
       for (const { building } of state.slots) if (building?.type === 'palisade') building.level = wallLevel(state); // the whole ring, ruins too
@@ -216,22 +217,22 @@ export function applyAction(state, action) {
     }
     case 'sendSquad': {
       // The nearest free squad runs to this wall section and holds it.
-      if (state.phase !== 'day' && state.phase !== 'night') return fail('Das geht jetzt nicht.');
+      if (state.phase !== 'day' && state.phase !== 'night') return fail(TEXT.no.action);
       const section = Number.isInteger(action.slot) ? sectionOf(state, action.slot) : null;
-      if (section === null) return fail('Tippe auf eine Mauer an einer Straße.');
+      if (section === null) return fail(TEXT.no.wall);
       const { squad, reason } = squadFor(state, section);
       if (reason) return fail(reason);
       postSquad(state, squad, section);
       return { ok: true, squad: squad.id, section };
     }
     case 'startNight': {
-      if (state.phase !== 'day') return fail('Die Nacht läuft schon');
+      if (state.phase !== 'day') return fail(TEXT.no.nightRuns);
       startNight(state);
       return { ok: true };
     }
     case 'skipNight': {
-      if (state.phase !== 'night') return fail('Du kannst nur eine laufende Nacht überspringen.');
-      if (!finishBattle(state)) return fail('Der Angriff dauert an. Du kannst weiter zusehen.');
+      if (state.phase !== 'night') return fail(TEXT.no.notNight);
+      if (!finishBattle(state)) return fail(TEXT.no.stillFighting);
       return { ok: true };
     }
     case 'buyDecree': {
@@ -244,7 +245,7 @@ export function applyAction(state, action) {
       return { ok: true };
     }
     default:
-      return fail(`Unbekannte Aktion: ${action.type}`);
+      return fail(TEXT.no.action);
   }
 }
 

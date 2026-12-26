@@ -7,7 +7,7 @@ import { shownEnemies, stepPose, troopBetween } from './motion.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, lightPool, hitShake, depthOrder, drawPuff } from './drawing.js';
+import { oval, softLight, strikeLines, archerBow, drawPool, lightPool, hitShake, depthOrder, drawPuff } from './drawing.js';
 import { THEME, alpha, blendPalette } from './theme.js';
 import { villageEdge } from './attack-view.js';
 import { applyCamera } from './engine/camera.js';
@@ -29,6 +29,7 @@ import { drawAnimals, herdLeaves } from './village-animals.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
 import { createYardPainter, yardBanners } from './keep-yard.js';
+import { TEXT } from './texts.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -448,8 +449,7 @@ export function createRenderer(canvas) {
       const y = slot.y - Q.lift - (Math.abs(slot.ux) > THEME.wall.sideGate ? 24 : 0);
       if (!threatened) { drawBadge(slot.x, y, String(n), z, Q.ink, Q.badge); continue; }
       const frac = slot.building.hp / slot.building.maxHp;
-      const text = n ? n + (soldiers ? n === 1 ? ' Soldat' : ' Soldaten' : ' unterwegs') : 'Unbesetzt';
-      drawBadge(slot.x, y, text + (frac < 1 ? ' · Mauer ' + Math.round(100 * frac) + ' %' : ''), z, Q.ink, n ? Q.badge : THEME.ui.danger);
+      drawBadge(slot.x, y, TEXT.signs.squad(n, soldiers, frac), z, Q.ink, n ? Q.badge : THEME.ui.danger);
     }
     ctx.setLineDash([10 / z, 9 / z]); ctx.lineDashOffset = -now * 40 / z;
     ctx.strokeStyle = alpha(Q.route, 0.9); ctx.lineWidth = 3.5 / z;
@@ -477,9 +477,9 @@ export function createRenderer(canvas) {
     }
     const lift = CONFIG.map.slotRadius * 2.2;
     for (const { partner, beneficiary, rule } of links) {
-      // The own bonus sits below (the ground bonus already sits above), a given bonus above the partner.
-      if (beneficiary === type) drawBadge(x, y + lift, synergyText(rule, true), z, THEME.ui.text, THEME.ui.panel);
-      else drawBadge(partner.x, partner.y - lift, synergyText(rule, true), z, THEME.ui.text, THEME.ui.panel);
+      // The own bonus sits above the building, one row over the ground bonus (✓ and ✕ stand below); a given bonus above the partner.
+      if (beneficiary === type) drawBadge(x, y - lift - 34, TEXT.synergy(rule), z, THEME.ui.text, THEME.ui.panel);
+      else drawBadge(partner.x, partner.y - lift, TEXT.synergy(rule), z, THEME.ui.text, THEME.ui.panel);
     }
   }
 
@@ -910,7 +910,8 @@ export function createRenderer(canvas) {
     lastPhase = state.phase;
   }
 
-  /** view: { selectedSlot, now: seconds, placement, attackEdges, hudBottom } */
+  /** view: { selectedSlot, now: seconds, placement, attackEdges, hudBottom, calm } – calm ("Bewegung reduzieren"): what only sways, drifts or
+   * pulses stands still (wind, water, clouds, fog, fireflies, the red side, marks); the game itself moves on. */
   function draw(state, cam, view) {
     const now = view.now;
     const dt = Math.min(0.1, Math.max(0, now - lastNow));
@@ -940,13 +941,14 @@ export function createRenderer(canvas) {
     const terrain = terrainOf(state);
     viewRect.minX = cam.x - cam.viewW / 2 / z; viewRect.maxX = cam.x + cam.viewW / 2 / z;
     viewRect.minY = cam.y - cam.viewH / 2 / z; viewRect.maxY = cam.y + cam.viewH / 2 / z;
-    drawForestWind(ctx, state, terrain, viewRect, windGust(now), now, blend);
-    drawWater(ctx, terrain, state.paths, now, blend);
+    const still = view.calm ? 0 : now;
+    drawForestWind(ctx, state, terrain, viewRect, windGust(still), still, blend);
+    drawWater(ctx, terrain, state.paths, still, blend);
     const dark = blend > 0.5 ? 1 : 0;
     // QA 12.12.: shown from the morning report, the trail pulses stronger for a moment.
     const flash = view.roadFocus?.trail ? 0.5 + 0.5 * Math.sin(now * 6) : 0;
     drawTrails(ctx, state, `${generation}|${state.night}|${dark}`, dark, flash);
-    drawClouds(now);
+    drawClouds(still);
     drawNightRoads(state);
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawCourt(state, now);
@@ -955,7 +957,7 @@ export function createRenderer(canvas) {
     drawAnimals(ctx, state, terrain, now, blend);
     drawCarts(ctx, state, now, blend);
     drawVillagers(ctx, state, terrain, now, blend, z, view.modal);
-    drawAttackSides(state, now);
+    drawAttackSides(state, still);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
@@ -1003,8 +1005,8 @@ export function createRenderer(canvas) {
     drawDetours(state, z, new Set(closes.filter(g => g.detour).map(g => g.slot)));
     // QA 15.12.: in the fortress plan the dashed ring already shows what stays open – one gap sign, not two.
     const gaps = view.placement?.fortress ? [] : closes;
-    if (view.placement) drawGroundChoices(state, terrain, view.placement, z, now, view.sheetEdge ?? Infinity);
-    if (view.placement) drawPairSpots(view.placement, z, now, view.sheetEdge ?? Infinity);
+    if (view.placement) drawGroundChoices(state, terrain, view.placement, z, still, view.sheetEdge ?? Infinity);
+    if (view.placement) drawPairSpots(view.placement, z, still, view.sheetEdge ?? Infinity);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {
@@ -1035,16 +1037,24 @@ export function createRenderer(canvas) {
       const ground = view.placement.ground;
       const lift = ground?.active && ground.effect === 'range' ? ground.amount : 0;
       const radius = baseRange ? baseRange + bonus + lift : CONFIG.placement.spacing / 2;
-      if (ground?.active) drawBadge(x, y - 58, '✓ ' + ground.label + ' +' + ground.amount + ' ' + ground.unit, z, THEME.ui.text, THEME.ui.panel);
+      if (ground?.active) drawBadge(x, y - 58, '✓ ' + ground.label + ' ' + TEXT.plus(ground.amount, ground.unit), z, THEME.ui.text, THEME.ui.panel);
       // NK-184: building on a hill pasture sends its flock away – say it before the tap (only a sign, no cost).
-      if (kind !== 'wall' && herdLeaves(state, terrain, x, y)) drawBadge(x, y + THEME.herdSign.below, 'Die Schafe ziehen weg', z, THEME.ui.text, THEME.ui.panel);
+      if (kind !== 'wall' && herdLeaves(state, terrain, x, y)) drawBadge(x, y + THEME.herdSign.below, TEXT.signs.herd, z, THEME.ui.text, THEME.ui.panel);
       ctx.strokeStyle = A.select;
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;
       // A wall drawn with the finger shows itself: no ring on its first gate (Gegenprobe 20.12.).
       if (!view.placement.wallLines) { ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.fill(); ctx.stroke(); }
       if (kind === 'wall' && !view.placement.wallLine) drawWallGhost(x, y, ux, uy, z); // a drawn wall shows itself
-      else { ctx.beginPath(); ctx.arc(x, y, CONFIG.map.slotRadius, 0, TAU); ctx.stroke(); }
+      else if (kind !== 'wall') {
+        // The building as it will stand, still pale: ✓ makes it real.
+        ctx.globalAlpha = THEME.ghost.alpha;
+        const own = type === 'archer' ? towerSpriteName(keepStage(state)) : null;
+        if (!(own && drawSprite(ctx, loadSprite(own), x, y - 6, THEME.ghost.size)) && !drawBuildingSprite(ctx, type, null, x, y - 5, THEME.ghost.size)) {
+          ctx.beginPath(); ctx.arc(x, y, CONFIG.map.slotRadius, 0, TAU); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
       drawLinks(x, y, links, z, type);
     } else if (sel && state.phase === 'day') {
       drawLinks(sel.x, sel.y, slotLinks(state, sel), z, sel.building?.type);
@@ -1056,17 +1066,17 @@ export function createRenderer(canvas) {
     drawProjectiles(state, blend, step, 1 / CONFIG.sim.tickRate);
     drawFx(state);
     // The fog lies over land and figures (they walk out of it); signs stay readable on top.
-    drawFog(ctx, state.paths, viewRect, now, blend);
+    drawFog(ctx, state.paths, viewRect, still, blend);
     if (state.phase === 'night') drawSquadSigns(state, now, z);
     for (const r of ruinSigns(state)) drawBadge(r.x, r.y, r.text, z, r.poor ? THEME.ui.danger : THEME.ui.text, THEME.ui.panel);
-    drawFireflies(now);
+    drawFireflies(still);
     drawCoins(now);
     // The ring goes first: road signs stay readable on top of it.
-    if (view.roadFocus) drawMark(view.roadFocus, now, z, view.roadFocus.label, THEME.ui.danger);
+    if (view.roadFocus) drawMark(view.roadFocus, still, z, view.roadFocus.label, THEME.ui.danger);
     for (const { slot, detour } of gaps) {
-      if (detour) drawMark(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true);
+      if (detour) drawMark(detourCorner(state.slots[slot], detour), now, z, '⚠ ' + TEXT.signs.ringOpen, THEME.ui.accentText, true);
     }
-    drawAttackSigns(state, z, hudEdge, view.attackEdges);
+    drawAttackSigns(state, z, hudEdge, view.attackEdges, view.placement?.type === 'palisade' ? THEME.attackSide.edge.clearWall : 0);
     primed = true;
   }
 

@@ -5,12 +5,16 @@ import { buildCostOf } from './rules.js';
 import { nextStage } from './keep.js';
 import { sideDefence } from './weak-point.js';
 import { suggestWallLine } from './wall-line.js';
+import { TEXT } from '../texts.js';
 
-/** The compass word for the side a road comes from ("Osten"). */
-export function sideName(state, pathId) {
+/** The compass index of the side a road comes from. */
+export function sideOf(state, pathId) {
   const { x, y } = attackEntrance(state.paths[pathId]);
   return compassOf(x, y);
 }
+
+/** Its word ("Osten"). */
+export const sideName = (state, pathId) => TEXT.compass[sideOf(state, pathId)];
 
 /**
  * { sides: [{ pathId, name, counts, enemies, protection, safe, wall, towers, cost }], weak: the least protected side,
@@ -34,7 +38,7 @@ export function morningChoice(state) {
 
 /** "11 Plünderer", "1 Oger" */
 export function countLabel(type, n) {
-  return n + ' ' + (n === 1 ? CONFIG.enemies[type].name : CONFIG.enemies[type].plural);
+  return TEXT.count(type, n);
 }
 
 /** The kinds of an attack as [type, count], the ones that set the tone first: bosses, then every other kind, raiders last. */

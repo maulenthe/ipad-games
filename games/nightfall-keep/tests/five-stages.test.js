@@ -17,6 +17,7 @@ import { campShares, sideDefence, unguardedRoads } from '../src/sim/weak-point.j
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { pointOnPath } from '../src/sim/map.js';
 import { DT, blindBot, defendBot, goodBot, passiveBot, place, playGame, runNight } from './helpers.js';
+import { TEXT } from '../src/texts.js';
 
 const { stages, unlocks } = CONFIG.castle;
 const MAPS = CONFIG.campaignOrder;
@@ -25,13 +26,14 @@ const rich = (map = 'graupass', seed = 1) => { const s = createState(seed, 'norm
 const wallAcross = (state, pathId) => { const line = suggestWallLine(state, pathId); return ok(state, { type: 'buildWallLine', start: line.start, end: line.end }).slots[0]; };
 
 test('the keep has five stages; each costs more, opens exactly one thing and pays, holds and shoots more', () => {
-  assert.deepEqual(stages.map(s => s.name), ['Holzturm', 'Palisadenburg', 'Steinturm', 'Burg', 'Festung']);
+  assert.equal(TEXT.stages.join(), 'Holzturm,Palisadenburg,Steinturm,Steinburg,Festung');
+  assert.equal(TEXT.stages.length, stages.length);
   const state = rich();
   const opened = new Set();
   for (let i = 1; i < stages.length; i++) {
     const next = nextStage(state);
     const before = { gold: state.gold, hp: castleMaxHp(state), income: morningIncomeSources(state).keep, arrow: castleArrowDamage(state), range: castleRange(state), ground: buildRadius(state) };
-    assert.equal(next.unlock, unlocks[stages[i].unlock]);
+    assert.deepEqual(next.unlock, { ...unlocks[stages[i].unlock], ...TEXT.unlocks[stages[i].unlock] });
     assert.ok(!hasUnlock(state, stages[i].unlock));
     ok(state, { type: 'upgradeKeep' });
     assert.ok(hasUnlock(state, stages[i].unlock));
@@ -51,7 +53,7 @@ test('the keep has five stages; each costs more, opens exactly one thing and pay
 test('the keep grows only by day and only with enough gold', () => {
   const state = createState(1, 'normal', 'graupass');
   state.gold = stages[1].cost - 1;
-  assert.equal(applyAction(state, { type: 'upgradeKeep' }).reason, 'Nicht genug Gold');
+  assert.match(applyAction(state, { type: 'upgradeKeep' }).reason, /^Es fehl(t|en) \d+ Gold\.$/);
   state.gold = stages[1].cost;
   ok(state, { type: 'startNight' });
   assert.match(applyAction(state, { type: 'upgradeKeep' }).reason, /Tag/);
@@ -62,7 +64,7 @@ test('what a stage opens is closed before: barracks, mage tower, master level', 
   const state = rich();
   assert.match(closedReason(state, 'barracks'), /ab Palisadenburg/);
   assert.match(applyAction(state, { type: 'place', building: 'barracks', x: -60, y: -120 }).reason, /Palisadenburg/);
-  assert.match(applyAction(state, { type: 'place', building: 'mage', x: -60, y: -120 }).reason, /Burg/);
+  assert.match(applyAction(state, { type: 'place', building: 'mage', x: -60, y: -120 }).reason, new RegExp(TEXT.stages[3]));
   const tower = place(state, 'archer', { x: -60, y: -120 });
   ok(state, { type: 'upgrade', slot: tower.id, path: 'longbow' });
   assert.match(applyAction(state, { type: 'upgrade', slot: tower.id, path: 'longbow' }).reason, /Festung/);
@@ -112,7 +114,7 @@ test('every map has twelve nights: one side first, two from night seven, every t
     const state = createState(2, 'normal', map);
     const wave = planNight(state, 9);
     assert.ok(wave.attacks.every(({ counts }) => counts[wave.special] > 0), 'the special enemy comes over every side');
-    assert.ok(CONFIG.enemies[wave.special].night, 'the night has a name');
+    assert.ok(TEXT.enemies[wave.special].night, 'the night has a name');
     assert.equal(planNight(state, 12).queue.filter(q => CONFIG.enemies[q.type].boss).length, 1);
   }
   assert.equal(bossNight('graupass', 3), 12);
@@ -150,7 +152,7 @@ test('the morning question: names the side, what secures it and its price; the w
   assert.equal(c.weak.name, sideName(state, state.wave.attacks[0].pathId));
   assert.ok(['Osten', 'Westen'].includes(c.weak.name));
   assert.ok(c.weak.wall && c.weak.towers >= 1 && c.secure > 0);
-  assert.equal(c.grow.name, 'Palisadenburg');
+  assert.equal(c.grow.name, TEXT.stages[1]);
   assert.equal(c.both, false);
   assert.ok(state.gold < c.secure + c.grow.cost, 'the first morning is a real choice');
   assert.deepEqual(unguardedRoads(state), [{ pathId: c.weak.pathId, walled: false }]);
@@ -209,7 +211,7 @@ test('squads: a tap on a wall sends the nearest free one, it holds the section, 
   assert.equal(wallSections(state).find(s => s.id === near.post).threatened, true);
   assert.deepEqual(freeSquads(state).map(s => s.id), [far.id]);
   assert.equal(ok(state, { type: 'sendSquad', slot: east }).squad, far.id);
-  assert.match(applyAction(state, { type: 'sendSquad', slot: west }).reason, /kämpfen/);
+  assert.match(applyAction(state, { type: 'sendSquad', slot: west }).reason, /Trupp/);
   assert.deepEqual(deserialize(serialize(state)), state);
 });
 
@@ -217,7 +219,7 @@ test('squads: at most five; the morning calls them home; a moved barracks forget
   const state = rich();
   for (let i = 0; i < 4; i++) ok(state, { type: 'upgradeKeep' });
   for (let i = 0; i < 5; i++) assert.ok(place(state, 'barracks', { x: [150, -150][i % 2], y: [-110, 110][i % 3 % 2] }), 'squad ' + (i + 1));
-  assert.match(applyAction(state, { type: 'place', building: 'barracks', x: -60, y: -120 }).reason, /5 Trupps/);
+  assert.match(applyAction(state, { type: 'place', building: 'barracks', x: -60, y: -120 }).reason, /Trupps/);
   const wall = wallAcross(state, 0);
   ok(state, { type: 'sendSquad', slot: wall });
   assert.equal(state.slots.filter(s => s.post != null).length, 1, 'by day too');

@@ -6,6 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { checkGround, groundAt, rockGap, rockReach, terrainOf } from '../src/sim/terrain.js';
 import { blockedAt } from '../src/sim/detour.js';
 import { rockField } from '../src/landscape.js';
+import { TEXT } from '../src/texts.js';
 
 const TAU = Math.PI * 2;
 const ring = (k) => Array.from({ length: 72 }, (_, i) => rockReach(k, i / 72 * TAU));
@@ -37,7 +38,7 @@ test('rock field: ground, mason need and paths follow the grown edge', () => {
   assert.equal(groundAt(T, ix, iy), 'rock');
   assert.ok(rockGap([k], bx, by) > 0 && rockGap([k], ix, iy) < 0);
   assert.equal(blockedAt(T, [], ix, iy), true);
-  assert.equal(checkGround(state, T, 'house', ix, iy), 'Hier liegen Felsen.');
+  assert.equal(checkGround(state, T, 'house', ix, iy), TEXT.no.rocks);
   // The mason measures his reach to the field's edge, not to the old circle.
   const far = rockReach(k, a) + T.nearRadius + 6;
   const [mx, my] = at(far);

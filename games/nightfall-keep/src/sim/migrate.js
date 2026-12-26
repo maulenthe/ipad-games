@@ -13,6 +13,7 @@ import { castleMaxHp, maxHpOf, wallLevel } from './rules.js';
 import { barracksSlots, sectionOf } from './troops.js';
 import { lastNight, planNight } from './waves.js';
 import { openNightReport } from './night-report.js';
+import { TEXT } from '../texts.js';
 
 export const FIRST_VERSION = 21;
 const STEPS = {
@@ -38,7 +39,29 @@ const STEPS = {
   28: toFiveStages,
   // v30: walls are of one kind and grow with the keep, they join into corners; the keep's ground stays free.
   29: toOnePiece,
+  // v31: the state holds no words any more (roads have no names, a defeat names side and enemy by id), and knows the introduction's game.
+  30: toIds,
 };
+
+function toIds(s) {
+  s.intro = false;
+  s.paths = buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots);
+  const r = s.result;
+  if (r && 'direction' in r) {
+    const side = TEXT.compass.indexOf(r.side);
+    s.result = { side: side < 0 ? null : side, enemy: Object.keys(CONFIG.enemies).find(id => TEXT.enemies[id].name === r.enemy) ?? null,
+      breach: Boolean(r.breach), defence: r.defence ?? null };
+  }
+  if (s.report) {
+    s.report.strongest = null;
+    if (s.report.detourAt) delete s.report.detourAt.name;
+    s.report.damagedBuildings = (s.report.damagedBuildings ?? []).map(({ name, direction, ...row }) => {
+      const b = s.slots[row.slot]?.building;
+      return { ...row, level: b?.type === row.type ? b.level : 1, path: b?.type === row.type ? b.path : null, direction: null };
+    });
+  }
+  return s;
+}
 
 // What the wall upgrades of v29 cost: [level 2, level 3].
 const WALL_UPGRADES = { stone: [8, 23], spikes: [12, 32] };
@@ -130,14 +153,14 @@ function toFiveStages(old) {
 export function migrate(data) {
   let s = data;
   if (s.saveVersion > SAVE_VERSION) {
-    throw new Error('Spielstand stammt aus einer neueren Version');
+    throw new Error('The save is from a newer version');
   }
   if (s.saveVersion < FIRST_VERSION) {
-    throw Object.assign(new Error('Dieser Spielstand ist von vor dem Umbau. Beginne ein neues Dorf.'), { outdated: true });
+    throw Object.assign(new Error('The save is from before the rebuild'), { outdated: true });
   }
   while (s.saveVersion < SAVE_VERSION) {
     const stepFn = STEPS[s.saveVersion];
-    if (!stepFn) throw new Error(`Keine Migration von Version ${s.saveVersion}`);
+    if (!stepFn) throw new Error(`No migration from version ${s.saveVersion}`);
     s = stepFn(s);
     s.saveVersion += 1;
   }

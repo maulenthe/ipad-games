@@ -1,12 +1,5 @@
 import { alpha, mix, THEME } from './theme.js';
 
-export function synergyText({ effect, amount }, compact = false) {
-  if (effect === 'income') return '+' + amount + ' Gold am Morgen';
-  if (effect === 'range') return '+' + amount + ' Reichweite';
-  if (effect === 'food') return '+' + amount + ' Nahrung';
-  return '−' + Math.round(amount * 100) + (compact ? ' % Schaden' : ' % erlittener Schaden');
-}
-
 const TAU = Math.PI * 2;
 const pools = new Map();
 

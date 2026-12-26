@@ -1,6 +1,10 @@
-import { buildingDef, isRoadBarrier } from './rules.js';
+import { isRoadBarrier } from './rules.js';
 import { CONFIG } from '../config.js';
 import { detourCorner } from './detour.js';
+import { attackEntrance, compassOf } from './map.js';
+
+/** Compass index of the side a road comes from (TEXT.compass). */
+const sideOf = (state, pathId) => { const { x, y } = attackEntrance(state.paths[pathId]); return compassOf(x, y); };
 
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
@@ -31,22 +35,14 @@ function damagedBuildings(state) {
       damage += amount;
       if (amount <= mainSource) continue;
       mainSource = amount;
-      direction = state.paths[pathId]?.name ?? null;
+      direction = state.paths[pathId] ? sideOf(state, pathId) : null;
     }
     // A wall stands on one road: name that road, whoever hit it.
-    if (slot.kind === 'wall') direction = state.paths[slot.pathId]?.name ?? direction;
+    if (slot.kind === 'wall' && state.paths[slot.pathId]) direction = sideOf(state, slot.pathId);
     const { type, level, path, ruined } = building;
-    const { name } = buildingDef(type, level, path);
-    rows.push({ slot: slot.id, kind: slot.kind, type, name, direction, damage, ruined, multipleDirections: sources.length > 1 });
+    rows.push({ slot: slot.id, kind: slot.kind, type, level, path, direction, damage, ruined, multipleDirections: sources.length > 1 });
   }
   return rows.sort((a, b) => b.damage - a.damage);
-}
-
-/** Where a damaged building stood, in words: a wall sits on a road, other buildings are hit from a road. */
-export function damageLabel({ name, kind, direction, multipleDirections }) {
-  if (!direction) return name;
-  if (kind === 'wall') return `${name} an der Straße nach ${direction}`;
-  return `${name} · ${multipleDirections ? 'vor allem' : 'Angriff'} aus ${direction}`;
 }
 
 export function castleReportEntry(report) {
@@ -73,7 +69,7 @@ function detourSpot(state, walls = {}) {
   const wall = path?.walls.find((w) => w.slot === slotId);
   if (!wall?.detour) return null;
   const { x, y } = detourCorner(state.slots[slotId], wall.detour);
-  return { x, y, name: path.name };
+  return { x, y };
 }
 
 function finishNightReport(state, incomeSources) {
@@ -84,7 +80,7 @@ function finishNightReport(state, incomeSources) {
     if (value <= damage) continue;
     const path = state.paths[id];
     if (!path) continue;
-    strongest = path.name;
+    strongest = sideOf(state, Number(id));
     damage = value;
   }
   const income = incomeSources ? Object.values(incomeSources).reduce((sum, amount) => sum + amount, 0) : 0;

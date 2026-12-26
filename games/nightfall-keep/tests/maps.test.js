@@ -10,11 +10,12 @@ import { synergyBonus } from '../src/sim/synergies.js';
 import { attackEntrance, nightViewBounds, pointOnPath, villageBounds } from '../src/sim/map.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createSaver } from '../src/engine/save.js';
-import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
+import { buildTarget, campaignUnlocked } from '../src/guide.js';
 import { front, openAll, place } from './helpers.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
 import { freeRow, belowCovers, offscreenAttacks } from '../src/attack-view.js';
 import { THEME } from '../src/theme.js';
+import { TEXT } from '../src/texts.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const T = CONFIG.campaigns.graupass.terrain;
@@ -28,7 +29,7 @@ test('every map starts without regions or slots: only its own starting village a
     assert.ok(state.slots.every(s => s.building && !s.building.ruined));
     assert.equal(state.stats.built, 0, 'the starting village is a gift');
     assert.equal(state.gold, CONFIG.economy.startGold + (profile.startingGoldBonus ?? 0));
-    assert.deepEqual(state.paths.map(p => p.name), profile.terrain.roads.map(r => r.name));
+    assert.equal(state.paths.length, profile.terrain.roads.length);
     for (const path of state.paths) {
       assert.deepEqual(path.pts.at(-1), { x: 0, y: 0 }, 'roads end at the keep');
       assert.ok(Math.hypot(path.pts[0].x, path.pts[0].y) > profile.terrain.buildRadius * 2, 'enemies appear far outside');
@@ -45,18 +46,18 @@ test('roads stay clear: no forest, rock or mountain on them and exactly one brid
       for (let d = 0; d <= path.length; d += 5) {
         const { x, y } = pointOnPath(path, d);
         const ground = groundAt(terrain, x, y);
-        assert.ok(ground !== 'forest' && ground !== 'rock', `${id} ${path.name} at ${Math.round(x)},${Math.round(y)}: ${ground}`);
+        assert.ok(ground !== 'forest' && ground !== 'rock', `${id} road ${path.id} at ${Math.round(x)},${Math.round(y)}: ${ground}`);
         for (const [mx, my, r] of [...terrain.mountains, ...(terrain.ore ?? [])]) assert.ok(Math.hypot(x - mx, y - my) > r);
         if (ground === 'water' && !wet) crossings++;
         wet = ground === 'water';
       }
-      assert.ok(crossings <= 1, `${id} ${path.name}`);
+      assert.ok(crossings <= 1, `${id} road ${path.id}`);
     }
   }
 });
 
 test('the maps differ: own roads, own village ground, own resources', () => {
-  const key = id => { const t = CONFIG.campaigns[id].terrain; return t.roads.map(r => r.name).join() + '|' + t.buildRadius + '|' + JSON.stringify(t.river.pts); };
+  const key = id => { const t = CONFIG.campaigns[id].terrain; return JSON.stringify(t.roads) + '|' + t.buildRadius + '|' + JSON.stringify(t.river.pts); };
   assert.equal(new Set(MAPS.map(key)).size, MAPS.length);
   assert.equal(createState(1, 'normal', 'short').slots.filter(s => s.building.type === 'house').length, 2);
   assert.equal(createState(1, 'normal', 'citadel').slots[0].building.type, 'archer');
@@ -73,7 +74,7 @@ test('the ground decides: water, rock and forest block, the road stays free', ()
   assert.match(inspectSite(state, 'house', 5, -60).reason, /Burg/);
   assert.ok(inspectSite(state, 'house', -90, -150).site);
   assert.ok(place(state, 'house', { x: -90, y: -150 }));
-  assert.match(inspectSite(state, 'house', -70, -150).reason, /Abstand/);
+  assert.match(inspectSite(state, 'house', -70, -150).reason, /Gebäude/);
 });
 
 test('the site gives the bonus: a tower on a hill shoots further', () => {
@@ -98,20 +99,21 @@ test('walls snap onto any road inside the village', () => {
   assert.match(inspectSite(state, 'palisade', -100, 200).reason, /Straße/);
 });
 
-test('clean start: a save from before NK 3.0 is refused as outdated and the game starts fresh', () => {
+test('clean start: a save from before NK 3.0 cannot be read; the game starts fresh and the broken save is gone', () => {
   const old = { saveVersion: 20, campaign: 'short', regions: [], slots: [] };
-  assert.throws(() => deserialize(JSON.stringify(old)), err => err.outdated === true && /neues Dorf/.test(err.message));
+  assert.throws(() => deserialize(JSON.stringify(old)), err => err.outdated === true);
   const store = new Map([['nightfall-keep:save', JSON.stringify(old)]]);
   globalThis.window = { localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) } };
   try {
     const saver = createSaver('nightfall-keep');
     assert.equal(saver.load(), null);
-    assert.equal(saver.outdated, true);
+    assert.equal(saver.broken, true);
+    assert.equal(store.size, 0, 'the save that cannot be read is removed');
     const fresh = createState(5, 'normal', 'short');
     assert.ok(saver.save(fresh));
     const again = createSaver('nightfall-keep');
     assert.deepEqual(again.load(), fresh);
-    assert.equal(again.outdated, false);
+    assert.equal(again.broken, false);
   } finally { delete globalThis.window; }
 });
 
@@ -163,29 +165,18 @@ test('the day view frames the village, the night view adds every attack entrance
   }
 });
 
-test('the guide leads through house, tower, night and the first council decree', () => {
-  const state = createState(1, 'normal', 'short');
-  const meta = { step: 0, seen: [], records: {} };
-  assert.equal(campaignUnlocked(meta, 'citadel'), false);
-  for (const type of ['house', 'archer']) {
-    assert.equal(guideStep(meta).building, type);
-    const site = buildTarget(state, type);
-    assert.ok(site && applyAction(state, { type: 'place', building: type, x: site.x, y: site.y }).ok);
-    assert.equal(advance(meta, 'startNight'), false, 'other actions do not advance');
-    assert.ok(advance(meta, type));
-  }
-  const tower = state.slots.at(-1);
+test('the marked tower of the introduction covers the attacked road', () => {
+  const state = createState(1, 'easy', 'short', true);
+  const site = buildTarget(state, 'archer');
+  assert.ok(site && applyAction(state, { type: 'place', building: 'archer', x: site.x, y: site.y }).ok);
   const road = state.paths[state.wave.attacks[0].pathId];
-  assert.ok(Math.hypot(tower.x - front(road).x, tower.y - front(road).y) < CONFIG.buildings.archer.range, 'the tower covers the attacked road');
-  for (const event of ['startNight', 'watchNight', 'buyDecree']) assert.ok(advance(meta, event));
-  assert.equal(guideStep(meta), undefined);
-  assert.equal(campaignUnlocked(meta, 'citadel'), true);
+  assert.ok(Math.hypot(site.x - front(road).x, site.y - front(road).y) < CONFIG.buildings.archer.range, 'the tower covers the attacked road');
 });
 
 test('the campaign is a path: each map opens after the one before it is won', () => {
   const order = CONFIG.campaignOrder;
   assert.deepEqual([...order].sort(), MAPS.filter(id => id !== 'endless').sort(), 'every campaign map is on the path');
-  const meta = { step: 0, seen: [], records: {} };
+  const meta = { seen: [], records: {} };
   assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, ...Array(order.length - 2).fill(false)]);
   assert.equal(campaignUnlocked(meta, 'endless'), true);
   meta.records['graupass:easy'] = 1;
@@ -197,7 +188,7 @@ test('the campaign is a path: each map opens after the one before it is won', ()
 });
 
 test('every map has its own face: a story, and the later maps their own season and enemy', () => {
-  for (const id of CONFIG.campaignOrder) assert.ok(CONFIG.campaigns[id].story?.length > 20, id);
+  for (const id of CONFIG.campaignOrder) assert.ok(TEXT.maps[id].story.length > 20 && TEXT.maps[id].goal && TEXT.maps[id].name, id);
   const later = ['citadel', 'ford', 'moor', 'frost', 'heath', 'cliff', 'deepwood', 'summit'];
   assert.deepEqual(later.map(id => CONFIG.campaigns[id].terrain.look), ['autumn', 'ford', 'moor', 'winter', 'heath', 'coast', 'deepwood', 'alpine']);
   // Each map's own enemy comes early: in its first special night or as company of the raiders.
@@ -207,7 +198,7 @@ test('every map has its own face: a story, and the later maps their own season a
   assert.equal(summit.terrain.roads.length, 4);
   assert.equal(summit.boss, 'darkness');
   assert.equal(CONFIG.campaignOrder.at(-1), 'summit');
-  assert.ok(summit.epilogue.length > 20);
+  assert.ok(TEXT.maps.summit.epilogue.length > 20);
 });
 
 test('the suggested wall line moves along the road when the front is taken, and names why when it cannot be built', () => {

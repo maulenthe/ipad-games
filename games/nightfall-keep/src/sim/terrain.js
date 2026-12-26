@@ -3,6 +3,7 @@
 import { CONFIG } from '../config.js';
 import { roadNear } from './map.js';
 import { stageDef } from './keep.js';
+import { TEXT } from '../texts.js';
 
 export function terrainOf(state) {
   return CONFIG.campaigns[state.campaign].terrain;
@@ -16,7 +17,7 @@ export function buildRadius(state) {
 /** Reason for a site outside the village ground; names the way to grow it while the keep can still grow. */
 export function farReason(state) {
   const grows = state.castle.stage < CONFIG.castle.stages.length - 1;
-  return grows ? 'Zu weit draußen. Der Bergfried macht das Dorf größer.' : 'Zu weit draußen.';
+  return grows ? TEXT.no.farGrows : TEXT.no.far;
 }
 
 /** Distance from (x, y) to a polyline given as [[x, y], ...]. */
@@ -145,11 +146,11 @@ export function groundAt(terrain, x, y) {
 
 /** The site rule for one building: what the ground needs and what it gives. */
 const RULES = {
-  archer: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: 'Hügel', unit: 'Reichweite' },
-  mage: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: 'Hügel', unit: 'Reichweite' },
+  archer: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: TEXT.ground.hill, unit: TEXT.ground.range },
+  mage: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: TEXT.ground.hill, unit: TEXT.ground.range },
 };
-const NEEDS = { lumber: { circles: 'forests', label: 'am Waldrand', gap: forestGap },
-  mason: { circles: 'rocks', label: 'an den Felsen', gap: rockGap }, mine: { circles: 'ore', label: 'an einer Goldader', gap: oreGap } };
+const NEEDS = { lumber: { circles: 'forests', label: TEXT.ground.forestEdge, gap: forestGap },
+  mason: { circles: 'rocks', label: TEXT.ground.rocks, gap: rockGap }, mine: { circles: 'ore', label: TEXT.ground.ore, gap: oreGap } };
 
 export function siteRule(type) { return RULES[type] ?? null; }
 /** Open meadow with room around it: the settlers' farm stands here. */
@@ -182,19 +183,19 @@ export function checkGround(state, terrain, type, x, y) {
   const ground = groundAt(terrain, x, y);
   const sea = terrain.river.sea;
   const pool = poolGap(terrain.pools, x, y);
-  if (pool < 0) return 'Hier ist ein Moortümpel.';
-  if (ground === 'water') return sea ? 'Hier ist das Meer.' : 'Hier fließt der Bach.';
-  if (ground === 'rock') return 'Hier liegen Felsen.';
-  if (ground === 'forest') return 'Hier steht Wald. Baue am Waldrand.';
-  if (oreGap(terrain.ore, x, y) < 0) return 'Hier liegt eine Goldader.';
+  if (pool < 0) return TEXT.no.pool;
+  if (ground === 'water') return sea ? TEXT.no.sea : TEXT.no.brook;
+  if (ground === 'rock') return TEXT.no.rocks;
+  if (ground === 'forest') return TEXT.no.forest;
+  if (oreGap(terrain.ore, x, y) < 0) return TEXT.no.ore;
   if (Math.hypot(x, y) > buildRadius(state)) return farReason(state);
-  if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return sea ? 'Zu nah am Meer.' : 'Zu nah am Bach.';
-  if (pool < terrain.footprint) return 'Zu nah am Tümpel.';
-  if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
+  if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return sea ? TEXT.no.nearSea : TEXT.no.nearBrook;
+  if (pool < terrain.footprint) return TEXT.no.nearPool;
+  if (roadNear(state.paths, x, y, terrain.roadClearance)) return TEXT.no.road;
   const need = NEEDS[type];
   const circles = terrain[need?.circles] ?? [];
   if (need && need.gap(circles, x, y) > terrain.nearRadius) {
-    return CONFIG.buildings[type].name + ' braucht einen Platz ' + need.label + '.';
+    return TEXT.no.needs(TEXT.buildings[type].name, need.label);
   }
   return null;
 }

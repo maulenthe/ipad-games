@@ -9,6 +9,7 @@ import { edgePoint, snapWallPoint } from '../src/sim/wall-snap.js';
 import { pointOnPath } from '../src/sim/map.js';
 import { beginDraft, draftPoints, holdDraft, moveDraft } from '../src/wall-draft.js';
 import { attachInput } from '../src/engine/input.js';
+import { TEXT } from '../src/texts.js';
 
 const W = CONFIG.placement.wallLine;
 function village() {
@@ -37,7 +38,7 @@ test('the end of a drawn wall snaps to wall ends, gate posts and building edges;
   const from = { x: -260, y: -120 };
   const edge = snapWallPoint(state, { x: -135, y: -195 }, from);
   assert.equal(edge.snap, 'building');
-  assert.equal(edge.label, CONFIG.buildings.archer.name);
+  assert.equal(edge.label, TEXT.buildings.archer.name);
   assert.ok(Math.abs(Math.hypot(edge.x + 130, edge.y + 200) - CONFIG.walls.buildingBlock - W.edgeGap) < 0.01);
   assert.ok(near(edge, edgePoint({ x: -130, y: -200 }, from)));
   assert.equal(planWallLine(state, from, edge).reason, undefined, 'a wall to the tower edge can stand');
@@ -108,27 +109,27 @@ test('a piece that cannot stand is red with a reason of three words, and nothing
   const cam = { x: 0, y: 0, zoom: 1, viewW: 1180, viewH: 820 };
   const draft = beginDraft(state, cam, 590 - 80, 410 - 200);
   moveDraft(state, cam, draft, 590 + 80, 410 + 200); // straight through the keep
-  assert.equal(draft.reason, 'Burg zu nah');
+  assert.equal(draft.reason, TEXT.no.walls.keep[1]);
   assert.equal(holdDraft(state, draft, 1), false, 'no corner on a red piece');
   assert.equal(draftPoints(draft), null, 'a red wall is not built');
-  assert.equal(draft.why, 'Halte Abstand zur Burg.');
-  for (const text of ['Noch zu kurz', 'Zu wenig Gold', 'Gebäude im Weg', 'Zu weit draußen', draft.reason]) assert.ok(text.split(' ').length <= 3);
-  assert.equal(shortReason('Ein Gebäude steht im Weg.'), 'Gebäude im Weg');
+  assert.equal(draft.why, TEXT.no.walls.keep[0]);
+  for (const [long, short] of Object.values(TEXT.no.walls).filter(Array.isArray)) { assert.ok(short.split(' ').length <= 3, short); assert.equal(shortReason(long), short); }
+  assert.equal(shortReason(TEXT.no.farGrows), TEXT.no.walls.far[1]);
   // Gegenprobe 20.12.: a tower close to a road leaves no room for the gate – the reason names the building, not "another wall".
   const tight = village();
   const road = tight.paths[0];
   const at = pointOnPath(road, road.length - 200);
   assert.ok(applyAction(tight, { type: 'place', building: 'archer', x: at.x - at.uy * 50, y: at.y + at.ux * 50 }).ok);
   const across = planWallLine(tight, { x: at.x - at.uy * 120, y: at.y + at.ux * 120 }, { x: at.x + at.uy * 120, y: at.y - at.ux * 120 }, true);
-  assert.match(across.reason, /Tor in der Mauer braucht Platz/);
-  assert.equal(shortReason(across.reason), 'Tor braucht Platz');
+  assert.equal(across.reason, TEXT.no.walls.gateRoom[0]);
+  assert.equal(shortReason(across.reason), TEXT.no.walls.gateRoom[1]);
   // All or nothing: a good first piece with a bad second one builds nothing and costs nothing.
   const before = JSON.stringify(state);
   const result = applyAction(state, { type: 'buildWallPath', points: [{ x: -260, y: -120 }, { x: -260, y: 20 }, { x: 40, y: 20 }] });
   assert.equal(result.ok, false);
   assert.equal(JSON.stringify(state), before);
   state.gold = 12;
-  assert.match(planWallPath(state, [{ x: -260, y: -120 }, { x: -260, y: 20 }, { x: -150, y: 130 }]).reason, /Nicht genug Gold/);
+  assert.match(planWallPath(state, [{ x: -260, y: -120 }, { x: -260, y: 20 }, { x: -150, y: 130 }]).reason, /Gold/);
 });
 
 test('a finger that rests during a claimed drag reports one hold; a long press ends the press', async () => {

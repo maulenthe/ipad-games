@@ -5,6 +5,8 @@ import { applyAction } from '../src/sim/actions.js';
 import { pointOnPath } from '../src/sim/map.js';
 import { enemyAt, enemyInfo } from '../src/sim/enemy-info.js';
 import { place } from './helpers.js';
+import { CONFIG } from '../src/config.js';
+import { TEXT } from '../src/texts.js';
 
 function night() {
   const state = createState(42, 'normal', 'graupass');
@@ -34,16 +36,17 @@ test('a tap at night finds the nearest living enemy within reach', () => {
 test('the enemy card says kind, HP, what it does and which building answers it', () => {
   const state = night();
   const ogre = enemy(state, 200, 'ogre', 99.2);
-  assert.deepEqual(enemyInfo(state, ogre), ['Oger · 100 / 155 LP · zieht zum Bergfried', 'Antwort: Kaserne – ein Trupp hält ihn an der Mauer fest']);
+  assert.deepEqual(enemyInfo(state, ogre), [TEXT.enemyCard.line(TEXT.enemies.ogre.name, 100, 155, TEXT.enemyCard.marches), TEXT.enemies.ogre.answer]);
   ogre.target = { kind: 'castle' };
-  assert.match(enemyInfo(state, ogre)[0], /greift den Bergfried an$/);
+  assert.ok(enemyInfo(state, ogre)[0].endsWith(TEXT.enemyCard.keep));
   const house = state.slots.find((s) => s.building?.type === 'house');
   ogre.target = { kind: 'slot', id: house.id };
-  assert.match(enemyInfo(state, ogre)[0], /greift an: Haus$/);
+  assert.ok(enemyInfo(state, ogre)[0].endsWith(TEXT.enemyCard.hits(TEXT.buildings.house.name)));
   ogre.way = { slot: 0, t: 0 };
-  assert.match(enemyInfo(state, ogre)[0], /um deine Mauer herum$/);
+  assert.ok(enemyInfo(state, ogre)[0].endsWith(TEXT.enemyCard.around));
   const king = enemy(state, 200, 'king', 100);
-  assert.match(enemyInfo(state, king)[1], /^Rüstung: .*Stufe 3/);
+  assert.equal(enemyInfo(state, king)[1], TEXT.armor(CONFIG.enemies.king.armor));
+  assert.match(enemyInfo(state, king)[2], /Stufe 3/);
   const raider = enemy(state, 220, 'raider', 10);
   assert.equal(enemyInfo(state, raider).length, 1, 'no answer line for a plain raider');
 });

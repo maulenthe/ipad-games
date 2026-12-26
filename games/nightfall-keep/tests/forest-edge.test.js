@@ -5,6 +5,7 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { checkGround, forestGap, forestReach, groundAt, inForest, terrainOf } from '../src/sim/terrain.js';
 import { blockedAt } from '../src/sim/detour.js';
+import { TEXT } from '../src/texts.js';
 
 const TAU = Math.PI * 2;
 const forests = Object.values(CONFIG.campaigns).flatMap((c) => c.terrain?.forests ?? []);
@@ -40,7 +41,7 @@ test('forest edge: in a bay the ground is open, paths go through it, and a woodc
   assert.equal(blockedAt(T, [], x, y), groundAt(T, x, y) !== 'meadow' && groundAt(T, x, y) !== 'hill');
   // Deep inside it is forest: no building, no path.
   assert.equal(groundAt(T, f[0], f[1]), 'forest');
-  assert.equal(checkGround(state, T, 'house', f[0], f[1]), 'Hier steht Wald. Baue am Waldrand.');
+  assert.equal(checkGround(state, T, 'house', f[0], f[1]), TEXT.no.forest);
   assert.equal(blockedAt(T, [], f[0], f[1]), true);
   // Right at the bay's edge the woodcutter finds his forest.
   const e = forestReach(f, a) + T.nearRadius / 2;

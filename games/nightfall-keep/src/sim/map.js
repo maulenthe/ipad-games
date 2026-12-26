@@ -18,7 +18,7 @@ export function buildPaths(terrain, slots, only = null) {
     }
     walls.sort((a, b) => a.d - b.d);
     // `opens`: first night enemies come over this road (a new way in the second act), 1 for most roads.
-    const path = { id, name: road.name, opens: road.opens ?? 1, pts, cum, length, walls, entryD: length - CONFIG.map.entryDistance };
+    const path = { id, opens: road.opens ?? 1, pts, cum, length, walls, entryD: length - CONFIG.map.entryDistance };
     for (const wall of walls) {
       if (only && !only.includes(wall.slot)) { wall.detour = null; continue; }
       const from = pointOnPath(path, wall.d - gap, { x: 0, y: 0, ux: 0, uy: 0 });
@@ -73,11 +73,9 @@ export function spawnDistance(path) {
   return Math.max(0, path.entryD - CONFIG.map.attackEntranceOffset - CONFIG.map.campBack);
 }
 
-const COMPASS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
-
-/** Compass word for a point seen from the keep in the middle (screen y points south). */
+/** Compass index (0 = east, clockwise on screen: 2 = south) for a point seen from the keep in the middle. Its word: TEXT.compass. */
 export function compassOf(x, y) {
-  return COMPASS[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8];
+  return (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8;
 }
 
 /** Camera bounds of the village ground. */

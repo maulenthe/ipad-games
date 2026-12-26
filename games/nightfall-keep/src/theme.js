@@ -359,10 +359,10 @@ export const THEME = {
   lane: { base: 5, perLoad: 2.4, max: 18, fresh: 0.4, wearNights: 4, rutsFrom: 11, pebbles: 0.05 },
   roadMark: { ink: '#fbf7ef', radius: 40 }, // the turning ring that shows a place on the map (gap in the ring, defence offer)
   // v0.154 the side the enemy comes from: a red cone from the edge to the keep, chevrons that walk inwards, one sign with faces and numbers.
-  attackSide: { edge: { reach: 66, gap: 34, look: 200, step: 18, tries: 14, off: 62 }, out: 330, wide: 150, tip: 26, near: 0.1, far: 0.5, chevrons: 4, speed: 0.16, size: 17,
+  attackSide: { edge: { reach: 66, gap: 34, look: 200, step: 18, tries: 14, off: 62, clearWall: 90 }, out: 330, wide: 150, tip: 26, near: 0.1, far: 0.5, chevrons: 4, speed: 0.16, size: 17,
     sign: { face: 40, font: 20, pad: 10, gap: 10 } },
   // v0.154 squads: the way to the wall, the shield on a manned section, the pulse of a threatened one.
-  squad: { route: '#e5f2ff', badge: '#33507f', ink: '#fbf7ef', lift: 46, pulse: 4.4, danger: '#e0483e', hot: '#ffb35c',
+  squad: { route: '#e5f2ff', badge: '#33507f', ink: '#fbf7ef', lift: 46, pulse: 4.4, danger: '#c7372d', hot: '#ffb35c',
     veil: 'rgba(10, 16, 32, 0.3)' },
   archerTower: { size: 76, lift: 19 }, // v0.155: the tower picture of the keep's stage, its foot on the wall corner
   // Map signs keep `gap` screen px apart; a sign tries `tries` rows up and down.
@@ -423,7 +423,7 @@ export const THEME = {
   puff: { size: 64, steps: 8, scale: 1.45, stops: [[0, 1], [0.45, 0.9], [0.75, 0.45], [1, 0]], light: [0.36, 0.34, 0.42, 0.5], lightColor: '#ffffff' },
   campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.85, color: ['#6a46a8', '#9580bd'] },
   // QA 16.12.: the guide card keeps this gap above the button or the marked site of its step (ring = half the marker + border).
-  guide: { gap: 10, ring: 26 },
+  ghost: { alpha: 0.7, size: 62 }, // a building before ✓: its picture, this pale and this large
   // DOM panels (light paper look, also at night).
   ui: {
     panel: '#fbf7ef',

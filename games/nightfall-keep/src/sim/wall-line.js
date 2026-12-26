@@ -5,23 +5,15 @@ import { buildCostOf } from './rules.js';
 import { buildPaths, pointOnPath } from './map.js';
 import { buildRadius, farReason, terrainOf } from './terrain.js';
 import { distToSegment } from './detour.js';
+import { TEXT } from '../texts.js';
 import { bestRun, crossing, doubles, joinPoint, wetAt } from './wall-shape.js';
 
-const NO_ROAD = 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.';
-const SPACING = 'Halte Abstand zu anderen Gebäuden.';
-const ROAD_TAKEN = 'Hier steht schon etwas an der Straße. Ziehe die Mauer bis an das Ende der anderen Mauer.';
-const GATE_ROOM = 'Ein Gebäude steht zu nah an der Straße. Das Tor in der Mauer braucht Platz.';
-const TOO_SHORT = 'Die Mauer ist zu kurz. Ziehe weiter.';
-const TOO_LONG = 'Die Mauer ist zu lang. Halte kurz an für eine Ecke.';
-const IN_WATER = 'Das Tor steht nicht im Wasser.';
-const NO_GOLD = 'Nicht genug Gold für diesen Mauerzug.';
+const W = TEXT.no.walls;
+const [NO_ROAD, SPACING, ROAD_TAKEN, GATE_ROOM, TOO_SHORT, TOO_LONG, IN_WATER, NO_GOLD] = [W.noRoad, W.spacing, W.taken, W.gateRoom, W.short, W.long, W.wet, W.gold].map(w => w[0]);
 
 // Why a drawn wall is red, in three words (the label beside the finger).
-const SHORT = new Map([[NO_ROAD, 'Straße nicht frei'], [SPACING, 'Gebäude zu nah'], [ROAD_TAKEN, 'Straße schon gesperrt'], [GATE_ROOM, 'Tor braucht Platz'],
-  [TOO_SHORT, 'Noch zu kurz'], [TOO_LONG, 'Mauer zu lang'], [NO_GOLD, 'Zu wenig Gold'], ['Halte Abstand zur Burg.', 'Burg zu nah'],
-  ['Baue am Tag.', 'Nur am Tag'], ['Ein Gebäude steht im Weg.', 'Gebäude im Weg'], [IN_WATER, 'Tor im Wasser'], ['Hier steht schon eine Mauer.', 'Hier steht Mauer'],
-  ['Dein Dorf hat die Baugrenze erreicht.', 'Baugrenze ist erreicht']]);
-export const shortReason = (reason) => SHORT.get(reason) ?? (reason.startsWith('Baue näher') ? 'Zu weit draußen' : 'Hier nicht möglich');
+const SHORT = new Map([...Object.values(W).filter(Array.isArray), [TEXT.no.farGrows, W.far[1]]]);
+export const shortReason = (reason) => SHORT.get(reason) ?? W.other[1];
 
 /** A drawn wall costs by its length, at least one palisade. */
 export function wallCost(state, length) {
@@ -33,19 +25,19 @@ export function wallCost(state, length) {
  * `quick` leaves out the ways around (detours, closes): the check for every finger move while drawing. */
 export function planWallLine(state, start, end, quick = false) {
   const limits = CONFIG.placement.wallLine;
-  if (!start || !end || ![start.x, start.y, end.x, end.y].every(Number.isFinite)) return { reason: 'Ziehe eine Mauer über eine Straße.' };
+  if (!start || !end || ![start.x, start.y, end.x, end.y].every(Number.isFinite)) return { reason: W.over };
   const drawn = Math.hypot(end.x - start.x, end.y - start.y);
   if (drawn < limits.minLength) return { reason: TOO_SHORT };
   if (drawn > limits.maxLength + 1) return { reason: TOO_LONG };
   const run = bestRun(state, start, end);
-  if (!run) return { reason: 'Ein Gebäude steht im Weg.' };
+  if (!run) return { reason: W.blocked[0] };
   ({ start, end } = roomForGate(state, run));
   const length = Math.hypot(end.x - start.x, end.y - start.y);
   if (length < limits.minLength) return { reason: TOO_SHORT };
   const dx = end.x - start.x, dy = end.y - start.y;
   const t = Math.max(0, Math.min(1, -(start.x * dx + start.y * dy) / (length * length)));
   if (Math.hypot(start.x + t * dx, start.y + t * dy) < CONFIG.map.castle.radius + CONFIG.placement.castleMargin) {
-    return { reason: 'Halte Abstand zur Burg.' };
+    return { reason: W.keep[0] };
   }
   const sites = [];
   const virtual = { ...state, slots: [...state.slots] };
@@ -66,7 +58,7 @@ export function planWallLine(state, start, end, quick = false) {
     virtual.slots.push({ ...site, id: -sites.length, building: { type: 'palisade' } });
   }
   // Every road through the wall gets its gate. Over a road that already has a wall: join its end instead (the plan says why).
-  if (crossed && blocked) return { reason: doubles(state, start, end) ? 'Hier steht schon eine Mauer.' : blocked, roadBlocked: true };
+  if (crossed && blocked) return { reason: doubles(state, start, end) ? W.double[0] : blocked, roadBlocked: true };
   if (crossed && !sites.length) return { reason: NO_ROAD, roadBlocked: true };
   // Without a road the line is a ring wall: it only closes the ways around the walls on the roads.
   const ring = !sites.length;
@@ -76,7 +68,7 @@ export function planWallLine(state, start, end, quick = false) {
     sites.push({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2, kind: 'wall', pathId: null, d: null, ux: dy / length, uy: -dx / length });
   }
   const cost = wallCost(state, length);
-  if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: 'Dein Dorf hat die Baugrenze erreicht.' };
+  if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: W.full[0] };
   if (state.gold < cost) return { reason: NO_GOLD };
   if (ring) return { start, end, sites, cost, ring, detours: [], closes: quick ? [] : ringEffect(state, sites[0], { start, end }) };
   return { start, end, sites, cost, detours: quick ? [] : wallEffect(state, sites, { start, end }) };
@@ -107,10 +99,10 @@ export function snapToWallEnd(state, p) {
 
 /** Why a ring wall cannot stand here, or null. */
 function ringReason(state, start, end) {
-  if (state.phase !== 'day') return 'Baue am Tag.';
+  if (state.phase !== 'day') return W.day[0];
   const radius = buildRadius(state);
   if (Math.hypot(start.x, start.y) > radius || Math.hypot(end.x, end.y) > radius) return farReason(state);
-  if (doubles(state, start, end)) return 'Hier steht schon eine Mauer.';
+  if (doubles(state, start, end)) return W.double[0];
   return null;
 }
 

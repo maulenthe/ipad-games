@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { stageDef } from './keep.js';
+import { TEXT } from '../texts.js';
 
 export function createCouncil(points = 0) {
   return { points, decrees: {}, mana: 0 };
@@ -10,12 +11,12 @@ export function hasDecree(state, id) {
 }
 
 export function councilReason(state, id) {
-  if (!Object.hasOwn(CONFIG.council.nodes, id)) return 'Wähle einen Beschluss';
+  if (!Object.hasOwn(CONFIG.council.nodes, id)) return TEXT.council.reasons.pick;
   const node = CONFIG.council.nodes[id];
-  if (state.phase !== 'day') return 'Der Kronrat tagt nur am Tag';
-  if (hasDecree(state, id)) return 'Bereits beschlossen';
-  if (node.requires && !hasDecree(state, node.requires)) return 'Beschließe zuerst ' + CONFIG.council.nodes[node.requires].name;
-  if (state.council.points < node.cost) return 'Nicht genug Kronpunkte';
+  if (state.phase !== 'day') return TEXT.council.reasons.day;
+  if (hasDecree(state, id)) return TEXT.council.reasons.bought;
+  if (node.requires && !hasDecree(state, node.requires)) return TEXT.council.reasons.first(TEXT.council.nodes[node.requires].name);
+  if (state.council.points < node.cost) return TEXT.council.reasons.poor(node.cost - state.council.points);
   return null;
 }
 

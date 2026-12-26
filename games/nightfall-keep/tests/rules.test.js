@@ -17,9 +17,10 @@ import { detourCorner } from '../src/sim/detour.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
-import { defeatAdvice } from '../src/sim/campaign.js';
+import { defeatCause } from '../src/sim/campaign.js';
 import { recordNightReport } from '../src/sim/night-report.js';
 import { DT, front, goodBot, openAll, place, playGame, runNight, spot } from './helpers.js';
+import { TEXT } from '../src/texts.js';
 
 /** A rich Graupass village by day with a full-grown keep, so everything is open. Its first road runs straight along y = 0 from x = 780 to the keep. */
 function village(campaign = 'graupass') {
@@ -56,7 +57,8 @@ test('placing costs gold, needs daylight and reports the reason when it fails', 
   assert.deepEqual([house.kind, house.building.level, house.building.hp], ['build', 1, CONFIG.buildings.house.hp]);
   state.gold = 5;
   const poor = applyAction(state, { type: 'place', building: 'archer', x: -60, y: 120 });
-  assert.deepEqual(poor, { ok: false, reason: 'Nicht genug Gold' });
+  assert.equal(poor.ok, false);
+  assert.match(poor.reason, /^Es fehl(t|en) \d+ Gold\.$/);
   assert.equal(applyAction(state, { type: 'place', building: 'castle', x: -60, y: 120 }).ok, false);
   act(state, { type: 'startNight' });
   assert.match(applyAction(state, { type: 'place', building: 'house', x: -60, y: 120 }).reason, /Tag/);
@@ -191,7 +193,7 @@ test('raiders walk around a short wall, a long wall makes them break it, and a w
   // QA 12.12.: the morning report knows where they walked around, so a tap can show the trodden trail there.
   recordNightReport(state);
   const corner = detourCorner(post, wall.detour);
-  assert.deepEqual(state.report.detourAt, { x: corner.x, y: corner.y, name: state.paths[0].name });
+  assert.deepEqual(state.report.detourAt, { x: corner.x, y: corner.y });
   assert.ok(Math.abs(ogre.d - (wall.d - CONFIG.enemies.ogre.reach)) < 1);
   // A long drawn wall: the way around is too long for raiders, so they break it.
   const long = village();
@@ -243,18 +245,18 @@ test('a ring wall: a wall without a road closes the way around, joins the wall e
   assert.ok(applyAction(state, { type: 'buildWallLine', start: south.start, end: south.end }).ok);
   assert.equal(wall().detour, null);
   // A ring wall does not grow on its own; demolish and saves work as for every wall.
-  assert.match(applyAction(state, { type: 'upgrade', slot: ringId, path: 'stone' }).reason, /Bergfried/);
+  assert.match(applyAction(state, { type: 'upgrade', slot: ringId, path: 'stone' }).reason, /Burg/);
   assert.deepEqual(deserialize(serialize(state)), state);
   assert.match(planWallLine(state, { x: 215, y: -60 }, { x: 215, y: 60 }).reason, /Hier steht schon eine Mauer/);
   // The same ring twice costs nothing new: it is refused, also drawn the other way round.
-  assert.equal(planWallLine(state, south.end, south.start).reason, 'Hier steht schon eine Mauer.');
+  assert.equal(planWallLine(state, south.end, south.start).reason, TEXT.no.walls.double[0]);
   // At night the wolf must break the road wall; nobody touches the ring.
   const path = fight(state);
   const wolf = enemy(state, path, wall().d - 60, 1000, 'wolf');
   run(state, 8);
   assert.ok(Math.abs(wolf.d - (wall().d - CONFIG.enemies.wolf.reach)) < 1, 'the wolf stops at the road wall');
   assert.equal(state.slots[ringId].building.hp, state.slots[ringId].building.maxHp);
-  assert.equal(planWallLine(state, { x: -150, y: -200 }, { x: -50, y: -220 }).reason, 'Baue am Tag.');
+  assert.equal(planWallLine(state, { x: -150, y: -200 }, { x: -50, y: -220 }).reason, TEXT.no.byDay);
   // Far outside no wall stands; a house in the way steps aside (one-piece.test.js).
   const other = village();
   assert.match(planWallLine(other, { x: -60, y: -2000 }, { x: -60, y: -1900 }).reason, /^Zu weit draußen/);
@@ -346,7 +348,7 @@ test('every building of the build bar has two upgrade paths to level 3; wrong up
 
 test('the council: a point per night, prerequisites, and decrees that change real numbers', () => {
   const state = village('short');
-  assert.match(applyAction(state, { type: 'buyDecree', id: 'tax' }).reason, /Kronpunkte/);
+  assert.match(applyAction(state, { type: 'buyDecree', id: 'tax' }).reason, /Kronpunkt/);
   state.wave.queue = [];
   runNight(state);
   assert.equal(state.council.points, CONFIG.council.pointsPerNight);
@@ -403,10 +405,9 @@ test('walls grow with the keep: every wall, ring walls and ruins too, for free a
     const kind = CONFIG.castle.walls[stage];
     assert.deepEqual(walls().map(b => b.level), [stage + 1, stage + 1]);
     assert.deepEqual([walls()[0].hp, walls()[0].maxHp], [kind.hp, kind.hp]);
-    assert.equal(buildingDef('palisade', stage + 1).name, kind.name);
     if (stage) assert.ok(kind.hp > CONFIG.castle.walls[stage - 1].hp);
   }
-  assert.match(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).reason, /Bergfried/);
+  assert.equal(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).reason, TEXT.no.wallGrows);
   const gold = state.gold;
   assert.ok(applyAction(state, { type: 'rebuild', slot: ids[1] }).ok);
   assert.equal(gold - state.gold, Math.ceil(CONFIG.buildings.palisade.cost * CONFIG.economy.rebuildFactor), 'a ruin costs the same at every stage');
@@ -441,8 +442,8 @@ test('the keep falls -> defeat names the road; the last night survived -> victor
   const lost = createState(3, 'normal', 'graupass');
   runNight(lost);
   assert.equal(lost.phase, 'lost');
-  assert.ok(CONFIG.campaigns.graupass.terrain.roads.some(r => r.name === lost.result.direction));
-  assert.ok(['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'].includes(lost.result.side));
+  assert.ok(TEXT.compass[lost.result.side], 'the side as a compass index');
+  assert.ok(CONFIG.enemies[lost.result.enemy], 'the enemy by its id');
   assert.equal(lost.result.defence, 'open');
   const won = createState(3, 'normal', 'graupass');
   while (won.phase === 'day') { won.wave.queue = []; runNight(won); }
@@ -540,25 +541,25 @@ test('after a defeat the end screen names unused gold, open crown points and a t
   const tower = buildCostOf(state, 'archer');
   state.gold = tower * 3 + 1;
   state.council.points = 2;
-  state.result = { direction: 'Südfurt', enemy: 'Plünderer', breach: null, breachBuilding: null, defence: 'open' };
-  const lines = defeatAdvice(state);
-  assert.match(lines[0], new RegExp(`^${tower * 3 + 1} Gold .* 3 Bogentürme`));
-  assert.match(lines[1], /^2 Kronpunkte/);
-  assert.match(lines[2], /Mauerzug über die Straße aus Südfurt/);
-  state.result.side = 'Süden';
-  assert.match(defeatAdvice(state)[2], /Südfurt \(im Süden des Dorfs\)/);
-  state.result.breach = 'Südfurt';
-  assert.match(defeatAdvice(state)[2], /Trupp an die Mauer/);
-  state.result = { defence: 'overflown' };
-  assert.match(defeatAdvice(state)[2], /Flieger/);
+  state.result = { side: 2, enemy: 'raider', breach: false, defence: 'open' };
+  assert.deepEqual(defeatCause(state), { cause: 'open', side: 2, enemy: 'raider', gold: tower * 3 + 1, towers: 3, points: 2 });
+  state.result.breach = true; state.result.defence = null;
+  assert.equal(defeatCause(state).cause, 'breach');
+  state.result.enemy = 'king';
+  assert.equal(defeatCause(state).cause, 'boss', 'the Endgegner broke through: the advice is about strong towers');
+  state.result = { side: 0, enemy: 'bat', breach: false, defence: 'overflown' };
+  assert.equal(defeatCause(state).cause, 'flyers');
+  state.result = { side: 0, enemy: 'ogre', breach: false, defence: null };
+  assert.equal(defeatCause(state).cause, 'weak', 'the wall held, the towers were too few');
+  for (const cause of ['open', 'breach', 'boss', 'flyers', 'weak']) assert.ok(TEXT.end.why[cause]('X', 'Y') && TEXT.end.advice[cause].startsWith('Rat: '), cause);
   state.gold = 0; state.council.points = 0; state.result = null;
-  assert.deepEqual(defeatAdvice(state), []);
+  assert.deepEqual(defeatCause(state), { cause: 'weak', side: null, enemy: null, gold: 0, towers: 0, points: 0 });
 });
 
 test('compass words name the side of the village seen from the keep', () => {
-  assert.equal(compassOf(0, -100), 'Norden');
-  assert.equal(compassOf(100, 0), 'Osten');
-  assert.equal(compassOf(-70, 70), 'Südwesten');
+  assert.equal(TEXT.compass[compassOf(0, -100)], 'Norden');
+  assert.equal(TEXT.compass[compassOf(100, 0)], 'Osten');
+  assert.equal(TEXT.compass[compassOf(-70, 70)], 'Südwesten');
 });
 
 test('Bauhütte: ruins cost a quarter and rise again at dawn while the gold lasts', () => {
@@ -570,7 +571,7 @@ test('Bauhütte: ruins cost a quarter and rise again at dawn while the gold last
   assert.equal(rebuildCostOf(state, 'archer'), Math.ceil(CONFIG.buildings.archer.cost * CONFIG.council.nodes.builders.rebuildFactor));
   assert.ok(rebuildCostOf(state, 'archer') < full);
   assert.deepEqual(councilForecast({ ...state, council: { ...state.council, decrees: {} } }, 'builders')[0],
-    { label: 'Preis einer Ruine', before: 50, after: 25, unit: '% vom Bau' });
+    { label: TEXT.council.effects.ruin, before: 50, after: 25, unit: TEXT.council.effects.ruinUnit });
   state.wave.queue = [];
   house.building.ruined = true;
   tower.building.ruined = true;

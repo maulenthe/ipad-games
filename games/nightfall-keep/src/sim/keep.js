@@ -1,6 +1,7 @@
 // The keep in five stages (v0.154 "Vom Holzturm zur Festung"): what each opens, what the next one brings, and its settlers.
 import { CONFIG } from '../config.js';
 import { pointOnPath } from './map.js';
+import { TEXT } from '../texts.js';
 
 const K = CONFIG.castle;
 
@@ -25,12 +26,12 @@ export function hasUnlock(state, id) {
 /** Why this building cannot be built yet, or null. A building without its own unlock is open from the start. */
 export function closedReason(state, type) {
   const at = K.stages.findIndex(s => s.unlock === type);
-  return state.castle.stage < at ? `${CONFIG.buildings[type].name}: erst ab ${K.stages[at].name}.` : null;
+  return state.castle.stage < at ? TEXT.no.closed(TEXT.buildings[type].name, TEXT.stages[at]) : null;
 }
 
 /** Why this upgrade is closed, or null: the master level waits for the keep. */
 export function upgradeClosed(state, level) {
-  return level < 3 || hasUnlock(state, 'master') ? null : 'Erst ab ' + K.stages[unlockStage('master')].name;
+  return level < 3 || hasUnlock(state, 'master') ? null : TEXT.no.master(TEXT.stages[unlockStage('master')]);
 }
 
 /** The next stage, or null at the Festung: { stage, name, cost, unlock, income, hp } – income and hp are what it adds. */
@@ -38,7 +39,7 @@ export function nextStage(state) {
   const now = stageDef(state);
   const next = K.stages[state.castle.stage + 1];
   if (!next) return null;
-  return { stage: state.castle.stage + 1, name: next.name, cost: next.cost, unlock: K.unlocks[next.unlock],
+  return { stage: state.castle.stage + 1, name: TEXT.stages[state.castle.stage + 1], cost: next.cost, unlock: { ...K.unlocks[next.unlock], ...TEXT.unlocks[next.unlock] },
     income: next.income - now.income, hp: Math.round(K.hp * next.hp) - Math.round(K.hp * now.hp) };
 }
 

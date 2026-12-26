@@ -77,7 +77,6 @@ test('NK-150: from night 10 the ice carries – the Eispfad crosses the frozen b
   const { iceRoad, roadCrossings } = await import('../src/sim/terrain.js');
   const late = state.paths.filter((p) => p.opens > 1);
   assert.equal(late.length, 1);
-  assert.equal(late[0].name, 'Eispfad');
   assert.ok(iceRoad(T, late[0]), 'the late road walks on the ice');
   assert.equal(roadCrossings(T.river.pts, [late[0].pts.map((q) => [q.x, q.y])]).length, 1, 'it crosses the brook once');
   // The Eisweg is open from night 1 and keeps its bridge; no other map has an ice road.

@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.156.0 · 2026-12-26 · Testreif
+
+- **Neue Einführung.** Ein Finger zeigt am echten Spiel, was zu tun ist: Turm bauen, Nacht starten, Haus bauen, Mauer ziehen. Immer nur ein Satz. Tust du 8 Sekunden nichts, zeigt das Spiel den Schritt größer, danach hilft es dir. In der Einführung kannst du nicht verlieren. Die erste Partie danach ist leichter.
+- **Neues Menü.** Pause mit Weiter, Neu starten, Karte wählen, Einführung und „So spielst du“. Neu starten fragt vorher nach.
+- **„So spielst du“.** Fünf Karten mit Bild und ein Nachschlagen: jedes Zeichen, jedes Gebäude, jede Stufe der Burg und jeder Gegner mit einem Satz. Die Zahlen kommen direkt aus dem Spiel.
+- **Niederlage mit Grund und Rat.** Du siehst, wer wo durchgebrochen ist, einen Rat und „Nochmal“.
+- **Klarere Wörter.** Die Burg heißt überall „Burg“ (Stufe 4: Steinburg), „Leben“ statt „LP“. Fehlt Gold, steht da, wie viel.
+- **Bauen zeigt das Gebäude.** Vor dem Haken siehst du das Haus oder den Turm blass an seinem Platz.
+- **Kronrat als Reihen.** Er passt jetzt ohne Scrollen auf jeden Bildschirm.
+- **Kommt das Spiel aus dem Hintergrund,** wartet die Nacht hinter „Pause“. Es geht keine Zeit verloren.
+- **Neues App-Icon.** Weg sind: Export und Import des Spielstands, FPS-Anzeige, 23 alte Bilder.
+- **Alte Spielstände** laufen weiter.
+
 ## v0.155.0 · 2026-12-26 · Eine Burg aus einem Guss
 
 - **Die Burg hat ihren Platz.** Vom ersten Tag an steht der Hof mit Zaun, Steinen und Balken. Er ist so groß wie die Festung. Beim Ausbau verschwindet kein Haus mehr hinter der Burg.

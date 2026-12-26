@@ -1,10 +1,10 @@
 // Build previews: ground choices (hills, forest, rock, ore), green pair dots, wall ghosts. Draws only, never changes state.
 import { CONFIG } from './config.js';
-import { synergyText } from './drawing.js';
 import { THEME, alpha } from './theme.js';
 import { buildRadius, hillGap, siteRule } from './sim/terrain.js';
 import { drawWallLine } from './render-walls.js';
 import { hillOutline } from './landscape.js';
+import { TEXT } from './texts.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -29,7 +29,7 @@ export function createPreviewPainter(ctx, { drawBadge }) {
       hillOutline(ctx, c); // NK-185: the ring follows the hill's ridge
       ctx.stroke();
       if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {
-        drawBadge(x, y - r * 0.55, '▲ +' + rule.amount(terrain) + ' ' + rule.unit, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
+        drawBadge(x, y - r * 0.55, '▲ ' + TEXT.plus(rule.amount(terrain), rule.unit), z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
       }
     }
     ctx.restore();
@@ -47,7 +47,7 @@ export function createPreviewPainter(ctx, { drawBadge }) {
     const shown = placement.links ?? [];
     for (const { partner, rule } of spots) {
       if (partner.x > sheetEdge || shown.some(l => l.partner === partner)) continue;
-      const text = '● ' + synergyText(rule, true);
+      const text = '● ' + TEXT.synergy(rule);
       drawBadge(partner.x, partner.y - CONFIG.map.slotRadius * 2.2, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
     }
   }
@@ -151,7 +151,7 @@ export function createPreviewPainter(ctx, { drawBadge }) {
     const x = (sx - cam.viewW / 2) / z + cam.x; const y = (sy - cam.viewH / 2) / z + cam.y;
     if (reason) drawBadge(x, y, '✕ ' + reason, z, THEME.ui.nightText, THEME.ui.danger);
     else {
-      const text = Math.round(draft.length / W.stepLength) + ' Schritt · ' + draft.cost + ' Gold' + (end.label ? ' · ' + end.label : '');
+      const text = TEXT.draw.label(draft.cost, end.label);
       drawBadge(x, y, text, z, THEME.ui.text, THEME.ui.panel);
     }
   }

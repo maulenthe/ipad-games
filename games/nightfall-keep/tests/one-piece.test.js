@@ -14,6 +14,7 @@ import { deserialize, serialize } from '../src/sim/save-format.js';
 import { signSpot, villageEdge } from '../src/attack-view.js';
 import { wallGates, wallLook } from '../src/render-walls.js';
 import { DT, goodBot, openAll, place, playGame, runNight } from './helpers.js';
+import { TEXT } from '../src/texts.js';
 
 const S = CONFIG.placement.wallShape;
 const MAPS = [...CONFIG.campaignOrder, 'endless'];
@@ -29,7 +30,7 @@ test('the keep\'s ground is free from the first day: no start village, settler, 
     playGame(state, goodBot, 3);
     for (const s of state.slots) if (s.building && s.kind !== 'wall') assert.ok(!inCourt(s.x, s.y), `${map}: ${s.building.type} at ${s.x},${s.y}`);
   }
-  assert.equal(inspectSite(village(), 'house', 60, 90).reason, 'Hier wächst die Burg.');
+  assert.equal(inspectSite(village(), 'house', 60, 90).reason, TEXT.no.court);
 });
 
 test('wall ends close to each other become one corner; an end near a tower makes the tower the corner', () => {
@@ -52,7 +53,7 @@ test('a tower snaps onto a wall corner or into the wall; a house keeps its dista
   const { site } = inspectSite(state, 'house', 190, 90);
   assert.ok(Math.abs(site.x - 200) >= S.houseGap - 1);
   assert.ok(applyAction(state, { type: 'place', building: 'archer', x: 200, y: 120 }).ok);
-  assert.equal(inspectSite(state, 'archer', 170, 190).reason, 'Zu nah am nächsten Turm.');
+  assert.equal(inspectSite(state, 'archer', 170, 190).reason, TEXT.no.towerSpacing);
 });
 
 test('a new wall moves a house aside with its squad instead of running through it', () => {
@@ -68,12 +69,12 @@ test('a new wall moves a house aside with its squad instead of running through i
 test('no crossing, no doubling, no leftovers', () => {
   const state = village();
   assert.ok(wall(state, [-245, -120], [-245, 120]).ok);
-  assert.equal(planWallLine(state, { x: -262, y: 110 }, { x: -262, y: -100 }).reason, 'Hier steht schon eine Mauer.');
+  assert.equal(planWallLine(state, { x: -262, y: 110 }, { x: -262, y: -100 }).reason, TEXT.no.walls.double[0]);
   assert.ok(wall(state, [-290, 60], [-120, 190]).ok); // crosses near its start: the stub outside is dropped
   const lines = wallLines(state.slots);
   assert.equal(lines.length, 2);
   assert.ok(Math.abs(lines[1].start.x + 245) < 1e-6, 'it begins on the first wall');
-  assert.equal(planWallLine(state, { x: 60, y: -240 }, { x: 110, y: -240 }).reason, 'Die Mauer ist zu kurz. Ziehe weiter.', 'a loose bit protects nothing');
+  assert.equal(planWallLine(state, { x: 60, y: -240 }, { x: 110, y: -240 }).reason, TEXT.no.walls.short[0], 'a loose bit protects nothing');
 });
 
 test('a gate stands on dry ground in the middle of its road; the wall ends at the bank', () => {

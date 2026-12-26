@@ -58,7 +58,7 @@ export function attachInput(el, h) {
   }
 
   el.addEventListener('pointerdown', (e) => {
-    el.setPointerCapture?.(e.pointerId);
+    try { el.setPointerCapture?.(e.pointerId); } catch { /* a pointer that is already gone */ }
     const p = pos(e);
     pointers.set(e.pointerId, p);
     if (pointers.size === 1) {

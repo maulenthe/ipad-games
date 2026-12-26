@@ -38,6 +38,11 @@ export function createLoop({ tickRate, update, render, getSpeed }) {
       last = performance.now();
       rafId = requestAnimationFrame(frame);
     },
+    /** Back from the background: the clock starts now, the time away is not played. */
+    resume() {
+      last = performance.now();
+      acc = 0;
+    },
     stop() {
       running = false;
       cancelAnimationFrame(rafId);

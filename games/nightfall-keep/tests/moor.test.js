@@ -6,6 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { checkGround, distToPolyline, groundAt, oreGap, oreReach, poolGap, poolReach, terrainOf } from '../src/sim/terrain.js';
 import { blockedAt } from '../src/sim/detour.js';
 import { moorOutside, moorSpots } from '../src/moor.js';
+import { TEXT } from '../src/texts.js';
 
 const state = createState(1, 'normal', 'moor');
 const T = terrainOf(state);
@@ -15,8 +16,8 @@ test('moor: nobody builds in a bog pool or right at its edge', () => {
   const [x, y] = T.pools[0];
   const e = poolReach(T.pools[0], -Math.PI / 2); // the shore straight up
   assert.equal(groundAt(T, x, y), 'water');
-  assert.equal(checkGround(state, T, 'house', x, y), 'Hier ist ein Moortümpel.');
-  assert.equal(checkGround(state, T, 'house', x, y - e - T.footprint / 2), 'Zu nah am Tümpel.');
+  assert.equal(checkGround(state, T, 'house', x, y), TEXT.no.pool);
+  assert.equal(checkGround(state, T, 'house', x, y - e - T.footprint / 2), TEXT.no.nearPool);
   assert.equal(checkGround(state, T, 'house', x, y - e - T.footprint - 6), null);
 });
 

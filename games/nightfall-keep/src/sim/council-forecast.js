@@ -1,26 +1,28 @@
 import { CONFIG } from '../config.js';
 import { morningIncome } from './day.js';
 import { rebuildFactor, upgradeOptions } from './rules.js';
+import { TEXT } from '../texts.js';
 import { castleArrowDamage, councilGoldPerHouse, councilManaCap, councilManaRate, hasDecree, mageCooldownFactor } from './council.js';
 
-const totalIncome = ['Ertrag am Morgen', morningIncome, 'Gold'];
-const houseIncome = ['Je Haus', councilGoldPerHouse, 'Gold'];
-const castleArrow = ['Schaden je Burgpfeil', castleArrowDamage];
-const manaRate = ['Mana pro Sekunde', councilManaRate];
-const manaCap = ['Mana-Limit', councilManaCap];
+const L = TEXT.council.effects;
+const totalIncome = [L.income, morningIncome, L.gold];
+const houseIncome = [L.perHouse, councilGoldPerHouse, L.gold];
+const castleArrow = [L.arrow, castleArrowDamage];
+const manaRate = [L.manaRate, councilManaRate];
+const manaCap = [L.manaCap, councilManaCap];
 const longbow = { type: 'archer', level: 2, path: 'longbow' };
 const effects = {
   tax: [totalIncome],
   trade: [houseIncome, totalIncome],
-  builders: [['Preis einer Ruine', state => 100 * rebuildFactor(state), '% vom Bau']],
+  builders: [[L.ruin, state => 100 * rebuildFactor(state), L.ruinUnit]],
   charter: [houseIncome, totalIncome],
-  armory: [castleArrow, ['Langbogen auf Stufe 3', state => upgradeOptions(state, longbow)[0].cost, 'Gold']],
-  guard: [['Kronwache je intakter Kaserne', state => Number(hasDecree(state, 'guard'))]],
+  armory: [castleArrow, [L.masterCost, state => upgradeOptions(state, longbow)[0].cost, L.gold]],
+  guard: [[L.guard, state => Number(hasDecree(state, 'guard'))]],
   volleys: [castleArrow],
-  drill: [['Grundschaden der Truppen', state => 100 * (hasDecree(state, 'drill') ? CONFIG.council.nodes.drill.factor : 1), '%']],
+  drill: [[L.drill, state => 100 * (hasDecree(state, 'drill') ? CONFIG.council.nodes.drill.factor : 1), L.percent]],
   blessing: [manaRate, manaCap],
   spring: [manaRate],
-  embers: [['Magierturm zaubert alle', state => CONFIG.buildings.mage.interval * mageCooldownFactor(state), 's']],
+  embers: [[L.embers, state => CONFIG.buildings.mage.interval * mageCooldownFactor(state), L.seconds]],
   reservoir: [manaCap],
 };
 

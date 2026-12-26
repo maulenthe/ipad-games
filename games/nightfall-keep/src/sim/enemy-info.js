@@ -1,5 +1,6 @@
 // Idea list (12.12.): a tap on an enemy at night says what it is, what it does right now and which building answers it.
 import { CONFIG } from '../config.js';
+import { TEXT } from '../texts.js';
 
 /** The living enemy nearest to (x, y) within r, or null. */
 export function enemyAt(state, x, y, r) {
@@ -13,25 +14,26 @@ export function enemyAt(state, x, y, r) {
   return best;
 }
 
+const I = TEXT.enemyCard;
+
 /** What the enemy does right now, in the player's words. */
 function doing(state, e) {
-  if (e.way) return 'geht um deine Mauer herum';
+  if (e.way) return I.around;
   const t = e.target;
-  if (t?.kind === 'castle') return 'greift den Bergfried an';
-  if (t?.kind === 'troop') return 'kämpft mit deinen Truppen';
+  if (t?.kind === 'castle') return I.keep;
+  if (t?.kind === 'troop') return I.troops;
   if (t?.kind === 'slot') {
     const b = state.slots[t.id]?.building;
-    const name = b ? CONFIG.buildings[b.type].name : 'Gebäude';
-    return 'greift an: ' + name;
+    return I.hits(b ? TEXT.buildings[b.type].name : I.building);
   }
-  return 'zieht zum Bergfried';
+  return I.marches;
 }
 
 /** Two lines: kind, HP and what it does; then the building that answers it and why. */
 export function enemyInfo(state, e) {
   const def = CONFIG.enemies[e.type];
-  const lines = [def.name + ' · ' + Math.ceil(e.hp) + ' / ' + Math.ceil(e.maxHp) + ' LP · ' + doing(state, e)];
-  if (def.armor) lines.push('Rüstung: Jeder Treffer verliert ' + def.armor + ' Schaden. Baue Türme auf Stufe 3.');
-  else if (def.answer) lines.push('Antwort: ' + CONFIG.buildings[def.answer.building].name + ' – ' + def.answer.why);
+  const lines = [I.line(TEXT.enemies[e.type].name, Math.ceil(e.hp), Math.ceil(e.maxHp), doing(state, e))];
+  if (def.armor) lines.push(TEXT.armor(def.armor));
+  if (TEXT.enemies[e.type].answer) lines.push(TEXT.enemies[e.type].answer);
   return lines;
 }

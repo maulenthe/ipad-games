@@ -1,4 +1,4 @@
-// Persistence: localStorage (guarded) + portable export/import codes.
+// Persistence: localStorage (guarded), with a backup of the save before.
 // The pure serialise/deserialise functions live in src/sim/save-format.js
 // so they can be unit-tested in Node.
 
@@ -14,7 +14,7 @@ export function createSaver(slug) {
   }
 
   return {
-    outdated: false, // true after load() met a save from before NK 3.0
+    broken: false, // true after load() found saves but could read none of them: the game starts new
     /** Writes the state; the previous save moves to the backup slot first. */
     save(state) {
       try {
@@ -29,15 +29,17 @@ export function createSaver(slug) {
     },
     /** Loads the main save; if it is missing or broken, falls back to the backup slot. */
     load() {
+      let found = false;
       for (const k of [key, backupKey]) {
         try {
           const raw = storage()?.getItem(k);
-          if (raw) return deserialize(raw);
-        } catch (e) {
-          if (e.outdated) this.outdated = true;
-          else console.warn(`Spielstand (${k}) konnte nicht geladen werden`, e);
-        }
+          if (!raw) continue;
+          found = true;
+          return deserialize(raw);
+        } catch { /* the backup is next */ }
       }
+      // Nothing readable: drop the broken saves, so the next start is clean.
+      if (found) { this.broken = true; this.clear(); }
       return null;
     },
     clear() {
@@ -53,24 +55,5 @@ export function createSaver(slug) {
     saveMeta(meta) {
       try { storage()?.setItem(metaKey, JSON.stringify(meta)); } catch { /* ignore */ }
     },
-    exportCode(state) {
-      return toBase64(serialize(state));
-    },
-    importCode(code) {
-      return deserialize(fromBase64(code.trim()));
-    },
   };
-}
-
-function toBase64(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin);
-}
-
-function fromBase64(code) {
-  const bin = atob(code);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
 }

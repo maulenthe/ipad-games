@@ -3,10 +3,11 @@ import { roadNear, pointOnPath } from './map.js';
 import { distToSegment } from './detour.js';
 import { buildRadius, checkGround, farReason, terrainOf } from './terrain.js';
 import { isTower, wallLines, wallNodes, wetAt } from './wall-shape.js';
+import { TEXT } from '../texts.js';
 
 const P = CONFIG.placement;
 const S = P.wallShape;
-const NEAR_WALL = 'Zu nah an der Mauer.';
+const NEAR_WALL = TEXT.no.nearWall;
 
 /** The keep's building ground, as large as the Festung from the first day: nothing else stands where the castle will rise
  * (its yard, and the strip behind it that its high tower covers). */
@@ -21,12 +22,12 @@ function standReason(state, type, x, y, ignoreId, onWall = false) {
   const ground = checkGround(state, terrain, type, x, y);
   if (ground) return ground;
   if (Math.hypot(x, y) > buildRadius(state)) return farReason(state);
-  if (inCourt(x, y)) return 'Hier wächst die Burg.';
+  if (inCourt(x, y)) return TEXT.no.court;
   if (state.slots.some(s => s.id !== ignoreId && s.building && !(s.kind === 'wall' && s.pathId == null) && Math.hypot(x - s.x, y - s.y) < P.spacing)) {
-    return 'Halte Abstand zu anderen Gebäuden.';
+    return TEXT.no.spacing;
   }
   if (isTower({ type }) && state.slots.some(s => s.id !== ignoreId && isTower(s.building) && Math.hypot(x - s.x, y - s.y) < P.towerSpacing)) {
-    return 'Zu nah am nächsten Turm.';
+    return TEXT.no.towerSpacing;
   }
   if (!onWall && wallLines(state.slots).some(l => distToSegment(l.start.x, l.start.y, l.end.x, l.end.y, x, y) < S.houseGap - 0.5)) return NEAR_WALL;
   return null;
@@ -102,9 +103,9 @@ export function rowSpots(state, x, y, ignoreId = null) {
 /** Where a building of this type may stand near (x, y): { site } or { reason } for the player. The site falls into place:
  * gates onto their road, towers onto wall corners, houses into rows. */
 export function inspectSite(state, type, x, y, ignoreId = null) {
-  if (state.phase !== 'day') return { reason: 'Baue am Tag.' };
+  if (state.phase !== 'day') return { reason: TEXT.no.byDay };
   if (!Number.isFinite(x) || !Number.isFinite(y) || !Object.hasOwn(CONFIG.buildings, type)) {
-    return { reason: 'Wähle einen Ort auf der Karte.' };
+    return { reason: TEXT.no.nowhere };
   }
   const kind = CONFIG.buildings[type].slot;
   if (kind === 'wall') return gateSite(state, x, y, ignoreId);
@@ -127,11 +128,11 @@ export function inspectSite(state, type, x, y, ignoreId = null) {
 /** Road defences snap onto the nearest road so they block travel; a gate stands on dry ground. */
 function gateSite(state, x, y, ignoreId) {
   const point = roadNear(state.paths, x, y, P.wallSnap);
-  if (!point) return { reason: 'Tippe näher an eine Straße.' };
+  if (!point) return { reason: TEXT.no.nearRoad };
   if (Math.hypot(point.x, point.y) > buildRadius(state)) return { reason: farReason(state) };
-  if (Math.hypot(point.x, point.y) < CONFIG.map.castle.radius + P.castleMargin) return { reason: 'Halte Abstand zur Burg.' };
-  if (wetAt(terrainOf(state), point.x, point.y, S.gateBank - 4)) return { reason: 'Das Tor steht nicht im Wasser.' };
+  if (Math.hypot(point.x, point.y) < CONFIG.map.castle.radius + P.castleMargin) return { reason: TEXT.no.keepNear };
+  if (wetAt(terrainOf(state), point.x, point.y, S.gateBank - 4)) return { reason: TEXT.no.gateWet };
   if (state.slots.some(s => s.id !== ignoreId && s.building && !(s.kind === 'wall' && s.pathId == null)
-    && Math.hypot(point.x - s.x, point.y - s.y) < P.spacing)) return { reason: 'Halte Abstand zu anderen Gebäuden.' };
+    && Math.hypot(point.x - s.x, point.y - s.y) < P.spacing)) return { reason: TEXT.no.spacing };
   return { site: { ...point, kind: 'wall' } };
 }

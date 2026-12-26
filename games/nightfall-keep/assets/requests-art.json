@@ -1,56 +1,206 @@
 [
-  {"name": "keep-castle", "prompt": "The player's main castle keep: a sturdy square stone tower with four small corner turrets, terracotta conical roofs, a gold banner on top and a wooden door.", "size": "1024x1024", "background": "transparent"},
-  {"name": "wall-segment", "prompt": "One straight stone castle wall segment with crenellations on top, seen in three-quarter view, light stone with a few darker stones, seamless ends left and right so segments can be placed in a row.", "size": "1024x1024", "background": "transparent"},
-  {"name": "tower-archer", "prompt": "A round stone archer tower with an open wooden platform on top, a small terracotta roof and an arrow slit, a tiny bow rack on the platform.", "size": "1024x1024", "background": "transparent"},
-  {"name": "gatehouse", "prompt": "A stone gatehouse with two short towers and a wooden portcullis gate in the middle, terracotta roofs, gold trim.", "size": "1024x1024", "background": "transparent"},
-  {"name": "tower-mage", "prompt": "A slim round mage tower of light stone with a pointed violet-blue slate roof, a glowing gold crystal orb on top and two small arched windows with warm light. Same scale and view as tower-archer.", "size": "1024x1024", "background": "transparent"},
-  {"name": "palisade", "prompt": "A short straight wooden palisade barrier across a road: five sharpened log stakes bound with rope, two diagonal support beams, warm brown wood. Wide and low, about three times wider than tall.", "size": "1024x1024", "background": "transparent"},
-  {"name": "farm", "prompt": "A small farm: a wooden barn with a terracotta gable roof, a hay stack and three rows of golden wheat in front. Same view and scale as village-house.", "size": "1024x1024", "background": "transparent"},
-  {"name": "gold-mine", "prompt": "A small gold mine entrance in a rocky hill: a wooden frame door into grey rock, a mine cart with gold nuggets on short rails, one lantern.", "size": "1024x1024", "background": "transparent"},
-  {"name": "lumber-camp", "prompt": "A small lumber camp: an open wooden shed with a terracotta roof, a stack of cut logs and a tree stump with an axe.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-raider", "prompt": "A raider: a short hooded figure with a small round wooden club and a ragged short cloak. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-wolf", "prompt": "A shadow wolf: a lean four-legged wolf in mid run, pointed ears, bushy tail, seen from the side and slightly above. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-ram", "prompt": "A battering ram: a short covered wooden ram cart on four small wheels with a dark violet canvas roof and an iron ram head at the front, two tiny hooded figures pushing it. Wider than tall. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-king", "prompt": "The Night King boss: a tall armoured figure in a dark violet cape with a pointed iron crown, a large two-handed sword and a soft violet aura around the whole body, clearly a boss. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-shieldbearer-v3", "prompt": "A stocky shieldbearer soldier in a dark violet #5b3d6b hooded cloak (not green, not brown), walking towards the lower left. He holds a large blue-grey kite shield with a light rim and one gold #f2c46b boss in front of his body; the shield covers the lower half of the figure. Inside the hood a dark face with two small glowing peach #ff9e7a eyes. A thin light lavender #d8c6ec rim light runs along the whole outline so it reads on a deep blue night ground #2c3a4f. Smooth hand-painted surfaces like the stone castle sprites: no felt, no plush, no fabric texture, no stitches, no grain. Three-quarter view from above like tower-archer. Exactly one subject in the image, no second figure, no companion, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-ogre-v3", "prompt": "A big broad hunched ogre with dark violet-grey #5b3d6b skin (not green), two small bone horns, heavy arms, a simple brown leather belt and a large spiked wooden club resting on one shoulder, walking towards the lower left. Two small glowing peach #ff9e7a eyes. Clearly bulky and heavy. A thin light lavender #d8c6ec rim light runs along the whole outline so it reads on a deep blue night ground #2c3a4f. Smooth hand-painted surfaces like the stone castle sprites: no felt, no plush, no fabric texture, no stitches, no grain. Three-quarter view from above like tower-archer. Exactly one subject in the image, no second figure, no companion, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-bat-v3", "prompt": "A swarm of exactly three small bats flying close together in a triangle. Each bat has spread pointed leathery wings, a small round body, big pointed ears and two tiny glowing peach #ff9e7a eyes. Dark violet #5b3d6b wings. Clearly bats: no ghost, no hood, no cloak, no sheet shape. A thin light lavender #d8c6ec rim light runs along the whole outline so it reads on a deep blue night ground #2c3a4f. Smooth hand-painted surfaces like the stone castle sprites: no felt, no plush, no fabric texture, no stitches, no grain. Three-quarter view from above like tower-archer. Only these three bats, nothing else, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "enemy-shaman-v4", "prompt": "A single thin shaman figure, full body, in a long dark violet #5b3d6b hooded robe, walking towards the lower left, holding a tall crooked wooden staff topped by a small glowing teal orb #7fd6b0. Inside the hood a dark face with two small glowing peach #ff9e7a eyes. A thin light lavender #d8c6ec rim light along the outline. Smooth hand-painted surfaces, no fabric texture. The image shows only this one figure: no tower, no building, no wall, no second figure, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "tower-archer-longbow", "prompt": "Upgrade of a round light stone #e9e1d3 archer tower: taller and slimmer, a wide open wooden platform on top under a small terracotta #d98c6a pointed roof, one very long wooden longbow leaning on the railing, a long gold #f2c46b pennant on the roof tip. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.", "size": "1024x1024", "background": "transparent"},
-  {"name": "tower-archer-ballista", "prompt": "Upgrade of a round light stone #e9e1d3 archer tower: broad and sturdy with a flat crenellated top and no roof, on top one large wooden ballista (a giant mounted crossbow) with gold #f2c46b metal fittings and a long iron bolt aiming to the left. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.", "size": "1024x1024", "background": "transparent"},
-  {"name": "tower-mage-fire", "prompt": "A slim round mage tower of light stone #e9e1d3 with a pointed deep terracotta-red roof, on the roof tip a glowing orange fire orb with small flames, two small arched windows with warm orange light. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.", "size": "1024x1024", "background": "transparent"},
-  {"name": "tower-mage-frost", "prompt": "A slim round mage tower of light stone #e9e1d3 with a pointed pale ice-blue roof with a little white frost on the edges, on the roof tip a glowing light blue ice crystal #9fd8f0, two small arched windows with cool blue light. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.", "size": "1024x1024", "background": "transparent"},
-  {"name": "stone-mason", "prompt": "A small stonemason yard: a low grey rock outcrop, three neatly cut light stone #e9e1d3 blocks stacked in front, a small open wooden shed with a terracotta #d98c6a roof and a wooden mallet on a block. Compact footprint, same size as a small farm. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.", "size": "1024x1024", "background": "transparent"},
-  {"name": "decor-trees", "prompt": "A small group of three round storybook deciduous trees of different sizes standing close together, soft green crowns #93b77d with light tops #bad29a and a soft dark outline, short brown trunks, gentle shading from the top left. Wider than tall, same view and scale as village-house. Exactly one group of trees, nothing else: no building, no figures, no grass patch, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "feature-forest", "prompt": "A dense small forest patch: seven pointed conifer trees of mixed sizes in a loose oval cluster, dark green #4f7a52 with lighter tips #93b77d, one tree stump at the front. Wider than tall, low flat footprint, same view as village-house. Exactly one cluster, nothing else: no building, no shed, no figures, no grass patch, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "feature-quarry", "prompt": "A small open stone quarry: a low pale grey rock outcrop #c9c2b4 with clean cut steps on one side and three cut light stone #e9e1d3 blocks lying in front, a few loose pebbles. Wider than tall, low flat footprint, same view as village-house. Exactly one object, nothing else: no shed, no roof, no tools, no figures, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "feature-goldmine", "prompt": "A low rocky grey hillock with bright gold #f2c46b ore veins running through the stone and a few glittering gold nuggets on top, three tiny sparkles. Wider than tall, low flat footprint, same view as village-house. Exactly one object, nothing else: no building, no door, no mine cart, no rails, no figures, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "feature-grove", "prompt": "A sacred grove: one old broad tree with a round light-green #bad29a crown in the middle, surrounded by a ring of five small mossy standing stones of light stone #e9e1d3, small glowing teal #7fd6b0 runes on the stones and a few soft teal light motes. Wider than tall, same view as village-house. Exactly one object, nothing else: no building, no figures, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "keep-castle-2", "prompt": "Castle upgrade stage 2 of 3 of the player's main keep: a sturdy castle of light stone #e9e1d3 with terracotta #d98c6a conical roofs, gold #f2c46b banners and a wooden door, seen in the same three-quarter view and scale as keep-castle. Compared to the basic keep it is wider: a second taller central tower, a short crenellated curtain wall around the base, two gold banners. Exactly one castle, nothing else: no figures, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "keep-castle-3", "prompt": "Castle upgrade stage 3 of 3, the crowned citadel of the player: a sturdy castle of light stone #e9e1d3 with terracotta #d98c6a conical roofs, gold #f2c46b banners and a wooden door, seen in the same three-quarter view and scale as keep-castle. The largest and most splendid stage: a tall central donjon with a small gold #f2c46b crown ornament on the highest roof, four round corner towers, a full crenellated ring wall with a gatehouse, three gold banners, warm lit windows. Exactly one castle, nothing else: no figures, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "palisade-spikes", "prompt": "Upgrade of a short wooden palisade barrier: a low wall of warm brown sharpened log stakes bound with rope, with many short iron spikes pointing outwards on the front side and a few sharpened stakes slanting forwards. Wide and low, about three times wider than tall, same view and scale as palisade. Exactly one object, nothing else: no figures, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "gatehouse-iron", "prompt": "Upgrade of a stone gatehouse: two short light stone #e9e1d3 towers with terracotta #d98c6a roofs and a closed gate between them, the gate is now reinforced with dark iron bands, big iron rivets and an iron portcullis in front, gold #f2c46b trim. Same view and scale as gatehouse. Exactly one object, nothing else: no figures, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "gatehouse-watch", "prompt": "Upgrade of a stone gatehouse: two short light stone #e9e1d3 towers and a wooden gate between them, with a covered wooden guard room built on top across the gate, small terracotta #d98c6a roof, a lit lantern, two crossed spears and a red pennant on the guard room. Same view and scale as gatehouse. Exactly one object, nothing else: no figures, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "keep-castle-2-v2", "prompt": "Castle upgrade stage 2 of 3, exactly between keep-castle and keep-castle-3 in size and in the same warm colours: warm cream light stone #e9e1d3 walls (warm, not grey, not cold), terracotta #d98c6a conical roofs, gold #f2c46b banners, a wooden door, a small patch of path sand #e3d3b0 at the door. Compared to the basic keep it is wider: one taller central round tower, two corner towers and a short crenellated curtain wall around the base. Same three-quarter view, same soft warm light from the top left and same soft dark outline as keep-castle. Exactly one castle, nothing else: no figures, no trees.", "size": "1024x1024", "background": "transparent"},
-  {"name": "troop-soldier", "prompt": "A basic foot soldier with a short sword and a small round gold-rimmed shield. Troop family look: a small rounded storybook soldier of the player's kingdom with one bold readable silhouette, steel blue #7f9cc4 tabard, light stone #e9e1d3 helmet, gold #f2c46b accents, a light ice-blue rim #e5f2ff along the whole outline so it reads on a deep blue night ground #2c3a4f, friendly face, clean smooth painted shapes, no fabric texture, no grain. Same three-quarter view as tower-archer, standing on guard and facing the upper right. Exactly one figure, nothing else: no ground, no shadow, no text.", "size": "1024x1024", "background": "transparent"},
-  {"name": "troop-knight", "prompt": "A knight in light stone #e9e1d3 plate armour with a closed helmet with a small gold #f2c46b plume, a long sword and a large blue #7f9cc4 kite shield with a gold rim, clearly heavier and taller than a basic soldier. Troop family look: a small rounded storybook soldier of the player's kingdom with one bold readable silhouette, steel blue #7f9cc4 tabard, light stone #e9e1d3 helmet, gold #f2c46b accents, a light ice-blue rim #e5f2ff along the whole outline so it reads on a deep blue night ground #2c3a4f, friendly face, clean smooth painted shapes, no fabric texture, no grain. Same three-quarter view as tower-archer, standing on guard and facing the upper right. Exactly one figure, nothing else: no ground, no shadow, no text.", "size": "1024x1024", "background": "transparent"},
-  {"name": "troop-spearman", "prompt": "A spearman holding one very long spear upright with a steel tip, a tall rectangular blue #7f9cc4 shield with a gold #f2c46b stripe, the long spear is the clear silhouette. Troop family look: a small rounded storybook soldier of the player's kingdom with one bold readable silhouette, steel blue #7f9cc4 tabard, light stone #e9e1d3 helmet, gold #f2c46b accents, a light ice-blue rim #e5f2ff along the whole outline so it reads on a deep blue night ground #2c3a4f, friendly face, clean smooth painted shapes, no fabric texture, no grain. Same three-quarter view as tower-archer, standing on guard and facing the upper right. Exactly one figure, nothing else: no ground, no shadow, no text.", "size": "1024x1024", "background": "transparent"},
-  {"name": "village-market", "prompt": "Upgrade of the small village house (same style, view and scale as village-house): a cosy timber-framed house of light stone #e9e1d3 and warm wood with a terracotta #d98c6a roof, now with a striped terracotta and cream market awning over the front, a small wooden stall with crates of apples and a gold #f2c46b coin sign hanging at the door. Exactly one building, nothing else: no figures, no trees.", "size": "1024x1024", "background": "transparent"},
-  {"name": "village-guild", "prompt": "Upgrade of the small village house (same style, view and scale as village-house): a taller two-storey guild hall of light stone #e9e1d3 and warm timber framing with a steep terracotta #d98c6a roof, a small bell tower on the roof, a hanging gold #f2c46b sign with a hammer symbol and a wide double wooden door. Exactly one building, nothing else: no figures, no trees.", "size": "1024x1024", "background": "transparent"},
-  {"name": "menu-diorama", "prompt": "Title illustration for the main menu: a small round floating island of meadow green #93b77d seen from the same three-quarter view, with the player's castle of light stone #e9e1d3 and terracotta #d98c6a conical roofs and gold #f2c46b banners in the middle, one round archer tower on the left, two small timber-framed houses and a short wooden palisade on the right, a sandy #e3d3b0 path winding from the castle gate to the island edge, three small round trees. Calm evening light, one warm glowing window in the castle. The island has a short rounded earth underside, no cliffs reaching the canvas edge. Wide composition, no figures, no enemies.", "size": "1536x1024", "background": "transparent"},
-  {"name": "farm-large", "prompt": "Upgrade of the small farm (same style, view and scale as farm): a larger farm with a long wooden barn with a terracotta #d98c6a gable roof, a round grain silo of light stone #e9e1d3, two hay stacks and four rows of golden wheat in front. Clearly bigger and richer than the small farm. Exactly one farm, nothing else: no figures, no animals, no trees.", "size": "1024x1024", "background": "transparent"},
-  {"name": "farm-storehouse", "prompt": "Upgrade of the small farm (same style, view and scale as farm): a sturdy storehouse of light stone #e9e1d3 with a terracotta #d98c6a roof, a wide open door with stacked sacks, barrels and a crate of red apples in front, a small white banner with a green cross on the roof to show healing. Exactly one building, nothing else: no figures, no animals, no trees.", "size": "1024x1024", "background": "transparent"},
-  {"name": "gold-mine-deep", "prompt": "Upgrade of the small gold mine (same style, view and scale as gold-mine): a rocky grey hill with a larger wooden mine entrance, a tall wooden winding tower with a wheel on top, two mine carts full of bright gold #f2c46b nuggets on rails and two lanterns. Clearly bigger and richer than the small mine. Exactly one mine, nothing else: no figures, no trees.", "size": "1024x1024", "background": "transparent"},
-  {"name": "gold-mine-fortified", "prompt": "Upgrade of the small gold mine (same style, view and scale as gold-mine): the same rocky grey hill and wooden mine entrance, now protected by a low curved wall of light stone #e9e1d3 blocks in front with a small iron-banded wooden door and one short stone tower with a terracotta #d98c6a roof. One mine cart with gold #f2c46b nuggets behind the wall. Exactly one mine, nothing else: no figures, no trees.", "size": "1024x1024", "background": "transparent"},
-  {"name": "barracks-knights", "prompt": "Upgrade of the small barracks (same style, view and scale as barracks): a sturdier barracks of light stone #e9e1d3 with two terracotta #d98c6a roofs, now with a covered stable side wing, a wooden weapon rack with two long swords and a large blue #7f9cc4 kite shield with a gold #f2c46b rim hanging above the door, a blue and gold banner. Clearly heavier and nobler than the small barracks. Exactly one barracks, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "barracks-spears", "prompt": "Upgrade of the small barracks (same style, view and scale as barracks): the same light stone #e9e1d3 barracks with terracotta #d98c6a roofs, now with a tall wooden spear rack holding five very long upright spears with steel tips that rise clearly above the roof, and two tall rectangular blue #7f9cc4 shields with a gold #f2c46b stripe leaning beside the door. The long spears are the clear silhouette. Exactly one barracks, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "fire-trap-spread", "prompt": "Upgrade of the round fire trap (same style, view and scale as fire-trap): a wider flat ring of dark grey stones with glowing orange embers, now with four short shallow fire channels running outwards like a cross, each ending in a small glowing ember bowl. Wider and flatter than the small fire trap, low, no smoke cloud. Exactly one fire trap, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "fire-trap-embers", "prompt": "Upgrade of the round fire trap (same style, view and scale as fire-trap): the same low ring of dark grey stones with glowing embers, now with a small iron fire basket on a short stand in the middle with brighter flames, and three small clay pots of glowing coal set into the ring, gold #f2c46b rim marks. Hotter and brighter than the small fire trap, still low, no smoke cloud. Exactly one fire trap, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "lumber-sawmill", "prompt": "Upgrade of the small lumber camp (same style, view and scale as lumber-camp): a wooden sawmill shed with a terracotta #d98c6a roof, a big round water wheel on one side, a long saw bench with a log on it and a neat stack of cut planks in front. Clearly bigger and more productive than the small lumber camp. Exactly one sawmill, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "lumber-beams", "prompt": "Upgrade of the small lumber camp (same style, view and scale as lumber-camp): the same open wooden shed with a terracotta #d98c6a roof, now with a tall wooden lifting crane frame beside it and a stack of thick squared beams bound with iron bands in front, two beams leaning crossed like wall braces. Clearly sturdier than the small lumber camp. Exactly one lumber camp, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "stone-mason-walls", "prompt": "Upgrade of the small stonemason yard (same style, view and scale as stone-mason): a larger yard with a wooden workshop with a terracotta #d98c6a roof, a tall wooden treadwheel crane lifting a light stone #e9e1d3 block, and a short finished piece of crenellated light stone wall in front. Clearly bigger than the small stonemason yard. Exactly one stonemason yard, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name": "stone-mason-keep", "prompt": "Upgrade of the small stonemason yard (same style, view and scale as stone-mason): the stonemason yard with a wooden workshop with a terracotta #d98c6a roof, now with a half-built round castle tower of light stone #e9e1d3 inside wooden scaffolding, a small gold #f2c46b banner on the scaffold top and a stack of cut blocks in front. Clearly bigger than the small stonemason yard. Exactly one stonemason yard, nothing else: no figures, no animals, no trees, no ground.", "size": "1024x1024", "background": "transparent"},
-  {"name":"barracks-v2","prompt":"Small barracks, base stage of one series with barracks-spears and barracks-knights (same style, view and scale, slightly smaller and plainer): a long low single-storey training hall of light stone #e9e1d3 with one terracotta #d98c6a gable roof, a wooden door with a small blue #7f9cc4 shield above it, a short wooden rail fence with one training dummy of straw beside the hall. Clearly a soldiers' hall, not a castle: no towers, no turrets, no crenellations, no flag. Exactly one barracks, nothing else: no figures, no animals, no trees, no ground.","size":"1024x1024","background":"transparent"},
-  {"name":"fire-trap-v3","prompt":"Small fire trap, base stage of one series with fire-trap-spread and fire-trap-embers (same style, view and scale, smaller and plainer): one low flat ring of dark grey stones, about as high as a curb, filled with a bed of glowing orange embers and a few small low flames. Flat and wide, not a well, not a pot, no stand, no iron basket, no channels, no smoke cloud. Exactly one fire trap floating alone, nothing else: no figures, no animals, no trees, no ground, no floor, no white area around it.","size":"1024x1024","background":"transparent"},
-  {"name": "enemy-camp", "prompt": "Small hostile raider war camp, same style, view and scale as barracks: two pointed tents of dark plum #5b3d6b and dusty grey cloth, one crooked wooden pole with a torn violet #6b4a7d banner, a small campfire with a warm orange glow in front, two crates and three spears leaning on a short broken fence of dark wood. Clearly the enemy side, storybook and friendly to look at, not gory, no skulls. Exactly one compact camp floating alone, nothing else: no figures, no animals, no trees, no ground, no floor, no white area around it.", "size": "1024x1024", "background": "transparent"}
+  {
+    "name": "wall-segment",
+    "prompt": "One straight stone castle wall segment with crenellations on top, seen in three-quarter view, light stone with a few darker stones, seamless ends left and right so segments can be placed in a row.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-archer",
+    "prompt": "A round stone archer tower with an open wooden platform on top, a small terracotta roof and an arrow slit, a tiny bow rack on the platform.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-mage",
+    "prompt": "A slim round mage tower of light stone with a pointed violet-blue slate roof, a glowing gold crystal orb on top and two small arched windows with warm light. Same scale and view as tower-archer.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "palisade",
+    "prompt": "A short straight wooden palisade barrier across a road: five sharpened log stakes bound with rope, two diagonal support beams, warm brown wood. Wide and low, about three times wider than tall.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "farm",
+    "prompt": "A small farm: a wooden barn with a terracotta gable roof, a hay stack and three rows of golden wheat in front. Same view and scale as village-house.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "gold-mine",
+    "prompt": "A small gold mine entrance in a rocky hill: a wooden frame door into grey rock, a mine cart with gold nuggets on short rails, one lantern.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "lumber-camp",
+    "prompt": "A small lumber camp: an open wooden shed with a terracotta roof, a stack of cut logs and a tree stump with an axe.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-raider",
+    "prompt": "A raider: a short hooded figure with a small round wooden club and a ragged short cloak. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-wolf",
+    "prompt": "A shadow wolf: a lean four-legged wolf in mid run, pointed ears, bushy tail, seen from the side and slightly above. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-ram",
+    "prompt": "A battering ram: a short covered wooden ram cart on four small wheels with a dark violet canvas roof and an iron ram head at the front, two tiny hooded figures pushing it. Wider than tall. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-king",
+    "prompt": "The Night King boss: a tall armoured figure in a dark violet cape with a pointed iron crown, a large two-handed sword and a soft violet aura around the whole body, clearly a boss. Enemy family look: a small rounded storybook monster figure with one bold readable silhouette, dark violet #5b3d6b body or cloak, a light lavender rim #d8c6ec along the whole outline so it reads on a deep blue night ground #2c3a4f, two small glowing peach eyes #ff9e7a, clean smooth painted shapes, no fabric texture, no grain, no noise. Same three-quarter view as tower-archer, walking towards the lower left.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-shieldbearer-v3",
+    "prompt": "A stocky shieldbearer soldier in a dark violet #5b3d6b hooded cloak (not green, not brown), walking towards the lower left. He holds a large blue-grey kite shield with a light rim and one gold #f2c46b boss in front of his body; the shield covers the lower half of the figure. Inside the hood a dark face with two small glowing peach #ff9e7a eyes. A thin light lavender #d8c6ec rim light runs along the whole outline so it reads on a deep blue night ground #2c3a4f. Smooth hand-painted surfaces like the stone castle sprites: no felt, no plush, no fabric texture, no stitches, no grain. Three-quarter view from above like tower-archer. Exactly one subject in the image, no second figure, no companion, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-ogre-v3",
+    "prompt": "A big broad hunched ogre with dark violet-grey #5b3d6b skin (not green), two small bone horns, heavy arms, a simple brown leather belt and a large spiked wooden club resting on one shoulder, walking towards the lower left. Two small glowing peach #ff9e7a eyes. Clearly bulky and heavy. A thin light lavender #d8c6ec rim light runs along the whole outline so it reads on a deep blue night ground #2c3a4f. Smooth hand-painted surfaces like the stone castle sprites: no felt, no plush, no fabric texture, no stitches, no grain. Three-quarter view from above like tower-archer. Exactly one subject in the image, no second figure, no companion, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-bat-v3",
+    "prompt": "A swarm of exactly three small bats flying close together in a triangle. Each bat has spread pointed leathery wings, a small round body, big pointed ears and two tiny glowing peach #ff9e7a eyes. Dark violet #5b3d6b wings. Clearly bats: no ghost, no hood, no cloak, no sheet shape. A thin light lavender #d8c6ec rim light runs along the whole outline so it reads on a deep blue night ground #2c3a4f. Smooth hand-painted surfaces like the stone castle sprites: no felt, no plush, no fabric texture, no stitches, no grain. Three-quarter view from above like tower-archer. Only these three bats, nothing else, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-shaman-v4",
+    "prompt": "A single thin shaman figure, full body, in a long dark violet #5b3d6b hooded robe, walking towards the lower left, holding a tall crooked wooden staff topped by a small glowing teal orb #7fd6b0. Inside the hood a dark face with two small glowing peach #ff9e7a eyes. A thin light lavender #d8c6ec rim light along the outline. Smooth hand-painted surfaces, no fabric texture. The image shows only this one figure: no tower, no building, no wall, no second figure, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-archer-longbow",
+    "prompt": "Upgrade of a round light stone #e9e1d3 archer tower: taller and slimmer, a wide open wooden platform on top under a small terracotta #d98c6a pointed roof, one very long wooden longbow leaning on the railing, a long gold #f2c46b pennant on the roof tip. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-archer-ballista",
+    "prompt": "Upgrade of a round light stone #e9e1d3 archer tower: broad and sturdy with a flat crenellated top and no roof, on top one large wooden ballista (a giant mounted crossbow) with gold #f2c46b metal fittings and a long iron bolt aiming to the left. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-mage-fire",
+    "prompt": "A slim round mage tower of light stone #e9e1d3 with a pointed deep terracotta-red roof, on the roof tip a glowing orange fire orb with small flames, two small arched windows with warm orange light. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-mage-frost",
+    "prompt": "A slim round mage tower of light stone #e9e1d3 with a pointed pale ice-blue roof with a little white frost on the edges, on the roof tip a glowing light blue ice crystal #9fd8f0, two small arched windows with cool blue light. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "stone-mason",
+    "prompt": "A small stonemason yard: a low grey rock outcrop, three neatly cut light stone #e9e1d3 blocks stacked in front, a small open wooden shed with a terracotta #d98c6a roof and a wooden mallet on a block. Compact footprint, same size as a small farm. Exactly one object in the image, nothing else: no second building, no figures, no ground, no scenery.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "troop-soldier",
+    "prompt": "A basic foot soldier with a short sword and a small round gold-rimmed shield. Troop family look: a small rounded storybook soldier of the player's kingdom with one bold readable silhouette, steel blue #7f9cc4 tabard, light stone #e9e1d3 helmet, gold #f2c46b accents, a light ice-blue rim #e5f2ff along the whole outline so it reads on a deep blue night ground #2c3a4f, friendly face, clean smooth painted shapes, no fabric texture, no grain. Same three-quarter view as tower-archer, standing on guard and facing the upper right. Exactly one figure, nothing else: no ground, no shadow, no text.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "troop-knight",
+    "prompt": "A knight in light stone #e9e1d3 plate armour with a closed helmet with a small gold #f2c46b plume, a long sword and a large blue #7f9cc4 kite shield with a gold rim, clearly heavier and taller than a basic soldier. Troop family look: a small rounded storybook soldier of the player's kingdom with one bold readable silhouette, steel blue #7f9cc4 tabard, light stone #e9e1d3 helmet, gold #f2c46b accents, a light ice-blue rim #e5f2ff along the whole outline so it reads on a deep blue night ground #2c3a4f, friendly face, clean smooth painted shapes, no fabric texture, no grain. Same three-quarter view as tower-archer, standing on guard and facing the upper right. Exactly one figure, nothing else: no ground, no shadow, no text.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "troop-spearman",
+    "prompt": "A spearman holding one very long spear upright with a steel tip, a tall rectangular blue #7f9cc4 shield with a gold #f2c46b stripe, the long spear is the clear silhouette. Troop family look: a small rounded storybook soldier of the player's kingdom with one bold readable silhouette, steel blue #7f9cc4 tabard, light stone #e9e1d3 helmet, gold #f2c46b accents, a light ice-blue rim #e5f2ff along the whole outline so it reads on a deep blue night ground #2c3a4f, friendly face, clean smooth painted shapes, no fabric texture, no grain. Same three-quarter view as tower-archer, standing on guard and facing the upper right. Exactly one figure, nothing else: no ground, no shadow, no text.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "village-market",
+    "prompt": "Upgrade of the small village house (same style, view and scale as village-house): a cosy timber-framed house of light stone #e9e1d3 and warm wood with a terracotta #d98c6a roof, now with a striped terracotta and cream market awning over the front, a small wooden stall with crates of apples and a gold #f2c46b coin sign hanging at the door. Exactly one building, nothing else: no figures, no trees.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "village-guild",
+    "prompt": "Upgrade of the small village house (same style, view and scale as village-house): a taller two-storey guild hall of light stone #e9e1d3 and warm timber framing with a steep terracotta #d98c6a roof, a small bell tower on the roof, a hanging gold #f2c46b sign with a hammer symbol and a wide double wooden door. Exactly one building, nothing else: no figures, no trees.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "menu-diorama",
+    "prompt": "Title illustration for the main menu: a small round floating island of meadow green #93b77d seen from the same three-quarter view, with the player's castle of light stone #e9e1d3 and terracotta #d98c6a conical roofs and gold #f2c46b banners in the middle, one round archer tower on the left, two small timber-framed houses and a short wooden palisade on the right, a sandy #e3d3b0 path winding from the castle gate to the island edge, three small round trees. Calm evening light, one warm glowing window in the castle. The island has a short rounded earth underside, no cliffs reaching the canvas edge. Wide composition, no figures, no enemies.",
+    "size": "1536x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "farm-large",
+    "prompt": "Upgrade of the small farm (same style, view and scale as farm): a larger farm with a long wooden barn with a terracotta #d98c6a gable roof, a round grain silo of light stone #e9e1d3, two hay stacks and four rows of golden wheat in front. Clearly bigger and richer than the small farm. Exactly one farm, nothing else: no figures, no animals, no trees.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "gold-mine-deep",
+    "prompt": "Upgrade of the small gold mine (same style, view and scale as gold-mine): a rocky grey hill with a larger wooden mine entrance, a tall wooden winding tower with a wheel on top, two mine carts full of bright gold #f2c46b nuggets on rails and two lanterns. Clearly bigger and richer than the small mine. Exactly one mine, nothing else: no figures, no trees.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "barracks-knights",
+    "prompt": "Upgrade of the small barracks (same style, view and scale as barracks): a sturdier barracks of light stone #e9e1d3 with two terracotta #d98c6a roofs, now with a covered stable side wing, a wooden weapon rack with two long swords and a large blue #7f9cc4 kite shield with a gold #f2c46b rim hanging above the door, a blue and gold banner. Clearly heavier and nobler than the small barracks. Exactly one barracks, nothing else: no figures, no animals, no trees, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "barracks-spears",
+    "prompt": "Upgrade of the small barracks (same style, view and scale as barracks): the same light stone #e9e1d3 barracks with terracotta #d98c6a roofs, now with a tall wooden spear rack holding five very long upright spears with steel tips that rise clearly above the roof, and two tall rectangular blue #7f9cc4 shields with a gold #f2c46b stripe leaning beside the door. The long spears are the clear silhouette. Exactly one barracks, nothing else: no figures, no animals, no trees, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "lumber-sawmill",
+    "prompt": "Upgrade of the small lumber camp (same style, view and scale as lumber-camp): a wooden sawmill shed with a terracotta #d98c6a roof, a big round water wheel on one side, a long saw bench with a log on it and a neat stack of cut planks in front. Clearly bigger and more productive than the small lumber camp. Exactly one sawmill, nothing else: no figures, no animals, no trees, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "stone-mason-keep",
+    "prompt": "Upgrade of the small stonemason yard (same style, view and scale as stone-mason): the stonemason yard with a wooden workshop with a terracotta #d98c6a roof, now with a half-built round castle tower of light stone #e9e1d3 inside wooden scaffolding, a small gold #f2c46b banner on the scaffold top and a stack of cut blocks in front. Clearly bigger than the small stonemason yard. Exactly one stonemason yard, nothing else: no figures, no animals, no trees, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "barracks-v2",
+    "prompt": "Small barracks, base stage of one series with barracks-spears and barracks-knights (same style, view and scale, slightly smaller and plainer): a long low single-storey training hall of light stone #e9e1d3 with one terracotta #d98c6a gable roof, a wooden door with a small blue #7f9cc4 shield above it, a short wooden rail fence with one training dummy of straw beside the hall. Clearly a soldiers' hall, not a castle: no towers, no turrets, no crenellations, no flag. Exactly one barracks, nothing else: no figures, no animals, no trees, no ground.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "enemy-camp",
+    "prompt": "Small hostile raider war camp, same style, view and scale as barracks: two pointed tents of dark plum #5b3d6b and dusty grey cloth, one crooked wooden pole with a torn violet #6b4a7d banner, a small campfire with a warm orange glow in front, two crates and three spears leaning on a short broken fence of dark wood. Clearly the enemy side, storybook and friendly to look at, not gory, no skulls. Exactly one compact camp floating alone, nothing else: no figures, no animals, no trees, no ground, no floor, no white area around it.",
+    "size": "1024x1024",
+    "background": "transparent"
+  }
 ]

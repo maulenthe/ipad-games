@@ -9,9 +9,10 @@ import { createCouncil } from './council.js';
 import { applyAction, newBuilding } from './actions.js';
 import { inspectSite } from './placement.js';
 
-export const SAVE_VERSION = 30; // NK 3.0 started fresh at 21 (see migrate.js)
+export const SAVE_VERSION = 31; // NK 3.0 started fresh at 21 (see migrate.js)
 
-export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
+/** `intro` = the game of the introduction (guide.js): in its first nights the keep cannot fall. */
+export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short', intro = false) {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
   if (!Object.hasOwn(CONFIG.campaigns, campaign)) campaign = 'short';
   const profile = CONFIG.campaigns[campaign];
@@ -19,6 +20,7 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     saveVersion: SAVE_VERSION,
     difficulty,
     campaign,
+    intro,
     result: null,
     seed,
     rng: seedRng(seed),
@@ -55,7 +57,7 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     }
     state.gold += CONFIG.buildings[type].cost;
     const placed = applyAction(state, { type: 'place', building: type, x, y });
-    if (!placed.ok) throw new Error('Startgebäude passt nicht: ' + type);
+    if (!placed.ok) throw new Error('The starting building does not fit: ' + type);
     state.slots[placed.slot].building.since = null; // the starting village is old: its lanes are worn in
     state.stats.built -= 1;
   }

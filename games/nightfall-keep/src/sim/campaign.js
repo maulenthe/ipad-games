@@ -8,10 +8,6 @@ export function campaignGoalMet(state) {
   return state.castle.stage >= (CONFIG.campaigns[state.campaign].targetLevel ?? 0);
 }
 
-export function nightLabel(state) {
-  const total = lastNight(state);
-  return total === null ? 'Nacht ' + state.night : 'Nacht ' + state.night + '/' + total;
-}
 export function registerResult(meta, state) {
   const key = state.campaign + ':' + state.difficulty;
   if (state.campaign === 'endless' && state.phase === 'lost') {
@@ -29,20 +25,15 @@ export function victoryResult(state) {
   return { stars: 1 + Number(castle) + Number(buildings), castle, buildings };
 }
 
-/** After a defeat: what was left unused and one tip for the cause (lines for the end screen). */
-export function defeatAdvice(state) {
-  const lines = [];
-  const tower = buildCostOf(state, 'archer');
-  if (state.gold >= tower) {
-    const n = Math.floor(state.gold / tower);
-    lines.push(`${Math.floor(state.gold)} Gold blieben ungenutzt – das sind ${n} ${n === 1 ? 'Bogenturm' : 'Bogentürme'}.`);
-  }
-  const points = state.council.points;
-  if (points > 0) lines.push(`${points} ${points === 1 ? 'Kronpunkt blieb' : 'Kronpunkte blieben'} im Kronrat offen.`);
+/**
+ * After a defeat: why the keep fell and what was left unused (the end screen turns it into one reason and one piece of advice).
+ * cause: 'flyers' (they flew over standing walls), 'breach' (a wall on that road fell), 'open' (no wall stood on that road),
+ * 'boss' (the Endgegner broke through), 'weak' (walls held, the towers were too few).
+ */
+export function defeatCause(state) {
   const r = state.result ?? {};
-  const where = r.side ? ` (im ${r.side} des Dorfs)` : '';
-  if (r.defence === 'overflown') lines.push('Tipp: Flieger gehen über Mauern. Bogentürme und Magier treffen sie.');
-  else if (r.breach) lines.push(`Tipp: Schicke einen Trupp an die Mauer an der Straße aus ${r.breach}${where}. Mit dem Bergfried werden alle Mauern stärker.`);
-  else if (r.defence === 'open' && r.direction) lines.push(`Tipp: Ziehe einen Mauerzug über die Straße aus ${r.direction}${where} und stelle Türme dahinter.`);
-  return lines;
+  const boss = Boolean(CONFIG.enemies[r.enemy]?.boss);
+  const cause = r.defence === 'overflown' ? 'flyers' : boss ? 'boss' : r.breach ? 'breach' : r.defence === 'open' ? 'open' : 'weak';
+  const tower = buildCostOf(state, 'archer');
+  return { cause, side: r.side ?? null, enemy: r.enemy ?? null, gold: Math.floor(state.gold), towers: Math.floor(state.gold / tower), points: state.council.points };
 }

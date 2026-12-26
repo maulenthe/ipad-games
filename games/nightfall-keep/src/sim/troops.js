@@ -4,6 +4,7 @@ import { buildingDef, isRoadBarrier } from './rules.js';
 import { pointOnPath } from './map.js';
 import { hasDecree } from './council.js';
 import { distToSegment } from './detour.js';
+import { TEXT } from '../texts.js';
 
 const T = CONFIG.troops;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
@@ -129,8 +130,8 @@ export function squadFor(state, section) {
   const slot = state.slots[section];
   const free = freeSquads(state).filter((s) => s.post !== section);
   if (!free.length) {
-    if (!barracksSlots(state).length) return { reason: 'Du hast noch keinen Trupp. Baue eine Kaserne.' };
-    return { reason: barracksSlots(state).some(s => s.post === section) ? 'Kein weiterer Trupp ist frei.' : 'Alle Trupps kämpfen gerade.' };
+    if (!barracksSlots(state).length) return { reason: TEXT.no.noSquad };
+    return { reason: barracksSlots(state).some(s => s.post === section) ? TEXT.no.squadThere : TEXT.no.squadBusy };
   }
   const at = (s) => state.troops.find((t) => t.home === s.id);
   const far = (s) => { const t = at(s); return Math.hypot(t.x - slot.x, t.y - slot.y) + (s.post == null ? 0 : 10000); };

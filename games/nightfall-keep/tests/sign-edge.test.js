@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSignPainter } from '../src/render-signs.js';
+import { TEXT } from '../src/texts.js';
 
 globalThis.Image = class { complete = false; async decode() {} };
 globalThis.fetch = async () => ({ ok: false });
@@ -17,7 +18,7 @@ test('signs: an open side panel pushes every sign to its left, without a panel i
   const ctx = fakeCtx();
   const { beginSigns, drawBadge } = createSignPainter(ctx);
   beginSigns(400);
-  drawBadge(390, 100, 'Lücke im Ring', 1, '#000', '#fff');
+  drawBadge(390, 100, TEXT.signs.gap, 1, '#000', '#fff');
   drawBadge(500, 300, '▲ +45', 1, '#000', '#fff');
   for (const b of ctx.boxes) assert.ok(b.x + b.w <= 400, `sign ends at ${b.x + b.w}`);
   beginSigns();
@@ -40,7 +41,7 @@ test('signs: a sign at the right screen edge stays inside the screen', () => {
   const ctx = fakeCtx();
   const { beginSigns, drawBadge } = createSignPainter(ctx);
   beginSigns(Infinity, { left: 0, right: 1180, bottom: 700 });
-  drawBadge(1100, 300, '✦ Schwächste Stelle · 868 LP gegen 41 Schaden/s', 1, '#000', '#fff');
+  drawBadge(1100, 300, '✦ ' + TEXT.signs.squad(8, true, 0.41) + ' · ' + TEXT.signs.ringOpen, 1, '#000', '#fff');
   const [box] = ctx.boxes;
   assert.ok(box.x + box.w <= 1180, `sign ends at ${box.x + box.w}`);
 });

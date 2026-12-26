@@ -35,7 +35,7 @@ export function menuArt(outcome, { castleName = 'keep-stage-4', showRealm = fals
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 880;
   canvas.height = 360;
-  const castle = outcome === 'lost' ? null : loadSprite(castleName);
+  const castle = loadSprite(castleName);
   const diorama = showRealm && castle ? loadSprite('menu-diorama') : null;
   const paint = () => paintMenu(canvas, outcome, castle, diorama);
   for (const image of [castle, diorama]) {
@@ -97,7 +97,16 @@ function paintMenu(canvas, outcome, castle, diorama) {
     ctx.drawImage(diorama, (440 - width) / 2, (180 - height) / 2, width, height);
     return;
   }
-  if (castle && drawSprite(ctx, castle, 216, 86, 178)) return;
+  if (castle?.naturalWidth) {
+    // A fallen keep stands dark, its windows out.
+    if (outcome !== 'lost') { ctx.drawImage(castle, 216 - 89, 86 - 89, 178, 178); return; }
+    const dark = document.createElement('canvas'); dark.width = dark.height = 356;
+    const d = dark.getContext('2d');
+    d.drawImage(castle, 0, 0, 356, 356);
+    d.globalCompositeOperation = 'source-atop'; d.fillStyle = alpha(night.bg, 0.72); d.fillRect(0, 0, 356, 356);
+    ctx.drawImage(dark, 216 - 89, 86 - 89, 178, 178);
+    return;
+  }
   ctx.fillStyle = night.stone;
   ctx.fillRect(173, 94, 88, 51);
   for (const [x, y, w] of [[174, 82, 25], [260, 82, 25], [217, 66, 34]]) {
@@ -111,4 +120,23 @@ function paintMenu(canvas, outcome, castle, diorama) {
   }
   ctx.fillStyle = accent.woodDark;
   ctx.beginPath(); ctx.roundRect(207, 122, 20, 23, [10, 10, 0, 0]); ctx.fill();
+}
+
+/** The app icon: the stone keep on its hill under the moon, in the colours of the night. Square, no transparency. */
+export function drawAppIcon(canvas, castle = loadSprite('keep-stage-4')) {
+  const s = canvas.width, c = canvas.getContext('2d');
+  const { night, accent } = THEME;
+  const sky = c.createLinearGradient(0, 0, 0, s);
+  sky.addColorStop(0, night.bg); sky.addColorStop(0.75, night.nightHorizon);
+  c.fillStyle = sky; c.fillRect(0, 0, s, s);
+  c.fillStyle = alpha(accent.light, 0.18); c.beginPath(); c.arc(s * 0.72, s * 0.24, s * 0.2, 0, Math.PI * 2); c.fill();
+  c.fillStyle = accent.light; c.beginPath(); c.arc(s * 0.72, s * 0.24, s * 0.13, 0, Math.PI * 2); c.fill();
+  c.fillStyle = alpha(THEME.day.slot, 0.7);
+  for (let i = 0; i < 14; i++) { const x = (0.08 + (i * 0.173) % 0.84) * s, y = (0.06 + (i * 0.097) % 0.34) * s; if (Math.hypot(x - s * 0.72, y - s * 0.24) > s * 0.22) c.fillRect(x, y, s * 0.008, s * 0.008); }
+  c.fillStyle = night.grassLight; c.beginPath(); c.ellipse(s * 0.5, s * 1.08, s * 0.8, s * 0.36, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = night.grass; c.beginPath(); c.ellipse(s * 0.2, s * 1.14, s * 0.6, s * 0.3, 0, 0, Math.PI * 2); c.fill();
+  const lit = c.createRadialGradient(s * 0.5, s * 0.8, 0, s * 0.5, s * 0.8, s * 0.46);
+  lit.addColorStop(0, alpha(accent.light, 0.4)); lit.addColorStop(1, alpha(accent.light, 0));
+  c.fillStyle = lit; c.fillRect(0, 0, s, s);
+  if (castle.naturalWidth) c.drawImage(castle, s * 0.11, s * 0.17, s * 0.78, s * 0.78);
 }

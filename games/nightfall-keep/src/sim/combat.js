@@ -148,6 +148,8 @@ function stepEnemies(state, dt) {
           const damage = def.damage * CONFIG.nights.keepDamage;
           noteDamage(state, e.pathId, Math.min(state.castle.hp, damage));
           state.castle.hp -= damage;
+          // The introduction cannot be lost: in its first nights the keep keeps a share of its life.
+          if (state.intro && state.night <= CONFIG.guide.safeNights) state.castle.hp = Math.max(state.castle.hp, state.castle.maxHp * CONFIG.guide.floor);
           state.castle.hit = CONFIG.fx.hitFlash;
           if (state.castle.hp <= 0) {
             state.castle.hp = 0;
@@ -156,11 +158,9 @@ function stepEnemies(state, dt) {
             const standingWall = path.walls.some(({ slot }) => isRoadBarrier(state.slots[slot].building));
             const entrance = attackEntrance(path);
             state.result = {
-              direction: path.name,
-              side: compassOf(entrance.x, entrance.y),
-              enemy: def.name,
-              breach: breachedSlot ? path.name : null,
-              breachBuilding: breachedSlot?.building?.type ?? null,
+              side: compassOf(entrance.x, entrance.y), // index into TEXT.compass
+              enemy: e.type,
+              breach: Boolean(breachedSlot),
               defence: def.flying && standingWall ? 'overflown' : standingWall ? null : 'open',
             };
             state.phase = 'lost';

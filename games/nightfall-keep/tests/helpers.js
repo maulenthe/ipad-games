@@ -25,7 +25,7 @@ export function runNight(state, onTick) {
     onTick?.(state);
     step(state, DT);
   }
-  if (state.phase === 'night') throw new Error('Nacht endet nicht');
+  if (state.phase === 'night') throw new Error('The night does not end');
 }
 
 /** Plays with the given bot until the game ends or `throughNight` is survived. Returns { phase, night }. */
@@ -147,7 +147,12 @@ function upgradeAll(state, type, path, reserve = 0, maxLevel = 3, roads = null) 
 
 const COUNCIL_ORDER = ['tax', 'armory', 'trade', 'blessing', 'builders', 'guard', 'spring', 'volleys', 'charter'];
 function council(state) {
-  for (const id of COUNCIL_ORDER) if (applyAction(state, { type: 'buyDecree', id }).reason === 'Nicht genug Kronpunkte') break;
+  // In order: a decree that is next but too dear is saved for, nothing cheaper is taken before it.
+  for (const id of COUNCIL_ORDER) {
+    const { cost, requires } = CONFIG.council.nodes[id];
+    const next = !state.council.decrees[id] && (!requires || state.council.decrees[requires]);
+    if (!applyAction(state, { type: 'buyDecree', id }).ok && next && state.council.points < cost) break;
+  }
 }
 
 /** Sends the squads to tonight's walls, the heaviest attack first and then in turns. */
