@@ -1,5 +1,10 @@
 # Changelog Ricochet Grid
 
+## v0.17.1 – 2026-12-26 · Hält in jeder Schrift
+- **Behoben:** In Safari schnitt eine Karte im Shop ihren Inhalt ab. Die kleinen Vorschau-Bilder bestimmen jetzt nie mehr die Größe einer Karte.
+- **Sterne sind gezeichnet:** Die Sterne einer Einheit sind jetzt kleine Formen statt Schriftzeichen. Vier Sterne passen auf jedem Gerät in ihren Platz.
+- **Luft für andere Schriften:** Jedes Feld mit Text hält auch mit einer breiteren Schrift und 10 % größerem Text. Das prüft das Spiel jetzt selbst bei jedem Test, in allen fünf Bildschirmgrößen.
+
 ## v0.17.0 – 2026-12-26 · Bereit für fremde Hände
 - **Eine Einführung, die zeigt statt erklärt:** In deiner ersten Partie zeigt ein Finger am Kern, wie du ziehst. Die Welle wartet darauf. Danach kommt immer nur ein Satz: Licht sammeln, die Uhr, die erste Karte kaufen, Kreuze, Leben. Tust du 8 Sekunden nichts, zeigt sich der Schritt noch einmal deutlicher. Du kannst sie überspringen und im Menü neu starten.
 - **Die erste Partie verzeiht:** Die erste Welle kannst du nicht verlieren, ihr Licht verlischt nicht und reicht immer für eine erste Karte. Bis Welle 5 kosten Treffer weniger.

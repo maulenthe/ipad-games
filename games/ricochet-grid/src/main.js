@@ -415,8 +415,20 @@ window.addEventListener('unhandledrejection', (e) => fail(e.reason));
 toTitle();
 loop.start();
 
+/**
+ * Hardening for the checks: a foreign font (wide, with other heights) and every type size at 110 %. No field may hang
+ * on the metrics of one font – the real device has other ones than any test browser. Returns the way back.
+ */
+function harden() {
+  const undo = [], tag = document.createElement('style');
+  const walk = (rules) => { for (const r of rules) { if (r.cssRules) walk(r.cssRules); const v = r.style && r.style.fontSize; if (v && v.endsWith('px')) { undo.push([r.style, v]); r.style.fontSize = `${(parseFloat(v) * 1.1).toFixed(2)}px`; } } };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  tag.textContent = '* { font-family: "DejaVu Serif", "Bitstream Charter", Georgia, serif !important; }';
+  document.head.appendChild(tag);
+  return () => { for (const [style, v] of undo) style.fontSize = v; tag.remove(); };
+}
 // Hook for the smoke test and the scenes (scripts/smoke.mjs, scenes.mjs). Nothing on the screen leads here.
-window.__game = { get state() { return state; }, act, fx, ui, meta, pick, view, how, sound, stick, guide, saver, renderer, showShop, away, get paused() { return paused; }, get sheet() { return sheet; }, get time() { return time; } };
+window.__game = { get state() { return state; }, act, fx, ui, meta, pick, view, how, sound, stick, guide, saver, renderer, showShop, away, harden, get paused() { return paused; }, get sheet() { return sheet; }, get time() { return time; } };
 window.__smoke = () => {
   const fail = (text) => { throw new Error(text); };
   const $ = (sel) => document.querySelector(sel), $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -429,15 +441,30 @@ window.__smoke = () => {
   const box = (el) => { let x = 0, y = 0; for (let o = el; o; o = o.offsetParent) { x += o.offsetLeft; y += o.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
   const range = document.createRange();
   const seen = (el) => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.away');
-  /** Release check of one screen: everything inside the window, type from 13 px, tap targets from 44 px and 8 px apart, no cut text. */
-  const check = (name) => {
-    const all = $$('#ui *').filter(seen);
+  let mode = ''; // '' = as it is · 'hard: ' = with a foreign, wide font and 110 % text (no field may hang on the metrics of one font)
+  /**
+   * Release check of one screen: everything inside the window, type from 13 px, no text cut by its own field, nothing
+   * sticks out of the box that lays it out, tap targets from 44 px and 8 px apart.
+   */
+  const check = (screen) => {
+    const name = mode + screen, all = $$('#ui *').filter(seen), px = (v) => Math.round(v * 10) / 10;
     for (const el of all) {
-      const b = box(el), own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       if (el.matches('.shop, .overlay, .layer, .hud, .banner, .banner *, .finger, .ghost, .ghost *')) continue;
-      if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > innerWidth + 0.5 || b.y + b.h > innerHeight + 0.5) fail(`${name}: <${el.className || el.tagName}> runs out of the window (${innerWidth} × ${innerHeight})`);
-      if (own && parseFloat(getComputedStyle(el).fontSize) < 13) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" is set in ${getComputedStyle(el).fontSize} (at least 13 px)`);
-      if (own) { range.selectNodeContents(el); if (range.getBoundingClientRect().width > el.getBoundingClientRect().width + 1.5) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" is cut`); }
+      const b = box(el), cs = getComputedStyle(el), own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()), who = `<${el.className || el.tagName}>`;
+      if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > innerWidth + 0.5 || b.y + b.h > innerHeight + 0.5) fail(`${name}: ${who} runs out of the window (${innerWidth} × ${innerHeight})`);
+      if (own && parseFloat(cs.fontSize) < 13) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" is set in ${cs.fontSize} (at least 13 px)`);
+      if (own && cs.display !== 'inline') {
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect(), e = el.getBoundingClientRect();
+        const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2, wraps = r.height > line * 1.6; // one line may be taller than a tight field
+        if (r.width > e.width + 1.5 || (wraps && r.height > e.height + 2.5)) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" in ${who} is cut (text ${px(r.width)} × ${px(r.height)}, field ${px(e.width)} × ${px(e.height)})`);
+      }
+      // What a flex or grid box lays out stays inside it (layout boxes: an entrance animation in flight does not count).
+      if (/flex|grid/.test(cs.display)) for (const k of el.children) {
+        if (!seen(k) || /absolute|fixed/.test(getComputedStyle(k).position)) continue;
+        const q = box(k), out = Math.max(b.x - q.x, b.y - q.y, q.x + q.w - b.x - b.w, q.y + q.h - b.y - b.h);
+        if (out > 1) fail(`${name}: <${k.className || k.tagName}> sticks ${px(out)} px out of ${who} (${px(q.w)} × ${px(q.h)} in ${px(b.w)} × ${px(b.h)})`);
+      }
     }
     const taps = all.filter(el => el.matches('[data-act]') && !el.matches('.sold'));
     for (const el of taps) { const b = box(el); if (b.w < 43.5 || b.h < 43.5) fail(`${name}: tap target <${el.className}> is ${b.w} × ${b.h} (at least 44)`); }
@@ -450,8 +477,10 @@ window.__smoke = () => {
   // The same run in every window: the dice of the smoke test are loaded.
   let dice = 20261226;
   Math.random = () => (dice = (Math.imul(dice, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const pass = () => {
   // Start from nothing, whatever was tapped before: no save, no progress.
   saver.clear(); Object.assign(meta, newMeta()); pick.core = 'prisma'; pick.danger = 0;
+  for (const g of $$('.ghost')) g.remove(); // cards in flight from the pass before
   toTitle();
   // The first title: one button to play, the way into "So spielst du", the sound switch – no cores yet.
   if ($('.core') || !$('[data-act="new"]') || !$('[data-act="manual"]') || !$('[data-act="sound"]')) fail('The first title must show "Spielen", "So spielst du" and the sound switch, nothing else');
@@ -459,7 +488,7 @@ window.__smoke = () => {
   // "So spielst du": five cards with a picture, then the lookup with every unit, item, enemy, value and sign.
   $('[data-act="manual"]').click();
   for (let i = 0; i < TEXT.cards.length; i++) {
-    if (!$('.manual canvas.pic') || !$('.manual h3')) fail('A card of "So spielst du" needs a picture and a title');
+    if (!$('.manual .pic canvas') || !$('.manual h3')) fail('A card of "So spielst du" needs a picture and a title');
     check(`manual card ${i + 1}`);
     $('.manual footer .btn.main').click();
   }
@@ -521,7 +550,7 @@ window.__smoke = () => {
   skip();
   state.light = Math.max(state.light, 40); showShop(false);
   frame();
-  if (state.phase !== 'shop' || $$('.card').length !== 4 || $$('.value').length !== 6 || $$('.slot').length !== 6) fail('The shop must show four cards, six slots, six values');
+  if (state.phase !== 'shop' || $$('.card').length !== 4 || $$('.value').length !== 6 || $$('.slot').length !== 6) fail(`${mode}The shop must show four cards, six slots, six values (${state.phase}, ${$$('.card').length} cards, ${$$('.value').length} values, ${$$('.slot').length} slots)`);
   check('first shop');
   if (guide.id() !== 'pick' || $('.finger').hidden) fail('The guide must point at a card');
   $('.go-btn').click();
@@ -569,8 +598,6 @@ window.__smoke = () => {
     if (tier) state.units = Object.keys(CONFIG.units).slice(0, 6).map((type, k) => ({ ...squad[0], id: 900 + k, type, tier }));
     state.shop.offers = Array.from({ length: 4 }, (_, k) => ({ ...all[(i + k) % all.length], price: 188, sold: false }));
     state.light = i % 8 ? 99 : 9999; view.offer = i % 3; showShop(false);
-    for (const c of $$('.card')) if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1 || [...c.children].some(o => o.scrollWidth > o.clientWidth + 1)) fail(`The card of ${c.querySelector('h3').textContent} cuts its content`);
-    for (const v of $$('.value')) if (v.scrollWidth > v.clientWidth + 1) fail(`The value "${v.textContent}" is cut`);
     if (words(shop) > 44) fail(`The shop has ${words(shop)} words with ${state.shop.offers.map(o => o.type)}`);
     check(`shop ${tier ? '★★★★' : 'new'} ${i}`);
   }
@@ -601,4 +628,10 @@ window.__smoke = () => {
   run(200);
   if (!state.rt.alive && !state.stats.kills) fail('No enemies after three seconds');
   check('wave');
+  };
+  pass();
+  // Once more with a foreign font and larger type: the real device has other metrics than this browser.
+  const soften = harden();
+  mode = 'hard: ';
+  try { pass(); } finally { soften(); }
 };

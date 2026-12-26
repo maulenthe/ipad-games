@@ -300,7 +300,7 @@ test('type: nothing in style.css is set under 13 px', () => {
   const css = file('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/font-size:\s*([\d.]+)px/g)) assert.ok(+m[1] >= 13, `font-size ${m[1]}px`);
   for (const m of css.matchAll(/font:\s*[^;]*?([\d.]+)px/g)) assert.ok(+m[1] >= 13, `font ${m[1]}px`);
-  assert.ok(/html, body \{[^}]*font: 400 15px/.test(css), 'running text is 15 px');
+  assert.ok(/html, body \{[^}]*font-size: 15px/.test(css), 'running text is 15 px');
 });
 
 test('nothing flashes fast: no light on the field beats more than 3 times a second, no endless CSS animation under a second', () => {

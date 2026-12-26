@@ -12,7 +12,8 @@ import { coreOpen, dangerOpen, menuOpen } from './sim/meta.js';
 const LOCK_ICON = '<svg viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="7.5"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8"/></svg>';
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const LT = '<i class="lt"></i>'; // the sign of light before every amount of it
-const stars = (n) => '★'.repeat(n);
+/** Stars of a unit as drawn shapes (their width never hangs on a font). */
+const stars = (n) => `<span class="stars" role="img" aria-label="${n}">${'<i></i>'.repeat(n)}</span>`;
 const V = CONFIG.values, MAX = CONFIG.tier.max;
 /** A value as the player reads it: „100“, „+15 %“, „−2“. */
 const show = (key, v) => (V[key].pct ? pct(v / 100) : num(v));
@@ -46,7 +47,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
 
   function overlay(html, cls = 'dim') {
     layer.innerHTML = `<div class="overlay ${cls}">${html}</div>`;
-    pics = [...layer.querySelectorAll('canvas.pic')];
+    pics = [...layer.querySelectorAll('.pic canvas')];
     dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const c of pics) { c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr); }
   }
@@ -65,8 +66,8 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
     const foot = !sel || o.sold ? `<span class="price">${LT}${num(o.price)}</span>`
       : `<span class="btn main buy${poor || block ? ' off' : ''}" role="button" data-act="buy" data-arg="${i}">${poor && !block ? `${TEXT.lacks} <span class="num">${LT}${num(lack)}</span>` : `${TEXT.buy} <span class="num">${LT}${num(o.price)}</span>`}</span>`;
     return `<div class="card${unit ? '' : ' item'}${o.sold ? ' sold' : ''}${poor ? ' poor' : ''}${block ? ' blocked' : ''}${u ? ' up' : ''}${sel ? ' sel' : ''}" role="button" data-act="offer" data-arg="${i}"${unit ? ` style="--unit: var(--u-${o.type})"` : ''}>
-      ${unit ? `<canvas class="mini" data-type="${o.type}" data-tier="${tier}"></canvas>` : `<div class="mini"><img src="${iconUrl('item', o.type, 88)}" alt=""></div>`}
-      <h3>${name}${unit ? ` <span class="stars">${stars(tier)}</span>` : ''}</h3>${body}${foot}</div>`;
+      <div class="mini">${unit ? `<canvas data-type="${o.type}" data-tier="${tier}"></canvas>` : `<img src="${iconUrl('item', o.type, 88)}" alt="">`}</div>
+      <h3>${name}${unit ? ` ${stars(tier)}` : ''}</h3>${body}${foot}</div>`;
   }
 
   /** The six values; with an item selected: before → after, better in cyan, worse in ember. */
@@ -146,12 +147,12 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       const aim = offer && offer.kind === 'unit' && !boardBlock(state, offer) ? offer.type : '', twin = aim && owned(state, aim);
       const slots = Array.from({ length: slotCount(state) }, (_, i) => {
         const u = state.units[i];
-        if (u) return `<button class="slot full${u === sel ? ' sel' : ''}${u === twin ? ' aim' : ''}" data-act="select" data-arg="${u.id}" aria-label="${TEXT.units[u.type].name}" style="--unit: var(--u-${u.type})"><img src="${iconUrl('unit', u.type)}" alt=""><span class="stars">${stars(u === twin ? u.tier + 1 : u.tier)}</span></button>`;
-        return aim && !twin && i === state.units.length ? `<div class="slot aim" style="--unit: var(--u-${aim})"><img src="${iconUrl('unit', aim)}" alt=""><span class="stars">${stars(1)}</span></div>` : '<div class="slot"></div>';
+        if (u) return `<button class="slot full${u === sel ? ' sel' : ''}${u === twin ? ' aim' : ''}" data-act="select" data-arg="${u.id}" aria-label="${TEXT.units[u.type].name}" style="--unit: var(--u-${u.type})"><img src="${iconUrl('unit', u.type)}" alt="">${stars(u === twin ? u.tier + 1 : u.tier)}</button>`;
+        return aim && !twin && i === state.units.length ? `<div class="slot aim" style="--unit: var(--u-${aim})"><img src="${iconUrl('unit', aim)}" alt="">${stars(1)}</div>` : '<div class="slot"></div>';
       }).join('');
       // An own unit is chosen: in place of the values stands what it is, what it does and what selling pays.
       const info = !sel ? '' : `<div class="unit-info" style="--unit: var(--u-${sel.type})"><img src="${iconUrl('unit', sel.type, 48)}" alt="">
-        <div><b>${TEXT.units[sel.type].name} <span class="stars">${stars(sel.tier)}</span></b><p>${TEXT.units[sel.type].what}</p><p class="fact">${CONFIG.units[sel.type].slow ? TEXT.slow : TEXT.damage} <b>${powerOf(state, sel.type, sel.tier)}</b></p></div>
+        <div><b>${TEXT.units[sel.type].name} ${stars(sel.tier)}</b><p>${TEXT.units[sel.type].what}</p><p class="fact">${CONFIG.units[sel.type].slow ? TEXT.slow : TEXT.damage} <b>${powerOf(state, sel.type, sel.tier)}</b></p></div>
         ${state.units.length > 1 ? `<button class="btn small sell" data-act="sell" data-arg="${sel.id}">${TEXT.sell} <span class="num">${LT}+${num(sellValue(sel))}</span></button>` : `<span class="dim">${TEXT.lastUnit}</span>`}</div>`;
       const boss = bossOf(state.wave, state.danger);
       const foes = Object.keys(waveDef(state.wave, state.danger).mix).map(t => `<img src="${iconUrl('enemy', t, 28)}" alt="${TEXT.enemies[t].name}">`).join('');
@@ -169,7 +170,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
           </div>
         </footer>`;
       shop.classList.toggle('fresh', !!fresh);
-      minis = [...shop.querySelectorAll('canvas.mini')];
+      minis = [...shop.querySelectorAll('.mini canvas')];
       dpr = Math.min(2, window.devicePixelRatio || 1);
       for (const c of minis) { c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr); }
       point();
@@ -294,7 +295,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       if (!m.lookup) {
         const n = TEXT.cards.length, c = TEXT.cards[m.page], last = m.page === n - 1;
         overlay(`<div class="panel manual">${head}
-          <div class="how"><canvas class="pic" data-pic="${c.id}"></canvas><div class="say"><h3>${c.title}</h3>${c.lines.map(l => `<p>${l}</p>`).join('')}</div></div>
+          <div class="how"><div class="pic"><canvas data-pic="${c.id}"></canvas></div><div class="say"><h3>${c.title}</h3>${c.lines.map(l => `<p>${l}</p>`).join('')}</div></div>
           <footer><button class="btn${m.page ? '' : ' gone'}" data-act="page" data-arg="${m.page - 1}">${TEXT.back}</button><span class="dots">${TEXT.cardOf(m.page + 1, n)}</span>
             <button class="btn main" data-act="${last ? 'how' : 'page'}" ${last ? 'data-tab="lookup"' : `data-arg="${m.page + 1}"`}>${last ? TEXT.lookup : TEXT.next}</button></footer></div>`);
         return;
@@ -321,7 +322,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       const news = result.cores.map(id => `<span class="new">${TEXT.newCore(TEXT.cores[id].name)}</span>`).join('')
         + (result.danger > 0 ? `<span class="new">${TEXT.dangerOpen(result.danger)}</span>` : '')
         + (result.record ? `<span class="new">${TEXT.record}</span>` : '');
-      const squad = state.units.map(u => `<span class="mate" style="--unit: var(--u-${u.type})"><img src="${iconUrl('unit', u.type, 40)}" alt="${TEXT.units[u.type].name}"><span class="stars">${stars(u.tier)}</span></span>`).join('');
+      const squad = state.units.map(u => `<span class="mate" style="--unit: var(--u-${u.type})"><img src="${iconUrl('unit', u.type, 40)}" alt="${TEXT.units[u.type].name}">${stars(u.tier)}</span>`).join('');
       overlay(`<div class="panel sheet${won ? '' : ' fell'}"><h2 class="${won ? '' : 'fell'}">${won ? TEXT.won : TEXT.lost}</h2>
         <div class="facts">
           <div class="stat"><span class="label">${TEXT.wave}</span><span class="num">${num(state.wave)}<i>${state.endless ? '' : `/${CONFIG.waves}`}</i></span></div>

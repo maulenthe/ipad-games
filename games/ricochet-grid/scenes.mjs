@@ -149,6 +149,13 @@ export default {
   shopSell: (page) => shop(page, OFFERS, -1, { unit: 0 }),     // an own unit: what it is, what selling pays
   shopFull: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(async () => { const { addUnit } = await import('./src/sim/state.js'); const g = window.__game, s = g.state; for (const t of ['tracer', 'pulsar', 'anchor']) addUnit(s, t); s.light = 12345; g.view.offer = 3; g.showShop(false); }); await page.waitForTimeout(300); },
 
+  // The hard check as a picture: a foreign wide font and 110 % text (what `check` runs as its second pass).
+  hardShop: async (page) => { await page.evaluate(() => window.__game.harden()); await shop(page, OFFERS, 1); },
+  hardStar: async (page) => { await page.evaluate(() => window.__game.harden()); await shop(page, OFFERS, 2); await page.evaluate(async () => { const { addUnit } = await import('./src/sim/state.js'); const g = window.__game, s = g.state; for (let i = 0; i < 2; i++) for (const t of ['runner', 'orbiter', 'gunner']) addUnit(s, t); g.showShop(false); }); },
+  hardLost: async (page) => { await page.evaluate(() => window.__game.harden()); await end(page, 7, false); },
+  hardManual: async (page) => { await page.evaluate(() => window.__game.harden()); await manual(page, 2); },
+  hardIntro: async (page) => { await page.evaluate(() => window.__game.harden()); await intro(page, 'pick'); },
+
   // ---- Menu, questions, ends, errors
   pause: async (page) => { await play(page, 3, 6, EARLY); await page.locator('.menu-btn').tap(); await page.waitForTimeout(500); },
   ask: async (page) => { await play(page, 3, 6, EARLY); await page.locator('.menu-btn').tap(); await page.locator('[data-tab="restart"]').tap(); await page.waitForTimeout(500); },

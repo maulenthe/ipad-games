@@ -16,7 +16,7 @@
   --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px);
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow: hidden; background: var(--void); color: var(--ink); font: 400 15px/1.3 var(--font);
+html, body { height: 100%; overflow: hidden; background: var(--void); color: var(--ink); font-family: var(--font); font-weight: 400; font-size: 15px; line-height: 1.3;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 /* The DOM layer covers the window inside the safe areas; the field sits in its middle (main.js knows where). */
@@ -123,12 +123,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   transition: transform 120ms var(--ease-out); }
 .card:active { transform: scale(.98); }
 .card.sel { --line: var(--ion-hot); background-color: rgba(14, 30, 48, .94); }
-.card .mini { flex: 1 1 0; min-height: 0; width: calc(100% + 32px); margin: 0 -16px 12px; background: rgba(4, 6, 11, .8); border-bottom: 2px solid var(--unit); }
+/* A canvas never sizes a box (engines disagree about that): it fills a plain block that the layout sizes. */
+.mini canvas, .pic canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.card .mini { position: relative; flex: 1 1 0; min-height: 0; width: calc(100% + 32px); margin: 0 -16px 12px; background: rgba(4, 6, 11, .8); border-bottom: 2px solid var(--unit); }
 .card.item .mini { display: grid; place-items: center; border-bottom-color: var(--grid-hi); }
 .card.item .mini img { width: 88px; height: 88px; max-height: 90%; object-fit: contain; }
 .card h3 { font-size: 19px; font-weight: 500; color: var(--unit); white-space: nowrap; }
 .card.item h3 { color: var(--ink); }
-.stars { font-size: 14px; letter-spacing: .02em; }
+/* Stars of a unit: drawn shapes, so their width never hangs on a font. */
+.stars { display: inline-flex; gap: .12em; vertical-align: -.04em; font-size: .78em; }
+.stars i { width: 1em; height: 1em; background: currentColor; clip-path: polygon(50% 2%, 62% 36%, 98% 36%, 69% 58%, 80% 93%, 50% 72%, 20% 93%, 31% 58%, 2% 36%, 38% 36%); }
 .card p { font-size: 15px; line-height: 1.3; color: var(--ink); margin-top: 4px; }
 .card .fact { color: var(--ink-dim); } .card .fact b, .card .fact s { font-family: var(--num); font-size: 18px; font-weight: 400; }
 .card.sel .fact { color: var(--ink); }
@@ -137,7 +141,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .card p.warn { color: var(--ember); }
 /* Before → after: the old value steps back, an arrow leads to the new one. */
 s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; }
-.price { margin-top: 8px; height: 48px; display: flex; align-items: center; font: 300 30px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--volt); }
+.price { margin-top: 8px; min-height: 48px; display: flex; align-items: center; font-family: var(--num); font-weight: 300; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--volt); }
 .card.poor .price { color: var(--ink-dim); }
 .card.poor:not(.sel) .mini, .card.blocked .mini { opacity: .55; }
 .card.sold { --line: var(--grid-hi); pointer-events: none; background-color: transparent; }
@@ -157,7 +161,8 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .slot { --b: 6px; width: 60px; height: 60px; border: 1px solid rgba(26, 53, 82, .7); display: grid; place-items: center; position: relative;
   clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)); }
 .slot img { width: 40px; height: 40px; margin-top: -14px; }
-.slot .stars { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 13px; line-height: 1; letter-spacing: -.16em; color: var(--unit); }
+.slot .stars { position: absolute; left: 0; right: 0; bottom: 4px; justify-content: center; gap: 2px; color: var(--unit); }
+.slot .stars i { width: 10px; height: 10px; }
 .slot.full { border-color: var(--ion-dim); }
 .slot.sel { border-color: var(--unit); background: rgba(92, 242, 255, .1); }
 /* A chosen card shows where it would go: a new place (pale sign), or one star more on the unit the player owns. */
@@ -175,7 +180,7 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .unit-info > div { flex: 1; min-width: 0; }
 .unit-info b { font-weight: 500; color: var(--unit); font-size: 17px; }
 .unit-info p { font-size: 15px; color: var(--ink); margin-top: 2px; }
-.unit-info .fact { color: var(--ink-dim); } .unit-info .fact b { font: 400 18px var(--num); color: var(--ion-hot); }
+.unit-info .fact { color: var(--ink-dim); } .unit-info .fact b { font-family: var(--num); font-weight: 400; font-size: 18px; color: var(--ion-hot); }
 .unit-info .dim { color: var(--ink-dim); max-width: 150px; }
 .unit-info .sell { flex: none; min-height: 48px; }
 /* Two columns that share the room; a row that shows before → after may take more of it. */
@@ -260,7 +265,7 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .what .plus { color: var(--ion); } .what .minus { color: var(--ember); } .what .need { color: var(--ink); }
 .risk-row { display: flex; align-items: center; gap: 16px; min-height: 44px; margin-top: 14vh; }
 .lvls { display: flex; gap: 8px; }
-.lvl { width: 44px; height: 44px; border: 1px solid var(--ion-dim); font: 300 20px var(--num); color: var(--ink); background-color: rgba(10, 16, 26, .7); }
+.lvl { width: 44px; height: 44px; border: 1px solid var(--ion-dim); font-family: var(--num); font-weight: 300; font-size: 20px; color: var(--ink); background-color: rgba(10, 16, 26, .7); }
 .lvl.sel { border-color: var(--ember); color: var(--ember); background: rgba(255, 122, 26, .12); }
 .lvl.locked { border-color: var(--grid-hi); color: var(--ink-dim); }
 .risk-row .rule { width: 330px; font-size: 15px; color: var(--ink); }
@@ -288,18 +293,18 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .why img { width: 36px; height: 36px; flex: none; }
 .why p { font-size: 15px; line-height: 1.35; color: var(--ink); text-align: left; }
 .why b { display: block; color: var(--ember); font-weight: 500; }
-.mates { display: flex; gap: 16px; } .mate { display: grid; justify-items: center; gap: 2px; color: var(--unit); } .mate img { width: 40px; height: 40px; } .mate .stars { font-size: 13px; line-height: 1; }
+.mates { display: flex; gap: 16px; } .mate { display: grid; justify-items: center; gap: 2px; color: var(--unit); } .mate img { width: 40px; height: 40px; } .mate .stars { gap: 2px; } .mate .stars i { width: 11px; height: 11px; }
 
 /* "So spielst du": five cards with a picture of the game, and the lookup. */
 .manual { --b: 14px; width: min(940px, calc(100% - 32px)); height: min(600px, calc(100% - 24px)); padding: 16px 20px 18px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; }
 .manual header { display: flex; align-items: center; gap: 16px; }
 .manual header h2 { font-size: 22px; font-weight: 400; margin-right: auto; white-space: nowrap; }
 .seg, .tabs { display: flex; gap: 8px; }
-.x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-dim); margin-right: -6px; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-dim); }
 .x svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .x:active { color: var(--ion-hot); }
 .how { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 28px; min-height: 0; align-items: center; }
-.pic { width: 100%; height: 100%; min-height: 0; display: block; background: rgba(4, 6, 11, .8); border: 1px solid var(--grid-hi); }
+.pic { position: relative; width: 100%; height: 100%; min-height: 0; background: rgba(4, 6, 11, .8); border: 1px solid var(--grid-hi); }
 .say h3 { font-size: 24px; font-weight: 400; color: var(--ion-hot); margin-bottom: 12px; }
 .say p { font-size: 17px; line-height: 1.4; color: var(--ink); margin-top: 8px; }
 .manual footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -329,7 +334,7 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
   .shop { padding: 6px 16px 8px; gap: 8px; }
   .shop header { gap: 16px; padding-right: 52px; } .shop h2 { font-size: 17px; } .purse b { font-size: 26px; }
   .cards { gap: 10px; } .card { padding: 0 10px 8px; --b: 8px; } .card .mini { width: calc(100% + 20px); margin: 0 -10px 5px; } .card.item .mini img { width: 52px; height: 52px; }
-  .card h3 { font-size: 15px; } .stars { font-size: 13px; } .card p { font-size: 13px; margin-top: 1px; line-height: 1.22; } .card .fx { font-size: 14px; } .card .fact b, .card .fact s { font-size: 15px; }
+  .card h3 { font-size: 15px; } .card p { font-size: 13px; margin-top: 1px; line-height: 1.22; } .card .fx { font-size: 14px; } .card .fact b, .card .fact s { font-size: 15px; }
   .price { height: 44px; margin-top: 0; font-size: 22px; } .btn.buy { min-height: 44px; margin-top: 0; padding: 0 4px; font-size: 14px; gap: 6px; } .btn.buy .num { font-size: 17px; }
   .shop footer { padding: 8px 10px; gap: 10px; min-height: 0; grid-template-columns: auto minmax(0, 1fr) 166px; }
   .slots { grid-template-columns: repeat(3, 50px); } .slot { width: 50px; height: 44px; } .slot img { width: 28px; height: 28px; margin-top: -12px; }

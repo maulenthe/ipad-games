@@ -3,7 +3,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.17.0',
+  version: '0.17.1',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },

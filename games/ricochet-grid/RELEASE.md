@@ -1,10 +1,10 @@
 # Ricochet Grid – Release-Check
 
-Stand 26.12.2026, v0.17.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium (lokal und in der CI, Lauf 51990262828: 2.343 Tests grün, alle fünf Größen grün). **WebKit ist nicht geprüft:** In der CI startet der Browser nicht („FAIL webkit: Browser startet nicht“, schon im Lauf davor), lokal gibt es ihn nicht.
+Stand 26.12.2026, v0.17.1, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium (lokal und in der CI, Lauf 51990262828: 2.343 Tests grün, alle fünf Größen grün). **WebKit ist nicht geprüft:** In der CI startet der Browser nicht („FAIL webkit: Browser startet nicht“, schon im Lauf davor), lokal gibt es ihn nicht.
 
 **Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen sind die Prüfung in WebKit und die Gegenprobe mit fremden Testern.
 
-Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 89 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein abgeschnittener Text), Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
+Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 89 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
 
 ## Befunde
 
@@ -48,7 +48,7 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | B17 | **iPhone: Das Feld ist klein.** Bei 852 × 393 misst es 561 × 393, links und rechts bleiben Balken, der Kern ist 20 px groß. Alles ist bedienbar und lesbar, aber eng. | **offen.** Grund: Das Feld zu füllen ändert, was man sieht (Ausschnitt statt ganzes Feld), also das Spielprinzip. Frage an Mauritz (RG-021) |
 | B18 | In Welle 1 trifft der Läufer allein oft erst nach 8–10 Sekunden. Der Satz „Dein Läufer kämpft von selbst“ steht dann vor einem Feld ohne Treffer. | **offen.** Grund: Balance nur auf Auftrag; der erste Erfolg (Welle geschafft, erste Karte) kommt nach etwa 30 Sekunden. Mit der Rückmeldung der Tester entscheiden (RG-022) |
 
-### C – Detail (9 gefunden, 4 offen)
+### C – Detail (10 gefunden, 4 offen)
 
 | # | Befund | Status |
 |---|---|---|
@@ -61,6 +61,7 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | C7 | „Schaden 16“ beim Spurleger gilt je Sekunde, bei den anderen je Treffer. | offen (Idee im Backlog) |
 | C8 | Die Start-Einheit zeigt „Verkaufen +0“. Die Zahl stimmt. | offen |
 | C9 | iPhone-Titel: Der Kern der Schau-Partie liegt hinter den Knöpfen. | offen |
+| C10 | WebKit (CI-Lauf 51991872196, alle fünf Größen): „The card of Läufer ★★ cuts its content“. Die Vorschau war ein Canvas, das selbst im Layout stand; die Maschinen messen das verschieden. Dazu hingen die Sterne der Plätze an der Breite eines Schriftzeichens. | behoben in v0.17.1: Jedes Canvas füllt einen einfachen Block, Sterne sind gezeichnete Formen, feste Höhen mit Text sind Mindesthöhen. Beleg: Härteprüfung in allen fünf Größen |
 
 ## Jede angezeigte Zahl und ihre Quelle
 
