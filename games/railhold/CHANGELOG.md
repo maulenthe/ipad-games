@@ -1,5 +1,14 @@
 # Changelog Railhold
 
+## v0.2.0 – 2026-12-26 – Dein Tal
+- **Du setzt die Türme.** Zieh einen Turm aus der Leiste auf die Karte. Du siehst Reichweite, getroffenes Wegstück und Treffer, bevor du loslässt. Hügel geben mehr Reichweite. Nah am Weg trifft er öfter, aber der Feind schlägt zu.
+- **Dieselben Züge holen Gold.** Häng Mühle, Sägewerk oder Mine an eine Linie. Jeder Halt bekommt den gleichen Platz im Zug: mehr Gold, weniger Munition. Über dem Finger stehen beide Zahlen, zum Beispiel „6 → 24 s“ und „0 → 29/min“.
+- **Gold kauft alles:** Türme, Linien, Züge, Wagen und zwei Ausbau-Stufen. Tipp einen Turm an, um ihn auszubauen oder zu verkaufen.
+- **Der Feind plündert.** Die reiche Mine liegt am Weg. Brennt sie, ruht sie, bis ein Zug vorbeikommt.
+- **Nach jedem fünften Angriff eine besondere Wahl:** Goldader, Weg fluten, Wald roden oder zweites Depot. Du siehst beide Orte auf der Karte. Die Pause alle 2 Minuten ist weg.
+- **Gleise statt Linienplan:** Damm, Schwellen, Holzbrücken, kleine Loks mit Kisten und Goldsäcken.
+- 20 Angriffe in etwa 18 Minuten. Laufende Partien aus v0.1 enden mit diesem Update.
+
 ## v0.1.1 – 2026-12-25 – Gemalt
 - Das Tal, die Türme, die Depots, das Tor und das Titelbild sind jetzt gemalt.
 

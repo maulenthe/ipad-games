@@ -4,13 +4,13 @@ import { randInt, pick, random } from '../engine/rng.js';
 
 const ALL = Object.keys(CONFIG.roads);
 
-export function planWave(s, n) {
+/** `road` fixes the side of the first attack: it comes where the first tower stands. */
+export function planWave(s, n, road) {
   const w = CONFIG.waves;
-  const nRoads = n >= w.count ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : 1;
+  const nRoads = n >= w.count ? 4 : n >= 14 ? 3 : n >= 7 ? 2 : 1;
   const last = s.plan ? s.plan.groups[0].road : null;
   const roads = [];
-  // The first two attacks come where the first two towers stand; afterwards the side always changes.
-  if (n <= 2) roads.push(n === 1 ? 'nw' : 'sw');
+  if (road) roads.push(road);
   while (roads.length < nRoads) {
     const r = pick(s, ALL);
     if (roads.includes(r) || (r === last && roads.length === 0)) continue;
@@ -25,7 +25,7 @@ export function planWave(s, n) {
     if (n >= 10) { g.swarm = Math.round(g.runner * 1.1); g.runner = Math.round(g.runner * 0.55); }
     return g;
   });
-  return { n, groups, hp: 1 + (n - 1) * w.hpGrow };
+  return { n, groups, hp: 1 + (n - 1) * w.hpGrow + Math.max(0, n - 6) ** 2 * w.hpLate };
 }
 
 export const groupSize = (g) => g.runner + g.swarm + g.brute;

@@ -1,10 +1,10 @@
 // All numbers of Railhold. World units = CSS px at 1180 x 660 (iPad Safari with tab bar).
 export const CONFIG = {
-  version: '0.1.1',
+  version: '0.2.0',
   slug: 'railhold',
   tickRate: 30,
   world: { w: 1180, h: 660 },
-  dragSpeed: 0.3, // time runs at 30 % while a finger draws a line
+  dragSpeed: 0.3, // time runs at 30 % while a finger draws a line or places a tower
 
   // Wares: shape and colour always go together (ART.md rule 2).
   wares: {
@@ -13,10 +13,13 @@ export const CONFIG = {
   },
 
   gate: { x: 590, y: 340, r: 46, hp: 20 },
-  depots: [
-    { ware: 'bolt', x: 90, y: 340, at: 0 },
-    { ware: 'shell', x: 1090, y: 330, at: 8 * 60 },
-  ],
+  // The town has a goods station on both sides: goods leave here, gold comes home here.
+  depots: {
+    d0: { ware: 'bolt', x: 462, y: 337 },
+    d1: { ware: 'shell', x: 718, y: 343 },
+    d2: { ware: 'bolt', x: 1050, y: 350 }, // only through the special choice
+  },
+  shellAt: 7 * 60,
 
   // Roads of the enemy, from the edge of the map to the gate.
   roads: {
@@ -25,38 +28,57 @@ export const CONFIG = {
     se: [[1225, 560], [1090, 548], [960, 530], [850, 480], [740, 410], [628, 362]],
     sw: [[230, 700], [262, 610], [330, 545], [430, 500], [500, 430], [560, 370]],
   },
-  // Building sites, all beside a road. The game opens them one by one.
-  sites: [
-    { x: 340, y: 270, roads: ['nw'] }, { x: 470, y: 140, roads: ['nw'] }, { x: 180, y: 150, roads: ['nw'] },
-    { x: 360, y: 430, roads: ['sw'] }, { x: 500, y: 560, roads: ['sw'] }, { x: 200, y: 500, roads: ['sw'] },
-    { x: 760, y: 130, roads: ['ne'] }, { x: 850, y: 270, roads: ['ne'] }, { x: 1000, y: 230, roads: ['ne'] },
-    { x: 740, y: 520, roads: ['se'] }, { x: 850, y: 390, roads: ['se'] }, { x: 1010, y: 440, roads: ['se'] },
-    { x: 610, y: 190, roads: ['nw', 'ne'] }, { x: 610, y: 500, roads: ['sw', 'se'] },
-    { x: 920, y: 90, roads: ['ne'] }, { x: 890, y: 560, roads: ['se'] }, { x: 330, y: 100, roads: ['nw'] },
-    { x: 730, y: 330, roads: ['ne', 'se'] }, { x: 460, y: 320, roads: ['nw', 'sw'] }, { x: 300, y: 500, roads: ['sw'] },
+
+  // The ground decides where a tower may stand. Ellipses: x, y, rx, ry.
+  hills: [
+    { x: 392, y: 112, rx: 54, ry: 36 }, { x: 330, y: 440, rx: 54, ry: 36 },
+    { x: 752, y: 128, rx: 54, ry: 36 }, { x: 930, y: 434, rx: 54, ry: 36 },
+    { x: 604, y: 176, rx: 50, ry: 33, wood: true }, { x: 604, y: 474, rx: 50, ry: 33, wood: true }, // free after "clear"
   ],
+  water: [{ x: 880, y: 316, rx: 74, ry: 40 }, { x: 104, y: 478, rx: 60, ry: 32 }],
+  woods: [ // the first four belong to the painted valley, the others are drawn on it
+    { x: 88, y: 112, rx: 60, ry: 52 }, { x: 40, y: 545, rx: 100, ry: 56 }, { x: 1048, y: 40, rx: 100, ry: 50 }, { x: 1130, y: 600, rx: 80, ry: 40 },
+    { x: 604, y: 172, rx: 74, ry: 50, mid: true, art: true }, { x: 604, y: 470, rx: 74, ry: 48, mid: true, art: true },
+    { x: 1096, y: 250, rx: 56, ry: 40, art: true }, { x: 160, y: 232, rx: 52, ry: 38, art: true },
+  ],
+  site: { road: 34, tower: 62, depot: 76, yard: 74, gate: 98, x0: 44, x1: 1136, y0: 78, y1: 582, magnet: 34 },
+
+  // Yards: `every` s per sack, `value` gold per sack. The richest lie next to a road.
+  yards: {
+    mill: { x: 232, y: 330, every: 1.5, value: 1, hp: 30, open: true },
+    saw: { x: 690, y: 548, every: 1.7, value: 1.6, hp: 30, open: true },
+    mine: { x: 905, y: 212, every: 1.8, value: 2.6, hp: 30, open: true },
+    gold: { x: 270, y: 522, every: 1.4, value: 4.5, hp: 30 }, // only through the special choice
+  },
+  yard: { stock: 14 },
+
   towers: {
-    first: [0, 3], // sites of the guided start
-    second: 14, // s after the first line
-    every: 48, // s between new sites
-    from: 44,
-    bolt: { range: 150, damage: 9, rate: 2.6, stock: 30 },
-    shell: { range: 175, damage: 22, rate: 1, stock: 12, splash: 48, flight: 0.7 },
+    bolt: { range: 116, damage: 9, rate: 2.6, stock: 30, price: 50, hp: 30 },
+    shell: { range: 140, damage: 22, rate: 1, stock: 12, splash: 48, flight: 0.7, price: 80, hp: 45 },
+    hill: 1.35, // range on a hill
+    grow: 11, // every tower makes the next one dearer
+    refund: 0.6,
     warn: 0.42, // share of stock where the tower calls for goods
-    up: { damage: 1.6, range: 1.12, stock: 1.5 }, // per level
+    up: { damage: 1.6, range: 1.1, stock: 1.5, price: [80, 150] }, // per level
     maxLevel: 3,
   },
 
-  line: { start: 3, max: 6, minStops: 2 },
-  train: { speed: 105, cargo: 11, wagon: 14, maxWagons: 3, maxTrains: 4, dwell: 0.35, load: 0.7, start: 2.5 },
+  line: { start: 2, max: 7, minStops: 2, price: 110, grow: 70 },
+  train: { speed: 105, cargo: 12, wagon: 12, maxWagons: 3, maxTrains: 4, dwell: 0.35, load: 0.7, start: 2.5, price: 60, grow: 22 },
+  wagon: { price: 40, grow: 14 },
+  start: { gold: 74 },
 
+  // `bite` = damage per second to towers and yards within `reach` of the road. `gold` = for each kill.
+  reach: 66,
   enemies: {
-    runner: { hp: 12, speed: 34, hurt: 1, r: 9 },
-    swarm: { hp: 9, speed: 44, hurt: 1, r: 7 },
-    brute: { hp: 60, speed: 22, hurt: 3, r: 17, armor: 2 },
+    runner: { hp: 12, speed: 34, hurt: 1, r: 9, bite: 2.2, gold: 2 },
+    swarm: { hp: 9, speed: 44, hurt: 1, r: 7, bite: 1.5, gold: 1 },
+    brute: { hp: 60, speed: 22, hurt: 3, r: 17, armor: 2, bite: 7, gold: 5 },
   },
-  maxEnemies: 160,
+  maxEnemies: 200,
 
-  waves: { first: 38, every: 50, count: 17, scouts: 3, hpGrow: 0.12, startCount: 3, countGrow: 1, main: 0.6, side: 0.38 },
-  reward: { every: 120, kinds: ['line', 'train', 'wagon', 'up'] },
+  waves: { first: 42, every: 54, count: 20, scouts: 3, hpGrow: 0.12, hpLate: 0.04, startCount: 3, countGrow: 1, main: 0.6, side: 0.38, pay: 60 },
+  // Every fifth attack: one of two things that change the valley.
+  special: { every: 5, kinds: ['gold', 'marsh', 'clear', 'depot'] },
+  marsh: { road: 'se', x: 1010, y: 540, rx: 105, ry: 40, slow: 0.65 },
 };

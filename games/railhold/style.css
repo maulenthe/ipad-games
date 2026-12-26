@@ -13,7 +13,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 button:active { transform: scale(.96); }
 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-/* Journey: 17 attacks are 17 stops, a small train shows where you are. */
+/* Journey: every attack is a stop, a small train shows where you are; every fifth stop is a fork. */
 .bar { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 18px; height: 40px; padding: 0 18px 0 16px; background: var(--paper); border-radius: 8px; transition: opacity 250ms var(--out); }
 .clock { min-width: 46px; font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .clock.soon { color: #B3261E; }
@@ -21,6 +21,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .way { position: relative; display: flex; gap: 12px; align-items: center; height: 24px; padding-left: 22px; }
 .way::before { content: ""; position: absolute; left: 6px; right: 6px; top: 10px; height: 4px; border-radius: 2px; background: rgba(42, 43, 46, .2); }
 .way i { position: relative; width: 12px; height: 12px; border-radius: 50%; border: 3px solid #A8A69C; background: var(--paper); }
+.way i.fork { border-radius: 2px; rotate: 45deg; }
 .way i.past { border-color: var(--ink); background: var(--ink); }
 .marker { position: absolute; left: 11px; top: 0; }
 
@@ -32,21 +33,32 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .ctl .text { height: 44px; padding: 0 16px; border-radius: 8px; background: var(--paper); font-weight: 600; opacity: 0; pointer-events: none; }
 .paused .ctl .text { opacity: 1; pointer-events: auto; }
 
-.tray { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; gap: 8px; transition: opacity 250ms var(--out); }
-.slot { pointer-events: auto; display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 16px 0 8px; border-radius: 8px; background: var(--paper); }
+.tray { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; gap: 6px; transition: opacity 250ms var(--out); }
+.purse { display: flex; align-items: center; gap: 6px; height: 54px; padding: 0 18px 0 10px; border-radius: 8px; background: var(--ink); color: var(--paper); }
+.purse b { min-width: 2.2em; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.purse.bump { animation: bump 260ms var(--out); }
+@keyframes bump { 35% { transform: scale(1.08); } }
+.slot { pointer-events: auto; display: flex; align-items: center; gap: 4px; height: 54px; padding: 0 14px 0 6px; border-radius: 8px; background: var(--paper); }
 .slot[hidden] { display: none; }
 .slot b { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.slot.none canvas { opacity: .35; } .slot.none b { color: var(--soft); }
+.slot.none canvas { opacity: .45; } .slot.none b { color: #A3392B; }
+.slot.spare b { color: #2F6B3A; }
 .slot.armed { outline: 4px solid var(--saffron); }
-.slot.shake { animation: shake 280ms var(--out); }
+.purse.bump, .slot.shake { animation: shake 280ms var(--out); }
 @keyframes shake { 25% { transform: translateX(-7px); } 60% { transform: translateX(5px); } }
 
-#ui:not(.live) .bar, #ui:not(.live) .tray, #ui:not(.live) .ctl { opacity: 0; pointer-events: none; }
+#ui.intro .bar, #ui.intro .ctl, #ui:not(.live) .bar, #ui:not(.live) .tray, #ui:not(.live) .ctl { opacity: 0; pointer-events: none; }
 #ui:not(.live) .ctl > *, #ui:not(.live) .slot { pointer-events: none; }
 
 .cut { position: absolute; left: 0; top: 0; height: 44px; padding: 0 16px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; opacity: 0; white-space: nowrap; }
 .cut:active { transform: none; opacity: .8; }
 .cut.on { opacity: 1; pointer-events: auto; }
+.tools { position: absolute; left: 0; top: 0; display: flex; gap: 6px; opacity: 0; transition: opacity 140ms var(--out); }
+.tools.on { opacity: 1; } .tools.on button { pointer-events: auto; }
+.tools button { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 14px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; white-space: nowrap; }
+.tools button[hidden] { display: none; }
+.tools button + button { background: var(--paper); color: var(--ink); }
+.tools .none { opacity: .62; } .tools b { font-variant-numeric: tabular-nums; }
 .toast { position: absolute; bottom: 72px; left: 50%; translate: -50% 0; padding: 8px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); opacity: 0; transform: translateY(8px); transition: opacity 180ms var(--out), transform 180ms var(--out); }
 .toast.on { opacity: 1; transform: none; }
 
@@ -57,20 +69,13 @@ h1 { font-size: clamp(56px, 9.4vw, 116px); font-weight: 700; letter-spacing: -.0
 
 .sheet { position: absolute; inset: 0; display: grid; place-content: center; opacity: 0; transition: opacity 220ms var(--out); }
 .sheet.on { opacity: 1; pointer-events: auto; }
-.sheet.reward { background: rgba(42, 43, 46, .5); gap: 24px; }
-.ask { color: var(--paper); font-size: 30px; font-weight: 650; letter-spacing: -.02em; text-align: center; }
-.tickets { display: flex; gap: 28px; }
-/* A ticket: paper with two punched notches where the picture meets the text. */
-.ticket { width: 324px; padding: 12px 12px 22px; text-align: left; background: var(--paper); border-radius: 6px; transform: translateY(26px) scale(.96); transition: transform 320ms var(--out);
-  -webkit-mask: radial-gradient(circle 11px at 0 200px, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 200px, #0000 97%, #000) right / 51% 100% no-repeat;
-  mask: radial-gradient(circle 11px at 0 200px, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 200px, #0000 97%, #000) right / 51% 100% no-repeat; }
-.sheet.on .ticket { transform: none; }
-.sheet.on .ticket + .ticket { transition-delay: 60ms; }
-.sheet.on .ticket:active { transform: scale(.97); transition: transform 120ms var(--out); }
-.sheet.on .ticket.taken { transform: translateY(-14px) scale(1.02); transition: transform 130ms var(--out); }
-.ticket canvas { border-radius: 3px; }
-.ticket h2 { margin: 30px 8px 4px; font-size: 27px; font-weight: 650; letter-spacing: -.02em; }
-.ticket p { margin: 0 8px; min-height: 2.7em; color: var(--soft); }
+.sheet.reward { pointer-events: none; display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.card { display: flex; align-items: center; gap: 14px; width: 380px; height: 78px; padding: 0 18px 0 14px; text-align: left; background: var(--paper); border-radius: 8px; transform: translateY(20px); transition: transform 260ms var(--out); }
+.sheet.on .card { transform: none; pointer-events: auto; }
+.sheet.on .card:active { transform: scale(.97); transition-duration: 120ms; }
+.card i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: inherit; font-size: 21px; font-weight: 700; }
+.card h2 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+.card p { font-size: 16px; color: var(--soft); }
 
 .sheet.resume, .sheet.won, .sheet.lost { place-content: center start; padding-left: 8vw; background: linear-gradient(90deg, rgba(246, 241, 228, .94) 30%, rgba(246, 241, 228, 0) 75%); }
 .sheet.lost { background: linear-gradient(90deg, rgba(246, 241, 228, .94) 30%, rgba(29, 27, 38, .45) 80%); }
@@ -86,4 +91,4 @@ h1 { font-size: clamp(56px, 9.4vw, 116px); font-weight: 700; letter-spacing: -.0
 @media (orientation: portrait) { #rotate { display: grid; place-items: center; position: fixed; inset: 0; background: var(--paper); font-size: 22px; } }
 .trouble { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; display: flex; gap: 20px; align-items: center; padding: 14px 20px; border-radius: 8px; background: var(--ink); color: var(--paper); }
 .trouble button { min-height: 44px; text-decoration: underline; }
-@media (prefers-reduced-motion: reduce) { .ticket, .title, .toast { transition-property: opacity; transform: none; } .slot.shake { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .title, .toast { transition-property: opacity; transform: none; } .purse.bump, .slot.shake { animation: none; } }

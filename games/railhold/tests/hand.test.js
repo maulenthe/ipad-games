@@ -1,42 +1,68 @@
-// The drawing hand without a browser: fingers as points in the world.
+// The hand without a browser: fingers as points in the world.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, openTower } from '../src/sim/state.js';
+import { newGame } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { createHand } from '../src/hand.js';
 
-function setup(lines = []) {
-  const s = newGame(1); openTower(s, 3, 'bolt'); openTower(s, 1, 'bolt'); // t0 340,270 · t3 360,430 · t1 470,140
-  for (const stops of lines) applyAction(s, { type: 'line', stops });
-  const said = [], h = createHand({ get: () => s, fx: { pop() {}, snap() {}, release() {} }, changed() {}, hint: (t) => said.push(t) });
+const T = [[392, 112], [330, 440], [752, 128]], D = [462, 337], MILL = [232, 330];
+function setup(lines = [], towers = 3) {
+  const s = newGame(1); s.gold = 1000;
+  for (const [x, y] of T.slice(0, towers)) applyAction(s, { type: 'build', ware: 'bolt', x, y });
+  const id = s.towers.map((t) => t.id), name = Object.fromEntries(id.map((q, i) => [q, `t${i}`]));
+  for (const stops of lines) applyAction(s, { type: 'line', stops: stops.map((q) => (q[0] === 't' ? id[q[1]] : q)) });
+  const said = [], h = createHand({ get: () => s, fx: { pop() {}, snap() {}, release() {}, back() {} }, changed() {}, hint: (t) => said.push(t) });
   const swipe = (...pts) => { h.down(...pts[0]); for (const p of pts.slice(1)) h.move(...p); h.up(); };
-  return { s, h, swipe, said, stops: () => s.lines.map((l) => l.stops.join('-')) };
+  return { s, h, id, swipe, said, stops: () => s.lines.map((l) => l.stops.map((q) => name[q] ?? q).join('-')) };
 }
 
-test('Vom Depot über einen Turm ziehen: Die Linie rastet ein, auch bei einem schnellen Wisch', () => {
-  const g = setup(); g.swipe([90, 340], [345, 280]); assert.deepEqual(g.stops(), ['d0-t0']);
-  const q = setup(); q.swipe([90, 340], [340, 270], [360, 430]); assert.deepEqual(q.stops(), ['d0-t0-t3']);
+test('Turm aus der Leiste ziehen: Er steht über dem Finger und rastet auf dem Hügel ein', () => {
+  const g = setup([], 0);
+  g.h.lift('bolt', 490, 625); g.h.move(400, 200); g.h.move(380, 172);
+  assert.ok(g.h.spot.ok && g.h.spot.hill); assert.deepEqual([g.h.spot.x, g.h.spot.y], T[0]);
+  g.h.up(); assert.equal(g.s.towers.length, 1); assert.equal(g.s.gold, 950);
 });
-test('Vor dem Turm loslassen baut nichts', () => { const g = setup(); g.swipe([90, 340], [220, 320]); assert.deepEqual(g.stops(), []); assert.equal(g.s.phase, 'intro'); });
-test('Vom einsamen Turm zum Depot ziehen geht auch', () => { const g = setup(); g.swipe([340, 270], [90, 340]); assert.deepEqual(g.stops(), ['d0-t0']); });
-test('Vom einsamen Turm an ein Linienende ziehen verlängert die Linie', () => { const g = setup([['d0', 't0']]); g.swipe([360, 430], [340, 272]); assert.deepEqual(g.stops(), ['d0-t0-t3']); });
+test('Zurück in die Leiste oder auf gesperrten Boden: nichts gebaut, nichts bezahlt', () => {
+  const g = setup([], 0);
+  g.h.lift('bolt', 490, 625); g.h.move(400, 300); g.h.move(480, 650); g.h.up();
+  g.h.lift('bolt', 490, 625); g.h.move(880, 368); assert.equal(g.h.spot.ok, false); g.h.up();
+  assert.equal(g.s.towers.length, 0); assert.equal(g.s.gold, 1000); assert.equal(g.said.length, 1);
+});
+test('Tippen statt Ziehen: Leiste antippen, dann den Platz antippen', () => {
+  const g = setup([], 0); g.h.lift('bolt', 490, 625); g.h.up(); assert.equal(g.h.armed, 'bolt');
+  g.h.down(392, 112); g.h.up(); assert.equal(g.s.towers.length, 1); assert.equal(g.h.armed, null);
+});
+test('Vom Depot über einen Turm ziehen: Die Linie rastet ein, auch bei einem schnellen Wisch', () => {
+  const g = setup(); g.swipe(D, [396, 120]); assert.deepEqual(g.stops(), ['d0-t0']);
+  const q = setup(); q.swipe(D, T[0], T[2]); assert.deepEqual(q.stops(), ['d0-t0-t2']);
+});
+test('Vor dem Turm loslassen baut nichts', () => { const g = setup(); g.swipe(D, [430, 220]); assert.deepEqual(g.stops(), []); assert.equal(g.s.phase, 'intro'); });
+test('Vom einsamen Turm oder von der Mühle zum Depot ziehen geht auch', () => {
+  const g = setup(); g.swipe(T[0], D); g.swipe(MILL, D); assert.deepEqual(g.stops(), ['d0-t0', 'd0-ymill']);
+});
+test('Linie an die Mühle weiterziehen: beide Zahlen, Turm wartet länger, Gold kommt', () => {
+  const g = setup([['d0', 't0']]); g.h.down(...T[0]); g.h.move(300, 240); g.h.move(...MILL);
+  const { from, to } = g.h.info; assert.ok(to.sec > from.sec * 2 && from.gold === 0 && to.gold > 10);
+  g.h.up(); assert.deepEqual(g.stops(), ['d0-t0-ymill']);
+});
 test('Ende weiterziehen verlängert, zurückziehen kürzt, bis zum Depot löst auf', () => {
   const g = setup([['d0', 't0']]);
-  g.swipe([340, 270], [360, 430]); assert.deepEqual(g.stops(), ['d0-t0-t3']);
-  g.swipe([360, 430], [340, 270]); assert.deepEqual(g.stops(), ['d0-t0']);
-  g.swipe([340, 270], [90, 340]); assert.deepEqual(g.stops(), []); assert.equal(g.s.freeLines, 3);
+  g.swipe(T[0], T[2]); assert.deepEqual(g.stops(), ['d0-t0-t2']);
+  g.swipe(T[2], T[0]); assert.deepEqual(g.stops(), ['d0-t0']);
+  g.swipe(T[0], D); assert.deepEqual(g.stops(), []); assert.equal(g.s.freeLines, 2);
 });
 test('In die Linie greifen und zu einem Turm biegen fügt ihn dort ein', () => {
-  const g = setup([['d0', 't0']]); g.swipe([160, 340], [250, 420], [355, 428]); assert.deepEqual(g.stops(), ['d0-t3-t0']);
+  const g = setup([['d0', 't0']]); g.swipe([462, 230], [400, 380], [334, 438]); assert.deepEqual(g.stops(), ['d0-t1-t0']);
 });
-test('Greifen und loslassen ohne Turm ändert nichts; ein Tipp wählt die Linie', () => {
-  const g = setup([['d0', 't0']]); g.swipe([160, 340], [160, 420]); assert.deepEqual(g.stops(), ['d0-t0']);
-  g.swipe([160, 340]); assert.equal(g.h.selected, g.s.lines[0].id);
+test('Ein Tipp auf den Turm wählt ihn, ein Tipp auf die Linie wählt die Linie, der nächste hebt es auf', () => {
+  const g = setup([['d0', 't0']]); g.swipe(T[0]); assert.equal(g.h.picked, g.id[0]);
+  g.swipe([462, 230]); assert.equal(g.h.selected, g.s.lines[0].id); assert.equal(g.h.picked, null);
+  g.swipe([462, 230]); assert.equal(g.h.selected, 0);
 });
-test('Ohne freie Linie sagt das Depot es', () => { const g = setup([['d0', 't0'], ['d0', 't3'], ['d0', 't1']]); g.swipe([88, 342], [88, 500]); assert.equal(g.said.length, 1); assert.equal(g.s.lines.length, 3); });
-test('Belohnung ziehen oder antippen und dann auf die Linie tippen', () => {
-  const g = setup([['d0', 't0']]); g.s.tray.train = 2;
-  g.h.lift('train', 590, 620); g.h.move(180, 342); assert.match(g.h.label, /→/); g.h.up(); assert.equal(g.s.lines[0].trains.length, 2);
-  g.h.lift('train', 590, 620); g.h.up(); assert.equal(g.h.armed, 'train');
-  g.h.down(180, 342); g.h.up(); assert.equal(g.s.lines[0].trains.length, 3); assert.equal(g.h.armed, null);
+test('Ohne Gold und ohne freie Linie sagt das Depot es', () => { const g = setup([['d0', 't0'], ['d0', 't1']]); g.s.gold = 5; g.swipe(D, [500, 500]); assert.equal(g.said.length, 1); assert.equal(g.s.lines.length, 2); });
+test('Zug ziehen oder antippen und dann auf die Linie tippen', () => {
+  const g = setup([['d0', 't0']]);
+  g.h.lift('train', 590, 625); g.h.move(460, 232); assert.ok(g.h.info.to.sec < g.h.info.from.sec); g.h.up(); assert.equal(g.s.lines[0].trains.length, 2);
+  g.h.lift('train', 590, 625); g.h.up(); assert.equal(g.h.armed, 'train');
+  g.h.down(460, 232); g.h.up(); assert.equal(g.s.lines[0].trains.length, 3); assert.equal(g.h.armed, null);
 });

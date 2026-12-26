@@ -1,7 +1,7 @@
 {
   "slug": "railhold",
   "title": "Railhold",
-  "tagline": "Zieh Linien, schick Züge, halte die Front.",
-  "version": "0.1.1",
-  "status": "Spielbar – Spiel 5 (v0.1: Linien ziehen, Züge, zwei Waren, 15 Minuten)"
+  "tagline": "Setz Türme, zieh Gleise, hol Gold, halte das Tor.",
+  "version": "0.2.0",
+  "status": "Spielbar – Spiel 5 (v0.2: Türme setzen, Gold mit denselben Zügen, 18 Minuten)"
 }

@@ -1,6 +1,6 @@
 // The painter: valley, buildings and small icons as quiet gouache, drawn once into canvases.
 import { CONFIG } from './config.js';
-import { ROADS } from './sim/step.js';
+import { ROADS, hillOpen, woodOpen } from './sim/ground.js';
 
 export const INK = '#1D1B26', PAPER = '#F6F1E4', TEXTINK = '#2A2B2E';
 const SAGE = [169, 183, 155], HAY = [216, 203, 160], MIST = [233, 228, 212], SHADE = [110, 127, 120];
@@ -28,17 +28,6 @@ function stroke(g, x, y, a, len, w, c) {
   g.moveTo(x - cx, y - cy); g.quadraticCurveTo(x - Math.sin(a) * b, y + Math.cos(a) * b, x + cx, y + cy); g.stroke();
 }
 
-const roadGap = (x, y) => {
-  let m = Infinity;
-  for (const r of Object.values(ROADS)) for (let i = 0; i < r.xs.length; i += 2) m = Math.min(m, Math.hypot(x - r.xs[i], y - r.ys[i]));
-  return m;
-};
-const siteGap = (x, y) => {
-  let m = Math.hypot(x - CONFIG.gate.x, y - CONFIG.gate.y) - 40;
-  for (const p of [...CONFIG.sites, ...CONFIG.depots]) m = Math.min(m, Math.hypot(x - p.x, y - p.y));
-  return m;
-};
-
 function tree(g, x, y, r) {
   g.fillStyle = 'rgba(60,78,76,.22)'; g.beginPath(); g.ellipse(x + r * 0.6, y + r * 0.55, r * 1.15, r * 0.5, 0.2, 0, 7); g.fill();
   const base = mix([98, 118, 102], [132, 146, 112], rnd());
@@ -53,7 +42,8 @@ function tree(g, x, y, r) {
 function road(g, r) {
   const line = (dx, dy, w, c) => {
     g.strokeStyle = c; g.lineWidth = w; g.beginPath();
-    for (let i = 0; i < r.xs.length; i++) g[i ? 'lineTo' : 'moveTo'](r.xs[i] + dx, r.ys[i] + dy);
+    g.moveTo(r.xs[0] + (r.xs[0] - r.xs[1]) * 40 + dx, r.ys[0] + (r.ys[0] - r.ys[1]) * 40 + dy); // on beyond the world: a square screen shows more land
+    for (let i = 0; i < r.xs.length; i++) g.lineTo(r.xs[i] + dx, r.ys[i] + dy);
     g.stroke();
   };
   line(2, 4, 40, 'rgba(90,104,96,.20)');
@@ -66,57 +56,54 @@ function road(g, r) {
   line(0, -6, 2.5, 'rgba(160,146,112,.35)'); line(0, 7, 2.5, 'rgba(160,146,112,.35)');
 }
 
-/** The whole valley. `view` = { w, h, k, ox, oy, dpr }; `img` = painted picture, if there is one. */
-export function paintValley(c, view, img) {
+/** The valley picture lies fixed on the world, so painted trees and blocked ground always match. */
+const PIC = { x: 590, y: 330, k: 0.87 };
+
+const clump = (g, w) => { // a wood drawn by hand, until the picture is there
+  const list = [];
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, q = Math.sqrt(i / 26); list.push([w.x + Math.cos(a) * q * w.rx, w.y + Math.sin(a) * q * w.ry, 13 + rnd() * 7]); }
+  for (const t of list.sort((a, b) => a[1] - b[1])) tree(g, ...t);
+};
+/** One pond: also used for the flooded road. */
+export function pond(g, w, pic) {
+  if (pic) { const pw = w.rx * 2.28, ph = w.ry * 2.42; g.drawImage(pic, w.x - pw / 2, w.y - ph / 2 - 2, pw, ph); return; }
+  for (const [k, c] of [[1.1, '#CDBE93'], [1, '#7C9AA3'], [0.7, '#8FAAB0']]) { g.fillStyle = c; g.beginPath(); g.ellipse(w.x, w.y, w.rx * k, w.ry * k, 0, 0, 7); g.fill(); }
+}
+function hill(g, h, pic) {
+  if (pic) { const w = h.rx * 2.45, q = w * pic.height / pic.width; g.drawImage(pic, h.x - w * 0.47, h.y - q * 0.39, w, q); return; }
+  for (const [dy, k, c] of [[15, 1.14, 'rgba(60,78,70,.35)'], [9, 1.06, '#B8AC8C'], [0, 1, '#AFC091']]) { g.fillStyle = c; g.beginPath(); g.ellipse(h.x, h.y + dy, h.rx * k, h.ry * k, 0, 0, 7); g.fill(); }
+}
+
+/** The whole valley. `view` = { w, h, k, ox, oy, dpr }; `img` = painted ground, `land` = cut pictures of hill, wood, pond. */
+export function paintValley(c, view, img, land, s) {
   c.width = view.w * view.dpr; c.height = view.h * view.dpr;
   const g = c.getContext('2d');
   seed = 7;
   const x0 = -view.ox / view.k, y0 = -view.oy / view.k, x1 = x0 + view.w / view.k, y1 = y0 + view.h / view.k;
-  const world = () => g.setTransform(view.k * view.dpr, 0, 0, view.k * view.dpr, view.ox * view.dpr, view.oy * view.dpr);
-  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.setTransform(view.k * view.dpr, 0, 0, view.k * view.dpr, view.ox * view.dpr, view.oy * view.dpr);
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.imageSmoothingQuality = 'high';
   if (img) {
-    const s = Math.max(c.width / img.width, c.height / img.height);
-    g.drawImage(img, (c.width - img.width * s) / 2, (c.height - img.height * s) / 2, img.width * s, img.height * s);
-    world();
-    for (const r of Object.values(ROADS)) road(g, r);
-    return;
-  }
-  world();
-  g.fillStyle = css(SAGE); g.fillRect(x0, y0, x1 - x0, y1 - y0);
-  // Colour fields: broad, nearly opaque strokes first, then smaller and lighter ones.
-  for (const [step, len, w, a] of [[34, 95, 46, 0.9], [26, 60, 20, 0.42], [22, 44, 7, 0.3]]) {
-    for (let y = y0 - 20; y < y1 + 30; y += step) for (let x = x0 - 20; x < x1 + 30; x += step) {
-      const px = x + (rnd() - 0.5) * step * 1.4, py = y + (rnd() - 0.5) * step * 1.4;
-      const c0 = valleyColor(px, py), j = (rnd() - 0.5) * (w > 30 ? 0.05 : 0.2);
-      stroke(g, px, py, flow(px, py) + (rnd() - 0.5) * 0.35, len * (0.6 + rnd() * 0.7), w * (0.6 + rnd() * 0.6), css(j > 0 ? mix(c0, MIST, j) : mix(c0, SHADE, -j), a));
+    const k = Math.max(PIC.k, (x1 - x0) / img.width, (y1 - y0) / img.height); // only a very wide screen needs more
+    g.drawImage(img, PIC.x - img.width * k / 2, PIC.y - img.height * k / 2, img.width * k, img.height * k);
+  } else {
+    g.fillStyle = css(SAGE); g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    for (const [step, len, w, a] of [[34, 95, 46, 0.9], [26, 60, 20, 0.42], [22, 44, 7, 0.3]]) { // broad strokes first, then smaller and lighter ones
+      for (let y = y0 - 20; y < y1 + 30; y += step) for (let x = x0 - 20; x < x1 + 30; x += step) {
+        const px = x + (rnd() - 0.5) * step * 1.4, py = y + (rnd() - 0.5) * step * 1.4;
+        const c0 = valleyColor(px, py), j = (rnd() - 0.5) * (w > 30 ? 0.05 : 0.2);
+        stroke(g, px, py, flow(px, py) + (rnd() - 0.5) * 0.35, len * (0.6 + rnd() * 0.7), w * (0.6 + rnd() * 0.6), css(j > 0 ? mix(c0, MIST, j) : mix(c0, SHADE, -j), a));
+      }
     }
-  }
-  // Fields: parcels with furrows, tilted with the land.
-  for (const [fx, fy, fw, fh, a, tone] of [[90, 215, 120, 74, -0.2, 0.5], [120, 600, 150, 84, 0.16, 0.3], [905, 640, 170, 80, -0.12, 0.6], [1100, 215, 110, 72, 0.2, 0.35], [430, 335, 104, 66, 0.12, 0.45], [745, 335, 96, 60, -0.14, 0.4], [640, 40, 150, 62, 0.08, 0.5], [95, 40, 170, 70, -0.1, 0.4], [1090, 30, 130, 60, 0.12, 0.5]]) {
-    g.save(); g.translate(fx, fy); g.rotate(a);
-    g.fillStyle = css(mix(HAY, [196, 180, 128], tone), 0.75); g.beginPath();
-    g.moveTo(-fw / 2 + 8, -fh / 2); g.lineTo(fw / 2, -fh / 2 + 5); g.lineTo(fw / 2 - 7, fh / 2); g.lineTo(-fw / 2, fh / 2 - 4); g.fill();
-    for (let y = -fh / 2 + 7; y < fh / 2 - 3; y += 7) stroke(g, 0, y, 0.02, fw - 16 - rnd() * 14, 2.4, css(mix(HAY, tone > 0.42 ? [150, 146, 108] : MIST, 0.6), 0.5));
-    g.restore();
   }
   for (const r of Object.values(ROADS)) road(g, r);
-  // Woods: clumps that leave roads, building sites and depots free; painted from back to front.
-  const trees = [];
-  for (let i = 0; i < 46; i++) {
-    const cx = x0 + rnd() * (x1 - x0), cy = y0 + rnd() * (y1 - y0), n = 3 + rnd() * 8;
-    if (field(cx, cy) > 0.3) continue;
-    for (let k = 0; k < n; k++) {
-      const x = cx + (rnd() - 0.5) * 95, y = cy + (rnd() - 0.5) * 60;
-      if (roadGap(x, y) > 36 && siteGap(x, y) > 58) trees.push([x, y, 8 + rnd() * 9]);
-    }
+  for (const w of CONFIG.water) pond(g, w, land?.[2]);
+  if (s.valley.marsh) { g.globalAlpha = 0.86; pond(g, CONFIG.marsh, land?.[2]); g.globalAlpha = 1; }
+  for (const h of CONFIG.hills) if (hillOpen(s, h)) hill(g, h, land?.[0]);
+  for (const w of CONFIG.woods) {
+    if ((!w.art && img) || !woodOpen(s, w)) continue;
+    const pic = land?.[1];
+    if (pic) { const pw = w.rx * 2.1, ph = pw * pic.height / pic.width * 0.92; g.drawImage(pic, w.x - pw / 2, w.y - ph * 0.54, pw, ph); } else clump(g, w);
   }
-  trees.sort((a, b) => a[1] - b[1]);
-  for (const t of trees) tree(g, ...t);
-  // Light: warm from the upper left, a quiet shade at the lower right.
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  const l = g.createLinearGradient(0, 0, c.width, c.height);
-  l.addColorStop(0, 'rgba(255,240,205,.30)'); l.addColorStop(0.5, 'rgba(255,240,205,0)'); l.addColorStop(1, 'rgba(70,88,98,.20)');
-  g.fillStyle = l; g.fillRect(0, 0, c.width, c.height);
 }
 
 const poly = (g, c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.fill(); };
@@ -145,6 +132,18 @@ const BUILD = {
     poly(g, color, [[-31, -15], [-17, -37], [13, -36], [5, -12]]); poly(g, dark, [[5, -12], [13, -36], [31, -19]]);
     poly(g, 'rgba(255,245,215,.35)', [[-28, -16], [-16, -35], [-8, -35], [-17, -15]]);
     poly(g, '#8A7F70', [[-3, -34], [-3, -48], [4, -48], [4, -33]]); poly(g, '#B9AE9C', [[-3, -34], [-3, -48], [0, -48], [0, -34]]);
+  },
+  mill(g) {
+    poly(g, '#DDD0B4', [[-13, 2], [-9, -30], [9, -30], [13, 2]]); poly(g, '#7A5A3C', [[-12, -28], [0, -42], [12, -28]]);
+    g.strokeStyle = '#EFE6CF'; g.lineWidth = 5; for (const a of [0.8, 2.37]) { g.beginPath(); g.moveTo(-Math.cos(a) * 24, -30 - Math.sin(a) * 24); g.lineTo(Math.cos(a) * 24, -30 + Math.sin(a) * 24); g.stroke(); }
+  },
+  saw(g) {
+    poly(g, '#8D6B48', [[-24, 0], [-24, -16], [20, -16], [20, 0]]); poly(g, '#6E7F66', [[-28, -15], [-14, -32], [26, -32], [22, -13]]);
+    g.fillStyle = '#C9CCCB'; g.beginPath(); g.arc(-12, -6, 9, 0, 7); g.fill();
+  },
+  mine(g) {
+    poly(g, '#8E8C84', [[-28, 4], [-20, -26], [-2, -42], [16, -30], [28, 4]]); poly(g, '#2E2A2A', [[-10, 4], [-10, -18], [8, -18], [8, 4]]);
+    poly(g, '#E3B23C', [[-22, 0], [-16, -9], [-8, 0]]);
   },
   gate(g) { // small walled town
     const house = (x, y, w, h, roof, side) => {
@@ -181,11 +180,12 @@ export function paintSprites(scale, sheets) {
     if (pic) { const w = high * pic.width / pic.height; g.imageSmoothingQuality = 'high'; g.drawImage(pic, -w / 2, 6 - high, w, high); } else fn(g);
     return { c, size, sleep: grey(c) };
   };
-  const { bolt, shell } = CONFIG.wares, t = sheets?.towers, d = sheets?.depots;
+  const { bolt, shell } = CONFIG.wares, t = sheets?.towers, d = sheets?.depots, y = sheets?.yards;
   return {
     bolt: make(BUILD.bolt, 84, t?.[0], 62), shell: make(BUILD.shell, 84, t?.[1], 48),
     depotbolt: make((g) => BUILD.depot(g, bolt.color, bolt.dark), 96, d?.[0], 46), depotshell: make((g) => BUILD.depot(g, shell.color, shell.dark), 96, d?.[1], 46),
     gate: make(BUILD.gate, 120, d?.[3], 66),
+    ymill: make(BUILD.mill, 96, y?.[0], 70), ysaw: make(BUILD.saw, 96, y?.[1], 54), ymine: make(BUILD.mine, 96, y?.[2], 58), ygold: make(BUILD.mine, 104, y?.[2], 70),
   };
 }
 
@@ -196,14 +196,41 @@ export function warePath(g, ware, x, y, r) {
   else g.roundRect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8, r * 0.24);
 }
 
-/** Small train seen from above, drawn along +x. `fill` = 0..1 cargo. */
-export function trainCar(g, x, y, a, ware, loco, fill, k = 1) {
-  const w = CONFIG.wares[ware], l = (loco ? 14 : 11) * k, h = 7.5 * k;
-  g.fillStyle = 'rgba(42,43,46,.28)'; g.save(); g.translate(x + 2 * k, y + 3.5 * k); g.rotate(a); g.beginPath(); g.roundRect(-l, -h, l * 2, h * 2, 4 * k); g.fill(); g.restore();
-  g.save(); g.translate(x, y); g.rotate(a);
-  g.fillStyle = PAPER; g.beginPath(); g.roundRect(-l, -h, l * 2, h * 2, (loco ? 5 : 3.5) * k); g.fill();
-  g.fillStyle = loco ? w.dark : 'rgba(42,43,46,.22)'; g.beginPath(); g.roundRect(-l + 2 * k, -h + 2 * k, l * 2 - 4 * k, h * 2 - 4 * k, (loco ? 3.5 : 2) * k); g.fill();
-  if (loco) { g.fillStyle = PAPER; g.beginPath(); g.arc(7 * k, 0, 2.6 * k, 0, 7); g.fill(); g.fillRect(-9 * k, -3.2 * k, 6 * k, 6.4 * k); }
-  else for (let i = 0; i < 3; i++) if (fill * 3 > i + 0.15) { g.fillStyle = w.color; warePath(g, ware, (-6 + i * 6) * k, 0, 3.1 * k); g.fill(); }
+/** A tied linen sack: the sign for gold, everywhere. Never a round coin, round is the shape of the bolts. */
+export function sack(g, x, y, r) {
+  g.fillStyle = '#6B5334'; blob(g, x, y, r + 1.1); g.fillStyle = '#F0DDB0'; blob(g, x, y, r);
+  g.fillStyle = '#C99A2E'; g.beginPath(); g.arc(x, y + r * 0.22, r * 0.36, 0, 7); g.fill();
+}
+function blob(g, x, y, r) {
+  g.beginPath(); g.moveTo(x - r * 0.45, y - r); g.lineTo(x + r * 0.45, y - r); g.lineTo(x + r * 0.22, y - r * 0.58);
+  g.bezierCurveTo(x + r * 1.25, y - r * 0.2, x + r * 1.15, y + r, x + r * 0.5, y + r); g.lineTo(x - r * 0.5, y + r);
+  g.bezierCurveTo(x - r * 1.15, y + r, x - r * 1.25, y - r * 0.2, x - r * 0.22, y - r * 0.58); g.fill();
+}
+
+const box = (g, x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+/** Small steam engine from above, driving along +x: cab, boiler with bands, chimney. */
+export function engine(g, x, y, a, ware, k = 1) {
+  const w = CONFIG.wares[ware];
+  g.save(); g.translate(x + 1.5 * k, y + 4 * k); g.rotate(a); g.scale(k, k); box(g, -16, -8, 33, 16, 4, 'rgba(42,43,46,.3)'); g.restore();
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k);
+  box(g, -16, -7.5, 32, 15, 2.5, '#2B2A30'); // frame
+  box(g, 15, -6.5, 3, 13, 1, '#8F2A17'); // buffer beam
+  box(g, -5, -5.6, 20, 11.2, 5, w.dark); box(g, -5, -4.6, 19, 4.2, 2, w.color); // boiler with light on it
+  box(g, 0, -5.6, 1.6, 11.2, 0, PAPER); box(g, 6, -5.6, 1.6, 11.2, 0, PAPER);
+  box(g, -15.5, -8.5, 12, 17, 2, PAPER); box(g, -13.5, -6.5, 8, 13, 1.5, w.dark); // cab roof
+  g.fillStyle = '#2B2A30'; g.beginPath(); g.arc(11, 0, 3.4, 0, 7); g.fill(); g.fillStyle = '#6A6872'; g.beginPath(); g.arc(11, 0, 1.7, 0, 7); g.fill();
+  g.restore();
+}
+/** Open wagon with four places: `crates` of its ware first, then `sacks` of gold. */
+export function wagon(g, x, y, a, ware, crates, sacks, k = 1) {
+  const w = CONFIG.wares[ware];
+  g.save(); g.translate(x + 1.5 * k, y + 4 * k); g.rotate(a); g.scale(k, k); box(g, -12, -8, 24, 16, 2, 'rgba(42,43,46,.3)'); g.restore();
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k);
+  box(g, -12, -8, 24, 16, 2, '#4A3524'); box(g, -10, -6, 20, 12, 1, '#A98658');
+  for (let i = 0; i < 4; i++) {
+    const px = i < 2 ? -5 : 5, py = i % 2 ? 3.2 : -3.2;
+    if (i < crates) { g.fillStyle = PAPER; warePath(g, ware, px, py, 4.6); g.fill(); g.fillStyle = w.color; warePath(g, ware, px, py, 3.5); g.fill(); }
+    else if (i < crates + sacks) { g.save(); g.translate(px, py); g.rotate(-a); sack(g, 0, 0, 4.4); g.restore(); }
+  }
   g.restore();
 }

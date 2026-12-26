@@ -8,6 +8,8 @@ export function createFx() {
     list, pops, awake,
     pop(id, v = 1) { pops.set(id, { t: 0, v }); },
     snap(id) { pops.set(id, { t: 0, v: 1, ring: true }); },
+    /** A tower that found no place flies back into the bar. */
+    back(ware, x, y) { add('back', x, y, 0.22, ware); },
     release(id) { pops.set(id, { t: 0, v: -0.5 }); },
     /** Sim events of this tick. */
     take(ev, state) {
@@ -19,6 +21,11 @@ export function createFx() {
         else if (e.k === 'line') { const l = state.lines.find((x) => x.id === e.a); if (l) add('run', 0, 0, 0.35 + l._path.len / 900, l.id); }
         else if (e.k === 'give' || e.k === 'load') add('give', e.x, e.y, 0.5, e.a);
         else if (e.k === 'wake') { add('ring', e.x, e.y, 0.6, e.a, 80); const t = state.towers.find((q) => q.x === e.x && q.y === e.y); if (t) pops.set(t.id, { t: 0, v: 1.6 }); }
+        else if (e.k === 'take') { pops.set(state.yards.find((q) => q.kind === e.a)?.id, { t: 0, v: 0.8 }); add('sacks', e.x, e.y, 0.5, e.b); }
+        else if (e.k === 'gold') add('plus', e.x, e.y - 30, 1.3, `+${Math.round(e.a)}`);
+        else if (e.k === 'broken') { add('smoke', e.x, e.y, 1.2); pops.set(e.a, { t: 0, v: -1.4 }); }
+        else if (e.k === 'mend') { const t = [...state.towers, ...state.yards].find((q) => q.x === e.x && q.y === e.y); if (t) pops.set(t.id, { t: 0, v: 1.6 }); add('glow', e.x, e.y, 0.6); }
+        else if (e.k === 'yard') { add('glow', e.x, e.y, 0.9); pops.set(`y${e.a}`, { t: 0, v: 1, rise: true }); }
         else if (e.k === 'tower' || e.k === 'depot') { add('ring', e.x, e.y, 0.9, e.a, 120); const t = [...state.towers, ...state.depots].find((q) => q.x === e.x && q.y === e.y); if (t) pops.set(t.id, { t: 0, v: 1, rise: true }); }
         else if (e.k === 'up') add('ring', e.x, e.y, 0.6, e.a, 90);
         else if (e.k === 'hurt') { add('hurt', e.x, e.y, 0.5); pops.set('gate', { t: 0, v: -1.2 }); }
