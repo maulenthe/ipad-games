@@ -266,7 +266,8 @@ window.__smoke = () => {
   start(CONFIG.levels.find((l) => l.shop).id);
   const [a, b] = Object.keys(state.cities);
   dispatch({ type: 'openRoute', a, b });
-  for (let i = 0; i < 20 * CONFIG.sim.tickRate; i++) step(state, 1 / CONFIG.sim.tickRate);
+  // The seed is random: the first arrival takes 9 to 33 s (200 seeds), so wait for it instead of a fixed 20 s.
+  for (let i = 0; i < 60 * CONFIG.sim.tickRate && !state.delivered; i++) step(state, 1 / CONFIG.sim.tickRate);
   if (!state.delivered) throw new Error('No traveller arrived on the first route');
   ui.update(state, view);
   // Nothing in the head may overlap or leave the screen (SOFORT 20.12.).
