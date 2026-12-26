@@ -1,8 +1,8 @@
 # Ricochet Grid – Release-Check
 
-Stand 26.12.2026, v0.17.1, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium (lokal und in der CI, Lauf 51990262828: 2.343 Tests grün, alle fünf Größen grün). **WebKit ist nicht geprüft:** In der CI startet der Browser nicht („FAIL webkit: Browser startet nicht“, schon im Lauf davor), lokal gibt es ihn nicht.
+Stand 26.12.2026, v0.17.1, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik): CI-Lauf 51994643145 zu v0.17.1, 2.343 Tests grün, alle fünf Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
 
-**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen sind die Prüfung in WebKit und die Gegenprobe mit fremden Testern.
+**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
 
 Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 89 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
 
@@ -203,7 +203,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (2 Kerne, Software-Grafik). Am
 
 ## Am Gerät offen (Sammlung)
 
-Alles in Safari/WebKit (bis die CI WebKit startet) · Sichere Ränder am iPhone mit Kerbe · Laufgefühl (RG-018) · Klang (RG-017) · 60 Bilder je Sekunde in Welle 18 · Startzeit · Anruf, Sperre und App-Wechsel · Doppeltipp-Zoom · Haptik (in Safari ohne Wirkung, in der App über `haptics.js`).
+Safari am echten Gerät (WebKit unter Linux ist in der CI grün, die Schriften des iPads sind andere) · Sichere Ränder am iPhone mit Kerbe · Laufgefühl (RG-018) · Klang (RG-017) · 60 Bilder je Sekunde in Welle 18 · Startzeit · Anruf, Sperre und App-Wechsel · Doppeltipp-Zoom · Haptik (in Safari ohne Wirkung, in der App über `haptics.js`).
 
 ## Fehlende Bilder
 

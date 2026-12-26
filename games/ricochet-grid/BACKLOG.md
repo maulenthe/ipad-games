@@ -2,9 +2,9 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 26.12., v0.17 Bereit für fremde Hände):** Testreife nach `docs/RELEASE_CHECK.md`; Befunde, Zahlen-Liste, Checkliste und Messungen stehen in `RELEASE.md`.
+**Übergabenotiz (RG-Lead, 26.12., v0.17.1):** Testreife nach `docs/RELEASE_CHECK.md`; Befunde, Zahlen-Liste, Checkliste und Messungen stehen in `RELEASE.md`.
 Neu: `src/texts.js` (jedes Wort, Zahlen aus `config.js`), `src/guide.js` (Einführung, Schritte in `CONFIG.guide.steps`), `sim/advice.js` (Rat nach der Niederlage), `mods.value` (ein Wert mit Untergrenze, Sim und Shop lesen dieselbe Zahl).
-`main.js`: `sheet` = was über dem Spiel liegt (menu, manual, ask, end, error); `talk()` zeigt genau eine Zeile (Einführung vor Hinweis). `window.__smoke` prüft jeden Bildschirm: im Fenster, Schrift ≥ 13 px, Tap-Ziele ≥ 44 px mit 8 px Abstand.
+`main.js`: `sheet` = was über dem Spiel liegt (menu, manual, ask, end, error); `talk()` zeigt genau eine Zeile (Einführung vor Hinweis). `window.__smoke` prüft jeden Bildschirm (im Fenster, Schrift ≥ 13 px, Tap-Ziele ≥ 44 px mit 8 px Abstand, nichts ragt aus seinem Kasten) und läuft ein zweites Mal mit fremder Schrift und 110 % Text (`harden()`, v0.17.1). Ein Canvas steht nie selbst im Layout, Sterne sind Formen.
 SAVE_VERSION 11 (`intro`, `last.by`); `tests/fixtures/save-v0.16.json` lädt. Ein Spielstand wird beim Laden geprüft (`save-format.js check`).
 Balance: Kerne über 64 Seeds 13–19 Siege (Prisma 19). Hebel je Kern in `CONFIG.cores`. Der gute Bot kauft breit; wenige Einheiten mit vielen Sternen sind stärker (Bankhaus zeigt es).
 Szenen: jede Ansicht (`intro1`–`intro9`, `shop*`, `manual*`, `lookup*`, `pause`, `ask`, `lost`, `won`, `broken`, `portrait`, `notch`), Messungen `perf`, `soak`, `start`, Icon mit `icon`.
