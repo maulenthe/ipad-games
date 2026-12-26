@@ -1,20 +1,24 @@
 # Hub Tycoon – Gestaltung (Art Direction)
 
-**Leitbild: „Klares Reiseplakat“** (Mauritz, 25.12.2026). Wenige warme Farbflächen, große ruhige Formen, eine kräftige Farbe je Route, klare Schrift.
+**Leitbild: „Gemalter Atlas“** (von Mauritz am 26.12.2026 aus drei Entwürfen gewählt: `docs/design/hub-tycoon-look/a-gemalter-atlas.webp`). Unten ein ruhiges Gemälde von Europa, darüber ein klares Liniennetz, die Bedienung aus Papier und Tinte. Wer Entwurf und Spiel sieht, muss dasselbe Spiel erkennen.
 
 ## Regeln
-- **Fläche statt Verlauf.** Meer, Land, Felder, Berge und Sonne sind flach wie Papierschnitt. Land hat unten eine dunkle Schnittkante. Keine Verläufe, kein Glühen, keine weichen Schatten.
-- **Rot gehört dem Alarm.** Nur Ring, überfüllte Halle und Verlust sind rot (`alarm` `#d5202f`). Keine Route ist rot.
-- **Farbe gehört den Routen.** Acht Routenfarben, immer mit Papierrand (`paper` `#fff4dc`). Flugzeuge und Wartende tragen die Farbe ihrer Route. Flüsse und Felder bleiben blass.
-- **Form nennt den Ort.** Jede Stadt hat in ihrem Level ein eigenes Zeichen in Tinte (`ink` `#22304a`).
-- **Gelb (`sun` `#f5b335`) sagt: Hier ist etwas für dich.** Freies Flugzeug, Fahne, Wochenende, Münze, Stern.
-- **Jedes Level ist ein Plakat** mit eigenem Licht: Morgen (Apricot), Norden (Seegrün), Alpen (Eisblau), Süden (Türkis und Ocker). Werte in `THEME.looks`.
-- **Schrift:** Futura (auf dem iPad vorhanden), Ersatz Avenir Next. Normale Schreibweise, keine Großbuchstaben-Etiketten.
-- **Oberfläche:** Papierstreifen, die aus dem Bildrand wachsen: oben Ziel, Kasse, Woche; unten der Hangar. Höchstens drei Angaben oben.
-- **Der eine große Moment** ist das Titelbild: ein Flugzeug zieht seine Route über Europa.
+- **Das Gemälde bleibt leise.** Es hat wenig Kontrast und liegt still, nur Wolkenschatten ziehen langsam darüber. Nichts im Gemälde darf wie eine Route, ein Flughafen oder ein Knopf aussehen.
+- **Papier sagt: Das gehört zum Spiel.** Flughäfen, Wartende, Routenrand und Karten liegen auf Papier (`paper` `#f8f1df`), beschriftet in Tinte (`ink` `#28384a`). Darum liest man sie auf Wiese, Wüste und Meer.
+- **Der Kreis ist die Halle.** Wartende stehen auf Papier rund um den Flughafen. Schließt sich der Kreis, ist die Halle voll. Danach wird er blass rot, der rote Ring läuft, und „+3“ nennt die Reisenden zu viel. Eine größere Halle ist ein größerer Kreis.
+- **Rot gehört dem Alarm** (`alarm` `#d23f31`): Ring, überfüllte Halle, Verlust. Keine Route ist rot.
+- **Farbe gehört den Routen.** Acht satte Farben mit hellem Rand, eine davon creme mit Tintenrand. Wartende tragen die Farbe ihrer Route; Tinte heißt: kein Weg.
+- **Flugzeuge sind weiß** mit Tintenlinie. Schatten und Streifen am Heck haben die Farbe der Route. Der Streifen wird länger, je voller das Flugzeug ist.
+- **Orange (`sun` `#d9822b`) sagt: Jetzt oder neu.** Heute, Fortschritt, Fahne, Stern, was eine Belohnung dazugibt.
+- **Form nennt den Ort.** Jede Stadt hat in ihrem Level ein eigenes Zeichen.
+- **Schrift:** Iowan Old Style (auf dem iPad vorhanden), sonst Palatino oder Georgia. Eine Familie für alles, normale Schreibweise.
+- **Karten:** einzelne Papierstücke mit gerissenem Rand. Der Hauptknopf ist aus Tinte, Nebenknöpfe sind nur getönt. Höchstens drei Angaben oben.
 
 ## Zeichnung
-Alles ist Canvas oder SVG im Code: `src/backdrop.js` (Plakat), `src/planes.js` (Flugzeuge), `src/shapes.js` (Zeichen). Keine Bilddateien.
+- `assets/atlas.webp` (3352 × 2048) entsteht aus `look-atlas.png` (gpt-image-2) mit `assets/atlas.py`: Kontrast senken, Pinselflächen, Schnee nur in den Alpen, links 140 px Atlantik dazu. `CONFIG.cities[…].at` sind Punkte auf diesem Bild in halber Größe.
+- `src/painting.js` malt den Ausschnitt einmal je Level in einen eigenen Canvas (`#painting`). Der Spiel-Canvas darüber zeichnet nur, was sich bewegt.
+- `src/airport.js`, `src/planes.js`, `src/shapes.js` zeichnen Karte und Belohnungen mit demselben Code. Weiche Schatten und Schriftränder sind fertige Bildchen (`sprite`); `ctx.filter` gibt es in Safari nicht.
+- `assets/paper.svg`, `assets/ink.svg`: Papierkarte als `border-image`.
 
 ## Bewegung
-Der Ring läuft, Flugzeuge fliegen, das gehobene Flugzeug folgt dem Finger 1:1. Neue Route und neue Stadt erscheinen in 260–280 ms, „+3“ steigt nach der Landung auf. Leisten und Karten 160–220 ms. Sonst steht alles still.
+Der Ring läuft, Flugzeuge fliegen, das gehobene Flugzeug folgt dem Finger 1:1. Der Papierkreis wächst weich mit der Menge, der Name weicht erst aus, wenn es voll wird. Neue Route und neue Stadt erscheinen in 260–280 ms, „+3“ steigt nach der Landung auf. Karten 160–220 ms. Mit „Bewegung reduzieren“ stehen die Wolken.

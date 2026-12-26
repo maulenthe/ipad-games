@@ -1,24 +1,28 @@
-// Draws the network on the poster. Reads the state, never changes it.
+// Draws the network on the painted map. Reads the state, never changes it.
 import { CONFIG } from './config.js';
 import { CITY } from './sim/geo.js';
 import { levelOf } from './sim/state.js';
 import { nextRoute } from './sim/network.js';
-import { THEME } from './theme.js';
-import { shapePath } from './shapes.js';
-import { drawBackdrop } from './backdrop.js';
-import { drawPlane } from './planes.js';
-import { chipSpot, fitLevel, onArc, planeOnScreen } from './view.js';
+import { THEME, routeColor, routeInk } from './theme.js';
+import { paint, whenPainted } from './painting.js';
+import { drawAirport } from './airport.js';
+import { drawPlane, place, sprite } from './planes.js';
+import { bandRadius, bandStart, chipSpot, fitLevel, onArc, planeOnScreen, traceArc } from './view.js';
 
 const C = THEME.color;
 const S = THEME.size;
 const TAU = Math.PI * 2;
-const SEGMENTS = 24;
+const CLOUDS = [[0, 0.2, 1.1], [0.42, 0.66, 1.45], [0.74, 0.34, 0.9]]; // start, height, size
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const tmp = { x: 0, y: 0, angle: 0 };
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
+  // The painting lies in its own canvas below: the browser keeps it, a frame only draws what moves.
   const back = document.createElement('canvas');
+  back.id = 'painting';
+  canvas.before(back);
   let w = 1; let h = 1; let dpr = 1;
   let fit = null; let backKey = '';
   const shown = new Map(); // eased values of the picture (ring, birth of a city, route flash), by key
@@ -29,51 +33,51 @@ export function createRenderer(canvas) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = back.width = Math.round(w * dpr);
     canvas.height = back.height = Math.round(h * dpr);
-    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+    canvas.style.width = back.style.width = `${w}px`; canvas.style.height = back.style.height = `${h}px`;
     backKey = '';
   }
 
-  /** The view of a level; the poster behind it is painted only when level or size change. */
+  function paintBack(key, view) {
+    const b = back.getContext('2d');
+    b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paint(b, view);
+    backKey = key;
+  }
+
+  /** The view of a level; the painting behind it is drawn only when level or size change. */
   function setLevel(level) {
     if (backKey === level.id) return fit;
     fit = fitLevel(level, w, h);
-    const b = back.getContext('2d');
-    b.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawBackdrop(b, level.look, fit);
-    backKey = level.id;
+    paintBack(level.id, fit);
     shown.clear();
     return fit;
   }
 
-  /** The title: Europe on the right, calm sea with the sun on the left for the words. */
-  function setHome(level) {
-    if (backKey === `home ${level.look}`) return;
-    const b = back.getContext('2d');
-    b.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const k = w / 2500;
-    drawBackdrop(b, level.look, { w, h, k, ox: w * 0.98, oy: h * 0.5 }, false);
-    backKey = `home ${level.look}`;
+  /** The title: western and southern Europe, the Atlantic on the left for the words. */
+  function setHome() {
+    if (backKey === 'home') return;
+    const k = Math.max(w / 1400, h / 830);
+    paintBack('home', { w, h, k, ox: -110 * k, oy: Math.max(h - CONFIG.map.h * k, -200 * k) });
   }
+  whenPainted(() => { backKey = ''; });
 
-  function strokeArc(a, b, width, color) {
-    ctx.beginPath();
-    for (let i = 0; i <= SEGMENTS; i++) {
-      onArc(fit, a, b, i / SEGMENTS, tmp);
-      if (i) ctx.lineTo(tmp.x, tmp.y); else ctx.moveTo(tmp.x, tmp.y);
-    }
+  function strokeArc(a, b, width, color, dx = 0, dy = 0) {
+    traceArc(ctx, fit, a, b, dx, dy);
     ctx.lineWidth = width;
     ctx.strokeStyle = color;
     ctx.stroke();
   }
 
   function drawRoute(state, route, view, now) {
-    const color = THEME.routes[route.color % THEME.routes.length];
+    const color = routeColor(route);
     const flown = state.planes.some((p) => p.route === route.id);
     const target = view.planeDrag?.target === route.id || view.route === route.id;
     const age = clamp((now - (shown.get(`r${route.id}`) ?? shown.set(`r${route.id}`, now).get(`r${route.id}`))) / 260);
-    const extra = (target ? 6 : 0) + (1 - age) * 7;
-    if (view.planeDrag || view.plane) strokeArc(route.a, route.b, S.casing + 16, 'rgba(255,244,220,0.45)');
-    strokeArc(route.a, route.b, S.casing + extra, C.paper);
+    const extra = (target ? 5 : 0) + (1 - age) * 7;
+    if (view.planeDrag || view.plane) strokeArc(route.a, route.b, S.casing + 14, 'rgba(255,250,238,0.5)');
+    strokeArc(route.a, route.b, S.casing + 4, C.shadow, 2, 5);
+    strokeArc(route.a, route.b, S.casing, C.shadow, 2, 4);
+    strokeArc(route.a, route.b, S.casing + extra, route.color === THEME.cream ? C.ink : C.paper);
     if (!flown) ctx.setLineDash([2, 13]);
     strokeArc(route.a, route.b, S.route + extra * 0.7, color);
     ctx.setLineDash([]);
@@ -84,48 +88,29 @@ export function createRenderer(canvas) {
     const value = Math.round(route.profit);
     const text = `${value > 0 ? '+' : ''}${value}`.replace('-', '−');
     ctx.font = `700 14px ${THEME.font}`;
-    const width = ctx.measureText(text).width + 34;
-    ctx.fillStyle = C.paper;
-    ctx.beginPath(); ctx.roundRect(at.x - width / 2, at.y - 13, width, 26, 13); ctx.fill();
-    ctx.fillStyle = C.sun;
-    ctx.beginPath(); ctx.arc(at.x - width / 2 + 14, at.y, 6.5, 0, TAU); ctx.fill();
+    const width = ctx.measureText(text).width + 22;
+    for (const [color, dy] of [[C.shadow, 3], [C.paper, 0]]) {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.roundRect(at.x - width / 2, at.y - 13 + dy, width, 26, 9); ctx.fill();
+    }
     ctx.fillStyle = value < 0 ? C.alarm : C.good;
-    ctx.textAlign = 'left';
-    ctx.fillText(text, at.x - width / 2 + 25, at.y + 1);
+    ctx.textAlign = 'center';
+    ctx.fillText(text, at.x, at.y + 1);
   }
 
-  /** The waiting hall: every seat is visible, so the player sees how much room is left. */
-  function drawHall(state, id, p) {
-    const { waiting } = state.cities[id];
-    const cols = Math.ceil(state.hall / 2);
-    const dir = fit.side[id];
-    const over = Math.max(0, waiting.length - state.hall);
-    const width = cols * S.slot + 12;
-    const x0 = !dir ? p.x - width / 2 : dir > 0 ? p.x + S.ring + 2 : p.x - S.ring - 2 - width;
-    const y0 = dir ? p.y - S.slot - 5 : p.y + S.ring + 8;
-    const rows = 2 + Math.min(3, Math.ceil(over / cols));
-    ctx.fillStyle = C.paper;
-    ctx.beginPath(); ctx.roundRect(x0, y0, width, 2 * S.slot + 10, 9); ctx.fill();
-    if (over) {
-      ctx.fillStyle = C.alarm;
-      ctx.beginPath(); ctx.roundRect(x0, y0 + 2 * S.slot + 12, width, (rows - 2) * S.slot + 8, 9); ctx.fill();
-    }
-    const n = Math.max(state.hall, waiting.length);
-    for (let i = 0; i < n && i < rows * cols; i++) {
-      const row = Math.floor(i / cols); const col = i % cols;
-      const x = x0 + 6 + (dir >= 0 ? col + 0.5 : cols - col - 0.5) * S.slot;
-      const y = y0 + 5 + (row + 0.5) * S.slot + (row > 1 ? 6 : 0);
-      if (i >= waiting.length) {
-        ctx.fillStyle = C.seat;
-        ctx.beginPath(); ctx.arc(x, y, 1.8, 0, TAU); ctx.fill();
-        continue;
-      }
-      const route = nextRoute(state, id, waiting[i]);
-      ctx.fillStyle = row > 1 ? C.paper : route ? THEME.routes[route.color % THEME.routes.length] : C.ink;
-      shapePath(ctx, CITY[waiting[i]].shape, x, y, S.symbol);
-      ctx.fill();
-    }
+  /** Move a value of the picture towards its goal, from wherever it is. */
+  function ease(key, goal, dt) {
+    const v = shown.get(key) ?? goal;
+    const next = Math.abs(goal - v) < 0.002 ? goal : v + (goal - v) * Math.min(1, dt * 12);
+    shown.set(key, next);
+    return next;
   }
+
+  // One object for all airports of a frame.
+  const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, ring: 0, grow: 1, sign: null, color: null };
+  let crowd = null; let crowdOf = null; let crowdAt = '';
+  stand.sign = (i) => CITY[crowd[i]].shape;
+  stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeInk(route) : C.ink; };
 
   function drawCity(state, id, view, now, dt) {
     const p = fit.at[id];
@@ -133,79 +118,67 @@ export function createRenderer(canvas) {
     const key = `c${id}`;
     if (!shown.has(key)) shown.set(key, now);
     const born = clamp((now - shown.get(key)) / 280);
-    const ease = 1 - (1 - born) ** 3;
-    drawHall(state, id, p);
-
     const held = view.press === id || view.drag?.from === id || view.drag?.target === id;
-    const r = S.ring * (0.7 + 0.3 * ease) + (held ? 5 : 0);
-    // The ring the player fears: it fills clockwise and runs back when the hall empties.
-    const ringKey = `q${id}`;
-    const ring = (shown.get(ringKey) ?? 0) + (city.ring - (shown.get(ringKey) ?? 0)) * Math.min(1, dt * 12);
-    shown.set(ringKey, ring);
-    ctx.fillStyle = C.paper;
-    ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, TAU); ctx.fill();
-    if (view.drag && !held && view.drag.from !== id) {
-      ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(p.x, p.y, r + 9, 0, TAU); ctx.stroke();
+    crowd = city.waiting; crowdOf = state; crowdAt = id;
+    stand.x = p.x; stand.y = p.y; stand.shape = CITY[id].shape; stand.hall = state.hall; stand.start = bandStart(fit, id);
+    stand.n = crowd.length;
+    stand.shown = ease(`n${id}`, crowd.length, dt);
+    stand.ring = ease(`q${id}`, city.ring, dt);
+    stand.grow = 0.7 + 0.3 * (1 - (1 - born) ** 3) + (held ? 0.16 : 0);
+    if (view.drag && !held) {
+      ctx.strokeStyle = C.paper; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, bandRadius(state.hall) + S.bandWidth / 2 + 7, 0, TAU); ctx.stroke();
     }
-    if (ring > 0.004) {
-      ctx.lineCap = 'butt';
-      ctx.lineWidth = S.ringWidth;
-      ctx.strokeStyle = C.alarmPale;
-      ctx.beginPath(); ctx.arc(p.x, p.y, r + 1, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = C.alarm;
-      ctx.beginPath(); ctx.arc(p.x, p.y, r + 1, -Math.PI / 2, -Math.PI / 2 + TAU * ring); ctx.stroke();
-      ctx.lineCap = 'round';
-    }
-    ctx.fillStyle = C.ink;
-    shapePath(ctx, CITY[id].shape, p.x, p.y, S.city * 0.72);
-    ctx.fill();
-
+    drawAirport(ctx, stand);
   }
 
-  function drawName(state, id) {
-    const p = fit.at[id];
-    const y = p.y - S.ring - 15;
-    ctx.font = `700 17px ${THEME.font}`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = C.paper;
-    ctx.strokeText(CITY[id].name, p.x, y);
-    ctx.fillStyle = C.ink;
-    ctx.fillText(CITY[id].name, p.x, y);
-    if (state.rush?.city === id) drawFlag(levelOf(state).rushName, p.x, y - 27);
+  /** Ink on a soft light rim, readable on every colour of the painting. */
+  function drawText(text, x, y, size = 18, color = C.ink) {
+    const width = text.length * size * 0.75 + 24;
+    place(ctx, sprite(`text ${text} ${size} ${color}`, width, size * 2, (g, s) => {
+      g.font = `700 ${size}px ${THEME.font}`; g.textAlign = 'center';
+      g.lineWidth = 3.5; g.strokeStyle = g.fillStyle = C.paper;
+      g.shadowColor = C.paper; g.shadowBlur = 4 * s;
+      g.strokeText(text, 0, 1); g.strokeText(text, 0, 1);
+      g.shadowColor = 'transparent'; g.fillStyle = color;
+      g.fillText(text, 0, 1);
+    }), x, y);
+  }
+
+  function drawName(state, id, dt) {
+    const p = fit.at[id]; const at = fit.name[id];
+    // The name stays close until the crowd reaches its side; bigger halls push it further.
+    const wide = bandRadius(state.hall) - S.band;
+    const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > state.hall * (at.dx ? 0.8 : 0.62);
+    const near = ease(`m${id}`, crowded ? wide : S.city - S.band - S.bandWidth / 2 + (at.dx ? 3 : 0), dt);
+    drawText(CITY[id].name, at.x + at.dx * near, at.y + at.dy * near);
+    if (state.rush?.city === id) drawFlag(levelOf(state).rushName, p.x, at.dy < 0 ? at.y - near - 28 : p.y - bandRadius(state.hall) - 34);
   }
 
   /** A crowd is announced by a flag above the airport. */
   function drawFlag(text, x, y) {
-    ctx.font = `700 14px ${THEME.font}`;
-    const width = ctx.measureText(text).width + 24;
-    ctx.fillStyle = C.sun;
-    ctx.beginPath(); ctx.moveTo(x - width / 2, y - 13); ctx.lineTo(x + width / 2, y - 13); ctx.lineTo(x + width / 2 - 8, y);
-    ctx.lineTo(x + width / 2, y + 13); ctx.lineTo(x - width / 2, y + 13); ctx.closePath(); ctx.fill();
+    ctx.font = `700 16px ${THEME.font}`;
+    const width = ctx.measureText(text).width + 28;
+    for (const [color, dy] of [[C.shadow, 4], [C.sun, 0]]) {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.moveTo(x - width / 2, y - 14 + dy); ctx.lineTo(x + width / 2, y - 14 + dy); ctx.lineTo(x + width / 2 - 8, y + dy);
+      ctx.lineTo(x + width / 2, y + 14 + dy); ctx.lineTo(x - width / 2, y + 14 + dy); ctx.closePath(); ctx.fill();
+    }
     ctx.fillStyle = C.ink;
+    ctx.textAlign = 'center';
     ctx.fillText(text, x - 3, y + 1);
   }
 
   function drawAircraft(state, plane, view) {
     if (view.planeDrag?.id === plane.id || !planeOnScreen(state, fit, plane, tmp)) return;
     const route = state.routes.find((r) => r.id === plane.route);
-    const color = route ? THEME.routes[route.color % THEME.routes.length] : C.inkSoft;
+    const color = !route ? C.inkSoft : route.color === THEME.cream ? routeInk(route) : routeColor(route);
     const size = S.plane[plane.type];
     if (view.plane === plane.id || view.pressPlane === plane.id) {
       ctx.fillStyle = C.sun;
-      ctx.beginPath(); ctx.arc(tmp.x, tmp.y, size + 12, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(tmp.x, tmp.y, size + 11, 0, TAU); ctx.fill();
     }
-    drawPlane(ctx, plane.type, tmp.x, tmp.y, tmp.angle, size, color);
-    if (plane.to && plane.load.length) { // how full it is
-      const width = size * 1.5; const y = tmp.y + size + 9;
-      ctx.lineCap = 'round';
-      ctx.lineWidth = 8; ctx.strokeStyle = C.paper;
-      ctx.beginPath(); ctx.moveTo(tmp.x - width / 2, y); ctx.lineTo(tmp.x + width / 2, y); ctx.stroke();
-      ctx.lineWidth = 4; ctx.strokeStyle = color;
-      ctx.beginPath(); ctx.moveTo(tmp.x - width / 2, y);
-      ctx.lineTo(tmp.x - width / 2 + width * (plane.load.length / CONFIG.planes[plane.type].seats), y); ctx.stroke();
-    }
+    drawPlane(ctx, plane.type, tmp.x, tmp.y, tmp.angle, size, color, plane.load.length / CONFIG.planes[plane.type].seats, plane.to ? 1 : 0.25);
   }
 
   function drawDrag(state, view) {
@@ -227,9 +200,8 @@ export function createRenderer(canvas) {
     const d = view.planeDrag;
     const route = state.routes.find((r) => r.id === d.target);
     const size = S.plane[d.type] * 1.35;
-    ctx.fillStyle = C.shadow;
-    ctx.beginPath(); ctx.ellipse(d.x, d.y, size * 0.8, size * 0.3, 0, 0, TAU); ctx.fill();
-    drawPlane(ctx, d.type, d.x, d.y - 34, -0.35, size, route ? THEME.routes[route.color % THEME.routes.length] : C.ink);
+    const color = !route ? C.sun : route.color === THEME.cream ? routeInk(route) : routeColor(route);
+    drawPlane(ctx, d.type, d.x, d.y - 34, -0.35, size, color, 0, 1.6);
   }
 
   /** Tutorial: a finger shows the gesture between two points. */
@@ -249,44 +221,56 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
-  /** The one big shape of the title poster: an aircraft that pulls its route across Europe. */
+  /** The title picture: an aircraft pulls its route across the painting. */
   function drawTitlePlane() {
-    const x = w * 0.74; const y = h * 0.4; const r = Math.min(w * 0.19, h * 0.34);
-    for (const [width, color] of [[r * 0.2, C.paper], [r * 0.11, THEME.routes[0]]]) {
+    const x = w * 0.72; const y = h * 0.42; const r = Math.min(w * 0.15, h * 0.28);
+    for (const [width, color, d] of [[r * 0.24, C.shadow, r * 0.09], [r * 0.2, C.paper, 0], [r * 0.115, THEME.routes[0], 0]]) {
       ctx.lineWidth = width; ctx.strokeStyle = color;
-      ctx.beginPath(); ctx.moveTo(w * 0.4, h * 1.1); ctx.quadraticCurveTo(w * 0.56, h * 0.62, x, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * 0.3 + d, h * 1.1 + d); ctx.quadraticCurveTo(w * 0.5 + d, h * 0.62 + d, x + d, y + d); ctx.stroke();
     }
-    drawPlane(ctx, 'jet', x, y, -0.62, r, THEME.routes[0]);
+    drawPlane(ctx, 'jet', x, y, -0.62, r, THEME.routes[0], 0, 1, C.ink);
+  }
+
+  /** Cloud shadows drift over the land. A soft little picture, drawn large. */
+  function drawClouds(now) {
+    const cloud = sprite('cloud', 240, 150, (g, s) => {
+      g.shadowColor = '#17404e'; g.shadowBlur = 26 * s; g.shadowOffsetX = 4000 * s; g.translate(-4000, 0);
+      for (const [cx, cy, rx, ry] of [[-34, 6, 44, 17], [10, -10, 38, 19], [40, 10, 40, 13]]) { g.beginPath(); g.ellipse(cx, cy, rx, ry, -0.12, 0, TAU); g.fill(); }
+    });
+    const t = calm.matches ? 0 : now / 1000;
+    ctx.globalAlpha = 0.2;
+    for (const [from, high, size] of CLOUDS) {
+      const wide = 760 * size; const span = w + wide;
+      ctx.drawImage(cloud, ((from * span + t * 7) % span) - wide, high * h - wide * 0.3, wide, wide * 0.625);
+    }
+    ctx.globalAlpha = 1;
   }
 
   let last = 0;
   function draw(state, view, now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (view.home) setHome(levelOf(state)); else setLevel(levelOf(state));
+    if (view.home) setHome(); else setLevel(levelOf(state));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(back, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textBaseline = 'middle';
+    drawClouds(now);
     if (view.home) { drawTitlePlane(); return; }
     for (const route of state.routes) drawRoute(state, route, view, now);
     if (view.drag) drawDrag(state, view);
     for (const id in state.cities) drawCity(state, id, view, now, dt);
     for (const plane of state.planes) drawAircraft(state, plane, view);
     if (state.cash !== null) for (const route of state.routes) drawProfit(route);
-    for (const id in state.cities) drawName(state, id);
+    for (const id in state.cities) drawName(state, id, dt);
 
-    ctx.font = `700 20px ${THEME.font}`;
-    ctx.textAlign = 'center';
     for (let i = pops.length - 1; i >= 0; i--) {
       const age = (now - pops[i].at) / 900;
       if (age >= 1) { pops.splice(i, 1); continue; }
-      const p = fit.at[pops[i].city];
+      const p = fit.at[pops[i].city]; const { dx, dy } = fit.name[pops[i].city];
+      const out = bandRadius(state.hall) + 30 + 12 * (1 - (1 - age) ** 3);
       ctx.globalAlpha = Math.min(1, (1 - age) * 3);
-      ctx.lineWidth = 6; ctx.strokeStyle = C.paper; ctx.fillStyle = C.good;
-      const y = p.y + S.ring + 22 - 14 * (1 - (1 - age) ** 3);
-      ctx.strokeText(pops[i].text, p.x, y);
-      ctx.fillText(pops[i].text, p.x, y);
+      drawText(pops[i].text, p.x - dx * out, p.y - dy * out, 21, C.good);
       ctx.globalAlpha = 1;
     }
     if (view.finger) drawFinger(view.finger, now);

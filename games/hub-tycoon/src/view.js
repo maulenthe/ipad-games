@@ -1,70 +1,120 @@
 // Fixed picture of a level: all its airports fit on the screen, nothing to pan. Hit tests in screen pixels.
 import { CONFIG } from './config.js';
-import { CITY, arcPoint } from './sim/geo.js';
+import { CITY } from './sim/geo.js';
 import { THEME } from './theme.js';
 
 const U = CONFIG.ui;
-const SAMPLES = 20;
+const M = CONFIG.map;
 const S = THEME.size;
-const PLATE = { w: 124, h: 44 }; // room for 14 seats
+const SAMPLES = 20;
+const TAU = Math.PI * 2;
+const REACH = S.band + S.bandWidth / 2; // radius of an airport whose hall is full
+const GATE = REACH + 13; // aircraft on the ground stand outside of it
 const tmp = { x: 0, y: 0, angle: 0 };
 
-/** Scale and place the world so that every airport of the level lies in the free part of the screen. */
+/** Radius on which the travellers stand: a bigger hall is a bigger circle. */
+export const bandRadius = (hall) => Math.max(S.band, hall * 2.5);
+
+/** Part of the painting that shows every airport of the level in the free part of the screen. */
 export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom, side: U.hudSide }) {
   const cities = level.cities.map(([id]) => CITY[id]);
-  const xs = cities.map((c) => c.x); const ys = cities.map((c) => c.y);
+  const xs = cities.map((c) => c.at[0]); const ys = cities.map((c) => c.at[1]);
   const minX = Math.min(...xs); const maxX = Math.max(...xs); const minY = Math.min(...ys); const maxY = Math.max(...ys);
-  const k = Math.min((w - 2 * pad.side) / (maxX - minX), (h - pad.top - pad.bottom) / (maxY - minY), U.maxScale);
-  const fit = { w, h, k, ox: w / 2 - ((minX + maxX) / 2) * k, oy: (pad.top + h - pad.bottom) / 2 - ((minY + maxY) / 2) * k, at: {}, side: {}, plates: [], chips: {} };
-  for (const c of cities) fit.at[c.id] = { x: c.x * k + fit.ox, y: c.y * k + fit.oy };
-  // The waiting hall stands right, left or below its airport: off the screen edge, off the others, off likely routes.
-  const { plates } = fit;
+  const k = Math.max(w / M.w, h / M.h, Math.min((w - 2 * pad.side) / (maxX - minX), (h - pad.top - pad.bottom) / (maxY - minY), U.maxScale));
+  // The painting always covers the screen.
+  const hold = (o, size, all) => Math.min(0, Math.max(size - all * k, o));
+  const fit = { w, h, k, ox: hold(w / 2 - ((minX + maxX) / 2) * k, w, M.w), oy: hold((pad.top + h - pad.bottom) / 2 - ((minY + maxY) / 2) * k, h, M.h),
+    at: {}, name: {}, arcs: {}, chips: {}, midX: 0, midY: 0 };
+  for (const c of cities) {
+    const p = (fit.at[c.id] = { x: c.at[0] * k + fit.ox, y: c.at[1] * k + fit.oy });
+    fit.midX += p.x / cities.length; fit.midY += p.y / cities.length;
+  }
+  // The name stands above, below or beside its airport: off the screen edge, off the others, off likely routes.
+  const taken = [];
   for (const c of cities) {
     const p = fit.at[c.id];
+    const width = c.name.length * 9.4;
     const near = cities.filter((o) => o !== c).map((o) => fit.at[o.id])
       .sort((q, r) => Math.hypot(q.x - p.x, q.y - p.y) - Math.hypot(r.x - p.x, r.y - p.y));
     let best = null;
-    for (const [side, dx, dy] of [[1, 1, 0], [-1, -1, 0], [0, 0, 1]]) {
-      const plate = { x: side ? (side > 0 ? p.x + S.ring : p.x - S.ring - PLATE.w) : p.x - PLATE.w / 2, y: side ? p.y - 22 : p.y + S.ring + 6 };
-      let cost = plate.x < 4 || plate.x + PLATE.w > w - 4 || plate.y + PLATE.h > h - (Math.abs(p.x - w / 2) < 330 ? 72 : 8) ? 20 : 0;
+    for (const [dx, dy, extra] of [[0, -1, 0], [0, 1, 0.2], [1, 0, 0.6], [-1, 0, 0.6]]) {
+      const box = { x: p.x + dx * (REACH + 8 + width / 2), y: p.y + dy * (REACH + 14), r: width / 2 };
+      let cost = extra;
+      if (box.x - box.r < 8 || box.x + box.r > w - 8 || box.y > h - 16 || (box.y > h - 104 && Math.abs(box.x - w / 2) < 260 + box.r) || box.y < 104) cost += 9;
       near.forEach((o, i) => {
-        const d = Math.hypot(o.x - p.x, o.y - p.y);
-        const along = ((o.x - p.x) * dx + (o.y - p.y) * dy) / d;
-        if (along > 0.7) cost += 3 / (i + 1);
-        if (o.x > plate.x - 44 && o.x < plate.x + PLATE.w + 44 && o.y > plate.y - 50 && o.y < plate.y + PLATE.h + 62) cost += 4;
+        if (((o.x - p.x) * dx + (o.y - p.y) * dy) / Math.hypot(o.x - p.x, o.y - p.y) > 0.75) cost += 2 / (i + 1);
+        if (Math.abs(o.x - box.x) < REACH + box.r && Math.abs(o.y - box.y) < REACH + 12) cost += 6;
       });
-      for (const q of plates) if (q.x < plate.x + PLATE.w && q.x + PLATE.w > plate.x && Math.abs(q.y - plate.y) < PLATE.h + 6) cost += 5;
-      if (!best || cost < best.cost) best = { ...plate, side, cost };
+      for (const q of taken) if (Math.abs(q.x - box.x) < q.r + box.r + 6 && Math.abs(q.y - box.y) < 26) cost += 6;
+      if (!best || cost < best.cost) best = { ...box, dx, dy, cost };
     }
-    fit.side[c.id] = best.side;
-    plates.push(best);
+    fit.name[c.id] = best;
+    taken.push(best);
   }
   return fit;
 }
 
-/** Where the profit of a route stands: beside its line, clear of airports, halls and other profits. */
+/** The curve between two airports, always the same one: it swings outwards and clear of the other airports. */
+function arcOf(fit, a, b) {
+  const key = a < b ? a + b : b + a;
+  if (fit.arcs[key]) return fit.arcs[key];
+  const P = fit.at[a < b ? a : b]; const Q = fit.at[a < b ? b : a];
+  const mx = (P.x + Q.x) / 2; const my = (P.y + Q.y) / 2;
+  let best = null;
+  for (const bend of [0.3, -0.3, 0.16, -0.16, 0.44, -0.44]) {
+    const cx = mx - (Q.y - P.y) * bend; const cy = my + (Q.x - P.x) * bend;
+    const out = (cx - mx) * (mx - fit.midX) + (cy - my) * (my - fit.midY) > 0;
+    let cost = (out ? 0 : 1) + Math.abs(Math.abs(bend) - 0.3) * 3;
+    for (let t = 0.1; t < 0.95; t += 0.1) {
+      const x = (1 - t) ** 2 * P.x + 2 * t * (1 - t) * cx + t * t * Q.x; const y = (1 - t) ** 2 * P.y + 2 * t * (1 - t) * cy + t * t * Q.y;
+      if (x < 24 || x > fit.w - 24 || y < 96 || y > fit.h - 96) cost += 1;
+      for (const id in fit.at) if (id !== a && id !== b && Math.hypot(fit.at[id].x - x, fit.at[id].y - y) < REACH + 6) cost += 2;
+    }
+    if (!best || cost < best.cost) best = { cx, cy, cost };
+  }
+  return (fit.arcs[key] = best);
+}
+
+/** Point and heading on the way from `a` to `b` at t in [0, 1]. */
+export function onArc(fit, a, b, t, out = { x: 0, y: 0, angle: 0 }) {
+  const P = fit.at[a]; const Q = fit.at[b]; const { cx, cy } = arcOf(fit, a, b);
+  const u = 1 - t;
+  out.x = u * u * P.x + 2 * u * t * cx + t * t * Q.x;
+  out.y = u * u * P.y + 2 * u * t * cy + t * t * Q.y;
+  out.angle = Math.atan2(u * (cy - P.y) + t * (Q.y - cy), u * (cx - P.x) + t * (Q.x - cx));
+  return out;
+}
+/** The same curve as a canvas path. */
+export function traceArc(ctx, fit, a, b, dx = 0, dy = 0) {
+  const { cx, cy } = arcOf(fit, a, b);
+  ctx.beginPath();
+  ctx.moveTo(fit.at[a].x + dx, fit.at[a].y + dy);
+  ctx.quadraticCurveTo(cx + dx, cy + dy, fit.at[b].x + dx, fit.at[b].y + dy);
+}
+
+/** Direction in which the first traveller stands: away from the name. */
+export const bandStart = (fit, id) => Math.atan2(-fit.name[id].dy, -fit.name[id].dx);
+/** Angle of seat i: the crowd grows to both sides until the circle is closed. */
+export const seatAngle = (start, i, hall) => start + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (TAU / hall);
+
+/** Where the profit of a route stands: beside its line, clear of airports, names and other profits. */
 export function chipSpot(fit, a, b) {
   const key = a + b;
   if (fit.chips[key]) return fit.chips[key];
   let best = null; let least = Infinity;
   for (const t of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const side of [1, -1]) {
     onArc(fit, a, b, t, tmp);
-    const x = tmp.x - Math.sin(tmp.angle) * side * 44; const y = tmp.y + Math.cos(tmp.angle) * side * 30;
-    let n = Math.abs(t - 0.5) + (y > fit.h - U.hudBottom + 10 ? 2 : 0);
-    for (const p of fit.plates) if (x > p.x - 44 && x < p.x + 168 && y > p.y - 18 && y < p.y + 66) n += 3;
-    for (const id in fit.at) if (Math.hypot(fit.at[id].x - x, fit.at[id].y - 10 - y) < 74) n += 2;
-    for (const k in fit.chips) if (Math.hypot(fit.chips[k].x - x, fit.chips[k].y - y) < 70) n += 2;
+    const x = tmp.x - Math.sin(tmp.angle) * side * 42; const y = tmp.y + Math.cos(tmp.angle) * side * 30;
+    let n = Math.abs(t - 0.5) + (y > fit.h - 104 || y < 104 ? 2 : 0);
+    for (const id in fit.at) {
+      if (Math.hypot(fit.at[id].x - x, fit.at[id].y - y) < REACH + 30) n += 2;
+      const q = fit.name[id];
+      if (Math.abs(q.x - x) < q.r + 32 && Math.abs(q.y - y) < 26) n += 2;
+    }
+    for (const k in fit.chips) if (Math.hypot(fit.chips[k].x - x, fit.chips[k].y - y) < 66) n += 2;
     if (n < least) { least = n; best = { x, y }; }
   }
   return (fit.chips[key] = best);
-}
-
-/** Screen point on the arc between two airports. */
-export function onArc(fit, a, b, t, out = { x: 0, y: 0, angle: 0 }) {
-  arcPoint(a, b, t, out);
-  out.x = out.x * fit.k + fit.ox;
-  out.y = out.y * fit.k + fit.oy;
-  return out;
 }
 
 /** Where an aircraft is drawn. On the ground it stands beside the airport on its route, never on top of it. */
@@ -73,7 +123,7 @@ export function planeOnScreen(state, fit, plane, out) {
   if (!plane.at) return null;
   if (plane.to) {
     const len = Math.hypot(fit.at[plane.at].x - fit.at[plane.to].x, fit.at[plane.at].y - fit.at[plane.to].y);
-    const gap = Math.min(0.35, (S.ring + 12) / len);
+    const gap = Math.min(0.33, GATE / len);
     return onArc(fit, plane.at, plane.to, gap + plane.t * (1 - 2 * gap), out);
   }
   const route = state.routes.find((r) => r.id === plane.route);
@@ -83,7 +133,7 @@ export function planeOnScreen(state, fit, plane, out) {
   // Several aircraft at one gate stand in a row.
   let row = 0;
   for (const p of state.planes) { if (p === plane) break; if (!p.to && p.at === plane.at && p.route === plane.route) row += 1; }
-  onArc(fit, plane.at, other, Math.min(0.45, (S.ring + 12 + row * 30) / len), out);
+  onArc(fit, plane.at, other, Math.min(0.48, (GATE + row * 27) / len), out);
   // Turn round on the ground while the doors are open.
   const full = type.ground * state.ground;
   const turn = Math.max(0, Math.min(1, (plane.wait / full - 0.35) / 0.4));

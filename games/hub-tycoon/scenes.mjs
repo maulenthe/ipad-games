@@ -53,7 +53,8 @@ export default {
     await drag(page, await city(page, 'BER'), (await city(page, 'PAR')).map((v, i) => v + (i ? -90 : 150)), false);
   },
   ring: async (page) => { await played(page, 'scenario', 180, 4, 0.55, 420); },
-  money: async (page) => { await played(page, 'alpine', 128); },
+  network: async (page) => { await played(page, 'network', 120); },
+  money: async (page) => { await played(page, 'alpine', 170, 2, 0.45, 300); },
   south: async (page) => { await played(page, 'transatlantic', 170); await page.waitForTimeout(1500);
     console.log(`     Bildzeit ${await page.evaluate(() => window.__game.frameMs.toFixed(2))} ms`); },
   weekend: async (page) => { await played(page, 'network', 60, 3, null); await page.waitForTimeout(300); },

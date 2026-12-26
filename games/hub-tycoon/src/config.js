@@ -1,12 +1,12 @@
 // All tunable values. Levels unlock ideas one by one: network (1–2), money (3–4), airport building (5+, later).
-export const GAME = { slug: 'hub-tycoon', title: 'Hub Tycoon', version: '0.83.0' };
+export const GAME = { slug: 'hub-tycoon', title: 'Hub Tycoon', version: '0.84.0' };
 
 export const SAVE_VERSION = 34;
 
 export const CONFIG = {
   sim: { tickRate: 30, speeds: [0, 1, 2] },
   save: { autosaveSeconds: 5 },
-  map: { lon0: 10, lat0: 50, kmPerDegLat: 110.6 },
+  map: { lon0: 10, lat0: 50, kmPerDegLat: 110.6, w: 1676, h: 1024 }, // w, h: size of the painting (assets/atlas.webp at half size)
 
   // One symbol = one traveller. A hall holds `hall` travellers; every one above lets the red ring run.
   airport: {
@@ -41,23 +41,24 @@ export const CONFIG = {
     cash: { title: 'Prämie', text: '+60 Tsd. €', cash: 60 },
   },
 
+  // at: where the city lies on the painting; lon/lat give the distances.
   cities: {
-    LON: { name: 'London', lon: -0.13, lat: 51.5, shape: 'circle' },
-    PAR: { name: 'Paris', lon: 2.35, lat: 48.86, shape: 'square' },
-    BER: { name: 'Berlin', lon: 13.4, lat: 52.52, shape: 'triangle' },
-    AMS: { name: 'Amsterdam', lon: 4.9, lat: 52.37, shape: 'diamond' },
-    MUC: { name: 'München', lon: 11.58, lat: 48.14, shape: 'semicircle' },
-    CPH: { name: 'Kopenhagen', lon: 12.57, lat: 55.68, shape: 'cross' },
-    WAW: { name: 'Warschau', lon: 21.01, lat: 52.23, shape: 'pentagon' },
-    DUB: { name: 'Dublin', lon: -6.26, lat: 53.35, shape: 'star' },
-    ZRH: { name: 'Zürich', lon: 8.54, lat: 47.37, shape: 'cross' },
-    VIE: { name: 'Wien', lon: 16.37, lat: 48.21, shape: 'diamond' },
-    ROM: { name: 'Rom', lon: 12.5, lat: 41.9, shape: 'star' },
-    BCN: { name: 'Barcelona', lon: 2.17, lat: 41.39, shape: 'circle' },
-    MAD: { name: 'Madrid', lon: -3.7, lat: 40.42, shape: 'diamond' },
-    LIS: { name: 'Lissabon', lon: -9.14, lat: 38.72, shape: 'triangle' },
-    ATH: { name: 'Athen', lon: 23.73, lat: 37.98, shape: 'cross' },
-    IST: { name: 'Istanbul', lon: 28.98, lat: 41.01, shape: 'square' },
+    LON: { name: 'London', at: [538, 405], lon: -0.13, lat: 51.5, shape: 'circle' },
+    PAR: { name: 'Paris', at: [580, 490], lon: 2.35, lat: 48.86, shape: 'square' },
+    BER: { name: 'Berlin', at: [875, 395], lon: 13.4, lat: 52.52, shape: 'triangle' },
+    AMS: { name: 'Amsterdam', at: [668, 390], lon: 4.9, lat: 52.37, shape: 'diamond' },
+    MUC: { name: 'München', at: [840, 520], lon: 11.58, lat: 48.14, shape: 'semicircle' },
+    CPH: { name: 'Kopenhagen', at: [868, 315], lon: 12.57, lat: 55.68, shape: 'cross' },
+    WAW: { name: 'Warschau', at: [1055, 420], lon: 21.01, lat: 52.23, shape: 'pentagon' },
+    DUB: { name: 'Dublin', at: [390, 315], lon: -6.26, lat: 53.35, shape: 'star' },
+    ZRH: { name: 'Zürich', at: [740, 550], lon: 8.54, lat: 47.37, shape: 'cross' },
+    VIE: { name: 'Wien', at: [955, 545], lon: 16.37, lat: 48.21, shape: 'diamond' },
+    ROM: { name: 'Rom', at: [840, 735], lon: 12.5, lat: 41.9, shape: 'star' },
+    BCN: { name: 'Barcelona', at: [518, 728], lon: 2.17, lat: 41.39, shape: 'circle' },
+    MAD: { name: 'Madrid', at: [335, 775], lon: -3.7, lat: 40.42, shape: 'diamond' },
+    LIS: { name: 'Lissabon', at: [186, 825], lon: -9.14, lat: 38.72, shape: 'triangle' },
+    ATH: { name: 'Athen', at: [1150, 888], lon: 23.73, lat: 37.98, shape: 'cross' },
+    IST: { name: 'Istanbul', at: [1305, 755], lon: 28.98, lat: 41.01, shape: 'square' },
   },
 
   /**
@@ -68,25 +69,25 @@ export const CONFIG = {
    */
   levels: [
     {
-      id: 'scenario', title: 'Erste Linien', goal: 260, look: 'morning',
+      id: 'scenario', title: 'Erste Linien', goal: 260,
       cities: [['BER', 0, 11], ['PAR', 0, 11], ['MUC', 15, 10], ['LON', 34, 9], ['AMS', 112, 9]],
       planes: ['prop', 'prop'], maxRoutes: 6, growth: 0.7, rush: 0,
       weekends: [['prop', 'hall'], ['jet', 'prop2'], ['jumbo', 'jet'], ['crew', 'prop']],
     },
     {
-      id: 'network', title: 'Messezeit', goal: 360, look: 'north',
+      id: 'network', title: 'Messezeit', goal: 360,
       cities: [['LON', 0, 9], ['PAR', 0, 9], ['BER', 0, 9], ['AMS', 18, 8], ['CPH', 70, 8], ['WAW', 120, 8], ['DUB', 175, 7]],
       planes: ['prop', 'prop', 'prop'], maxRoutes: 8, growth: 0.7, rush: 24, rushFrom: 30, rushSize: 7, rushName: 'Messe',
       weekends: [['prop2', 'jet'], ['hall', 'jet'], ['jumbo', 'prop2'], ['crew', 'jet'], ['hall', 'jumbo']],
     },
     {
-      id: 'alpine', title: 'Jetzt zählt die Kasse', goal: 390, look: 'alps', money: 45,
+      id: 'alpine', title: 'Jetzt zählt die Kasse', goal: 390, money: 45,
       cities: [['ZRH', 0, 9], ['PAR', 0, 9], ['VIE', 0, 9], ['ROM', 25, 8], ['BER', 65, 8], ['BCN', 115, 8], ['WAW', 170, 7]],
       planes: ['prop', 'prop', 'prop'], shop: ['prop', 'jet'], maxRoutes: 8, growth: 0.6, rush: 26, rushFrom: 35, rushSize: 7, rushName: 'Skiferien',
       weekends: [['cash', 'hall'], ['crew', 'cash'], ['hall', 'prop'], ['cash', 'hall']],
     },
     {
-      id: 'transatlantic', title: 'Sommer am Mittelmeer', goal: 420, look: 'south', money: 60,
+      id: 'transatlantic', title: 'Sommer am Mittelmeer', goal: 420, money: 60,
       cities: [['ROM', 0, 9], ['BCN', 0, 9], ['MUC', 0, 9], ['MAD', 25, 8], ['ATH', 65, 8], ['IST', 115, 8], ['LIS', 170, 7]],
       planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet', 'jumbo'], maxRoutes: 8, growth: 0.8, rush: 25, rushFrom: 30, rushSize: 8, rushName: 'Sommerferien',
       weekends: [['cash', 'hall'], ['jet', 'crew'], ['hall', 'cash'], ['cash', 'jet']],
@@ -94,5 +95,5 @@ export const CONFIG = {
   ],
   rush: { warnSeconds: 5, perSecond: 2 },
 
-  ui: { cityHitPx: 46, citySnapPx: 58, planeHitPx: 34, routeHitPx: 34, toastMs: 2600, hudTop: 136, hudBottom: 124, hudSide: 150, maxScale: 0.8 },
+  ui: { cityHitPx: 46, citySnapPx: 58, planeHitPx: 34, routeHitPx: 34, toastMs: 2600, hudTop: 158, hudBottom: 146, hudSide: 110, maxScale: 1.75 },
 };

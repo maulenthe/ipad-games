@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.84.0 · 2026-12-26 · Gemalter Atlas
+
+- **Du fliegst über ein Gemälde.** Europa mit Alpenschnee, Wiesen und hellen Küsten statt flacher Farbflächen. Jede Stadt liegt an ihrem Ort, langsam ziehen Wolkenschatten über das Land.
+- **Der Kreis zeigt, wie voll es ist.** Wartende stehen groß und auf hellem Papier rund um den Flughafen. Schließt sich der Kreis, ist die Halle voll. Dann wird er rot, der Ring läuft, und eine Zahl sagt, wie viele zu viel sind.
+- **Weiße Flugzeuge.** Schatten und Heckstreifen haben die Farbe der Route. Je voller das Flugzeug, desto länger der Streifen.
+- **Routen schwingen in Bögen** um andere Flughäfen herum und haben einen hellen Rand.
+- **Alles aus Papier und Tinte:** Kopfzeile mit Wochentag, Laden, Wochenende, Titel, Karriere und Level-Ende, in einer Schrift. Hinweise stehen oben neben der Kopfzeile und verdecken die Karte nicht mehr.
+
 ## v0.83.0 · 2026-12-25 · Bevor es überläuft
 
 - **Ein neues Spiel im alten Namen.** Flughäfen füllen sich sichtbar mit Reisenden. Ist eine Halle zu voll, läuft um den Flughafen ein roter Ring. Ist er voll, hast du verloren. Hilfst du rechtzeitig, läuft er zurück.

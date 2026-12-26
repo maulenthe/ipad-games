@@ -5,9 +5,10 @@ import { levelOf } from './sim/state.js';
 import { planePrice } from './sim/actions.js';
 import { careerLevels, goalText, levelById, LEVELS } from './sim/levels.js';
 import { attachInput } from './engine/input.js';
-import { drawBackdrop } from './backdrop.js';
+import { paint, whenPainted } from './painting.js';
+import { drawAirport } from './airport.js';
 import { fitLevel } from './view.js';
-import { planeIcon } from './planes.js';
+import { drawPlane, planeIcon } from './planes.js';
 import { shapePath } from './shapes.js';
 import { THEME } from './theme.js';
 
@@ -41,23 +42,39 @@ const stars = (earned, size = 24) => el('span', { class: 'stars', role: 'img', '
 
 const euro = (n) => `${Math.floor(n)} Tsd. €`;
 
-/** A small poster of a level: its own map in its own colours. */
-function poster(level, width, height) {
-  const cv = el('canvas', { class: 'poster', 'aria-hidden': 'true' });
+/** A piece of the painting with something on it. `view` returns the part to show, `draw` paints on top. */
+function picture(cls, width, height, view, draw) {
+  const cv = el('canvas', { class: cls, 'aria-hidden': 'true' });
   cv.width = width * 2; cv.height = height * 2;
+  cv.style.width = `${width}px`; cv.style.height = `${height}px`;
   const ctx = cv.getContext('2d');
-  ctx.scale(2, 2);
-  const fit = fitLevel(level, width, height, { top: 34, bottom: 34, side: 30 });
-  drawBackdrop(ctx, level.look, fit);
-  for (const [id] of level.cities) {
-    const p = fit.at[id];
-    ctx.fillStyle = THEME.color.paper;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = THEME.color.ink;
-    shapePath(ctx, CITY[id].shape, p.x, p.y, 5); ctx.fill();
-  }
+  const all = () => {
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const part = { w: width, h: height, ...view };
+    paint(ctx, part);
+    draw(ctx, part);
+  };
+  all();
+  whenPainted(all);
   return cv;
 }
+
+/** A level as a small map with its airports. */
+function levelPicture(level, width, height) {
+  return picture('map', width, height, fitLevel(level, width, height, { top: 34, bottom: 34, side: 34 }), (ctx, fit) => {
+    for (const [id] of level.cities) {
+      const p = fit.at[id];
+      ctx.fillStyle = THEME.color.shadow;
+      ctx.beginPath(); ctx.arc(p.x + 1, p.y + 2, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = THEME.color.paper;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = THEME.color.ink;
+      shapePath(ctx, CITY[id].shape, p.x, p.y, 5); ctx.fill();
+    }
+  });
+}
+
+const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
 /** The ring as a picture, for the end of a level. */
 function ringPicture(share, caption) {
@@ -68,16 +85,20 @@ function ringPicture(share, caption) {
 }
 
 export function createUI(root, on) {
+  const hint = el('p', { class: 'hint', role: 'status' });
   // --- Head: goal, money, week | pause, speed, menu ---------------------------
   const goalCount = el('b');
   const goalBar = el('i');
+  const goalPlane = el('span', { class: 'marker' }, planeIcon('jet', 22, 0, THEME.color.ink));
   const cash = el('span', { class: 'cash' });
-  const days = Array.from({ length: 7 }, (_, i) => el('i', { class: i > 4 ? 'free' : null }));
-  const week = el('span', { class: 'week', role: 'img', 'aria-label': 'Zeit bis zum Wochenende' }, ...days);
+  const days = Array.from({ length: 7 }, () => el('i'));
+  const dayName = el('span');
+  const week = el('div', { class: 'week' }, dayName, el('span', { class: 'dots', 'aria-hidden': 'true' }, ...days));
   const pause = el('button', { class: 'key', onclick: () => on.pause() });
   const speed = el('button', { class: 'key', 'aria-label': 'Tempo', onclick: () => on.speed() });
   const head = el('header', { class: 'head' },
-    el('div', { class: 'strip' }, el('div', { class: 'goal' }, goalCount, el('div', { class: 'bar' }, goalBar)), cash, week),
+    el('div', { class: 'strip' }, el('div', { class: 'goal' }, goalCount, el('div', { class: 'bar' }, goalBar, goalPlane)), cash, week),
+    hint,
     el('div', { class: 'keys' }, pause, speed, el('button', { class: 'key', 'aria-label': 'Menü', onclick: () => openPause() }, icon('menu'))));
 
   // --- Foot: hangar and shop ---------------------------------------------------
@@ -90,10 +111,9 @@ export function createUI(root, on) {
     onTap: () => on.hangarTap(), onDragMove: (x, y) => on.dragMove(x, y), onDragEnd: (x, y) => on.dragEnd(x, y), onCancel: () => on.dragCancel(),
   });
 
-  const hint = el('p', { class: 'hint', role: 'status' });
   const chip = el('button', { class: 'close-route', onclick: () => on.closeRoute() }, 'Route schließen');
   const modal = el('div', { class: 'modal' });
-  root.append(head, hangar, hint, chip, modal);
+  root.append(head, hangar, chip, modal);
 
   // --- Modal ---------------------------------------------------------------------
   let modalOpen = false;
@@ -128,9 +148,9 @@ export function createUI(root, on) {
     const { levels } = careerLevels(on.session().career);
     show('career',
       el('h2', {}, 'Karriere'),
-      el('div', { class: 'posters' }, ...levels.map((level) => el('button', {
+      el('div', { class: 'levels' }, ...levels.map((level) => el('button', {
         class: 'level', disabled: !level.open, onclick: () => { close(); on.start(level.id); },
-      }, poster(levelById(level.id), 236, 236), el('b', {}, level.title), el('span', {}, level.goal),
+      }, levelPicture(levelById(level.id), 236, 190), el('b', {}, level.title), el('span', {}, level.goal),
       level.open ? stars(level.stars) : icon('lock')))),
       button('Zurück', openHome));
   }
@@ -153,16 +173,38 @@ export function createUI(root, on) {
       el('div', { class: 'cards' }, ...state.choice.map((id, index) => {
         const perk = CONFIG.perks[id];
         return el('button', { class: 'card', onclick: () => { close(); on.choose(index); } },
-          el('span', { class: 'art' }, ...perkArt(perk)),
+          perkArt(perk, index),
           el('b', {}, perk.title), el('span', {}, perk.text));
       })));
   }
 
-  function perkArt(perk) {
-    if (perk.planes) return perk.planes.map((type) => planeIcon(type, perk.planes.length > 1 ? 104 : 150));
-    if (perk.hall) return [el('span', { class: 'seats' }, ...Array.from({ length: 14 }, (_, i) => el('i', { class: i >= 10 ? 'new' : null })))];
-    if (perk.ground) return [el('span', { class: 'clock' })];
-    return [el('span', { class: 'coins' }, el('i'), el('i'), el('i'))];
+  const PLACES = [{ k: 1.5, ox: -760, oy: -560 }, { k: 1.5, ox: -1240, oy: -700 }]; // France, Italy
+  function perkArt(perk, index) {
+    const ink = THEME.color.ink; const { paper, sun, shadow } = THEME.color;
+    return picture('art', 288, 176, PLACES[index % 2], (ctx) => {
+      ctx.lineJoin = 'round';
+      if (perk.planes) {
+        const two = perk.planes.length > 1;
+        perk.planes.forEach((type, i) => drawPlane(ctx, type, two ? 92 + i * 104 : 144, two ? 100 - i * 24 : 84, -0.5, two ? 44 : 62, sun, 0, 1, ink));
+      } else if (perk.hall) {
+        const old = CONFIG.airport.hall;
+        ctx.translate(144, 86); ctx.scale(1.5, 1.5);
+        drawAirport(ctx, { x: 0, y: 0, shape: 'star', hall: old + perk.hall, n: old + perk.hall, start: -Math.PI / 2, ring: 0, grow: 1, sign: () => 'circle', color: (i) => (i < old ? ink : sun) });
+      } else if (perk.ground) {
+        ctx.fillStyle = shadow; ctx.beginPath(); ctx.arc(148, 94, 60, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = paper; ctx.beginPath(); ctx.arc(144, 86, 58, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = sun; ctx.beginPath(); ctx.moveTo(144, 86); ctx.arc(144, 86, 46, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(144, 44); ctx.lineTo(144, 86); ctx.lineTo(144, 114); ctx.stroke();
+      } else {
+        for (const [x, y] of [[104, 104], [184, 100], [144, 72]]) {
+          ctx.fillStyle = shadow; ctx.beginPath(); ctx.arc(x + 4, y + 7, 38, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = paper; ctx.beginPath(); ctx.arc(x, y, 37, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = sun; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = ink; ctx.font = `700 30px ${THEME.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('€', x, y + 2);
+        }
+      }
+    });
   }
 
   function openEnd(state) {
@@ -223,15 +265,20 @@ export function createUI(root, on) {
     update(state, view) {
       const level = levelOf(state);
       if (changed('goal', `${state.delivered}/${level.goal}`)) {
-        goalCount.textContent = `${Math.min(state.delivered, level.goal)} von ${level.goal} Reisenden`;
-        goalBar.style.transform = `scaleX(${Math.min(1, state.delivered / level.goal)})`;
+        const share = Math.min(1, state.delivered / level.goal);
+        goalCount.replaceChildren(String(Math.min(state.delivered, level.goal)), el('span', {}, ` von ${level.goal} Reisenden`));
+        goalBar.style.transform = `scaleX(${share})`;
+        goalPlane.style.transform = `translateX(${share * 200}px)`;
       }
       if (changed('cash', state.cash === null ? null : Math.floor(state.cash))) {
         cash.hidden = state.cash === null;
-        cash.replaceChildren(el('i', { class: 'coin' }), euro(state.cash ?? 0));
+        cash.textContent = euro(state.cash ?? 0);
       }
-      const day = Math.floor((state.time / CONFIG.weekSeconds - state.week) * 7);
-      if (changed('day', day)) days.forEach((n, i) => n.classList.toggle('past', i <= day));
+      const day = Math.min(6, Math.floor((state.time / CONFIG.weekSeconds - state.week) * 7));
+      if (changed('day', day)) {
+        dayName.textContent = DAYS[Math.max(0, day)];
+        days.forEach((n, i) => { n.className = i < day ? 'past' : i === day ? 'now' : ''; });
+      }
 
       const parked = state.planes.filter((p) => p.route === null && p.at === null);
       if (changed('free', parked.map((p) => p.id).join() + view.plane)) {
@@ -242,7 +289,7 @@ export function createUI(root, on) {
         shop.replaceChildren(...level.shop.map((type) => {
           const price = planePrice(state, type);
           return el('button', { class: state.cash >= price ? 'buy' : 'buy short', onclick: () => on.buy(type) },
-            planeIcon(type, 44), el('span', {}, el('b', {}, CONFIG.planes[type].name), el('span', {}, euro(price))));
+            planeIcon(type, 52), el('span', {}, el('b', {}, CONFIG.planes[type].name), el('span', {}, euro(price))));
         }));
       } else if (!level.shop && changed('shop', '')) shop.replaceChildren();
       const lifted = Boolean(view.planeDrag);

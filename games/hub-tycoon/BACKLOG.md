@@ -2,14 +2,14 @@
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-25, HT-Reserve, v0.83.0)
+## Übergabenotiz (2026-12-26, HT-Reserve, v0.84.0)
 
-- **Neuer Kern:** `src/sim/` hat nur noch `state`, `actions`, `network`, `levels`, `geo`, `migrate`, `save-format`. Alte Wirtschaft samt Tests, Bildern und Freiem Spiel ist gelöscht.
-- **Werte und Level** stehen in `CONFIG.levels`. Ein neues Level = ein Eintrag; Reihenfolge = Karriere. Die ids sind die alten, damit Sterne bleiben.
-- **Karriere für Codex:** `careerLevels(career)` in `src/sim/levels.js` liefert `{ levels: [{ id, title, goal, stars, done, open }], next }`. Einbau in `openCareer()` (`src/ui.js`), Start über `on.start(id)`.
-- **Hallen-Platz** (rechts, links, unter dem Flughafen) rechnet `fitLevel` in `src/view.js` einmal je Level.
+- **Look „Gemalter Atlas“** (`ART.md`): Gemälde in eigenem Canvas (`src/painting.js`), einmal je Level gemalt. Neue Stadt = Eintrag in `CONFIG.cities` mit `at` (Punkt auf `atlas.webp`, halbe Größe).
+- **`src/view.js`** legt je Level Ausschnitt, Seite der Namen und Kurven der Routen fest. Entfernungen kommen weiter aus lon/lat.
+- **`src/airport.js`** zeichnet einen Flughafen für Karte und Belohnung; Kreisgröße folgt der Hallengröße (`bandRadius`).
+- **Karriere für Codex:** `careerLevels(career)` in `src/sim/levels.js` liefert `{ levels: [{ id, title, goal, stars, done, open }], next }`. Einbau in `openCareer()` (`src/ui.js`), Start über `on.start(id)`. Papierkarten: `assets/paper.svg`.
 - **Prüfen:** `node scripts/shots.mjs hub-tycoon --vp 1180x660 touch lose win` spielt mit echten Touch-Ereignissen (`win` braucht 2–4 Minuten).
-- SAVE_VERSION 34; laufende Partien vor v0.83 verfallen, Sterne bleiben (Test).
+- SAVE_VERSION 34, unverändert.
 
 ## Jetzt
 

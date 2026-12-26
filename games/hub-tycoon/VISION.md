@@ -6,7 +6,7 @@
 **Mini Metro mit Flugzeugen.** Es brennt an drei Orten, du hast zwei Flugzeuge. Du ziehst Routen, setzt Flugzeuge um und hältst die Flughäfen frei.
 
 ## 2. Regeln
-- **Reisende:** Jedes Zeichen an einem Flughafen ist ein Reisender. Die Form nennt sein Ziel, die Farbe die Route, die er nimmt. Dunkelblau heißt: Es gibt keinen Weg. Reisende steigen selbst um. Eine Route ohne Flugzeug zählt nicht.
+- **Reisende:** Jedes Zeichen an einem Flughafen ist ein Reisender. Die Form nennt sein Ziel, die Farbe die Route, die er nimmt. Dunkelblau heißt: Es gibt keinen Weg. Die Wartenden stehen im Kreis um den Flughafen; geschlossener Kreis = volle Halle. Reisende steigen selbst um. Eine Route ohne Flugzeug zählt nicht.
 - **Überlaufen:** Die Wartehalle hat 10 Plätze. Steht einer mehr da, läuft ein roter Ring (22 s bis voll). Wird es leerer, läuft er doppelt so schnell zurück. Ein voller Ring verliert das Level. Pleite gibt es nicht.
 - **Flugzeuge:** Propeller (6 Plätze), Jet (8, doppelt so schnell), Jumbo (16, langes Einsteigen). Wer in der Luft umgesetzt wird, landet zuerst.
 - **Wochenende:** alle 45 s hält die Uhr an, eine von zwei Belohnungen.
@@ -16,7 +16,7 @@
 | Level | Neu | Stand |
 |---|---|---|
 | 1 Erste Linien | Route ziehen, Flugzeug umsetzen | fertig |
-| 2 Messezeit | Andrang mit Ankündigung (gelbe Fahne) | fertig |
+| 2 Messezeit | Andrang mit Ankündigung (orange Fahne) | fertig |
 | 3 Jetzt zählt die Kasse | Kasse, Gewinn je Route, Flugzeuge kaufen | fertig |
 | 4 Sommer am Mittelmeer | weite Wege, Jumbo im Laden | fertig |
 | 5–6 | Flughafen ausbauen: Terminal, zweite Bahn | offen |

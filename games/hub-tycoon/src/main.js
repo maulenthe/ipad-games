@@ -66,7 +66,7 @@ function start(levelId) {
 
 // One new idea per level, in one sentence.
 const INTRO = {
-  network: 'Die gelbe Fahne kündigt eine Messe an. Dort wird es gleich voll.',
+  network: 'Die orange Fahne kündigt eine Messe an. Dort wird es gleich voll.',
   alpine: 'Volle Flugzeuge verdienen, leere kosten. Kaufe unten neue.',
   transatlantic: 'Weite Wege: Der Jet ist doppelt so schnell, der Jumbo fasst 16.',
 };
