@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { TEXT } from '../src/texts.js';
-import { STEPS, TALK, guideStep, guideAllows, guideMark, guideWall, priceOf, stepBuilding, buildTarget, wallCrossesAttack } from '../src/guide.js';
+import { STEPS, TALK, guideStep, guideAllows, guideMark, guideWall, priceOf, stepBuilding, buildTarget, wallCrossesAttack, dueTip } from '../src/guide.js';
 import { createState, finishBattle } from '../src/sim/state.js';
 import { applyAction, planWallPath } from '../src/sim/actions.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -139,4 +139,18 @@ test('the game after the introduction is the easy one; a normal game has no intr
   assert.ok(count(easy) < count(normal) * 0.9, `${count(easy)} enemies instead of ${count(normal)}`);
   assert.equal(guideStep(normal, {}, {}), null);
   assert.equal(easy.intro, true);
+});
+
+test('hints after the introduction: what only counts today comes first, the council before the question; each is due once', () => {
+  const state = createState(1, 'normal', 'graupass');
+  state.council.points = 1;
+  assert.equal(dueTip(state, []), 'council');
+  assert.equal(dueTip(state, ['council']), 'choice');
+  state.wave = { ...state.wave, special: 'wolves' };
+  assert.equal(dueTip(state, []), 'special');
+  state.wave = { ...state.wave, boss: 'nightking' };
+  assert.equal(dueTip(state, []), 'boss');
+  const all = ['boss', 'twoSides', 'special', 'newRoad', 'ruin', 'council', 'choice', 'keep', 'squad', 'upgrade'];
+  assert.equal(dueTip(state, all), null);
+  for (const id of all) assert.ok(TEXT.tips[id], id);
 });

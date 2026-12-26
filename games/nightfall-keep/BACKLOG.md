@@ -7,7 +7,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 - **Gegenprobe (Release-Check):** Zwei fremde Tester nacheinander, nur Bilder und Tipps (`scripts/play.mjs`). Befunde stehen danach in `RELEASE.md`.
 - **Am Gerät offen** (`RELEASE.md`, Abschnitt „Am Gerät offen“): Bildrate in Nacht 12, sichere Ränder, Anruf und Sperre, Gefühl beim Mauer-Ziehen, Urteil von Mauritz zu Mauern und Burg.
-- **Nach dem Test:** NK-195 (b) Wer die Angriffsseite ignoriert, fällt auf Kronland, Steinkrone, Frostmark und Dornwald erst nach Nacht 5. · Folge der Hinweise am ersten freien Morgen (B19).
+- **Nach dem Test:** NK-195 (b) Wer die Angriffsseite ignoriert, fällt auf Kronland, Steinkrone, Frostmark und Dornwald erst nach Nacht 5. · Kronrat: Eine Reihe allein ist für den Bot klar schwächer als mischen (B20, Zahlen in `RELEASE.md`).
 
 ### Übergabenotiz (2026-12-26, v0.156.0 „Testreif“)
 

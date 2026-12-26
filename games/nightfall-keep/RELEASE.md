@@ -1,8 +1,8 @@
 # Nightfall Keep – Release-Check
 
-Stand 26.12.2026, v0.156.0, NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI, Stand siehe „Messungen“.
+Stand 27.12.2026, v0.156.0, NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI: dort sind alle vier Größen grün (siehe „Messungen“).
 
-**Urteil:** Kein A-Punkt offen. Drei B-Punkte offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
+**Urteil:** Kein A-Punkt offen. Drei B-Punkte offen (mit Grund: B17 am Gerät, B18 und B20 Balance nach dem Test), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
 
 **Belege:**
 - Tests in `tests/` (`node --test "games/nightfall-keep/tests/*.test.js"`, 316 Tests; neu: `release.test.js`, `guide.test.js`).
@@ -29,7 +29,7 @@ Gefunden in v0.155.0 durch Fotos jedes Bildschirms in 1180 × 820 und 1180 × 66
 | A9 | App-Icon: ein Platzhalter (flache Silhouette), nur 180 und 512 px, beide mit Alphakanal. | behoben: `icon-1024.png`, `-512`, `-180` als RGB ohne Alpha, gezeichnet aus dem Burgbild (`menu-art.js drawAppIcon`, Szene `icon`). `release.test.js` „app icon“ |
 | A10 | Hintergrund: Nur `visibilitychange` setzte das Tempo still auf 0, ohne Zeichen. Anruf oder Kontrollzentrum (`blur`), `pagehide` und Drehen pausierten nicht. | behoben: `away()` in `main.js` öffnet in einer laufenden Nacht das Pause-Menü; bei der Rückkehr beginnt die Uhr neu (`loop.resume`). Smoke, `release.test.js` „coming back from the background“, Szene `background` |
 
-### B – stört (19 gefunden, 3 offen)
+### B – stört (20 gefunden, 3 offen)
 
 | # | Befund | Status und Beleg |
 |---|---|---|
@@ -51,9 +51,10 @@ Gefunden in v0.155.0 durch Fotos jedes Bildschirms in 1180 × 820 und 1180 × 66
 | B16 | Der Dreh-Hinweis erschien nur bis 1100 px Breite; das Spiel lief darunter weiter. | behoben: jeder Hochformat-Bildschirm, mit Zeichen; Drehen pausiert. Szene `portrait` |
 | B17 | **Bildzeit ohne Grafikkarte.** Nacht 12, Festung: 25–28 ms von Bild zu Bild. | **offen, am Gerät.** Grund: Die eigene Arbeit je Bild liegt bei 6–7 ms (Sim, Oberfläche, Zeichenbefehle); der Rest ist das Malen auf der CPU, das es am iPad nicht gibt. Ein Versuch (Dorfboden als fertiges Bild) brachte ohne Grafikkarte nichts und ist zurückgenommen. Messung unten |
 | B18 | **Wer die Angriffsseite ignoriert,** fällt auf Kronland, Steinkrone, Frostmark und Dornwald erst nach Nacht 5 (NK-195 b). | **offen, nach dem Test.** Grund: Balance nur auf Auftrag. Er gewinnt auf keiner Karte; früher zu fallen hieße, Kronland für Neulinge härter zu machen |
-| B19 | **Am ersten freien Morgen** kommen bis zu drei Hinweise nacheinander (je 7 Sekunden: Frage des Morgens, Kronrat, besondere Nacht). | **offen, nach dem Test.** Grund: Jede neue Sache braucht ihren Satz; ob die Folge stört, zeigen die Tester. Ein Tipp schließt jeden Hinweis |
+| B19 | Am ersten freien Morgen kamen bis zu drei Hinweise nacheinander (je 7 Sekunden). | behoben: höchstens ein Hinweis je Morgen, das Dringendste zuerst (was nur heute zählt, dann Kronrat, dann die Frage des Morgens). `guide.js dueTip`, Test „hints after the introduction“ |
+| B20 | **Kronrat: Eine Reihe ganz zu gehen ist für den Bot klar schwächer als mischen.** Graupass: Militär zuerst 8 von 64 Siegen (mit Steuern als zweitem Beschluss 18), gemischt 44. Weidenfurt: Magie zuerst 8 von 64 (mit Steuern 28), gemischt 58. | **offen, nach dem Test.** Grund: Der Bot baut kaum Magiertürme und führt Trupps nur einfach; ob Menschen in dieselbe Falle laufen, ist nicht gemessen. Eine Änderung braucht mehrere Vergleiche mit 64 Seeds und ein Urteil von Mauritz. Vorschlag: „Steuern“ aus dem Baum nehmen (als festes Gold am Morgen) oder Kronwache und Manaquelle stärken. Messung unten |
 
-### C – Detail (11 gefunden, 4 offen)
+### C – Detail (11 gefunden, 2 offen)
 
 | # | Befund | Status |
 |---|---|---|
@@ -65,9 +66,9 @@ Gefunden in v0.155.0 durch Fotos jedes Bildschirms in 1180 × 820 und 1180 × 66
 | C6 | Ein Hinweis lag auf der Leiste beim Bauen. | Hinweise weichen, wenn man baut; die Meldung steht höher |
 | C7 | Pulsierender Ring um wählbare Beschlüsse (Dauerbewegung im Fenster). | entfernt |
 | C8 | Nachts ist ein Tor von der Seite geschlossen und zeigt keinen Durchgang. | offen (am Tag stehen die Flügel offen; nachts tragen bedrohte Tore ihr Schild) |
-| C9 | Unter „Bewegung reduzieren“ laufen Dorfbewohner, Rauch und Fackeln weiter. | offen (klein und Teil des Spiels) |
+| C9 | Unter „Bewegung reduzieren“ liefen Rauch und Wetter weiter. | teils behoben: Rauch, Schnee, Nebel und Laub stehen still. **Offen:** Dorfbewohner, Tiere und Banner bewegen sich weiter (klein; sie gehören zum Spiel wie die Gegner). Szene `calm` |
 | C10 | Siedlerhöfe stehen teils außerhalb eines engen Rings (NK-196 c). | gestrichen: Das ist die Wahl „enger oder weiter Ring“. Höfe kosten nichts und bauen sich selbst wieder auf |
-| C11 | Die Karte der Einführung zeigt beim Turm-Bauen die Hinweise „+45 Reichweite“ auf vier Hügeln. | offen (stimmt, lenkt aber ab) |
+| C11 | Die Karte der Einführung zeigte beim Turm-Bauen die Hinweise „+45 Reichweite“ auf vier Hügeln. | behoben: In der Einführung zählt nur die markierte Stelle. Szene `intro3` |
 
 ## Jede angezeigte Zahl und ihre Quelle
 
@@ -146,7 +147,7 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · 35 %), Test 
 - [x] Einheit, deutsches Format, nie NaN: „German numbers“, Fuzz, Smoke („12.345“).
 
 ### 3. Anzeige und Übersicht
-- [x] In allen Größen nichts abgeschnitten oder überlappt: Smoke in vier Größen, rund 60 Bildschirm-Zustände je Größe.
+- [x] In allen Größen nichts abgeschnitten oder überlappt: Smoke in vier Größen: 25 Prüfstellen je Durchgang, dazu jeder Schritt der Einführung; alles zweimal (normal und mit fremder Schrift).
 - [x] Längster Text und größte Zahl passen: Smoke (Gold 9.999, Nacht 12 mit Endgegner und zwei Seiten, Endbild mit 12.345), Härteprüfung.
 - [x] Schrift ab 13 px, Sätze 15 px, Zahlen der Kopfleiste 18 px: Test „type“, Smoke. Schilder auf der Karte: 17 px am Bildschirm, bei jedem Zoom.
 - [x] Kontrast ab 4,5 : 1: Test „contrast“.
@@ -172,7 +173,8 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · 35 %), Test 
 
 ### 6. Partie und Balance
 - [x] Ganze Partie bis Sieg und bis Niederlage: Bots in `five-stages.test.js` und `maps.test.js` (ganze Partien auf allen 10 Karten); im Browser durch die echte Schleife und die echten Knöpfe in Szene `soak`; Endbilder in den Szenen `won`, `lost`. Von Hand gespielt: Einführung und Nacht 1–3.
-- [x] Nichtstun verliert, gutes Spiel kann gewinnen: `maps.test.js`, `five-stages.test.js` (guter Bot 18–25 von 30, nur Verteidigung fällt gegen den Endgegner, wer die Seite ignoriert, gewinnt nie). Keine Wahl ist immer die beste oder nutzlos: Messung unten.
+- [x] Nichtstun verliert, gutes Spiel kann gewinnen: `maps.test.js`, `five-stages.test.js` (guter Bot 18–25 von 30, nur Verteidigung fällt gegen den Endgegner, wer die Seite ignoriert, gewinnt nie).
+- [ ] Keine Wahl ist immer die beste oder nutzlos: beim Ausbau gemessen und erfüllt (unten). **Offen im Kronrat:** B20.
 - [x] Niederlage nennt Grund und Rat, Neustart mit einem Tipp: Smoke, Szenen `lost`, `lostEarly`, `lostBoss`.
 
 ### 7. Leistung
@@ -203,16 +205,42 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (ohne Grafikkarte). Am iPad si
   - Graupass, 11 Gegner: Arbeit je Bild Median 6,2 ms, 95 % unter 7,3 ms; von Bild zu Bild Median 25,3 ms.
   - „Arbeit“ = Sim, Oberfläche und alle Zeichenbefehle. „Bild zu Bild“ enthält das Malen auf der CPU. Der CPU-Sampler zeigt: 76 % der Zeit liegen im Malen des Browsers, 15 % im Kopieren von Bildern (davon rund 3 ms je Bild für die Karte als ein großes Bild), 7 % im Code des Spiels.
   - Vorher (v0.155): dieselbe Szene Arbeit 5,6 ms und 5,3 ms im Median. Die Differenz von rund 1 ms ist die neue Oberfläche (Einführung, Hinweise) und liegt in der Streuung der Messung. Die Zahl „22,5 ms“ aus dem Auftrag ist „von Bild zu Bild“.
-- **Speicher über 30 Minuten** (Szene `soak`): siehe Abschnitt am Ende.
-- **Start bis bedienbar:** 316 ms vom ersten Byte bis zum tippbaren Titel (lokaler Server, Szene `start`).
-- **Guter Bot, 64 Seeds, Normal** (Wahl des Ausbaus und der Reihe im Kronrat; Siege von 64): siehe Abschnitt am Ende.
+- **Speicher** (Szene `soak`: Die echte Bildschleife spielt mit dem Bot Partie um Partie über die echten Knöpfe, dreifaches Tempo):
+
+  | Minute | JS-Speicher | DOM-Knoten | Partien beendet |
+  |---|---|---|---|
+  | 0 | 3,7 MB | 157 | 0 |
+  | 5 | 7,8 MB | 180 | 1 |
+  | 10 | 7,8 MB | 183 | 3 |
+  | 15 | 8,9 MB | 183 | 4 |
+  | 20 | 9,0 MB | 188 | 6 |
+  | 25 | 8,6 MB | 186 | 8 |
+  | 30 | 9,3 MB | 189 | 9 (8 gewonnen) |
+
+  Nach der ersten Partie liegt der Speicher zwischen 7,8 und 9,3 MB und schwankt mit der Karte und der Nacht (späte Nacht = volle Burg = mehr). Kein Sprung, kein Absturz, keine Fehler in der Konsole. Ein leichter Anstieg (rund 1,5 MB und 9 Knoten in 25 Minuten) ist nicht ausgeschlossen; für eine Sitzung von 30 Minuten ist er ohne Folge. Zwei Läufe, gleiche Werte.
+- **WebKit in der CI** (Läufe 52005995353 und 52025066253, beide grün): `nightfall-keep` in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 grün, in Chromium und WebKit.
+- **Guter Bot, 64 Seeds, Normal** (Siege von 64; je Zeile ist eine Wahl geändert):
+
+  | Wahl | Weidenfurt | Graupass |
+  |---|---|---|
+  | Grundlinie (Markt, Langbogen, Feuer; Kronrat gemischt, Steuern zuerst) | 58 | 44 |
+  | Häuser zur Gilde statt zum Markt | 52 | 44 |
+  | Türme zur Ballista statt zum Langbogen | 56 | 34 |
+  | Magier zu Frost statt Feuer | 58 | 44 (der Bot baut kaum Magiertürme: keine Aussage) |
+  | Kronrat: nur Wirtschaft | 54 | 34 |
+  | Kronrat: Militär ganz zuerst | 50 | 8 |
+  | Kronrat: Waffenkammer, Steuern, dann Militär | 57 | 18 |
+  | Kronrat: Magie ganz zuerst | 8 | 0 |
+  | Kronrat: Burgsegen, Steuern, dann Magie | 28 | 34 |
+
+  Lesart: Beim Ausbau ist keine Wahl nutzlos und keine überall die beste (Ballista verliert am Graupass, hält an der Furt). Im Kronrat gewinnt der Bot gemischt am meisten; eine Reihe allein ist schwächer, Militär am Graupass und Magie an der Furt deutlich (B20). Die Spalte „Leben der Burg nach dem Sieg“ sagt nichts: Die Burg ist am Morgen wieder heil.
 - **Balance-Schranken unverändert** (`five-stages.test.js`): guter Bot 18–25 von 30, Burg nach dem Sieg im Schnitt unter 70 %, je Karte mindestens 1 von 3.
 
 ## Balance-Änderungen (alt → neu)
 
 | Was | alt | neu | Warum |
 |---|---|---|---|
-| Handelsrecht, Drill, Manaspeicher (letzter Beschluss jeder Reihe) | 8 Kronpunkte | 5 | A8: 1 + 2 + 3 + 5 = 11 = die Punkte einer Kampagne vor der letzten Nacht. Wer den letzten Beschluss will, setzt alles auf eine Reihe |
+| Handelsrecht, Drill, Manaspeicher (letzter Beschluss jeder Reihe) | 8 Kronpunkte | 5 | A8: 1 + 2 + 3 + 5 = 11 = die Punkte einer Kampagne vor der letzten Nacht. Wer den letzten Beschluss will, setzt alles auf eine Reihe. Ob sich das lohnt, ist offen (B20) |
 | Einführung | – | Partie auf „Leicht“ (20 % weniger Gegner); in Nacht 1 und 2 fällt das Leben der Burg nie unter 30 % | Tutorial-Regeln |
 | Freischalten von Steinkrone | nach der Einführung oder nach Graupass | nur nach Graupass | eine Regel für alle Karten |
 | Zwei Seiten im Schild | „Mauer + 9 Türme“ mit Liste aller Gegner | unverändert in der Sache, kürzerer Text | B13 |

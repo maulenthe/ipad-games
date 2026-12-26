@@ -4,7 +4,8 @@ import { CONFIG } from './config.js';
 import { inspectSite } from './sim/placement.js';
 import { attackEntrance, pointOnPath } from './sim/map.js';
 import { suggestWallLine } from './sim/wall-line.js';
-import { buildCostOf } from './sim/rules.js';
+import { buildCostOf, upgradeOptions } from './sim/rules.js';
+import { nextStage } from './sim/keep.js';
 
 // Goal → first act → what it does → buying and why → danger → how to lose.
 export const STEPS = ['goal', 'pickTower', 'placeTower', 'confirmTower', 'startNight', 'watch', 'pickHouse', 'placeHouse', 'confirmHouse',
@@ -125,4 +126,22 @@ export function firstTip(meta, id) {
   if (meta.seen.includes(id)) return false;
   meta.seen.push(id);
   return true;
+}
+
+/** Hints after the introduction, the most urgent first: what only counts today, then what makes the village stronger. */
+const TIPS = {
+  boss: (s) => Boolean(s.wave.boss),
+  twoSides: (s) => s.wave.attacks.length > 1,
+  special: (s) => Boolean(s.wave.special),
+  newRoad: (s) => s.night > 1 && s.paths.some(p => p.opens === s.night),
+  ruin: (s) => s.slots.some(x => x.building?.ruined && !CONFIG.buildings[x.building.type].settler),
+  council: (s) => s.council.points > 0,
+  choice: () => true,
+  keep: (s) => { const next = nextStage(s); return Boolean(next) && s.gold >= next.cost; },
+  squad: (s) => s.troops.length > 0,
+  upgrade: (s) => s.night >= 3 && s.slots.some(x => x.building && !x.building.ruined && upgradeOptions(s, x.building).some(o => o.cost <= s.gold)),
+};
+/** The next hint this morning calls for and the player has not seen (the game shows one per morning). */
+export function dueTip(state, seen) {
+  return Object.keys(TIPS).find(id => !seen.includes(id) && TIPS[id](state)) ?? null;
 }

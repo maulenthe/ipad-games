@@ -12,6 +12,7 @@
 - **Mauern und Burg im späten Spiel.** Steinmauern haben einen Wehrgang mit zwei Zinnenreihen und werfen Schatten. Tore von der Seite stehen am Tag offen. Pforten sitzen am Fuß der Mauer.
 - **Sterne zeigen die Stufe.** Ein Gebäude trägt einen, zwei oder drei Sterne. Auf dem Turm siehst du den Langbogen oder die Ballista.
 - **Kronrat:** Der letzte Beschluss jeder Reihe kostet 5 statt 8 Kronpunkte. So erreichst du ihn in einer Partie.
+- **Ein Hinweis je Morgen.** Neues erklärt das Spiel einzeln, das Dringendste zuerst.
 - **Kein Fehltipp mehr.** Ein Doppeltipp auf „Nacht starten“ überspringt die Nacht nicht. Nach einem Kauf ruht der Knopf kurz.
 - **Kommt das Spiel aus dem Hintergrund,** wartet die Nacht hinter „Pause“. Es geht keine Zeit verloren.
 - **Neues App-Icon.** Weg sind: Export und Import des Spielstands, FPS-Anzeige, 23 alte Bilder.

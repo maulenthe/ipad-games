@@ -7,7 +7,7 @@ import { rememberPositions } from './motion.js';
 import { applyAction, planWallPath } from './sim/actions.js';
 import { buildCostOf } from './sim/rules.js';
 import { morningChoice, sideName } from './sim/morning-choice.js';
-import { keepStage, nextStage } from './sim/keep.js';
+import { keepStage } from './sim/keep.js';
 import { sectionAt } from './sim/troops.js';
 import { nightViewBounds, pointOnPath } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
@@ -30,9 +30,8 @@ import { closesRing, leadLine, planRing, ringChoices } from './sim/ring-plan.js'
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { lastNight, registerResult } from './sim/campaign.js';
 import { unguardedRoads } from './sim/weak-point.js';
-import { STEPS, TALK, guideStep, guideAllows, guideMark, guideWall, stepBuilding, wallCrossesAttack, campaignUnlocked, findSite, firstTip, roadFront } from './guide.js';
+import { STEPS, TALK, guideStep, guideAllows, guideMark, guideWall, stepBuilding, wallCrossesAttack, campaignUnlocked, findSite, firstTip, dueTip, roadFront } from './guide.js';
 import { TEXT } from './texts.js';
-import { upgradeOptions } from './sim/rules.js';
 import { onRuinColumn } from './village-props.js';
 
 applyCssTheme();
@@ -610,25 +609,15 @@ function updateGuide(t) {
 }
 
 // One line the first time something appears, one at a time, never over a window or while the player places something.
-const TIPS = {
-  boss: (s) => Boolean(s.wave.boss),
-  twoSides: (s) => s.wave.attacks.length > 1,
-  special: (s) => Boolean(s.wave.special),
-  newRoad: (s) => s.night > 1 && s.paths.some(p => p.opens === s.night),
-  ruin: (s) => s.slots.some(x => x.building?.ruined && !CONFIG.buildings[x.building.type].settler),
-  choice: () => true,
-  council: (s) => s.council.points > 0,
-  keep: (s) => { const next = nextStage(s); return Boolean(next) && s.gold >= next.cost; },
-  squad: (s) => s.troops.length > 0,
-  upgrade: (s) => s.night >= 3 && s.slots.some(x => x.building && !x.building.ruined && upgradeOptions(s, x.building).some(o => o.cost <= s.gold)),
-};
 let tipQuiet = 0;
+let tipGame = null; let tipNight = 0;
 function updateTips(t) {
-  if (t < tipQuiet || state.phase !== 'day' || !started || placement || ui.isModalOpen() || ui.isSheetOpen() || currentStep()) return;
-  const id = Object.keys(TIPS).find(tip => !meta.seen.includes(tip) && TIPS[tip](state));
+  if (t < tipQuiet || (tipGame === state && tipNight === state.night) || state.phase !== 'day' || !started || placement || ui.isModalOpen() || ui.isSheetOpen() || currentStep()) return;
+  const id = dueTip(state, meta.seen);
   if (!id || !firstTip(meta, id)) return;
   saver.saveMeta(meta);
   ui.showTip(TEXT.tips[id]);
+  tipGame = state; tipNight = state.night;
   tipQuiet = t + CONFIG.guide.tipSeconds + 1.5;
 }
 
