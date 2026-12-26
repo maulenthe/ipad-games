@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+> **Stand 26.12. (v0.156.0):** „Testreif für TestFlight“ ist gebaut (unten unter „Übernommen“). Offen: Gegenprobe mit fremden Testern und was nur am Gerät prüfbar ist (`RELEASE.md`).
+
 > **Mauritz (26.12., v0.154 gespielt):** „Klappt alles schon viel besser. Am Ende wird es ein bisschen chaotisch mit den Mauern und wie sich die Burg weiterentwickelt. Geh da bitte nochmal mit Liebe zum Detail durch.“
 
 > **Stand 26.12. (v0.155.0):** Alle 6 Teile sind gebaut (unten unter „Übernommen“). Rest: Backlog NK-196.
@@ -24,6 +26,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 > Spielstände: Für NK 3.0 gilt „clean Start“ (Gesellschafter 07.12.): Ein alter Stand startet sauber neu.
 
 ## Übernommen
+
+- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.156.0 „Testreif für TestFlight“.** Jeder versteht das Spiel ohne Hilfe, spielt eine ganze Partie ohne Fehler, und jede Zahl stimmt. Maßstab `docs/RELEASE_CHECK.md`. Dazu: Liebe zum Detail bei Mauern und Burg im späten Spiel.
+  → erledigt in v0.156.0 (10 A-Befunde behoben, 16 von 19 B-Befunden; neue Einführung mit Finger, Menü, „So spielst du“, alle Texte in `texts.js`, Fuzz- und Spielstand-Tests, Icon; Mauern mit Wehrgang, offene Tore, Sterne). Offen mit Grund: `RELEASE.md`.
 
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.155.0 „Eine Burg aus einem Guss“ – EIN Paket.** Die späte Burg (Nacht 8–12, Bergfried Stufe 4–5) soll aussehen wie gewachsen und geplant. Befunde des CEO am Bild (Stufe 4): Häuser und Türme liegen unter der Burg, das Osttor steht im Fluss, Mauern sind lose Stücke, mehrere kleine Türme stehen ohne Grund ineinander, der rote Kegel und das Schild verdecken das Dorf.
   1. **Platz für die Burg.** Der Bauplatz des Bergfrieds ist von Anfang an so groß wie Stufe 5 und als Hof sichtbar (Pflaster, Zaun). Beim Ausbau überdeckt die Burg nie ein Gebäude. Alte Stände: Gebäude im Hof rücken an einen freien Platz.

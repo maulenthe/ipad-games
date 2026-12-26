@@ -266,7 +266,9 @@ export const CONFIG = {
   // below `floor` of its life. After `nudgeSeconds` without the right move the step is shown again, larger; after `helpSeconds` more
   // the game lays the building or the wall itself and only ✓ is left. A tap within `tapReach` screen px of the marked site counts.
   guide: { map: 'short', difficulty: 'easy', seed: 1, safeNights: 2, floor: 0.3, nudgeSeconds: 8, helpSeconds: 8, tapReach: 80, keepMark: -34,
-    tipSeconds: 7 }, // a first-time tip stays this long
+    tipSeconds: 7, // a first-time tip stays this long
+    restMs: 450, restFrames: 12 }, // a button that buys rests this long after a tap (a double tap never buys twice); a night can be
+  // skipped after this long and this many pictures
   render: { maxPixels: 2_000_000 },
   sim: {
     tickRate: 20, // simulation steps per second
@@ -361,6 +363,8 @@ export const CONFIG = {
     rebuildFactor: 0.5, // ruins cost this fraction of the build cost
   },
 
+  // A campaign brings 11 points before its last night (one per night). A whole branch costs 1 + 2 + 3 + 5 = 11: whoever wants the last
+  // decree of a branch for the Endgegner puts everything into that branch (v0.156: the last decrees cost 8 before and were out of reach).
   council: {
     pointsPerNight: 1,
     pointsPerBoss: 3,
@@ -373,15 +377,15 @@ export const CONFIG = {
       tax: { cost: 1, gold: 12 },
       trade: { cost: 2, requires: 'tax', gold: 2 },
       builders: { cost: 3, requires: 'trade', rebuildFactor: 0.25 },
-      charter: { cost: 8, requires: 'builders', gold: 3 },
+      charter: { cost: 5, requires: 'builders', gold: 3 },
       armory: { cost: 1, factor: 0.7, damage: 4 },
       guard: { cost: 2, requires: 'armory', hp: 105, damage: 14 },
       volleys: { cost: 3, requires: 'guard', damage: 6 },
-      drill: { cost: 8, requires: 'volleys', factor: 1.5 },
+      drill: { cost: 5, requires: 'volleys', factor: 1.5 },
       blessing: { cost: 1, startMana: 30, manaCap: 40, regen: 1, manaCost: 30, heal: 80 },
       spring: { cost: 2, requires: 'blessing', regen: 1 },
       embers: { cost: 3, requires: 'spring', cooldownFactor: 0.7 },
-      reservoir: { cost: 8, requires: 'embers', extraMana: 40 } },
+      reservoir: { cost: 5, requires: 'embers', extraMana: 40 } },
   },
 
   // --- Buildings ----------------------------------------------------------

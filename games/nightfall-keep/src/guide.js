@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import { inspectSite } from './sim/placement.js';
 import { attackEntrance, pointOnPath } from './sim/map.js';
-import { planWallLine, suggestWallLine } from './sim/wall-line.js';
+import { suggestWallLine } from './sim/wall-line.js';
 import { buildCostOf } from './sim/rules.js';
 
 // Goal → first act → what it does → buying and why → danger → how to lose.
@@ -94,12 +94,6 @@ export function guideWall(state) {
 export function wallCrossesAttack(state, lines) {
   const id = attacked(state).id;
   return lines.some(line => line.sites?.some(site => site.pathId === id));
-}
-
-/** The same check for one planned line from start to end. */
-export function crossesAttack(state, start, end) {
-  const plan = planWallLine({ ...state, gold: Infinity }, start, end);
-  return !plan.reason && wallCrossesAttack(state, [plan]);
 }
 
 /** What the step points at: { ui: selector } | { at: world point } | { from, to: world points of a drag } | null. */

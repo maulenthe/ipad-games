@@ -33,7 +33,6 @@ import { TEXT } from './texts.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
-const firstPaths = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type, paths]) => [type, Object.keys(paths)[0]]));
 const BUILD_ANIM = 0.4; // seconds: scaffold -> finished building
 const COIN_ANIM = 1.4;
 const STATIC_SCALE = 1; // offscreen pixels per world unit
@@ -697,7 +696,7 @@ export function createRenderer(canvas) {
       const drawn = own || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64);
       const spot = drawn && crewSpot(drawn);
       const [w, up] = own ? [size, lift] : [64, 5];
-      if (spot) drawBowman(ctx, s.x + spot[0] * w, s.y - up + spot[1] * w, bowmanPose(state, s, now, pose), blend);
+      if (spot) drawBowman(ctx, s.x + spot[0] * w, s.y - up + spot[1] * w, bowmanPose(state, s, now, pose), blend, b.level > 1 ? b.path : null);
       else if (!drawn) {
         drawTower(s.x, s.y);
         oval(ctx, s.x, s.y - 6, 11, 9, P.stone);
@@ -750,47 +749,23 @@ export function createRenderer(canvas) {
     else if (b.type === 'mason' && (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 4, 64))) {
       drawMason(s.x, s.y);
     }
-    if (b.level > 1) {
-      const first = firstPaths[b.type] === b.path;
-      if (b.type === 'archer' || b.type === 'mage') {
-        drawTowerPennant(s.x + 23, s.y - 27, b.type === 'mage'
-          ? (first ? A.fire : A.towerTop) : (first ? A.gold : A.grove));
-      }
-      ctx.fillStyle = first ? A.gold : A.grove;
-      for (let i = 0; i < b.level - 1; i++) {
-        const x = s.x - 20 + i * 10;
-        const y = s.y - 15;
-        ctx.beginPath();
-        if (first) ctx.arc(x, y, 4, 0, TAU);
-        else {
-          ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y);
-          ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath();
-        }
-        ctx.fill();
-      }
-    }
+    // A star at the foot for every level above the first (the same sign for every building; what it became shows in its picture).
+    for (let i = 0; i < b.level - 1; i++) drawStar(s.x + (i - (b.level - 2) / 2) * 11, s.y + 17);
     ctx.restore();
     if (flash) strikeLines(ctx, s.x, s.y, b.hit, CONFIG.fx.hitFlash, A.fire);
     hpBar(s.x, s.y + 28, 40, b.hp / b.maxHp);
   }
 
-  function drawTowerPennant(x, y, color) {
+  function drawStar(x, y) {
+    const { r, fill, rim } = THEME.levelStar;
     ctx.beginPath();
-    ctx.moveTo(x, y + 18);
-    ctx.lineTo(x, y);
-    ctx.strokeStyle = A.woodDark;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + 6, y + 4, x + 13, y + 1);
-    ctx.lineTo(x + 10, y + 7);
-    ctx.lineTo(x + 13, y + 11);
-    ctx.quadraticCurveTo(x + 6, y + 14, x, y + 10);
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + k * Math.PI / 5; const q = k % 2 ? r * 0.46 : r;
+      ctx[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q);
+    }
     ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.stroke();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = rim; ctx.lineWidth = 1.1; ctx.lineJoin = 'round'; ctx.stroke();
   }
 
   const yardY = CONFIG.map.castle.radius * 0.42;
@@ -998,14 +973,15 @@ export function createRenderer(canvas) {
     }
     drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[keepStage(state)] * 0.3,
       (id) => morningSmoke(state, id, now));
-    drawChimneySmoke(ctx, chimneys, chimneyCount, now, blend);
-    drawVillageAir(ctx, state, now, blend, terrain);
+    drawChimneySmoke(ctx, chimneys, chimneyCount, view.calm ? 0 : now, blend);
+    drawVillageAir(ctx, state, view.calm ? 0 : now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
     const closes = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
     drawDetours(state, z, new Set(closes.filter(g => g.detour).map(g => g.slot)));
     // QA 15.12.: in the fortress plan the dashed ring already shows what stays open – one gap sign, not two.
     const gaps = view.placement?.fortress ? [] : closes;
-    if (view.placement) drawGroundChoices(state, terrain, view.placement, z, still, view.sheetEdge ?? Infinity);
+    // In the introduction only the marked spot counts: the other ground bonuses stay quiet.
+    if (view.placement && !view.guided) drawGroundChoices(state, terrain, view.placement, z, still, view.sheetEdge ?? Infinity);
     if (view.placement) drawPairSpots(view.placement, z, still, view.sheetEdge ?? Infinity);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine

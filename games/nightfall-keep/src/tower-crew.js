@@ -38,23 +38,41 @@ export function bowmanPose(state, s, now, out = { face: 1, draw: 0, aim: false }
   return out;
 }
 
-/** Head, shoulders and bow above the parapet at (x, y) (the parapet's top edge), in the tower's own transform. */
-export function drawBowman(ctx, x, y, pose, t) {
+/** Head, shoulders and bow above the parapet at (x, y) (the parapet's top edge), in the tower's own transform.
+ * `path` shows what the tower became: 'longbow' = a bow as tall as the man, 'ballista' = a great crossbow on the parapet that he loads. */
+export function drawBowman(ctx, x, y, pose, t, path = null) {
   const f = pose.face;
   ctx.save(); ctx.translate(x, y); ctx.scale(C.scale, C.scale);
+  if (path === 'ballista') {
+    // The man stands behind his machine: stock, the two arms of the bow, the string, the bolt.
+    oval(ctx, -f * 3.4, -3, 3, 3.2, col('guard', t));
+    oval(ctx, -f * 3.4, -7.6, 2.1, 2.1, col('skin', t));
+    oval(ctx, -f * 3.8, -8.5, 2.5, 1.8, col('hood', t));
+    const pull = pose.draw * C.pull * 1.4;
+    ctx.lineCap = 'round';
+    for (const [w, c] of [[3.4, 'bridgeDark'], [2, 'stake']]) { ctx.strokeStyle = col(c, t); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-f * 2, -4.5); ctx.lineTo(f * 9, -4.5); ctx.stroke(); }
+    for (const [w, c] of [[3, 'bridgeDark'], [1.6, 'stakeLight']]) { ctx.strokeStyle = col(c, t); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(f * 5, -11.5); ctx.quadraticCurveTo(f * 10.5, -4.5, f * 5, 2.5); ctx.stroke(); }
+    ctx.strokeStyle = col('stakeLight', t); ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(f * 5, -11.5); ctx.lineTo(f * (4 - pull), -4.5); ctx.lineTo(f * 5, 2.5); ctx.stroke();
+    ctx.fillStyle = col('helm', t);
+    ctx.beginPath(); ctx.moveTo(f * 12.5, -4.5); ctx.lineTo(f * 8.5, -6.3); ctx.lineTo(f * 8.5, -2.7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    return;
+  }
+  const long = path === 'longbow' ? C.longbow : 1;
   oval(ctx, 0, -2.5, 3.2, 3.4, col('guard', t)); // shoulders
   oval(ctx, 0, -7.4, 2.2, 2.2, col('skin', t));
   oval(ctx, -f * 0.4, -8.4, 2.6, 1.9, col('hood', t)); // hood
   // The bow on the facing side: a curve, the string pulled back by `draw`.
-  const bx = f * 4; const by = -5;
+  const bx = f * 4; const by = -5; const half = 5 * long;
   const pull = pose.draw * C.pull;
-  ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(bx - f, by - 5); ctx.quadraticCurveTo(bx + f * 2.2, by, bx - f, by + 5); ctx.stroke();
+  ctx.strokeStyle = col('trunk', t); ctx.lineWidth = long > 1 ? 1.5 : 1;
+  ctx.beginPath(); ctx.moveTo(bx - f, by - half); ctx.quadraticCurveTo(bx + f * 2.2 * long, by, bx - f, by + half); ctx.stroke();
   ctx.strokeStyle = col('stakeLight', t); ctx.lineWidth = 0.5;
-  ctx.beginPath(); ctx.moveTo(bx - f, by - 5); ctx.lineTo(bx - f - f * pull, by); ctx.lineTo(bx - f, by + 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - f, by - half); ctx.lineTo(bx - f - f * pull, by); ctx.lineTo(bx - f, by + half); ctx.stroke();
   if (pose.aim && pose.draw > 0.15) {
     ctx.strokeStyle = col('helm', t); ctx.lineWidth = 0.7;
-    ctx.beginPath(); ctx.moveTo(bx - f - f * pull, by); ctx.lineTo(bx + f * 3.5, by); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx - f - f * pull, by); ctx.lineTo(bx + f * 3.5 * long, by); ctx.stroke();
   }
   ctx.restore();
 }

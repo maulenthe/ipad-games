@@ -167,7 +167,7 @@ test('a lane through a wall gets one door at the crossing; a lane beside it, at 
   assert.deepEqual(wallPosterns(line, [lane(0, -50, 0, 50)], [{ x: 10, y: 0 }]), [], 'the road gate is the way through');
   assert.deepEqual(wallPosterns(line, [lane(95, -50, 95, 50)]), [], 'too close to the wall end');
   assert.equal(wallPosterns(line, [lane(0, -50, 0, 50), lane(10, -50, 10, 50)]).length, 1, 'two lanes close together share a door');
-  assert.equal(wallPosterns(line, [lane(-60, -50, -60, 50), lane(60, -50, 60, 50)]).length, 2);
+  assert.equal(wallPosterns(line, [lane(-50, -50, -50, 50), lane(50, -50, 50, 50)]).length, 2);
 });
 
 test('a ring round the keep gets a door where the lane of a house outside crosses it, never at a road gate', () => {

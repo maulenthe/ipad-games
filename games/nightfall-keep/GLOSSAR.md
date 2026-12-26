@@ -4,24 +4,25 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 
 | Begriff | Bedeutung | Nicht verwenden |
 |---|---|---|
-| **Dorf** | Der freie Boden um den Bergfried, auf dem der Spieler baut. | Reich, Königreich |
-| **Bergfried** | Das Gebäude in der Mitte. Es wächst in fünf Stufen: Holzturm, Palisadenburg, Steinturm, Burg, Festung. | Hauptgebäude |
+| **Leben** | Was Burg, Gebäude, Trupps und Gegner aushalten. | LP, HP, Trefferpunkte |
+| **Ausbau** | Die nächste Stufe eines Gebäudes oder der Burg. | Upgrade |
+| **Einführung** | Die geführten ersten zwei Tage auf Kronland. | Tutorial |
+| **So spielst du** | Die Anleitung: fünf Karten und das Nachschlagen. | Hilfe, Handbuch |
+| **Dorf** | Der freie Boden um die Burg, auf dem der Spieler baut. | Reich, Königreich |
+| **Burg** | Das Gebäude in der Mitte. Es wächst in fünf Stufen: Holzturm, Palisadenburg, Steinturm, Steinburg, Festung. Fällt ihr Leben auf null, ist die Partie verloren. | Bergfried (in Spieltexten), Hauptgebäude, Schloss, Basis |
 | **Angriffsseite** | Die Himmelsrichtung, aus der heute Nacht der Feind kommt. | Front, Lane |
 | **Schutz** | Balken: Wie gut hält diese Seite heute Nacht? | Verteidigungswert |
 | **Trupp** | Die Soldaten einer Kaserne. Der Spieler schickt sie nachts an eine Mauer. | Einheit, Squad |
-| **Siedler** | Leute, die mit dem Bergfried kommen und ihre Häuser selbst bauen. | NPC |
+| **Siedler** | Leute, die mit der Burg kommen und ihre Häuser selbst bauen. | NPC |
 | **Endgegner** | Der Gegner der letzten Nacht. Seine Rüstung schluckt schwache Treffer. | Boss |
 | **Meisterstufe** | Stufe 3 eines Gebäudes. Ab der Festung offen. | Max-Level |
-| **Burg** | Das Gebäude im Zentrum. Fällt die Burg, ist die Partie verloren. | Festung, Schloss, Basis |
-| **Straße** | Ein benannter Weg von außen zum Bergfried. Gegner kommen nur über Straßen. | Region, Route |
-| **Straße** | Der Weg, auf dem Gegner zur Burg laufen. | Pfad, Weg, Lane |
+| **Straße** | Der Weg, auf dem Gegner zur Burg laufen. Sie hat keinen Namen; die Seite heißt nach ihrer Himmelsrichtung. | Pfad, Lane, Straßenname |
 | **Gebäude** | Alles, was auf einem Bauplatz oder Straßenplatz steht. | Bauwerk |
 | **Haus** | Gebäude. Bringt jeden Morgen Gold. | Hütte |
 | **Bogenturm** | Gebäude. Schießt automatisch auf Gegner in Reichweite. | Turm (allein), Schützenturm |
 | **Palisade** | Gebäude auf einem Straßenplatz. Sperrt die Straße. | Mauer, Wall, Barrikade |
 | **Straßensperre** | Sammelbegriff für Palisade und Wachtor in der Nachtbilanz. | Blockade |
 | **Mauerzug** | Eine Mauer, die der Spieler frei zieht. Sie kostet nach Länge. Wo sie eine Straße kreuzt, steht eine Palisade. | Wall, Linie |
-| **Schritt** | Längenmaß einer gezogenen Mauer im Schild neben dem Finger. 16 Schritt kosten eine Palisade. | Meter, Feld |
 | **Ecke** | Knick in einem Mauerzug. Der Spieler setzt sie, wenn der Finger beim Ziehen kurz ruht. | Knoten, Punkt |
 | **Ringmauer** | Ein Mauerzug ohne Straße. Er schließt Wege um die Mauern an den Straßen. Gegner greifen ihn nicht an. Er sieht aus wie die stärkste Mauer an einer Straße. | Ringwall, Abschlussmauer |
 | **Festung** | Das Dorf, wenn Mauern, Gebäude und Gelände einen geschlossenen Ring um die Burg bilden. Dann schießen Wachen von jedem Tor. | Burgring, Ringfestung |

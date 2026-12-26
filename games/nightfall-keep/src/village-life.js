@@ -10,6 +10,7 @@ import { villageProps } from './village-props.js';
 import { keepStage } from './sim/keep.js';
 import { linkedPairs } from './sim/synergies.js';
 import { CONFIG } from './config.js';
+import { TEXT } from './texts.js';
 
 const L = THEME.life;
 
@@ -385,13 +386,13 @@ export function drawVillagers(ctx, state, T, now, t, z = 1, waiting = false) {
   ctx.globalAlpha = 1;
 }
 
-/** NK-111: "+3 🪙" rises at the door when a carrier from a paired workplace gets home (the pair's extra gold each morning). */
+/** NK-111: "+3 Gold" rises at the door when a carrier from a paired workplace gets home (the pair's extra gold each morning). */
 function pairTag(ctx, v, k, fade, z) {
   const [x, y] = v.pts[0];
   ctx.globalAlpha = fade * Math.min(1, (1 - k) * 2);
   ctx.font = `800 ${L.tagSize / z}px ${THEME.font}`; // same size on screen at every zoom
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const text = '+' + v.pair + ' 🪙';
+  const text = TEXT.plus(v.pair, TEXT.hud.gold);
   const ty = y - 26 - k * L.tagRise / z;
   ctx.lineWidth = 4 / z; ctx.strokeStyle = THEME.ui.text; ctx.lineJoin = 'round';
   ctx.strokeText(text, x, ty);

@@ -280,7 +280,7 @@ export const THEME = {
     snow: [[-0.3, -0.25, 0.42, 3], [0.25, -0.05, 0.22, 5], [-0.7, 0.45, 0.16, 9]] },
   // NK-176: the bowman on an archer tower. `spots` = where he stands on each picture ([x, y] as parts of the picture size from
   // its centre: the parapet's top edge); `loose` = part of the reload in which he pulls the bow; `pull` px; `lookSpeed` rad/s by day.
-  towerCrew: { scale: 1.35, loose: 0.6, pull: 2.6, lookSpeed: 0.25,
+  towerCrew: { scale: 1.35, loose: 0.6, pull: 2.6, lookSpeed: 0.25, longbow: 1.7, // a longbow is this much taller than a bow
     spots: { 'tower-stage-1': [0.02, -0.02], 'tower-stage-2': [0, -0.09], 'tower-stage-3': [0, -0.06], 'tower-stage-4': [0, -0.04], 'tower-stage-5': [0, -0.05], 'tower-archer': [0.13, -0.03], 'tower-archer-longbow': [0.1, -0.085], 'tower-archer-ballista': [0.22, -0.15] },
     // QA-Spaß 16.12.: a fighting tower at the start zoom. Ring at the foot (world px, × upgrade scale; `minScreen` = least line
     // width in screen px), a wave per shot (`wave` s, grows to 1 + `grow`), a flash on top (`flash` s, radius `flashR` world px,
@@ -423,6 +423,7 @@ export const THEME = {
   puff: { size: 64, steps: 8, scale: 1.45, stops: [[0, 1], [0.45, 0.9], [0.75, 0.45], [1, 0]], light: [0.36, 0.34, 0.42, 0.5], lightColor: '#ffffff' },
   campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.85, color: ['#6a46a8', '#9580bd'] },
   // QA 16.12.: the guide card keeps this gap above the button or the marked site of its step (ring = half the marker + border).
+  levelStar: { r: 5.2, fill: '#f2c46b', rim: '#5b3a12' }, // one star at a building's foot per level above the first
   ghost: { alpha: 0.7, size: 62 }, // a building before ✓: its picture, this pale and this large
   // DOM panels (light paper look, also at night).
   ui: {
@@ -509,7 +510,7 @@ export const THEME = {
     // NK-162: a small door (postern) where a village lane passes through a wall: `samples` steps per lane, none within `gateClear`
     // of a road gate or `endClear` of a wall end, doors closer than `merge` become one; no torch within `torchClear` (the door has a lamp).
     // Door `half` width and `height` by stage, a lamp `lamp` px right of it at `lampHeight`.
-    postern: { samples: 16, gateClear: 46, endClear: 22, merge: 30, torchClear: 26,
+    postern: { samples: 16, gateClear: 46, endClear: 42, merge: 30, torchClear: 26,
       half: 9, height: { wood: 22, stone: 15, fort: 18 }, roof: 6, lamp: 13, lampHeight: 17, pool: 0.6, poolR: 30,
       box: [-16, -34, 34, 38] } }, // NK-191: the still picture of a postern (roof on top, hook to the right)
   // NK-171: stone walls as blocks of masonry. Height `h` and width `w` by stage; courses `course` px high, blocks `block` px long
@@ -520,6 +521,9 @@ export const THEME = {
   // Gates: towers `depth` × post deep; the portcullis hangs `raised` of the way down by day and drops at night.
   masonry: { walls: [{ h: 15, w: 8 }, { h: 26, w: 12 }, { h: 15, w: 15 }, { h: 19, w: 17 }, { h: 24, w: 20 }], bannerStep: 62, course: 4.6, block: 10, jitter: 0.15, faceMin: 0.05,
     merlon: { len: 6, depth: 4.5, h: 5, step: 11 }, mossStep: 30, moss: 0.6, ivy: 9,
+    // v0.156: the wall walk is a darker band (`alpha`) between two rows of merlons, the inner row `inner` times wider apart; a wall that
+    // runs towards the viewer (1 − |ux| over `from`) throws a shadow `reach` × its height to the right, `drop` of that down.
+    walk: { alpha: 0.22, inner: 2 }, shadow: { from: 0.35, reach: 0.55, drop: 0.3, alpha: 0.26 },
     tower: { merlons: 10, squash: 0.55 }, gate: { depth: 0.75, raised: 0.3 },
     res: 2, maxPic: 1400, pad: 8, cache: 120, keepMs: 4000, // NK-173: wooden walls share the cache (day + night per wall)
     // NK-180: a stone wall near buildings is drawn in strips of about `strip` world px, each at its own depth: upright strips,

@@ -41,11 +41,18 @@ function sign(c, x, y, text, fill = THEME.ui.danger, ink = THEME.ui.panel) {
   c.fillStyle = ink; c.fillText(text, x, y + 1);
 }
 
-/** A finger tip: where the player touches. */
+// The hand of the introduction (the same drawing as in style.css), its finger tip at (22, 0).
+const HAND = 'M17 5a5 5 0 0 1 10 0v19l12 3a6 6 0 0 1 5 6v9a15 15 0 0 1-15 15h-5a15 15 0 0 1-12-7L4 36a4.5 4.5 0 0 1 7.5-5l5.5 6z';
+
+/** The finger: where the player touches. */
 function finger(c, x, y) {
-  c.fillStyle = alpha(THEME.ui.text, 0.25); c.beginPath(); c.arc(x, y, 22, 0, Math.PI * 2); c.fill();
-  c.fillStyle = THEME.ui.panel; c.strokeStyle = THEME.ui.text; c.lineWidth = 3;
-  c.beginPath(); c.arc(x, y, 12, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.save();
+  c.translate(x - 22 * 0.9, y - 2);
+  c.scale(0.9, 0.9);
+  const hand = new Path2D(HAND);
+  c.fillStyle = THEME.ui.panel; c.strokeStyle = THEME.ui.text; c.lineWidth = 3.5; c.lineJoin = 'round';
+  c.fill(hand); c.stroke(hand);
+  c.restore();
 }
 
 function wall(c, x1, y1, x2, y2) {

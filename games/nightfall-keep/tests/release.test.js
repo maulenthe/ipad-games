@@ -436,3 +436,27 @@ test('no leftovers: every picture in assets is used and listed, every listed pic
     for (const r of Array.isArray(open) ? open : open.requests ?? []) assert.ok(pictures.includes(r.file ?? r.name + '.png'), `${f} still orders ${r.file ?? r.name}`);
   }
 });
+
+test('the council fits the twelve nights: one whole branch can be had before the last night, never two', () => {
+  const before = (CONFIG.campaigns.short.nights - 1) * CONFIG.council.pointsPerNight;
+  for (const { id, nodes } of CONFIG.council.branches) {
+    const cost = nodes.reduce((sum, n) => sum + CONFIG.council.nodes[n].cost, 0);
+    assert.ok(cost <= before, `${id}: ${cost} points, the campaign brings ${before}`);
+    assert.ok(cost * 2 > before);
+    nodes.forEach((n, i) => { if (i) { assert.equal(CONFIG.council.nodes[n].requires, nodes[i - 1]); assert.ok(CONFIG.council.nodes[n].cost > CONFIG.council.nodes[nodes[i - 1]].cost); } });
+  }
+});
+
+test('closing the app in the middle of a night: the saved game goes on exactly as it would have', () => {
+  const live = createState(4, 'normal', 'ford');
+  for (let n = 0; n < 3; n++) { goodBot.day(live); runNight(live); }
+  goodBot.day(live);
+  ok(live, { type: 'startNight' });
+  for (let i = 0; i < 260; i++) step(live, DT);
+  assert.equal(live.phase, 'night');
+  assert.ok(live.enemies.length > 0, 'the fight is on');
+  const saved = deserialize(serialize(live));
+  assert.deepEqual(saved, JSON.parse(serialize(live)));
+  for (const s of [live, saved]) for (let i = 0; i < 20000 && s.phase === 'night'; i++) step(s, DT);
+  assert.deepEqual([saved.phase, saved.night, saved.gold, saved.stats, saved.castle.hp], [live.phase, live.night, live.gold, live.stats, live.castle.hp]);
+});

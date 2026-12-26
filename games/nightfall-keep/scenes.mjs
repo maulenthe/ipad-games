@@ -98,7 +98,7 @@ const intro = async (page, until) => {
       await send('touchEnd', []);
     } else if (s.startsWith('confirm')) await page.tap('.wall-confirm .accent');
     else if (s.startsWith('startNight')) await page.tap('.main-action');
-    else if (s === 'watch') { await page.tap('.main-action'); await page.waitForTimeout(500); await page.tap('.report-actions .btn'); }
+    else if (s === 'watch') { await page.waitForTimeout(700); await page.tap('.main-action'); await page.waitForTimeout(500); await page.tap('.report-actions .btn'); }
     await page.waitForTimeout(350);
   }
 };
@@ -108,6 +108,7 @@ const ended = (page, map, to) => page.evaluate(async ([map, to]) => {
   Object.assign(s, to.state); Object.assign(s.stats, to.stats ?? {}); if (to.points) s.council.points = to.points;
   window.__game.load(s);
 }, [map, to]);
+const close = async (page, x, y, zoom = 1.7) => { await page.evaluate(([x, y, zoom]) => { const { cam } = window.__game; cam.zoom = zoom; cam.x = x; cam.y = y; }, [x, y, zoom]); await settle(page); };
 const frameTimes = (page, ms) => page.evaluate((ms) => new Promise((done) => {
   const raf = window.requestAnimationFrame.bind(window), work = [], at = [];
   window.requestAnimationFrame = (cb) => raf((t) => { const a = performance.now(); at.push(a); cb(t); work.push(performance.now() - a); });
@@ -151,7 +152,7 @@ export default {
   introHelp: async (page) => { await intro(page, 'pickTower'); await page.waitForTimeout(17500); },
   introDone: async (page) => { await intro(page, null); await page.waitForTimeout(900); },
   // The first free morning: the question, and the first tip.
-  firstMorning: async (page) => { await intro(page, null); await page.tap('.main-action'); await page.waitForTimeout(500); await page.tap('.report-actions .btn'); await page.waitForTimeout(2200); },
+  firstMorning: async (page) => { await intro(page, null); await page.waitForTimeout(700); await page.tap('.main-action'); await page.waitForTimeout(500); await page.tap('.report-actions .btn'); await page.waitForTimeout(2200); },
 
   // ---- A game: early, middle, late; day and night; every window
   ...villages,
@@ -197,6 +198,23 @@ export default {
   hardCouncil: async (page) => { await page.evaluate(() => { const r = document.documentElement.style; r.setProperty('--font', '"DejaVu Serif", serif'); r.setProperty('--ts', '1.1'); }); await bot(page, 'graupass', 6); await page.tap('.council-open'); await settle(page); },
 
   // ---- Late castles: built by the good bot, and untidily by hand
+  // Close views (zoom 1.7) of the walls of a night-12 castle: every corner, gate and tower has to look meant.
+  closeWest: async (page) => { await bot(page, 'ford', 12); await close(page, -230, 0); },
+  closeGate: async (page) => { await bot(page, 'ford', 12); await close(page, -245, -20, 3.2); },
+  // Bogenturm, Langbogen and Ballista side by side (level 1, 2, 3), houses with their stars.
+  closeTowers: async (page) => { await page.evaluate(() => {
+    const G = window.__game; G.start('graupass', 1); G.state.gold = 9999;
+    for (let i = 0; i < 4; i++) G.act({ type: 'upgradeKeep' });
+    const put = (building, x, y, path, n) => { const r = G.act({ type: 'place', building, x, y }); for (let i = 0; i < n; i++) G.act({ type: 'upgrade', slot: r.slot, path }); };
+    put('archer', -220, 120, null, 0); put('archer', -120, 130, 'longbow', 1); put('archer', -20, 140, 'longbow', 2); put('archer', 80, 140, 'ballista', 1); put('archer', 180, 130, 'ballista', 2);
+    put('house', -170, 215, 'market', 1); put('house', -70, 225, 'guild', 2); put('mage', 30, 230, 'fire', 2); put('barracks', 140, 225, 'knights', 1);
+  }); await close(page, -20, 150, 2.4); },
+  closeEast: async (page) => { await bot(page, 'ford', 12); await close(page, 230, 20); },
+  closeNorth: async (page) => { await bot(page, 'ford', 12); await close(page, 0, -230); },
+  closeSouth: async (page) => { await bot(page, 'ford', 12); await close(page, 0, 230); },
+  closePass: async (page) => { await bot(page, 'graupass', 12); await close(page, -200, 60); },
+  closePassEast: async (page) => { await bot(page, 'graupass', 12); await close(page, 200, -40); },
+  closeNight: async (page) => { await bot(page, 'ford', 12, { seconds: 26 }); await page.tap('[data-speed="0"]'); await close(page, 0, -200); },
   messy: async (page) => { await page.evaluate((lines) => {
     const G = window.__game;
     G.start('ford', 1); G.state.gold = 9999;
@@ -228,8 +246,9 @@ export default {
       console.log(`     ${map} Nacht 12, ${ms.enemies} Gegner: Arbeit je Bild ${stat(ms.work)}; Bild zu Bild ${stat(ms.gaps)}`);
     }
   },
-  // 30 minutes of game time: the good bot plays game after game through the real loop, every frame is drawn, reports and end screens are
-  // built. Memory after a forced clean-up every 5 minutes, and the number of DOM nodes. The page's frame clock is pumped by hand.
+  // 30 minutes on the clock at triple pace: the good bot plays game after game through the real loop, every frame is drawn (30 a second),
+  // reports and end screens are built. Memory after a forced clean-up every 5 minutes, and the number of DOM nodes. The page's frame clock is
+  // pumped by hand; without a graphics card the half hour takes about as long in real time.
   soak: async (page) => {
     const cdp = await page.context().newCDPSession(page);
     await page.evaluate(async () => {
@@ -244,15 +263,15 @@ export default {
         const s = G.state;
         document.querySelector('.report-actions .btn')?.click();
         if (s.phase === 'won' || s.phase === 'lost') { window.__games++; if (s.phase === 'won') window.__wins++; G.ui.closeModal(); G.start(maps[window.__games % maps.length], 1 + window.__games); }
-        else if (s.phase === 'day') { goodBot.day(s); document.querySelector('.main-action').click(); document.querySelector('[data-speed="next"]').click(); }
+        else if (s.phase === 'day') { goodBot.day(s); document.querySelector('.main-action').click(); while (document.querySelector('[data-speed="next"]').textContent[0] !== '3') document.querySelector('[data-speed="next"]').click(); }
       };
-      /** Plays `seconds` of frames (60 a second). */
+      /** Plays `seconds` of frames (30 a second). */
       window.__pump = async (seconds) => {
-        for (let f = 0; f < seconds * 60; f++) {
-          now += 1000 / 60;
-          if (f % 30 === 0) bot();
+        for (let f = 0; f < seconds * 30; f++) {
+          now += 1000 / 30;
+          if (f % 15 === 0) bot();
           for (const cb of queue.splice(0)) cb(now);
-          if (f % 240 === 0) await new Promise(r => setTimeout(r, 0));
+          if (f % 120 === 0) await new Promise(r => setTimeout(r, 0));
         }
       };
     });

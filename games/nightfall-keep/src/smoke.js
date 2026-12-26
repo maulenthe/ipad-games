@@ -163,6 +163,7 @@ export async function run(G) {
     if (before - gold() !== CONFIG.buildings.archer.cost) fail(at('confirmTower'), 'the tower did not cost its price');
     await step('startNight');
     await click('.main-action', at('startNight'));
+    await click('.main-action', at('startNight')); // the second tap of a double tap must not skip the night
     await step('watch');
     await check('night 1');
     await nightOver();
@@ -243,6 +244,10 @@ export async function run(G) {
     const gain = option.querySelector('.opt-stat').textContent, cost = option.querySelector('.opt-cost').textContent;
     before = gold();
     await click(option, at('tower sheet'));
+    // A double tap does not buy the next level as well.
+    const after = gold();
+    await click('.sheet .option', at('tower sheet'));
+    if (gold() !== after) fail(at('upgrade'), 'a double tap bought twice');
     if (cost.trim() !== TEXT.num(before - gold())) fail(at('upgrade'), `the upgrade cost ${before - gold()}, the card said ${cost}`);
     await check('tower sheet 2');
     if (!text('.sheet .chips').includes(gain.split('→ ')[1])) fail(at('upgrade'), `"${gain}" is not what the tower shows after the upgrade`);

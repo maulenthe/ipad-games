@@ -36,11 +36,6 @@ export function morningChoice(state) {
     both: Boolean(grow) && state.gold >= secure + grow.cost };
 }
 
-/** "11 Plünderer", "1 Oger" */
-export function countLabel(type, n) {
-  return TEXT.count(type, n);
-}
-
 /** The kinds of an attack as [type, count], the ones that set the tone first: bosses, then every other kind, raiders last. */
 export function byThreat(counts) {
   const rank = (type) => (CONFIG.enemies[type].boss ? 2 : type === 'raider' ? 0 : 1);

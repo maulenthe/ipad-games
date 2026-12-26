@@ -172,6 +172,18 @@ window.addEventListener('unhandledrejection', (e) => onFatal(e.reason));
 /** The game has come through a whole phase: whatever went wrong before is over. */
 function sound() { if (meta.crash) { meta.crash = 0; saver.saveMeta(meta); } }
 
+// A double tap must not buy twice: after a purchase the same spot often shows the next thing to buy (the next level, the next decree,
+// "Nacht überspringen" where "Nacht starten" stood). Such a button rests for a moment after it was used.
+const rested = {};
+let nightAt = -1e9; // when "Nacht starten" was tapped
+let nightFrames = 1e9; // pictures drawn since then
+function rest(key) {
+  const t = performance.now();
+  if (t - (rested[key] ?? -1e9) < CONFIG.guide.restMs) return false;
+  rested[key] = t;
+  return true;
+}
+
 const ui = createUI(document.getElementById('ui'), {
   onPause() { speed = speed ? 0 : fast; ui.setSpeed(speed, fast); },
   onSpeedNext() { fast = fast % 3 + 1; speed = fast; ui.setSpeed(speed, fast); },
@@ -252,12 +264,16 @@ const ui = createUI(document.getElementById('ui'), {
   onMainAction() {
     if (state.phase === 'day') {
       if (dispatch({ type: 'startNight' }).ok) {
+        nightAt = performance.now(); nightFrames = 0;
         placement = null;
         selectSlot(null);
         fitCamera();
         save();
       }
     } else if (state.phase === 'night') {
+      // The second tap of a double tap on "Nacht starten" must not skip the night: the night has to have been on screen for a
+      // moment and for a few pictures (the first picture of a night can take long; a tap that waited behind it does not count).
+      if (performance.now() - nightAt < CONFIG.guide.restMs || nightFrames < CONFIG.guide.restFrames) return;
       if (dispatch({ type: 'skipNight' }).ok) {
         ui.clearToast(); // the morning report opens at once on the phase change
         save();
@@ -273,7 +289,7 @@ const ui = createUI(document.getElementById('ui'), {
     ui.showCouncil(state);
   },
   onBuyDecree(id) {
-    if (dispatch({ type: 'buyDecree', id }).ok) {
+    if (rest('decree') && dispatch({ type: 'buyDecree', id }).ok) {
       ui.showCouncil(state);
       ui.showToast(TEXT.council.decided(TEXT.council.nodes[id].name));
       save();
@@ -289,6 +305,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (!again) ui.openTitle();
   },
   onUpgrade(slot, path) {
+    if (!rest('upgrade')) return;
     const result = dispatch({ type: 'upgrade', slot, path });
     if (result.ok) {
       ui.openSlot(state, state.slots[slot]);
@@ -331,7 +348,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   // The keep grows: the view goes to it, the sheet closes, so the player sees the new castle rise.
   onKeepUpgrade() {
-    if (!dispatch({ type: 'upgradeKeep' }).ok) return;
+    if (!rest('keep') || !dispatch({ type: 'upgradeKeep' }).ok) return;
     selectSlot(null);
     cam.x = 0; cam.y = 0;
     clampCamera(cam);
@@ -693,6 +710,7 @@ const loop = createLoop({
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
     const t0 = performance.now();
     const day = state.phase === 'day';
+    nightFrames++;
     updateGuide(t0 / 1000);
     const guide = currentStep();
     updateTips(t0 / 1000);
@@ -708,7 +726,7 @@ const loop = createLoop({
     // ✓ and ✕ stand at the end of a drawn wall or below the footprint of a building.
     const at = !placement?.preview || placement.draft ? null : (placement.wallLines?.at(-1) ?? placement.wallLine)?.end ?? placement.preview;
     ui.setWallConfirm(at && worldToScreen(cam, at.x, at.y), at && priceOf(placement), cam);
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, alpha: speed > 0 ? alpha : 1, placement, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), roadFocus, sheetEdge, modal: ui.isModalOpen(), calm });
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, alpha: speed > 0 ? alpha : 1, placement, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), roadFocus, sheetEdge, modal: ui.isModalOpen(), calm, guided: Boolean(guide) });
   },
 });
 ui.openTitle();

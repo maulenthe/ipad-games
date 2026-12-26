@@ -15,7 +15,10 @@ import { buildingEffect, isRingWall, planWallLine } from '../src/sim/wall-line.j
 import { crossing } from '../src/sim/wall-shape.js';
 import { detourCorner } from '../src/sim/detour.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { random, randInt, pick } from '../src/engine/rng.js';
+import { random } from '../src/engine/rng.js';
+
+const randInt = (state, min, max) => min + Math.floor(random(state) * (max - min + 1));
+const pick = (state, list) => list[Math.floor(random(state) * list.length)];
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
 import { defeatCause } from '../src/sim/campaign.js';
 import { recordNightReport } from '../src/sim/night-report.js';

@@ -1,5 +1,14 @@
 # Nightfall Keep – Spezifikation
 
+> **Testreif (v0.156.0, 26.12.) – gilt vor allem darunter, wo es um Wörter und Bedienung geht.**
+>
+> - **Wörter:** Das Gebäude in der Mitte heißt in jedem Spieltext „Burg“ (Stufen: Holzturm, Palisadenburg, Steinturm, Steinburg, Festung). „Leben“ statt „LP“, „Ausbau“ statt „Upgrade“, „Einführung“ statt „Tutorial“. Eine Seite heißt nach ihrer Himmelsrichtung; Straßen haben keine Namen mehr.
+> - **Erster Start:** Titel mit einem Knopf „Spielen“. Er startet die Einführung auf Kronland (`src/guide.js`): ein Satz je Schritt, Finger am echten Objekt, nach 8 Sekunden größer, nach 16 hilft das Spiel, nicht verlierbar, überspringbar. Die Partie danach läuft auf „Leicht“.
+> - **Menü (Pause):** Weiter, Neu starten, Karte wählen (mit Schwierigkeit), Einführung, So spielst du, Version. Export, Import, Tipps-Schalter und FPS-Anzeige gibt es nicht mehr.
+> - **„So spielst du“:** 5 Karten und ein Nachschlagen (Zeichen, Gebäude, Burg, Gegner), Zahlen aus `config.js`.
+> - **Kronrat:** Der letzte Beschluss jeder Reihe kostet 5 statt 8 Punkte (eine ganze Reihe = 11 = die Punkte einer Kampagne vor der letzten Nacht).
+> - **Bild:** Stufen eines Gebäudes zeigen Sterne am Fuß; Langbogen und Ballista sind auf dem Turm zu sehen; Tore von der Seite stehen am Tag offen.
+
 > **Richtung 4.0 „Vom Holzturm zur Festung“ gilt ab 2026-12-26 (v0.154.0, Antworten von Mauritz vom 25.12.).** Sie schlägt 3.0, 2.0 und alle Abschnitte darunter, wo sie sich widersprechen.
 >
 > 1. **Der Tag stellt eine Frage:** Sichern oder ausbauen? Die Angriffsseite ist am Morgen bekannt (rot auf der Karte, mit Gegnern und Zahl). Das Gold reicht selten für beides. Ein Balken zeigt den Schutz der Seite.

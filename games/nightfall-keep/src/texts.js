@@ -14,6 +14,8 @@ const list = (words) => (words.length > 1 ? words.slice(0, -1).join(', ') + ' un
 const nights = C.campaigns.short.nights;
 const WORDS = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
 const word = (n) => WORDS[n] ?? num(n);
+const NTH = ['nullte', 'erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte', 'achte', 'neunte', 'zehnte', 'elfte', 'zwölfte'];
+const nth = (n) => NTH[n] ?? num(n) + '.';
 
 export const TEXT = {
   title: 'Nightfall Keep',
@@ -137,7 +139,7 @@ export const TEXT = {
     deepwood: { name: 'Dornwald', goal: `Halte ${word(nights)} Nächte im Wald.`, story: 'Jede Wiese ist kostbar. Wölfe kommen schnell, Fledermäuse von oben.' },
     summit: { name: 'Nachtzinne', goal: `Halte ${word(nights)} Nächte auf dem Berg.`, story: 'Vier Straßen führen herauf. Am Ende kommt die Finsternis.',
       epilogue: 'Die Finsternis ist fort. Auf allen Karten brennen wieder die Lichter.' },
-    endless: { name: 'Endlos', goal: 'Überstehe so viele Nächte wie möglich.', story: `Vier Straßen, kein Ende. Jede ${word(C.nights.endlessBossEvery)}. Nacht kommt ein Endgegner.` },
+    endless: { name: 'Endlos', goal: 'Überstehe so viele Nächte wie möglich.', story: `Vier Straßen, kein Ende. Jede ${nth(C.nights.endlessBossEvery)} Nacht kommt ein Endgegner.` },
   },
 
   // --- Why something does not work (sim) --------------------------------------------------------
@@ -222,7 +224,8 @@ export const TEXT = {
   plus: (amount, unit) => '+' + num(amount) + ' ' + unit,
   // The morning's question.
   choice: {
-    headline: (special, sides, kinds) => `${special ?? 'Heute Nacht'} aus ${list(sides)}: ${list(kinds)}`,
+    // One side: who comes and how many. Two sides: only who and from where (the red signs on the map count them).
+    headline: (special, sides, kinds) => `${special ?? 'Heute Nacht'} aus ${list(sides)}` + (sides.length === 1 ? ': ' + list(kinds) : ''),
     ask: 'Sichern oder ausbauen? Dein Gold reicht nur für eines.',
     both: 'Heute reicht dein Gold für beides.',
     growOnly: 'Diese Seite hält. Heute ist Zeit für den Ausbau.',
@@ -331,7 +334,7 @@ export const TEXT = {
     unused: (g, towers) => `${gold(g)} blieben übrig. Das sind ${many(towers, 'ein Bogenturm', 'Bogentürme')}.`,
     unusedPoints: (n) => `${many(n, 'Ein Kronpunkt blieb', 'Kronpunkte blieben')} im Kronrat liegen.`,
     stats: { kills: 'Besiegte Gegner', built: 'Gebaute Gebäude', lost: 'Verlorene Gebäude', gold: 'Verdientes Gold' },
-    again: (map) => 'Nochmal · ' + map, nextMap: (map) => 'Weiter · ' + map, opened: (map, story) => `Neu offen: ${map}. ${story}`,
+    again: (map) => 'Nochmal · ' + map, nextMap: (map) => 'Weiter · ' + map, opened: (map, story) => `Als Nächstes: ${map}. ${story}`,
     lastNight: 'Die letzte Nacht ansehen',
   },
   error: { title: 'Etwas ist schiefgelaufen', sub: 'Dein Dorf ist gesichert.', on: 'Weiterspielen', reload: 'Letzten Stand laden',
@@ -387,7 +390,7 @@ export const TEXT = {
     { id: 'goal', title: 'Dein Ziel', lines: [`Halte deine Burg ${word(nights)} Nächte.`, 'Fällt ihr Leben auf null, hast du verloren.'] },
     { id: 'touch', title: 'Bauen', lines: ['Tippe unten auf ein Gebäude, dann auf die Karte. Der Haken baut.', 'Mauer: Zieh mit dem Finger quer über die Straße.', 'Ein Finger schiebt die Karte, zwei Finger zoomen.'] },
     { id: 'gold', title: 'Gold und Ausbau', lines: [`Jeden Morgen kommt Gold. Jedes Haus bringt ${num(C.buildings.house.income)} dazu.`, 'Baue die Burg aus: Jede Stufe öffnet etwas Neues.', 'Tippe auf ein Gebäude, um es auszubauen.'] },
-    { id: 'danger', title: 'Die Nacht', lines: ['Rot zeigt am Morgen, woher der Feind kommt.', `Jede ${word(C.nights.specialEvery)}. Nacht ist besonders.`, `In Nacht ${word(nights)} kommt der Endgegner.`] },
+    { id: 'danger', title: 'Die Nacht', lines: ['Rot zeigt am Morgen, woher der Feind kommt.', `Jede ${nth(C.nights.specialEvery)} Nacht ist besonders.`, `In Nacht ${word(nights)} kommt der Endgegner.`] },
     { id: 'tips', title: 'Drei Tipps', lines: ['Mauer über die rote Straße, Türme dahinter.', 'Erst sichern, dann ausbauen.', 'Tippe nachts auf eine Mauer: Dein Trupp läuft hin.'] },
   ],
   manualTabs: { cards: 'Anleitung', lookup: 'Nachschlagen' },

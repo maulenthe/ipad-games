@@ -95,23 +95,28 @@ Der Tag/Nacht-Wechsel ist ein **weicher Farbübergang über 2 s** (Interpolation
 Effekte: Holzklopfen beim Bauen, sanftes Sirren der Pfeile, Glocke bei Nachtbeginn/Morgen.
 Musik: Tag – leichte Laute/Harfe-artige Arpeggien; Nacht – tiefere, langsame Streicher-Pads.
 
-## Tutorial (geführte erste Partie)
+## Einführung (v0.156)
 
-Die Ostmark-Vorschau hebt den Knopf „Baumenü öffnen“ in Gold hervor. Zum Nachtstart rahmt die Kamera die Burg und die Einmündungen der aktiven Angriffswege.
+Eine Karte in der Kopfleiste (wo sonst die Frage des Morgens steht): ein Satz, ein schmaler Balken für den Fortschritt, „Einführung überspringen“. Am echten Objekt: ein gelber Ring auf der Karte, ein dunkler Rahmen um den Knopf, eine gestrichelte Linie für den Weg der Mauer. Ein heller Finger (eigene Zeichnung, SVG in `style.css`) tippt oder zieht. Unten im Bild kommt die Hand von oben. Nach 8 Sekunden werden Karte und Finger größer. Unter „Bewegung reduzieren“ steht der Finger still.
 
-1. Willkommen: Burg schützen, Reich wachsen lassen.
-2. Haus bauen (Gold am Morgen).
-3. Bogenturm an der markierten Angriffsrichtung bauen.
-4. Wellenvorschau erklären, Nacht beginnen.
-5. Der Verteidigung zusehen oder die Nacht überspringen.
-6. Morgen: Einkommen. Region erobern erklären (sobald verfügbar). Danach frei spielen.
+## Zeichen am Gebäude (v0.156)
+
+Ein goldener Stern am Fuß je Stufe über der ersten (für jedes Gebäude gleich). Was ein Turm wurde, zeigt er selbst: Der Langbogen ist so hoch wie der Schütze, die Ballista steht als Maschine auf der Zinne. Wimpel, Punkte und Rauten gibt es nicht mehr.
+
+## Mauern und Tore im späten Spiel (v0.156)
+
+Steinmauern tragen einen Wehrgang zwischen zwei Zinnenreihen (außen dicht, innen weit). Läuft eine Mauer auf den Betrachter zu, wirft sie einen Schatten nach rechts. Ein Tor von der Seite zeigt zwei Türme, einen Gang mit Brüstung darüber und am Tag zwei offene Flügel zur Straße hin. Pforten sitzen in der sichtbaren Mauerfläche.
+
+## App-Icon (v0.156)
+
+`icon-1024.png`, `-512`, `-180`: die Steinburg (`keep-stage-4.png`) auf ihrem Hügel unter dem Mond, Nachtfarben aus `theme.js`. Ohne Transparenz. Erzeugt mit `node scripts/shots.mjs nightfall-keep icon` (`menu-art.js drawAppIcon`).
 
 ## Hauptmenü
 
 Im Hauptmenü liegt die Burg mit warmen Fenstern zwischen Tannen. Hügel, Mond und Straße bilden drei Tiefenebenen.
 
 Beim Setzen eines Gebäudes markiert ein goldener Ring den Ort und die Reichweite. Palisaden zeigen ihre Ausrichtung zur Straße.
-In der Karte zeichnet die Burg ihr Bild aus `assets/keep-castle.png`. Aufgerüstete Steinmauern erhalten ein eigenes Bild. Der Canvas-Ersatz bleibt für fehlende Bilder und zeigt Treffer unmittelbar. Die Nachtzusammenfassung nutzt die Landschaft aus dem Hauptmenü.
+In der Karte zeichnet die Burg ihr Bild aus `assets/keep-stage-1.png` bis `-5.png`. Aufgerüstete Steinmauern erhalten ein eigenes Bild. Der Canvas-Ersatz bleibt für fehlende Bilder und zeigt Treffer unmittelbar. Die Nachtzusammenfassung nutzt die Landschaft aus dem Hauptmenü.
 
 
-Hof, Palisade, Mine und Holzfäller haben eigene Sprites. Die Palisade liegt quer zur Straße. Wimpel zeigen den Ausbaupfad, Punkte und Rauten zeigen die Turmstufe. Sockel (`THEME.village.plinth`): Stufe 3 steht auf einem Sandstein-Sockel mit Pflaster (NK-165), Stufe 2 nur auf dem Bordstein-Ring mit Fugen, innen bleibt Gras (NK-169) – so sieht der Spieler, was noch ausbaubar ist. Die Startkamera rückt die Burg ins Zentrum. Nach der ersten Nacht hält die Kamera den markierten Nachbarn sichtbar.
+Hof, Palisade, Mine und Holzfäller haben eigene Sprites. Die Palisade liegt quer zur Straße. Sterne am Fuß zeigen die Stufe (siehe „Zeichen am Gebäude“). Sockel (`THEME.village.plinth`): Stufe 3 steht auf einem Sandstein-Sockel mit Pflaster (NK-165), Stufe 2 nur auf dem Bordstein-Ring mit Fugen, innen bleibt Gras (NK-169) – so sieht der Spieler, was noch ausbaubar ist. Die Startkamera rückt die Burg ins Zentrum. Nach der ersten Nacht hält die Kamera den markierten Nachbarn sichtbar.

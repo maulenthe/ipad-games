@@ -2,6 +2,11 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-26 – v0.156.0, „Testreif“, Normal
+
+Kein Druck und kein Einkommen geändert. Schranken unverändert (`five-stages.test.js`). Geändert: Der letzte Beschluss jeder Kronrat-Reihe kostet 5 statt 8 Punkte (vorher in einer Kampagne mit 11 Punkten unerreichbar). Die Einführung spielt auf „Leicht“ und hält die Burg in Nacht 1 und 2 über 30 %.
+Guter Bot mit 64 Seeds und einer anderen Wahl (Siege von 64, Weidenfurt · Graupass): Messung in `RELEASE.md`, Abschnitt „Messungen“.
+
 ## 2026-12-26 – v0.155.0, „Eine Burg aus einem Guss“, Normal, Seeds 1–3
 
 Guter Bot: 23 von 30 gewonnen (v0.154: 28), Burg nach dem Sieg im Schnitt 64 % (v0.154: 97 %). Reine Verteidigung fällt 20 von 20 in Nacht 11–12. Der Bot baut jetzt Ecktürme und den Ring.
@@ -111,9 +116,3 @@ Befund: Vorher (v0.125) hat kein Bot einen Ring geschlossen; der Ring wirkte nur
 | Nachtzinne | `siegeBot` / `troopBot` / `keepBot` | alle gewonnen | 100 % (einmal 98 %) | 8–15 / 37–39 / 15–22 | 15–291 / 885–966 / 338–493 |
 
 Versuch: späte Fledermausschwärme (Klippenwacht ab N12, Nachtzinne ab N13, 3 + 0,5 je Nacht) ändern fast nichts (Burg 100 %, einmal 89 %). **Entscheidung NK-137b:** keine Änderung. Der Druck der zweiten Hälfte liegt bei den Gebäuden (2–3 fallen je Nacht und müssen neu gebaut werden), nicht bei der Burg. Das Gold des `troopBot` ist eine Grenze des Bots (er baut höchstens 9 Kasernen und 12 Häuser), kein Beleg für zu sichere Truppen. Neu prüfen, wenn QA oder Mauritz die zweite Hälfte langweilig finden.
-
-## 2026-12-13 – v0.106.0, NK-126 Burgstufen lohnen sich (NK-Lead), Normal, Seeds 1–3, alle zehn Karten
-
-- **Vorher (v0.105.1):** `siegeBot` und `ringBot` gewinnen 8 von 10 Karten mit dem Holzturm (Stufe 0). Nur Steinkrone und Nachtzinne zwingen den Burgbau.
-- **Neu:** `CONFIG.castle.stageIncome/stageDamage/stageRange` je Stufe. `keepBot` (Steinmetz ab Nacht 3, Burgbau mit 40 Gold Rest): 29 von 30 Partien gewonnen, Festung in Nacht 4–8. Einzige Niederlage: Frostmark Seed 3, Nacht 5 (zu früh zu viel in die Burg).
-- Mit Steinmetz ab Nacht 2 und 30 Gold Rest: 18 von 20 gewonnen (Furt und Heide Seed 2 fallen in Nacht 4–5). Der frühe Burgbau ist ein Risiko, kein Automatismus.
