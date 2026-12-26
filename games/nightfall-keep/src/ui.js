@@ -1,7 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt, mapThumb } from './menu-art.js';
 import { THEME } from './theme.js';
-import { buildingSpriteName, drawBuildingSprite, keepSpriteName, spriteReady } from './sprites.js';
+import { buildingSpriteName, drawBuildingSprite, keepSpriteName, spriteReady, drawSprite, loadSprite, towerSpriteName } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { icon } from './icons.js';
@@ -16,7 +16,7 @@ import { freeSquads } from './sim/troops.js';
 import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 import { councilPanel } from './ui-council.js';
-import { isRingWall, lineMates, lineReason } from './sim/wall-line.js';
+import { isRingWall } from './sim/wall-line.js';
 import { nightReportPanel } from './ui-report.js';
 import { guideLift } from './tutorial.js';
 
@@ -259,14 +259,15 @@ export function createUI(root, handlers) {
       const full = type === 'barracks' && state.slots.filter(s => s.building?.type === 'barracks').length >= CONFIG.troops.maxSquads;
       return { type, closed, full, cost: buildCostOf(state, type), poor: state.gold < buildCostOf(state, type) };
     });
-    const key = JSON.stringify(items) + picked;
+    const key = JSON.stringify(items) + picked + keepStage(state);
+    const pictures = { archer: towerSpriteName(keepStage(state)), palisade: keepStage(state) >= 2 ? 'wall-segment' : null };
     if (key === barKey) return;
     barKey = key;
     buildBar.replaceChildren(...items.map(({ type, closed, full, cost, poor }) => {
       const def = CONFIG.buildings[type];
       return el('button', { class: 'btn build' + (closed ? ' closed' : poor || full ? ' poor' : '') + (picked === type ? ' picked' : ''), 'data-build': type,
         onclick: () => (closed || full ? showToast(closed ?? 'Mehr als ' + CONFIG.troops.maxSquads + ' Trupps führst du nicht.') : handlers.onPickBuilding(type)) },
-      buildingIcon(type, def), el('span', { class: 'build-name' }, type === 'palisade' ? 'Mauer' : def.name),
+      buildingIcon(type, def, null, pictures[type]), el('span', { class: 'build-name' }, type === 'palisade' ? 'Mauer' : def.name),
       el('span', { class: 'build-cost' }, ...(closed ? [icon('lock'), 'ab Stufe ' + (unlockStage(type) + 1)] : full ? ['5 / 5'] : [(type === 'palisade' ? 'ab ' : '') + fmt(cost)])));
     }));
   }
@@ -368,11 +369,13 @@ export function createUI(root, handlers) {
     sheet.classList.remove('hidden', 'tool', 'keep-sheet');
   }
 
-  function buildingIcon(type, def, path = null) {
+  /** `own` = a picture of its own (the tower and wall of the keep's stage) instead of the type's. */
+  function buildingIcon(type, def, path = null, own = null) {
     const badge = el('canvas', { class: 'building-icon', width: 96, height: 96, 'aria-hidden': 'true' });
     const context = badge.getContext('2d');
     function paint() {
       context.clearRect(0, 0, 96, 96);
+      if (own && drawSprite(context, loadSprite(own), 48, 48, 94)) return;
       if (drawBuildingSprite(context, type, path, 48, 48, 94)) return;
       if (type === 'archer') archerBow(context, 48, 48, 52);
       else {
@@ -383,7 +386,7 @@ export function createUI(root, handlers) {
         context.fillText(def.icon, 48, 51);
       }
     }
-    const names = new Set([buildingSpriteName(type, path), buildingSpriteName(type)]);
+    const names = new Set([own, buildingSpriteName(type, path), buildingSpriteName(type)]);
     for (const name of names) {
       if (name) spriteReady(name).then(() => { if (badge.isConnected) paint(); });
     }
@@ -483,10 +486,7 @@ export function createUI(root, handlers) {
       const cost = rebuildCostOf(state, b.type, b.level, b.path);
       body.push(menuButton('Wiederaufbauen · ' + fmt(cost) + ' Gold', () => handlers.onRebuild(slot.id), true));
     } else if (!settler) {
-      const mates = lineMates(state, slot).length;
-      const blocked = lineReason(state, slot);
-      if (blocked) body.push(el('p', { class: 'opt-blocked' }, blocked));
-      else body.push(...upgradeOptions(state, b).map((o) => upgradeCard(state, slot, o, mates)));
+      body.push(...upgradeOptions(state, b).map((o) => upgradeCard(state, slot, o)));
     }
     if (state.phase === 'day' && !handlers.guiding() && !b.ruined) {
       const tools = [];
@@ -495,7 +495,7 @@ export function createUI(root, handlers) {
       if (!settler) tools.push(el('button', { class: 'btn', onclick: () => confirmDemolish(slot, b) }, 'Abreißen'));
       body.push(el('div', { class: 'sheet-tools' }, ...tools));
     }
-    buildSheet((ring ? 'Ringmauer' : def.name) + (b.ruined ? ' · Ruine' : settler ? '' : ' · Stufe ' + b.level), ...body);
+    buildSheet((ring ? 'Ringmauer' : def.name) + (b.ruined ? ' · Ruine' : settler || slot.kind === 'wall' ? '' : ' · Stufe ' + b.level), ...body);
   }
 
   function confirmDemolish(slot, b) {
@@ -512,15 +512,15 @@ export function createUI(root, handlers) {
     const a = buildingDef(type, from.level, from.path); const z = buildingDef(type, to.level, to.path);
     const troops = CONFIG.troops;
     const pairs = [['Gold am Morgen', a.income, z.income], ['Schaden', a.damage, z.damage], ['Soldaten', a.troopCap ?? troops.capPerBarracks, z.troopCap ?? troops.capPerBarracks],
-      ['Stacheln', a.thorns ?? 0, z.thorns ?? 0], ['LP', maxHpOf(state, type, from.level, from.path), maxHpOf(state, type, to.level, to.path)]];
+      ['LP', maxHpOf(state, type, from.level, from.path), maxHpOf(state, type, to.level, to.path)]];
     const [label, before, after] = pairs.find(([, x, y]) => y !== undefined && x !== y) ?? pairs.at(-1);
     return label + ' ' + fmt(before) + ' → ' + fmt(after);
   }
 
-  function upgradeCard(state, slot, option, mates) {
+  function upgradeCard(state, slot, option) {
     const b = slot.building;
-    const closed = upgradeClosed(state, b.type, option.level, option.path);
-    const cost = option.cost * mates;
+    const closed = upgradeClosed(state, option.level);
+    const { cost } = option;
     return el('button', { class: 'btn option' + (closed ? ' closed' : state.gold < cost ? ' poor' : ''),
       onclick: () => (closed ? showToast(closed + '.') : handlers.onUpgrade(slot.id, option.path)) },
     buildingIcon(b.type, option.def, option.path),
@@ -540,7 +540,7 @@ export function createUI(root, handlers) {
         el('small', {}, s.unlock ? unlocks[s.unlock].name : 'Haus, Turm, Mauer'))));
     buildSheet('Bergfried · ' + stages[stage].name, ladder,
       ...(next ? [
-        el('div', { class: 'keep-next' }, buildingIcon(next.unlock.building, CONFIG.buildings[next.unlock.building], next.unlock === unlocks.stone ? 'stone' : null),
+        el('div', { class: 'keep-next' }, buildingIcon(next.unlock.building, CONFIG.buildings[next.unlock.building]),
           el('p', {}, el('b', {}, 'Neu: ' + next.unlock.name), el('span', {}, next.unlock.desc))),
         el('dl', { class: 'chips' }, el('div', {}, el('dt', {}, 'Gold am Morgen'), el('dd', {}, '+' + fmt(next.income))), el('div', {}, el('dt', {}, 'Burg-LP'), el('dd', {}, '+' + fmt(next.hp)))),
         ...(state.phase === 'day' ? [menuButton(next.name + ' bauen · ' + fmt(next.cost) + ' Gold', handlers.onKeepUpgrade, true)] : []),

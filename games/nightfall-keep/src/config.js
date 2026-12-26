@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.154.0',
+  version: '0.155.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -17,10 +17,22 @@ const GROUND = {
 
 export const CONFIG = {
   placement: {
-    castleMargin: 62, spacing: 58, wallSnap: 36,
+    castleMargin: 106, spacing: 60, towerSpacing: 88, wallSnap: 36, // walls stay this far off the keep's middle (castle radius + margin); buildings stay off `court`
+    // v0.155: the keep's ground is as large as the Festung from the first day: an oval yard and the strip its high tower covers.
+    court: { cy: -10, rx: 150, ry: 128, spire: { half: 52, top: -205 } },
+    // Houses form lanes: `roadside` px from the middle of a road, one every `step` px, rows `deep` px apart; a spot at most `pull` px away wins.
+    rows: { types: ['house', 'barracks'], reach: 100, roadside: 62, step: 66, deep: 62, pull: 42 },
+    // Walls fall into place (wall-shape.js): ends within `join` become one corner, an end within `onto` of a wall ends on it, a tower
+    // within `toTower` becomes the corner; `same` = one point; at water a wall ends `bank` px before it, its gate stands `gateBank` px off
+    // (the wall moves at most `maxShift`); an open end reaches `into` px into forest or rocks; a wall within `double` of another is refused;
+    // houses keep `houseGap` px off a wall; a tower within `toCorner` of a corner stands on it; beside a gate the wall is `gateRoom` long;
+    // a loose piece shorter than `loose` protects nothing.
+    wallShape: { join: 58, onto: 30, toTower: 46, same: 8, bank: 8, gateBank: 34, maxShift: 120, into: 14, double: 28, houseGap: 44,
+      toCorner: 48, gateRoom: 54, loose: 70,
+      maxPush: 76 }, // a house in the way of a new wall steps aside at most this far,
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
     wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160, // a drawn wall costs one palisade per this length
-      suggestHalf: 100, suggestSteps: [0, 60, -40, 120], // the lesson's ghost wall: half length, road shifts tried in order
+      suggestHalf: 100, suggestSteps: [0, 40, -40, 80], // the lesson's ghost wall: half length, road shifts tried in order
       markOut: 170, markSeconds: 6, // lesson and warning mark the road this far beyond the wall, this long
       towerBehind: 45, towerSide: 70, // „sichern“ offers a tower this far behind the wall, this far beside the road
       snap: 30, // a wall end this close to another wall's end joins it (rings close without a gap)
@@ -33,7 +45,7 @@ export const CONFIG = {
       confirm: { below: 62, pad: 10 }, // screen px: ✓ and ✕ stand this far below the wall's end, this far inside the screen
       holdRing: { delay: 0.15, radius: 40 }, // long press on a wall: the ring shows after this many seconds, this wide (screen px)
       pieceReach: 22 }, // a long press this close to a wall line takes that piece (world units)
-    frontDistance: 190, // road distance from the keep where the guide suggests the first defences
+    frontDistance: 245, // road distance from the keep where the guide suggests the first defences
   },
   // How much of an attacked road the towers cover (camp smoke, the morning's protection bar, the warning on the night button).
   threat: { roadReach: 600, keepGap: 60, samples: 24,
@@ -61,7 +73,7 @@ export const CONFIG = {
   campaigns: {
     short: { name: 'Kronland', pressure: 0.7, objective: 'Überstehe zwölf Nächte. Am Ende kommt der Nachtkönig.', nights: 12,
       story: 'Ein kleines Dorf am Fluss braucht eine Burg. Hier lernst du Bauen, Mauern und den Bergfried.',
-      start: [{ type: 'house', x: -70, y: -110 }, { type: 'house', x: 62, y: -130 }],
+      start: [{ type: 'house', x: -90, y: -128 }, { type: 'house', x: 78, y: -136 }],
       foes: ['shieldbearer', 'wolf'], specials: ['wolf', 'shieldbearer', 'ram'], boss: 'king',
       terrain: { ...GROUND, buildRadius: 350,
         roads: [
@@ -76,7 +88,7 @@ export const CONFIG = {
         rocks: [[180, -330, 38], [-270, 140, 38], [520, -250, 50]],
         mountains: [[-1000, -850, 240], [650, -1050, 230], [1100, -150, 200], [-1180, -380, 190]],
       } },
-    graupass: { name: 'Graupass', pressure: 1.2, objective: 'Baue dein Dorf und halte zwölf Nächte. Am Ende kommt der Nachtkönig.', nights: 12, startingGoldBonus: 50,
+    graupass: { name: 'Graupass', pressure: 1, objective: 'Baue dein Dorf und halte zwölf Nächte. Am Ende kommt der Nachtkönig.', nights: 12, startingGoldBonus: 50,
       story: 'Zwischen zwei Bergen liegt ein Pass mit einem Bach. Wer ihn hält, schützt das Tal.',
       foes: ['wolf', 'shieldbearer'], specials: ['wolf', 'ogre', 'ram'], boss: 'king',
       terrain: { ...GROUND, buildRadius: 330,
@@ -92,7 +104,7 @@ export const CONFIG = {
         mountains: [[-760, -760, 260], [-300, -900, 240], [700, -820, 280], [-820, 760, 260], [760, 780, 280], [250, 950, 220]],
       } },
     citadel: {
-      pressure: 1.15,
+      pressure: 0.95,
       name: 'Steinkrone', objective: 'Baue den Bergfried in zwölf Nächten zur Burg aus.', nights: 12,
       targetLevel: 3, startingGoldBonus: 20,
       story: 'Im Herbst ziehen die Plünderer zur Schlucht. Auf dem Felsen soll eine Steinburg stehen.',
@@ -110,9 +122,9 @@ export const CONFIG = {
         ore: [[70, -325, 34]],
         mountains: [[-150, -860, 320], [450, -900, 300], [950, -450, 260], [-1050, -300, 230], [1050, 950, 220], [250, 1080, 220]],
       } },
-    ford: { name: 'Weidenfurt', pressure: 1.12, objective: 'Halte die Furt zwölf Nächte.', nights: 12, startingGoldBonus: 80, // Balance 15.12.: 40 lost every line on "Anspruchsvoll"
+    ford: { name: 'Weidenfurt', pressure: 1.32, objective: 'Halte die Furt zwölf Nächte.', nights: 12, startingGoldBonus: 80, // Balance 15.12.: 40 lost every line on "Anspruchsvoll"
       story: 'Ein breiter Fluss teilt das Tal. In der dritten Nacht rollen Rammböcke über die Furt.',
-      start: [{ type: 'house', x: -100, y: -110 }, { type: 'house', x: -110, y: 120 }],
+      start: [{ type: 'house', x: -110, y: -116 }, { type: 'house', x: -128, y: 96 }],
       foes: ['ram', 'shieldbearer'], specials: ['ram', 'wolf', 'ogre'], boss: 'king',
       terrain: { ...GROUND, look: 'ford', buildRadius: 360,
         roads: [
@@ -128,9 +140,9 @@ export const CONFIG = {
         rocks: [[-290, -150, 38], [390, 150, 45], [-40, -330, 40]],
         mountains: [[-1100, -1000, 260], [700, -1100, 260], [1150, -700, 220], [-1150, 1050, 240], [700, 1150, 240]],
       } },
-    moor: { name: 'Nebelmoor', pressure: 1.55, objective: 'Halte zwölf Nächte im Moor.', nights: 12, startingGoldBonus: 80,
+    moor: { name: 'Nebelmoor', pressure: 1.3, objective: 'Halte zwölf Nächte im Moor.', nights: 12, startingGoldBonus: 80,
       story: 'Im Moor steigt jeden Abend Nebel. Fledermäuse fliegen über jede Mauer – hier zählen die Türme.',
-      start: [{ type: 'house', x: -90, y: -100 }, { type: 'archer', x: 120, y: -130 }],
+      start: [{ type: 'house', x: -110, y: -110 }, { type: 'archer', x: 120, y: -130 }],
       foes: ['bat', 'shaman'], specials: ['bat', 'shieldbearer', 'bat'], boss: 'hydra',
       terrain: { ...GROUND, look: 'moor', buildRadius: 340,
         roads: [
@@ -151,9 +163,9 @@ export const CONFIG = {
           [-620, 480, 46], [440, 700, 46], [380, -480, 44]],
         mountains: [[-1100, -900, 250], [800, -1050, 260], [1150, 950, 240], [-1150, -250, 200]],
       } },
-    frost: { name: 'Frostmark', pressure: 1.12, objective: 'Überstehe zwölf Winternächte und den Nachtkönig.', nights: 12, startingGoldBonus: 60,
+    frost: { name: 'Frostmark', pressure: 1.06, objective: 'Überstehe zwölf Winternächte und den Nachtkönig.', nights: 12, startingGoldBonus: 60,
       story: 'Der Winter kommt früh. Wolfsrudel und Oger ziehen über den Schnee, in der letzten Nacht der Nachtkönig.',
-      start: [{ type: 'house', x: -90, y: -100 }],
+      start: [{ type: 'house', x: -104, y: -118 }],
       foes: ['wolf', 'ogre'], specials: ['wolf', 'ogre', 'wolf'], boss: 'king',
       terrain: { ...GROUND, look: 'winter', buildRadius: 350,
         roads: [
@@ -171,7 +183,7 @@ export const CONFIG = {
         ore: [[80, -300, 32]],
         mountains: [[-1000, -1050, 260], [1150, -500, 220], [-1150, 1000, 240], [700, 1150, 240], [1150, 600, 200]],
       } },
-    heath: { name: 'Rabenhöhe', pressure: 0.97, objective: 'Halte zwölf Nächte auf der Heide.', nights: 12, startingGoldBonus: 60,
+    heath: { name: 'Rabenhöhe', pressure: 1.15, objective: 'Halte zwölf Nächte auf der Heide.', nights: 12, startingGoldBonus: 60,
       story: 'Auf der Heide stehen viele Hügel. Schamanen heilen die Plünderer – ein Turm auf dem Hügel sieht sie zuerst.',
       start: [{ type: 'house', x: -140, y: 60 }, { type: 'archer', x: 150, y: -150 }], // NK-099: the house stands off the Hügelpfad
       foes: ['shaman', 'shieldbearer'], specials: ['shaman', 'bat', 'ogre'], boss: 'hydra',
@@ -190,9 +202,9 @@ export const CONFIG = {
         rocks: [[260, -40, 40], [80, 330, 38], [-380, -120, 40]],
         mountains: [[-1150, -1050, 260], [300, -1150, 240], [1150, -200, 200], [-1150, 900, 240], [800, 1150, 240]],
       } },
-    cliff: { name: 'Klippenwacht', pressure: 1.36, objective: 'Halte zwölf Nächte auf der Klippe.', nights: 12, startingGoldBonus: 70,
+    cliff: { name: 'Klippenwacht', pressure: 1.22, objective: 'Halte zwölf Nächte auf der Klippe.', nights: 12, startingGoldBonus: 70,
       story: 'Das Dorf steht auf einer Klippe am Meer. Viel Fels, wenig Platz – und in der dritten Nacht kommen die Oger.',
-      start: [{ type: 'house', x: -110, y: 100 }, { type: 'archer', x: -150, y: -120 }],
+      start: [{ type: 'house', x: -128, y: 92 }, { type: 'archer', x: -150, y: -120 }],
       foes: ['ogre', 'shieldbearer'], specials: ['ogre', 'wolf', 'ram'], boss: 'hydra',
       terrain: { ...GROUND, look: 'coast', buildRadius: 320,
         roads: [
@@ -208,9 +220,9 @@ export const CONFIG = {
         view: { maxX: 420 }, // the day view frames the cliff and a strip of sea (villageBounds)
         mountains: [[-1150, -1100, 240], [-1200, 1100, 240]],
       } },
-    deepwood: { name: 'Dornwald', pressure: 1.33, objective: 'Halte zwölf Nächte im Wald.', nights: 12, startingGoldBonus: 80,
+    deepwood: { name: 'Dornwald', pressure: 1.44, objective: 'Halte zwölf Nächte im Wald.', nights: 12, startingGoldBonus: 80,
       story: 'Tief im Wald ist jede Wiese kostbar. Wolfsrudel kommen schnell zwischen den Bäumen, Fledermäuse von oben.',
-      start: [{ type: 'house', x: -90, y: 110 }, { type: 'archer', x: 130, y: -120 }],
+      start: [{ type: 'house', x: -110, y: 118 }, { type: 'archer', x: 130, y: -120 }],
       foes: ['wolf', 'bat'], specials: ['wolf', 'bat', 'shaman'], boss: 'hydra',
       terrain: { ...GROUND, look: 'deepwood', buildRadius: 340,
         roads: [
@@ -227,7 +239,7 @@ export const CONFIG = {
         rocks: [[100, 300, 35], [-160, -280, 35]],
         mountains: [[-1150, -1150, 220], [1150, -1000, 220], [1150, 1100, 220]],
       } },
-    summit: { name: 'Nachtzinne', pressure: 0.74, objective: 'Halte zwölf Nächte auf dem Berg. Am Ende kommt die Finsternis.', nights: 12, startingGoldBonus: 100,
+    summit: { name: 'Nachtzinne', pressure: 0.85, objective: 'Halte zwölf Nächte auf dem Berg. Am Ende kommt die Finsternis.', nights: 12, startingGoldBonus: 100,
       story: 'Das Ende des Wegs: die Burg auf dem Pass. Vier Straßen führen herauf. In der letzten Nacht kommt die Finsternis.',
       epilogue: 'Die Finsternis ist fort. Auf allen zehn Karten brennen wieder die Lichter im Dorf.',
       start: [{ type: 'house', x: -110, y: 110 }, { type: 'archer', x: 150, y: -140 }, { type: 'farm', x: 120, y: 160 }],
@@ -285,6 +297,7 @@ export const CONFIG = {
     minZoom: 0.3,
     maxZoom: 2.5,
     villageShare: 0.9, // share of the build radius the day view frames
+    villagePad: { towerTop: 62, side: 34 }, // px kept in view above and beside every building and wall end
     fitMargin: 1.10, // the framed area plus this margin factor fits on screen
     hudTop: 108, // includes the campaign objective below the top bar
     hudBottom: 90, // clears the action bar
@@ -304,7 +317,7 @@ export const CONFIG = {
     // (so about a fifth of the screen is fog at the stop, never the whole view).
     fog: { depth: 300, lead: 60, corner: 420, camera: 100 },
     castle: { radius: 44 },
-    entryDistance: 260, // road distance from the keep where the day preview marks the attack
+    entryDistance: 332, // road distance from the keep where the day preview marks the attack
     attackEntranceOffset: 30, // marker in front of the road entrance
     campBack: 48, // NK-115: the enemy camp stands this far down the road behind the marker; the night starts when the first enemy reaches it
     slotRadius: 26, // drawn radius
@@ -336,7 +349,7 @@ export const CONFIG = {
     buildingBlock: 30, // nobody walks closer than this to a building's centre: a row of houses closes a gap
     // NK 3.0 point 4: walls, buildings and rough ground closing a ring around the keep make it a fortress.
     // The guards then shoot from every road wall of the ring (damage by the wall's stage: palisade, stone, Wehrmauer).
-    fortress: { margin: 40, range: 150, interval: 1.2, damage: [5, 8, 12], projectileSpeed: 480,
+    fortress: { margin: 40, range: 150, interval: 1.2, damage: [5, 6, 8, 10, 12], projectileSpeed: 480,
       // The plan to close it (ring-plan.js): at most this many ring walls, each this long, bent out (or in) when a building is in the way.
       planSteps: 8, pieceLength: 300, minPiece: 20, step: 8, clear: 4, bends: [0, 40, -30, 80, 120],
       // No arc stands: a straight wall across the narrowest spot of the way out (each side at most bridgeReach to an obstacle).
@@ -353,9 +366,10 @@ export const CONFIG = {
     postBehindWall: 45, // a squad stands this far behind its wall, towards the keep
     spread: 16, // the soldiers of a squad stand this far apart along the wall
     threatReach: 190, // a wall section is threatened once an enemy is this close to it
+    threatPull: 14, farTap: 0.05, // a tap: a threatened section is this much nearer; along a ring wall the nearer gate wins
     guardReach: 100, // a soldier this close to his post mans the wall (he steps out to fight)
     retreatBelow: 0.3, // wounded troops (share of LP) walk back to their barracks
-    restHeal: 12, // LP per second a wounded troop regains at its standing barracks
+    restHeal: 6, // LP per second a wounded troop regains at its standing barracks
     returnAbove: 0.7, // rested troops (share of LP) go back to their post
     capPerBarracks: 3,
     perMorning: 1, // new troops per barracks every morning
@@ -418,8 +432,8 @@ export const CONFIG = {
       desc: 'Stellt einen Trupp. Schicke ihn nachts mit einem Tipp an eine Mauer.',
     },
     palisade: {
-      name: 'Palisade', icon: '▥', slot: 'wall', cost: 15, hp: 150,
-      desc: 'Hält den Feind im Schussfeld deiner Türme. Ziehe sie bis an Wald, Felsen oder Bach.',
+      name: 'Mauer', icon: '▥', slot: 'wall', cost: 15, hp: 150,
+      desc: 'Hält den Feind im Schussfeld deiner Türme. Sie wächst mit dem Bergfried.',
     },
     // Settlers build these themselves when the keep grows (CONFIG.castle.stages); they cost nothing and grow with it.
     farm: { name: 'Hof', icon: '♧', slot: 'build', settler: true, cost: 0, hp: 65, desc: 'Siedler haben ihn gebaut. Ein Haus daneben bringt mehr Gold.' },
@@ -462,16 +476,6 @@ export const CONFIG = {
         { cost: 34, hp: 135, damage: 14, splash: 75, slow: 0.5, slowTime: 3 },
       ],
     },
-    palisade: {
-      stone: [
-        { name: 'Steinmauer', cost: 8, hp: 460, desc: 'Hält mehr Angriffe aus.' },
-        { name: 'Wehrmauer', cost: 15, hp: 740, desc: 'Verstärkte Steinmauer mit Ecktürmen. Hält die meisten Angriffe aus.' },
-      ],
-      spikes: [
-        { name: 'Stachelwall', cost: 12, hp: 220, thorns: 5, desc: 'Verletzt Gegner, wenn sie den Stachelwall angreifen.' },
-        { cost: 20, hp: 310, thorns: 9 },
-      ],
-    },
     barracks: {
       knights: [
         { name: 'Ritter', cost: 24, hp: 150, troopHp: 180, troopDamage: 15, troopCap: 4, desc: 'Rüstet Truppen zu Rittern mit viel mehr LP auf. Die Kaserne fasst mehr Truppen.' },
@@ -485,7 +489,7 @@ export const CONFIG = {
   },
   // Settlers' buildings grow with the keep: only a new picture and more LP.
   settlers: { farm: ['estate', 90, 115], lumber: ['sawmill', 85, 110], mason: ['keep', 105, 135], mine: ['deep', 105, 135],
-    roadGap: 100, near: 130, step: 14 }, // they keep this far off the roads, start this far from the keep and look in rings of this step
+    roadGap: 100, near: 160, step: 14 }, // they keep this far off the roads, start this far from the keep and look in rings of this step
 
   castle: {
     name: 'Burg', hp: 260,
@@ -498,12 +502,17 @@ export const CONFIG = {
       { name: 'Burg', cost: 125, income: 25, hp: 2, damage: 9, range: 40, ground: 100, unlock: 'mage', settlers: ['mason', 'mine'] },
       { name: 'Festung', cost: 185, income: 38, hp: 2.6, damage: 14, range: 55, ground: 140, unlock: 'master', settlers: ['farm'] },
     ],
+    // v0.155 one family: every wall, gate and corner tower is made of what the keep is made of (building.level = stage + 1).
+    walls: [
+      { name: 'Holzzaun', hp: 150 }, { name: 'Palisade', hp: 220 }, { name: 'Feldsteinmauer', hp: 460 },
+      { name: 'Quadermauer', hp: 600 }, { name: 'Festungsmauer', hp: 740 },
+    ],
     // What a stage opens, in the player's words. `building` = a new button in the build bar.
     unlocks: {
       barracks: { building: 'barracks', name: 'Kaserne', desc: 'Schicke Trupps an deine Mauern.' },
-      stone: { building: 'palisade', name: 'Steinmauer', desc: 'Mauern halten dreimal so viel aus.' },
+      stone: { building: 'palisade', name: 'Steinmauern', desc: 'Alle deine Mauern werden aus Stein und halten doppelt so viel aus.' },
       mage: { building: 'mage', name: 'Magierturm', desc: 'Trifft ganze Gruppen auf einmal.' },
-      master: { building: 'archer', name: 'Meisterstufe', desc: 'Gebäude bis Stufe 3. Nur das durchdringt die Rüstung des Endgegners.' },
+      master: { building: 'archer', name: 'Meisterstufe', desc: 'Gebäude bis Stufe 3. Sie treffen den Endgegner doppelt so hart.' },
     },
     // The keep has a small archer post of its own.
     range: 160, damage: 8, interval: 1.0, projectileSpeed: 520,
@@ -531,16 +540,16 @@ export const CONFIG = {
       support: { radius: 105, amount: 10, interval: 2 } },
     ogre: { weight: 5, night: 'Ogernacht', name: 'Oger', plural: 'Oger', answer: { building: 'barracks', why: 'ein Trupp hält ihn an der Mauer fest' }, desc: 'Hält viel aus und trifft schwer.', hp: 155, speed: 35,
       damage: 14, interval: 1.2, reach: 32, aggroRadius: 31, laneSpread: 10, mounted: true },
-    king: { name: 'Nachtkönig', plural: 'Nachtkönige', desc: 'Endgegner. Schwache Pfeile prallen an seiner Rüstung ab. Er schlägt Mauern schnell ein.', boss: true, armor: 13,
+    king: { name: 'Nachtkönig', plural: 'Nachtkönige', desc: 'Endgegner. Schwache Pfeile prallen an seiner Rüstung ab. Er schlägt Mauern schnell ein.', boss: true, armor: 10,
       answer: { building: 'archer', why: 'trifft ihn, bevor er die Mauer einschlägt' },
-      hp: 3000, speed: 30, damage: 15, wallDamage: 4, interval: 1.2, reach: 35, aggroRadius: 35, laneSpread: 0 },
-    hydra: { name: 'Schattenhydra', plural: 'Schattenhydren', desc: 'Endgegner. Schwache Pfeile prallen an ihren Schuppen ab. Sie heilt Gegner in ihrer Nähe.', boss: true, armor: 13,
+      hp: 3600, speed: 30, damage: 15, wallDamage: 4, interval: 1.2, reach: 35, aggroRadius: 35, laneSpread: 0 },
+    hydra: { name: 'Schattenhydra', plural: 'Schattenhydren', desc: 'Endgegner. Schwache Pfeile prallen an ihren Schuppen ab. Sie heilt Gegner in ihrer Nähe.', boss: true, armor: 10,
       answer: { building: 'mage', why: 'trifft sie und die Geheilten zugleich' },
-      hp: 3000, speed: 33, damage: 20, interval: 1.15, reach: 34, aggroRadius: 33, laneSpread: 0,
+      hp: 5000, speed: 33, damage: 20, interval: 1.15, reach: 34, aggroRadius: 33, laneSpread: 0,
       support: { radius: 125, amount: 18, interval: 2 } },
-    darkness: { name: 'Die Finsternis', plural: 'Finsternisse', desc: 'Endgegner. Schwache Pfeile verschluckt sie fast ganz. Sie fliegt über Mauern und Truppen.', boss: true, armor: 13,
+    darkness: { name: 'Die Finsternis', plural: 'Finsternisse', desc: 'Endgegner. Schwache Pfeile verschluckt sie fast ganz. Sie fliegt über Mauern und Truppen.', boss: true, armor: 10,
       answer: { building: 'archer', why: 'trifft Flieger, Mauern halten sie nicht' },
-      hp: 2700, speed: 41, damage: 23, interval: 1.1, reach: 37, aggroRadius: 19, laneSpread: 0, flying: true },
+      hp: 4200, speed: 41, damage: 23, interval: 1.1, reach: 37, aggroRadius: 19, laneSpread: 0, flying: true },
   },
 
   // --- Nights -------------------------------------------------------------
@@ -550,7 +559,7 @@ export const CONFIG = {
     // and the difficulty scale it. From `escortsFrom` a share of it is one of the map's `foes`; every `specialEvery`th night
     // most of it is one of the map's `specials`; the last night brings the boss. From `twoSidesFrom` the enemy comes over two roads.
     base: 6, grow: 1.4, accel: 0.6, escortsFrom: 4, escortShare: 0.3, specialEvery: 3, specialShare: 0.65,
-    returnFrom: 6, twoSidesFrom: 6, sideShare: [0.7, 0.45], // main force and second force, as shares of the budget
+    returnFrom: 6, twoSidesFrom: 7, sideShare: [0.7, 0.45], // main force and second force, as shares of the budget
     spacing: 0.7, // seconds between two enemies of a group (heavy ones: × weight, at most `maxSpacing`)
     maxSpacing: 2.5, groupSpan: 20, // a group never takes longer than this many seconds to arrive
     roundEvery: 3, maxRounds: 4, roundGap: 12, // an attack comes in rounds: one more every third night, seconds of quiet between them
@@ -560,6 +569,7 @@ export const CONFIG = {
     // Gesellschafter 20.12.: whoever reaches the keep hits it this much harder. A wall that holds the enemy in the towers' range now decides
     // the night; a village without walls pays for it (bot test "the wall mistake").
     keepDamage: 1.3,
+    bossSweep: 46, bossTroopDamage: 1.5, // v0.155: an Endgegner hits every soldier this close to his target, this much harder
     starCastleShare: 0.5,
     skipSafetySeconds: 900,
     approach: { preludeSteps: 10, // preludeSteps (NK-115): time lapse until the first enemy reaches its camp

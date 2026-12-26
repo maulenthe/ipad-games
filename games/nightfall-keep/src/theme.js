@@ -109,6 +109,10 @@ export const THEME = {
     moss: ['#7f9c58', '#33465a'], cap: ['#d0584a', '#5e4152'],
     // NK-171 masonry of stone walls and gates (render-walls.js): warm light stone (ART.md #e9e1d3), shaded face, mortar joints.
     masonry: ['#ddd0b6', '#5d6376'], masonryTop: ['#f2eadb', '#787f96'], masonryShade: ['#a3906f', '#3a3f51'], mortar: ['#8a775c', '#2b2f3f'],
+    // v0.155: Feldstein (stage 3) is grey and rough, Quader (stage 4) the warm stone above, the Festung (stage 5) nearly white.
+    masonryField: ['#b9b0a4', '#525a70'], masonryTopField: ['#d3ccc1', '#6d768f'], masonryShadeField: ['#7f756a', '#343a4d'],
+    masonryFine: ['#ebe3d2', '#6a7188'], masonryTopFine: ['#fbf6ea', '#8a92aa'], masonryShadeFine: ['#b3a68e', '#434a60'],
+    banner: ['#c8402f', '#6e3a44'], bannerHem: ['#f2c46b', '#97805a'],
     // Trampled grass where enemies walked (render-trails.js).
     trodden: ['#b2a764', '#252f42'], straw: ['#e8dca0', '#4a556c'],
   },
@@ -190,7 +194,7 @@ export const THEME = {
       dirt: ['#c9c2b4', '#4a5670'], dirtLight: ['#dcd8cf', '#55627c'], rut: ['#b7ad9b', '#46526a'], moss: ['#f4f7f8', '#6b7d9c'],
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
       trodden: ['#b3c2cc', '#36435c'], straw: ['#97a9b6', '#2f3b52'],
-      masonryTop: ['#f8fafb', '#8d9cba'], // NK-171: snow lies on the walls
+      masonryTop: ['#f8fafb', '#8d9cba'], masonryTopField: ['#eef2f5', '#8494b2'], masonryTopFine: ['#ffffff', '#97a5c2'], // NK-171: snow lies on the walls
       stakeCut: ['#fbfdfe', '#9aa9c4'], stakeCutShade: ['#dfe7ee', '#7d8ba6'], // NK-173: snow caps on the palisade tips
       // NK-145 frost cover (frost.js): ice shelves, snow tracks, drifts.
       ice: ['#d6e8f0', '#5d7896'], iceLight: ['#f4fbfd', '#8aa4c0'], iceShade: ['#9fb6c8', '#33405a'],
@@ -277,7 +281,7 @@ export const THEME = {
   // NK-176: the bowman on an archer tower. `spots` = where he stands on each picture ([x, y] as parts of the picture size from
   // its centre: the parapet's top edge); `loose` = part of the reload in which he pulls the bow; `pull` px; `lookSpeed` rad/s by day.
   towerCrew: { scale: 1.35, loose: 0.6, pull: 2.6, lookSpeed: 0.25,
-    spots: { 'tower-archer': [0.13, -0.03], 'tower-archer-longbow': [0.1, -0.085], 'tower-archer-ballista': [0.22, -0.15] },
+    spots: { 'tower-stage-1': [0.02, -0.02], 'tower-stage-2': [0, -0.09], 'tower-stage-3': [0, -0.06], 'tower-stage-4': [0, -0.04], 'tower-stage-5': [0, -0.05], 'tower-archer': [0.13, -0.03], 'tower-archer-longbow': [0.1, -0.085], 'tower-archer-ballista': [0.22, -0.15] },
     // QA-Spaß 16.12.: a fighting tower at the start zoom. Ring at the foot (world px, × upgrade scale; `minScreen` = least line
     // width in screen px), a wave per shot (`wave` s, grows to 1 + `grow`), a flash on top (`flash` s, radius `flashR` world px,
     // at least `flashScreen` screen px); `top` = shot point without a bowman ([x, y] as parts of the picture, like `spots`).
@@ -336,7 +340,9 @@ export const THEME = {
   // The keep per stage (0 Holzturm .. 4 Festung): picture size and yard radius in keep radii / world units; `lift` = how far the picture's
   // middle stands above the site (share of its size). `growSeconds`: a new stage rises out of its dust.
   // NK-123: buildings at or below `front` keep radii (the yard centre) stand in front of the keep and are drawn after it.
-  keep: { front: 0.42, size: [3.8, 4.7, 5.3, 5.9, 6.5], lift: [0.27, 0.1, 0.22, 0.22, 0.2], growSeconds: 0.7, wallTowersFrom: 3, yard: [58, 84, 80, 96, 106], torches: [2, 3, 4, 5, 6], yardLight: 0.55,
+  keep: { front: 0.42, size: [3.8, 4.7, 5.3, 5.9, 6.4], lift: [0.27, 0.1, 0.22, 0.22, 0.2], growSeconds: 0.7, squash: 0.62, yard: [126, 126, 126, 126, 126],
+    wave: { delay: 0.35, speed: 330, dust: 0.55, color: ['#efe6d2', '#8088a0'] }, // the new material runs outwards at `speed` px/s, `dust` seconds of dust
+    torches: [2, 3, 4, 5, 6], yardLight: 0.55,
     // NK-138 the yard grows with the keep: trodden earth → gravel → cobbles → flagstones with a cobbled border.
     // Colours are [day, night]; `wobble` = how ragged the edge is per stage; banners stand on the rim
     // (angles × π from east, + = towards the viewer); the first `banners[stage]` of them are up.
@@ -346,17 +352,19 @@ export const THEME = {
       gravel: ['#e0d6c2', '#4f5a6e'], pebble: ['#b7ab96', '#38425a'], pebbleLight: ['#f5efe3', '#66718a'],
       cobble: ['#e0d6c3', '#535e77'], cobbleLight: ['#ebe4d6', '#5c6781'], mortar: ['#cbbfa8', '#465069'], cobbleSize: [9, 8],
       flag: ['#ebe3d4', '#5b6681'], curb: ['#bab2a4', '#4b5468'], curbDark: ['#8d8579', '#2f3749'], curbLight: ['#d9d2c5', '#5b6580'],
-      tuft: ['#7da363', '#2b3a4e'], poleWood: ['#7a5a3a', '#3b3644'], finial: ['#f2c46b', '#a08a5a'],
+      tuft: ['#7da363', '#2b3a4e'], poleWood: ['#7a5a3a', '#3b3644'], fence: ['#c69a68', '#6b6070'], finial: ['#f2c46b', '#a08a5a'],
       colors: [['#d9644f', '#7d4c55'], ['#f2c46b', '#8e7d5a']], hem: ['#fbf7ef', '#8a90a6'] } },
   // 3.0: a lane starts as a thin trodden track and wears in over `wearNights` to its full width
   // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.
   lane: { base: 5, perLoad: 2.4, max: 18, fresh: 0.4, wearNights: 4, rutsFrom: 11, pebbles: 0.05 },
   roadMark: { ink: '#fbf7ef', radius: 40 }, // the turning ring that shows a place on the map (gap in the ring, defence offer)
   // v0.154 the side the enemy comes from: a red cone from the edge to the keep, chevrons that walk inwards, one sign with faces and numbers.
-  attackSide: { out: 330, wide: 150, tip: 26, near: 0.1, far: 0.5, chevrons: 4, speed: 0.16, size: 17,
+  attackSide: { edge: { reach: 66, gap: 34, look: 200, step: 18, tries: 14, off: 62 }, out: 330, wide: 150, tip: 26, near: 0.1, far: 0.5, chevrons: 4, speed: 0.16, size: 17,
     sign: { face: 40, font: 20, pad: 10, gap: 10 } },
   // v0.154 squads: the way to the wall, the shield on a manned section, the pulse of a threatened one.
-  squad: { route: '#e5f2ff', badge: '#33507f', ink: '#fbf7ef', lift: 46, pulse: 4.4, danger: '#e0483e' },
+  squad: { route: '#e5f2ff', badge: '#33507f', ink: '#fbf7ef', lift: 46, pulse: 4.4, danger: '#e0483e', hot: '#ffb35c',
+    veil: 'rgba(10, 16, 32, 0.3)' },
+  archerTower: { size: 76, lift: 19 }, // v0.155: the tower picture of the keep's stage, its foot on the wall corner
   // Map signs keep `gap` screen px apart; a sign tries `tries` rows up and down.
   signs: { gap: 6, tries: 4, screenMargin: 14 },
   attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
@@ -365,7 +373,7 @@ export const THEME = {
   // NK-080 village life: troops drill on their yard by day and walk (not jump) between yard and post;
   // farms send a cart of food to the nearest barracks along the lanes.
   life: { walk: 260, snap: 900, row: 4, spacing: 18, rowGap: 12, drill: 3.2, lunge: 2.5,
-    cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8,
+    cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: -14, ringFlat: 0.8,
     // Villagers: each house sends perHouse people to the nearest workplaces (farm, woodcutter, mine, mason) and back.
     perHouse: 2, villagers: 24, walkSpeed: 20, workTime: 7, homeTime: 4, step: 9, swing: 5, folkScale: 1.9,
     // NK-110 dusk: run home (px/s, at most runMax s), faster steps; the house light fades in over lightFade s.
@@ -477,17 +485,17 @@ export const THEME = {
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).
     hpLift: 66, // QA 13.12.: the red LP badge over a hurt gate under attack, this far above the road
     banner: 2, // NK 3.0 point 4: the banner of a closed fortress stands this far above the right gate post
-    bank: 18, walk: { offset: 11, lift: 9, width: 7, step: 9 }, // wall walk on the village side of a wooden wall
-    gate: { wood: { half: 23, height: 42, post: 11, lintel: 6, roof: 11 }, stone: { half: 25, height: 48, post: 14, lintel: 7 },
-      fort: { half: 28, height: 56, post: 16, lintel: 8 },
-      box: [-46, -106, 92, 124] }, // NK-191: the still picture of a gate (pennant on top, shadow below)
+    bank: [12, 18, 20, 22, 26], walk: { offset: 11, lift: 9, width: 7, step: 9 }, // wall walk on the village side of a palisade
+    fence: { height: 15, step: 21, post: 2.8, rails: [0.32, 0.72] }, // Holz: posts and rails
+    // By look (0 Holz … 4 Festung): half width of the way, height, post or tower width, lintel; a road flatter than `sideGate` gets the side view.
+    gate: [{ half: 23, height: 32, post: 9, lintel: 5, roof: 0 }, { half: 23, height: 42, post: 11, lintel: 6, roof: 11 }, { half: 25, height: 42, post: 14, lintel: 7 },
+      { half: 25, height: 50, post: 15, lintel: 8 }, { half: 27, height: 58, post: 17, lintel: 9 }],
+    sideGate: 0.72, gateBox: [-50, -140, 100, 184], // NK-191: the still picture of a gate (roof on top, near tower below)
+    // Corner towers and wall ends by look: radius, height, torch height; an open end is `endScale` as wide.
+    node: { r: [6, 12, 15, 17, 18], h: [22, 28, 27, 36, 44], torch: [24, 30, 30, 38, 46], endScale: 0.78, log: 4.2, box: [-30, -96, 64, 114] },
     // NK-116: torches along the wall (village side): distance by stage, none within gateClear of a gate;
     // within reach of a hurt gate they burn low (smoke: every second one, at `low`) or go out (broken).
     single: 36, // NK-116: half length of a single palisade across a road (drawn as a short wall)
-    // QA 15.12.: no log of a single palisade stands in a building drawn before it: `half` px to each side of the building,
-    // from `top` px above its spot to its foot `foot` px below; a wall running away from the viewer keeps `clear` px more,
-    // so its tips do not spear the body (log height + tip).
-    hide: { half: 28, top: 70, foot: 22, clear: 26 },
     torch: { step: { wood: 84, stone: 68, fort: 56 }, inset: 12, gateClear: 40, reach: 110, low: 0.55,
       height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 22, pool: 0.75, flicker: 0.12,
       // NK-119 (QA 13.12.): flame and pole large enough to count the torches at start zoom.
@@ -510,10 +518,10 @@ export const THEME = {
   // Each wall is painted once as a picture: `res` px per world px (at most `maxPic` px a side), `pad` px margin,
   // at most `cache` pictures; one not drawn for `keepMs` ms is dropped when a new one is painted.
   // Gates: towers `depth` × post deep; the portcullis hangs `raised` of the way down by day and drops at night.
-  masonry: { stone: { h: 14, w: 16 }, fort: { h: 18, w: 20 }, course: 4.6, block: 10, jitter: 0.15, faceMin: 0.05,
+  masonry: { walls: [{ h: 15, w: 8 }, { h: 26, w: 12 }, { h: 15, w: 15 }, { h: 19, w: 17 }, { h: 24, w: 20 }], bannerStep: 62, course: 4.6, block: 10, jitter: 0.15, faceMin: 0.05,
     merlon: { len: 6, depth: 4.5, h: 5, step: 11 }, mossStep: 30, moss: 0.6, ivy: 9,
-    tower: { r: 18, h: 40, merlons: 10, squash: 0.55 }, gate: { depth: 0.75, raised: 0.3 },
-    res: 2.5, maxPic: 1400, pad: 8, cache: 48, keepMs: 4000, // NK-173: wooden walls share the cache (day + night per wall)
+    tower: { merlons: 10, squash: 0.55 }, gate: { depth: 0.75, raised: 0.3 },
+    res: 2, maxPic: 1400, pad: 8, cache: 120, keepMs: 4000, // NK-173: wooden walls share the cache (day + night per wall)
     // NK-180: a stone wall near buildings is drawn in strips of about `strip` world px, each at its own depth: upright strips,
     // or strips across for a wall steeper than `stripSlope` (|dx| / length).
     strip: 56, stripSlope: 0.35 },

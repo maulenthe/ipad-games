@@ -66,23 +66,25 @@ export function laneRoute(state, fromId, toId) {
   const ring = THEME.keep.yard[keepStage(state)] + L.keepClear;
   const pts = [];
   let lastAngle = null;
+  // Arc round the yard from where the lane met the ring to the direction of (x, ey), the short way round.
+  const arcTo = (x, ey) => {
+    let d = Math.atan2(ey, x) - lastAngle;
+    d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
+    const n = Math.ceil(Math.abs(d) * ring / 16);
+    for (let i = 0; i <= n; i++) {
+      const a = lastAngle + d * i / n;
+      pts.push([Math.cos(a) * ring, Math.sin(a) * ring * L.ringFlat]);
+    }
+    lastAngle = null;
+  };
   for (const [x, y] of raw) {
     if (Math.hypot(x - from.x, y - from.y) < L.doorClear || Math.hypot(x - to.x, y - to.y) < L.doorClear) continue;
     const ey = y / L.ringFlat; // the yard is drawn as a flat oval
     if (Math.hypot(x, ey) < ring) { lastAngle ??= Math.atan2(ey, x); continue; }
-    if (lastAngle !== null) {
-      // Arc from where the lane met the ring to where it leaves it, the short way round.
-      let d = Math.atan2(ey, x) - lastAngle;
-      d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
-      const n = Math.ceil(Math.abs(d) * ring / 16);
-      for (let i = 0; i <= n; i++) {
-        const a = lastAngle + d * i / n;
-        pts.push([Math.cos(a) * ring, Math.sin(a) * ring * L.ringFlat]);
-      }
-      lastAngle = null;
-    }
+    if (lastAngle !== null) arcTo(x, ey);
     pts.push([x, y]);
   }
+  if (lastAngle !== null && toId !== -1) arcTo(to.x, to.y / L.ringFlat); // the building stands right beside the yard
   let len = 0;
   for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
   return { pts, len };

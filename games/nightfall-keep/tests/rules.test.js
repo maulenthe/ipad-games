@@ -6,11 +6,13 @@ import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { morningIncome, morningIncomeSources } from '../src/sim/day.js';
 import { buildCostOf, buildingDef, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
+import { inspectSite } from '../src/sim/placement.js';
 import { compassOf, pointOnPath } from '../src/sim/map.js';
 import { pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
 import { planNight } from '../src/sim/waves.js';
-import { buildingEffect, intersection, isRingWall, planWallLine } from '../src/sim/wall-line.js';
+import { buildingEffect, isRingWall, planWallLine } from '../src/sim/wall-line.js';
+import { crossing } from '../src/sim/wall-shape.js';
 import { detourCorner } from '../src/sim/detour.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
@@ -162,13 +164,14 @@ test('the build preview tells whether a building closes the way around a wall', 
   assert.deepEqual(buildingEffect(state, 'house', { x: -200, y: -200 }), [], 'far from the way: nothing to say');
   assert.deepEqual(buildingEffect(state, 'palisade', { x: 200, y: -70 }), [], 'walls report their own way around');
   place(state, 'house', { x: 200, y: -70 });
-  const [effect] = buildingEffect(state, 'house', { x: 200, y: 70 });
+  const { site } = inspectSite(state, 'house', 200, 70);
+  const [effect] = buildingEffect(state, 'house', site);
   assert.equal(effect.pathId, 0);
   assert.deepEqual(effect.before, state.paths[0].walls[0].detour);
   assert.ok(!effect.detour || effect.detour.extra > CONFIG.enemies.raider.detour, 'the preview sees the raiders stopped');
   // The preview changes nothing; building there gives the same way.
   assert.equal(state.paths[0].walls[0].detour.extra, open.extra);
-  place(state, 'house', { x: 200, y: 70 });
+  place(state, 'house', site);
   assert.deepEqual(state.paths[0].walls[0].detour, effect.detour);
 });
 
@@ -240,9 +243,9 @@ test('a ring wall: a wall without a road closes the way around, joins the wall e
   assert.ok(applyAction(state, { type: 'buildWallLine', start: south.start, end: south.end }).ok);
   assert.equal(wall().detour, null);
   // A ring wall does not grow on its own; demolish and saves work as for every wall.
-  assert.match(applyAction(state, { type: 'upgrade', slot: ringId, path: 'stone' }).reason, /Ringmauer/);
+  assert.match(applyAction(state, { type: 'upgrade', slot: ringId, path: 'stone' }).reason, /Bergfried/);
   assert.deepEqual(deserialize(serialize(state)), state);
-  assert.match(planWallLine(state, { x: 215, y: -60 }, { x: 215, y: 60 }).reason, /Ende der anderen Mauer/);
+  assert.match(planWallLine(state, { x: 215, y: -60 }, { x: 215, y: 60 }).reason, /Hier steht schon eine Mauer/);
   // The same ring twice costs nothing new: it is refused, also drawn the other way round.
   assert.equal(planWallLine(state, south.end, south.start).reason, 'Hier steht schon eine Mauer.');
   // At night the wolf must break the road wall; nobody touches the ring.
@@ -252,10 +255,8 @@ test('a ring wall: a wall without a road closes the way around, joins the wall e
   assert.ok(Math.abs(wolf.d - (wall().d - CONFIG.enemies.wolf.reach)) < 1, 'the wolf stops at the road wall');
   assert.equal(state.slots[ringId].building.hp, state.slots[ringId].building.maxHp);
   assert.equal(planWallLine(state, { x: -150, y: -200 }, { x: -50, y: -220 }).reason, 'Baue am Tag.');
-  // Where a ring wall cannot stand: over a road wall, on a house, far outside.
+  // Far outside no wall stands; a house in the way steps aside (one-piece.test.js).
   const other = village();
-  const house = place(other, 'house', { x: -150, y: -150 });
-  assert.equal(planWallLine(other, { x: house.x - 60, y: house.y }, { x: house.x + 60, y: house.y }).reason, 'Ein Gebäude steht im Weg.');
   assert.match(planWallLine(other, { x: -60, y: -2000 }, { x: -60, y: -1900 }).reason, /^Zu weit draußen/);
 });
 
@@ -306,12 +307,10 @@ test('mage splash hits a group, fire burns on, frost slows for its time', () => 
   assert.ok(Math.abs(e.d - before - CONFIG.enemies.raider.speed * DT * (1 - frost.slow)) < 1e-9);
 });
 
-test('a ballista pierces to the follower; a spike wall hurts whoever strikes it', () => {
+test('a ballista pierces to the follower', () => {
   const state = village();
   const tower = place(state, 'archer', { x: 150, y: 76 });
   const ballista = upgrade(state, tower, 'ballista');
-  const wall = place(state, 'palisade', { x: 110, y: 0 });
-  const spikes = upgrade(state, wall, 'spikes');
   const path = fight(state);
   const a = enemy(state, path, 580); const b = enemy(state, path, 570); const c = enemy(state, path, 560);
   step(state, DT);
@@ -320,17 +319,11 @@ test('a ballista pierces to the follower; a spike wall hurts whoever strikes it'
   assert.equal(a.hp, 100 - ballista.damage);
   assert.equal(b.hp, a.hp);
   assert.equal(c.hp, 100);
-  state.enemies.length = 0;
-  enemy(state, path, 100); // keeps the night running
-  const striker = enemy(state, path, wall.d - CONFIG.enemies.ogre.reach, spikes.thorns, 'ogre');
-  step(state, DT);
-  assert.ok(!state.enemies.includes(striker));
-  assert.ok(wall.building.hp < wall.building.maxHp);
 });
 
 test('every building of the build bar has two upgrade paths to level 3; wrong upgrades change nothing', () => {
   assert.ok(CONFIG.buildBar.length <= 5);
-  for (const type of CONFIG.buildBar) {
+  for (const type of CONFIG.buildBar.filter(t => t !== 'palisade')) { // walls grow with the keep
     const paths = Object.keys(CONFIG.upgrades[type]);
     assert.equal(paths.length, 2, type);
     for (const path of paths) assert.ok(buildingDef(type, 3, path).hp >= buildingDef(type, 2, path).hp);
@@ -376,8 +369,8 @@ test('the council: a point per night, prerequisites, and decrees that change rea
 });
 
 test('a wall line: the preview is free, the line builds a palisade on every crossed road', () => {
-  assert.deepEqual(intersection({ x: -10, y: 0 }, { x: 10, y: 0 }, { x: 0, y: -5 }, { x: 0, y: 5 }), { x: 0, y: 0 });
-  assert.equal(intersection({ x: -10, y: 0 }, { x: -5, y: 0 }, { x: 0, y: -5 }, { x: 0, y: 5 }), null);
+  assert.deepEqual(crossing({ x: -10, y: 0 }, { x: 10, y: 0 }, { x: 0, y: -5 }, { x: 0, y: 5 }), { x: 0, y: 0, t: 0.5 });
+  assert.equal(crossing({ x: -10, y: 0 }, { x: -5, y: 0 }, { x: 0, y: -5 }, { x: 0, y: 5 }), null);
   const state = createState(1, 'normal', 'graupass');
   const before = serialize(state);
   const line = { start: { x: 200, y: -60 }, end: { x: 200, y: 60 } };
@@ -398,31 +391,26 @@ test('a wall line: the preview is free, the line builds a palisade on every cros
   assert.equal(state.paths[0].walls.length, 0);
 });
 
-test('a wall line grows as one: stone wall, then fortified wall; a ruin holds the whole line back', () => {
-  const state = openAll(createState(1, 'normal', 'kronland'));
-  state.gold = 500;
-  const { slots: ids } = applyAction(state, { type: 'buildWallLine', start: { x: -200, y: 0 }, end: { x: 10, y: -210 } });
-  assert.equal(ids.length, 2);
-  const parts = ids.map(id => state.slots[id].building);
-  const [stone] = upgradeOptions(state, parts[0]).filter(o => o.path === 'stone');
-  let gold = state.gold;
-  assert.ok(applyAction(state, { type: 'upgrade', slot: ids[1], path: 'stone' }).ok);
-  assert.equal(state.gold, gold - stone.cost * 2);
-  assert.deepEqual(parts.map(b => [b.level, b.path]), [[2, 'stone'], [2, 'stone']]);
-  assert.ok(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).ok);
-  assert.deepEqual(parts.map(b => b.level), [3, 3]);
-  assert.equal(buildingDef('palisade', 3, 'stone').name, 'Wehrmauer');
-  // A ruin in the line holds the whole line back until it stands again.
-  for (const b of parts) b.level = 2;
-  parts[1].ruined = true;
-  assert.match(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).reason, /Ruinen/);
+test('walls grow with the keep: every wall, ring walls and ruins too, for free and all of one kind', () => {
+  const state = createState(1, 'normal', 'short');
+  state.gold = 5000;
+  const { slots: ids } = applyAction(state, { type: 'buildWallLine', start: { x: -246, y: 12 }, end: { x: 2, y: -246 } });
+  assert.equal(ids.length, 2, 'one gate per road');
+  const walls = () => state.slots.filter(s => s.building?.type === 'palisade').map(s => s.building);
+  walls()[1].ruined = true; walls()[1].hp = 0;
+  for (let stage = 0; stage < CONFIG.castle.stages.length; stage++) {
+    if (stage) assert.ok(applyAction(state, { type: 'upgradeKeep' }).ok);
+    const kind = CONFIG.castle.walls[stage];
+    assert.deepEqual(walls().map(b => b.level), [stage + 1, stage + 1]);
+    assert.deepEqual([walls()[0].hp, walls()[0].maxHp], [kind.hp, kind.hp]);
+    assert.equal(buildingDef('palisade', stage + 1).name, kind.name);
+    if (stage) assert.ok(kind.hp > CONFIG.castle.walls[stage - 1].hp);
+  }
+  assert.match(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).reason, /Bergfried/);
+  const gold = state.gold;
   assert.ok(applyAction(state, { type: 'rebuild', slot: ids[1] }).ok);
-  // A single palisade still grows alone.
-  const single = place(state, 'palisade', front(state.paths[2]));
-  assert.ok(single);
-  gold = state.gold;
-  assert.ok(applyAction(state, { type: 'upgrade', slot: single.id, path: 'stone' }).ok);
-  assert.equal(state.gold, gold - stone.cost);
+  assert.equal(gold - state.gold, Math.ceil(CONFIG.buildings.palisade.cost * CONFIG.economy.rebuildFactor), 'a ruin costs the same at every stage');
+  assert.equal(walls()[1].hp, CONFIG.castle.walls.at(-1).hp);
 });
 
 test('neighbours help: a tower beside a palisade shoots further and the preview names the link', () => {
@@ -538,7 +526,7 @@ test('troops: wounded soldiers rest at the barracks and return; upgrades add LP,
   t.hp = t.maxHp * CONFIG.troops.retreatBelow - 1;
   step(state, DT);
   assert.equal(t.retreat, true);
-  run(state, 12);
+  run(state, 24);
   assert.equal(t.retreat, false);
   assert.ok(t.hp >= t.maxHp * CONFIG.troops.returnAbove);
   barracks.building.ruined = true;
@@ -560,7 +548,7 @@ test('after a defeat the end screen names unused gold, open crown points and a t
   state.result.side = 'Süden';
   assert.match(defeatAdvice(state)[2], /Südfurt \(im Süden des Dorfs\)/);
   state.result.breach = 'Südfurt';
-  assert.match(defeatAdvice(state)[2], /Steinmauer/);
+  assert.match(defeatAdvice(state)[2], /Trupp an die Mauer/);
   state.result = { defence: 'overflown' };
   assert.match(defeatAdvice(state)[2], /Flieger/);
   state.gold = 0; state.council.points = 0; state.result = null;

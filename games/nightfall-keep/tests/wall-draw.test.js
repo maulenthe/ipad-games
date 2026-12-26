@@ -67,14 +67,14 @@ test('a drawn wall costs by its length; the draft shows the same price the build
   const cam = { x: 0, y: 0, zoom: 1, viewW: 1180, viewH: 820 };
   const s = (x, y) => [x + 590, y + 410];
   const draft = beginDraft(state, cam, ...s(-260, -120));
-  moveDraft(state, cam, draft, ...s(-262, 20));
+  moveDraft(state, cam, draft, ...s(-262, 60));
   assert.equal(draft.end.snap, 'angle');
   assert.equal(draft.reason, null);
-  assert.equal(draft.cost, wallCost(state, 140));
+  assert.equal(draft.cost, wallCost(state, 180));
   // A rest sets a corner; the next piece counts its angle from the first.
   assert.equal(holdDraft(state, draft, 1), true);
   assert.equal(holdDraft(state, draft, 1), false, 'no second corner on the same spot');
-  moveDraft(state, cam, draft, ...s(-150, 128));
+  moveDraft(state, cam, draft, ...s(-150, 168));
   assert.equal(draft.end.label, '45°');
   const points = draftPoints(draft);
   assert.equal(points.length, 3);

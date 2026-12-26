@@ -142,7 +142,7 @@ test('NK-110: a house lights up when its last person is back in', () => {
 test('NK-111: a carrier from a paired workplace shows the pair gold at the door when he gets home', () => {
   const s = village();
   const farm = place(s, 'farm', { x: 220, y: -60 });
-  const near = place(s, 'house', { x: 150, y: 40 }); // beside the farm: house + farm pair
+  const near = place(s, 'house', { x: 178, y: 62 }); // beside the farm: house + farm pair
   assert.ok(farm && near);
   const T = terrainOf(s);
   const mine = villagers(s, T).filter((v) => v.home === near.id);

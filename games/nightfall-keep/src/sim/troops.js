@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { pointOnPath } from './map.js';
 import { hasDecree } from './council.js';
+import { distToSegment } from './detour.js';
 
 const T = CONFIG.troops;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
@@ -85,6 +86,25 @@ export function wallSections(state) {
     out.push({ id: slot.id, slot, soldiers, coming, threatened: enemiesNear(state, slot) });
   }
   return out;
+}
+
+/** The wall section a tap at (x, y) means, or null: the nearest one, a threatened one first when both are in reach. A ring wall counts for the
+ * gate section it joins. `reach` in world px. */
+export function sectionAt(state, x, y, reach) {
+  let best = null, bestD = reach;
+  const sections = wallSections(state);
+  const near = ({ start, end }) => distToSegment(start.x, start.y, end.x, end.y, x, y);
+  for (const { id, slot, threatened } of sections) {
+    let d = slot.wallLine ? near(slot.wallLine) : Math.hypot(slot.x - x, slot.y - y) - CONFIG.walls.postHalf;
+    for (const other of state.slots) {
+      if (!other.building || other.kind !== 'wall' || other.pathId != null || !other.wallLine || !slot.wallLine) continue;
+      const mine = [slot.wallLine.start, slot.wallLine.end]; const its = [other.wallLine.start, other.wallLine.end];
+      if (mine.some(p => its.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 8))) d = Math.min(d, near(other.wallLine) + Math.hypot(slot.x - x, slot.y - y) * T.farTap);
+    }
+    if (threatened) d -= T.threatPull;
+    if (d < bestD) { bestD = d; best = id; }
+  }
+  return best;
 }
 
 function enemiesNear(state, slot) {

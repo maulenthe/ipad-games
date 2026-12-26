@@ -169,20 +169,15 @@ function stepEnemies(state, dt) {
           }
         } else if (e.target.kind === 'troop') {
           const t = state.troops.find((x) => x.id === e.target.id);
-          if (t) damageTroop(state, t, def.damage);
+          // An Endgegner sweeps: his blow hits every soldier around his target, so squads slow him but never hold him for ever.
+          if (t) for (const x of def.boss ? state.troops.filter(x => !x.retreat && Math.hypot(x.x - t.x, x.y - t.y) <= CONFIG.nights.bossSweep) : [t]) damageTroop(state, x, def.damage * (def.boss ? CONFIG.nights.bossTroopDamage : 1));
         } else {
           const slot = state.slots[e.target.id];
-          const b = slot.building;
-          const thorns = buildingDef(b.type, b.level, b.path).thorns;
           const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
           const damage = def.damage * mult * (1 - synergyBonus(state, slot, 'armor'));
-          noteDamage(state, e.pathId, Math.min(b.hp, damage), slot.id);
+          noteDamage(state, e.pathId, Math.min(slot.building.hp, damage), slot.id);
           if (damageSlot(state, slot, damage) && slot.kind === 'wall') {
             state.nightReport.breaches.push(slot.id);
-          }
-          if (thorns) {
-            damageEnemy(state, e, thorns);
-            if (e.hp <= 0) i--;
           }
         }
       }

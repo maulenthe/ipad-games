@@ -1,12 +1,13 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { inspectSite } from './placement.js';
-import { planWallLine, lineMates, lineReason } from './wall-line.js';
+import { planWallLine } from './wall-line.js';
+import { housesAside, wallRuns } from './wall-shape.js';
 import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
 import { isOpen, buildRadius, terrainOf } from './terrain.js';
-import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, upgradeOptions } from './rules.js';
+import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, upgradeOptions, wallLevel } from './rules.js';
 import { councilReason } from './council.js';
 import { barracksSlots, onBarracksBuilt, postSquad, refreshTroopHp, sectionOf, squadFor } from './troops.js';
 import { finishBattle } from './state.js';
@@ -16,8 +17,9 @@ const fail = (reason) => ({ ok: false, reason });
 // An emptied site keeps its id so saves and running reports stay valid; reuse it.
 const freeId = (state) => state.slots.find(s => !s.building)?.id ?? state.slots.length;
 export function newBuilding(state, type) {
-  const hp = maxHpOf(state, type);
-  return { type, level: 1, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false, since: state.night }; // since: lanes wear in (landscape.js)
+  const level = type === 'palisade' ? wallLevel(state) : 1;
+  const hp = maxHpOf(state, type, level);
+  return { type, level, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false, since: state.night }; // since: lanes wear in (landscape.js)
 }
 /** v0.154: the keep's new stage brings settlers. They build on free ground off the roads; the older settlers' buildings grow a level. */
 export function settle(state, stage) {
@@ -39,6 +41,15 @@ export function settle(state, stage) {
 
 const roads = (state) => buildPaths(terrainOf(state), state.slots);
 
+/** A building moves, its squad moves with it. */
+export function moveHome(state, slot, x, y) {
+  const dx = x - slot.x, dy = y - slot.y;
+  slot.x = x; slot.y = y;
+  for (const troop of state.troops) if (troop.home === slot.id) {
+    troop.x += dx; troop.y += dy; troop.postX += dx; troop.postY += dy;
+  }
+}
+
 function clearWallLine(state, slot) {
   for (const id of slot.wallLine?.parts ?? []) {
     if (state.slots[id]) delete state.slots[id].wallLine;
@@ -57,10 +68,16 @@ export function planWallPath(state, points) {
   const trial = structuredClone(state);
   const lines = [];
   for (let i = 1; i < points.length; i++) {
-    const plan = planWallLine(trial, points[i - 1], points[i]);
-    const result = plan.reason ? plan : applyAction(trial, { type: 'buildWallLine', start: plan.start, end: plan.end });
-    if (result.reason) return { reason: result.reason, at: i - 1 };
-    lines.push(plan);
+    // A piece over water or past a house stands as several walls; what is too small to stand is left out.
+    const runs = wallRuns(trial, points[i - 1], points[i]);
+    let built = 0, reason = null;
+    for (const run of runs.length ? runs : [{ start: points[i - 1], end: points[i] }]) {
+      const plan = planWallLine(trial, run.start, run.end);
+      const result = plan.reason ? plan : applyAction(trial, { type: 'buildWallLine', start: plan.start, end: plan.end });
+      if (result.reason) { reason ??= result.reason; continue; }
+      lines.push(plan); built++;
+    }
+    if (!built) return { reason, at: i - 1 };
   }
   return { lines, cost: state.gold - trial.gold };
 }
@@ -79,6 +96,7 @@ export function applyAction(state, action) {
       if (closedReason(state, 'palisade')) return fail(closedReason(state, 'palisade'));
       const plan = planWallLine(state, action.start, action.end);
       if (plan.reason) return fail(plan.reason);
+      for (const { slot, x, y } of housesAside(state, plan.start, plan.end)) moveHome(state, slot, x, y);
       const ids = [];
       if (plan.ring) {
         // A ring wall stands off the roads: no road site, so it is put down here and not by 'place'.
@@ -131,11 +149,8 @@ export function applyAction(state, action) {
       clearWallLine(state, slot);
       delete slot.post;
       building.since = state.night; // a new lane to the new place
-      const dx = site.x - slot.x, dy = site.y - slot.y;
+      moveHome(state, slot, site.x, site.y);
       Object.assign(slot, site);
-      for (const troop of state.troops) if (troop.home === slot.id) {
-        troop.x += dx; troop.y += dy; troop.postX += dx; troop.postY += dy;
-      }
       state.paths = roads(state);
       return { ok: true, slot: slot.id };
     }
@@ -159,18 +174,15 @@ export function applyAction(state, action) {
       const slot = slotFrom(state, action.slot);
       const b = slot?.building;
       if (!b || b.ruined) return fail('Wähle ein intaktes Gebäude');
+      if (b.type === 'palisade') return fail('Mauern wachsen mit dem Bergfried.');
       if (b.level >= 3) return fail('Dieses Gebäude hat bereits Stufe 3');
       const option = upgradeOptions(state, b).find((entry) => entry.path === action.path);
       if (!option) return fail('Wähle einen verfügbaren Pfad');
-      const closed = upgradeClosed(state, b.type, option.level, option.path);
+      const closed = upgradeClosed(state, option.level);
       if (closed) return fail(closed);
-      const reason = lineReason(state, slot);
-      if (reason) return fail(reason);
-      const mates = lineMates(state, slot);
-      const cost = option.cost * mates.length;
-      if (state.gold < cost) return fail('Nicht genug Gold');
-      state.gold -= cost;
-      for (const { building } of mates) { building.level = option.level; building.path = option.path; }
+      if (state.gold < option.cost) return fail('Nicht genug Gold');
+      state.gold -= option.cost;
+      b.level = option.level; b.path = option.path;
       refreshMaxHp(state);
       if (b.type === 'barracks') refreshTroopHp(state, slot);
       return { ok: true };
@@ -196,6 +208,7 @@ export function applyAction(state, action) {
       if (state.gold < next.cost) return fail('Nicht genug Gold');
       state.gold -= next.cost;
       state.castle.stage = next.stage;
+      for (const { building } of state.slots) if (building?.type === 'palisade') building.level = wallLevel(state); // the whole ring, ruins too
       refreshMaxHp(state);
       settle(state, next.stage);
       state.paths = roads(state); // new houses can close a way around a wall

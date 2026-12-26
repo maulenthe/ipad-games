@@ -5,18 +5,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-- **NK-195 Rest aus v0.154 (nach dem Test von Mauritz):** (a) Tore je Bergfried-Stufe mit eigenem Bild (heute: Fahne ab Stufe 2, Ecktürme an Steinmauern ab Burg). (b) Kronland, Steinkrone, Frostmark und Dornwald: Wer die Angriffsseite ignoriert, fällt dort oft erst nach Nacht 5. (c) Kronrat auf die neue Länge prüfen (12 Punkte, 12 Beschlüsse). (d) Ungenutzte Bilder löschen (`keep-castle*`, `keep-wood`, `gatehouse*`, `fire-trap*`), zusammen mit ihren Einträgen in `requests*.json`, sonst bestellt die Pipeline sie neu.
+- **NK-196 Rest aus v0.155 (nach dem Test von Mauritz):** (a) Bildzeit einer Nacht-12-Burg am iPad messen; die Mauern kosten ohne Grafikkarte rund 5 ms je Bild. (b) Langbogen und Ballista unterscheiden sich im Dorf nur noch an Wimpel und Zeichen. (c) Siedlerhöfe stehen teils außerhalb des Rings.
+- **NK-195 Rest aus v0.154:** (b) Kronland, Steinkrone, Frostmark und Dornwald: Wer die Angriffsseite ignoriert, fällt dort oft erst nach Nacht 5. (c) Kronrat auf die neue Länge prüfen (12 Punkte, 12 Beschlüsse). (d) Ungenutzte Bilder löschen (`keep-castle*`, `keep-wood`, `gatehouse*`, `fire-trap*`, `palisade-spikes`), zusammen mit ihren Einträgen in `requests*.json`, sonst bestellt die Pipeline sie neu.
 
-### Übergabenotiz (2026-12-26, v0.154.0)
+### Übergabenotiz (2026-12-26, v0.155.0)
 
-- **Bergfried:** `state.castle.stage` (0–4), Werte `CONFIG.castle.stages`/`unlocks`, Logik `src/sim/keep.js`, Aktion `upgradeKeep`. Siedler: `settle()` in `actions.js`, `CONFIG.settlers`; Typen mit `settler: true` baut nur das Spiel.
-- **Nächte:** ein Plan für alle Karten in `src/sim/waves.js` (`CONFIG.nights`), je Karte nur `pressure`, `foes`, `specials`, `boss`. Stärke in Plünderer-Werten (`enemies.*.weight`).
-- **Morgenfrage:** `src/sim/morning-choice.js`; Schutz-Balken `sideDefence` in `weak-point.js` (geeicht an Bot-Nächten: unter 20 % fällt die Burg meist, ab 40 % fast nie; Endgegner-Nacht strenger).
-- **Trupps:** `sendSquad` → `slot.post` an der Kaserne; `wallSections`, `freeSquads`, `onPost` in `troops.js`; Zeichnung `drawSquadSigns` in `render.js`.
-- **Oberfläche:** `ui.setChoice`, `setBuildBar`; beim Setzen steht nur die Leiste `.sheet.tool`, ✓/✕ am Ort. Symbole in `src/icons.js`.
-- **Balance:** Bots `goodBot`, `blindBot`, `defendBot` in `tests/helpers.js`, Schranken in `tests/five-stages.test.js`. Karten kippen steil: `pressure` in Schritten von 0,05 ändern und neu messen.
-- **Bilder:** `node scripts/shots.mjs nightfall-keep --vp 1180x660`; Szene `taps` spielt die Anleitung mit echten Tipps.
-- **Migration:** v28 → v29. Bewegung, Uhr, Nebel und Mauer-Ziehen sind unverändert.
+- **Mauern:** `src/sim/wall-shape.js` legt jede gezogene Mauer zurecht (`wallRuns`: Ecken, Kreuzungen, Ufer, Türme, Häuser), `planWallLine` nutzt den besten Teil, `planWallPath` alle. Werte `CONFIG.placement.wallShape`.
+- **Bauplätze:** `src/sim/placement.js`: `inCourt` (Hof), `rowSpots` (Gassen), `towerSpot` (Ecke), `stepAside` (Haus rückt).
+- **Material:** `building.level` einer Mauer = Bergfried-Stufe + 1, Werte `CONFIG.castle.walls`; Aussehen über `wallLook`. Turmbild `tower-stage-1..5`.
+- **Zeichnen:** `queueWalls` in `render.js` legt Mauerstreifen, Tore und Ecken als Stücke mit Tiefe ab; `shownLook` macht die Welle.
+- **Balance:** Schranken in `tests/five-stages.test.js`. Die Karten kippen steil, der Endgegner entscheidet. Nach jeder Änderung an Bau-Regeln neu messen.
+- **Szenen:** `graupass-12`, `ford-12` (Dorf des guten Bots, Tag und `-night`), `messy` (unordentlicher Spieler), `grow` (Welle), `danger`.
+- **Migration:** v29 → v30 zieht alte Mauern neu.
 
 ## Frühere Prüfpunkte
 

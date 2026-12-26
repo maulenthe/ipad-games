@@ -15,8 +15,6 @@ test('the illustrated upgrade paths use approved sprites and keep their type fal
     ['house', 'market', 'village-market'],
     ['house', 'guild', 'village-guild'],
     ['farm', 'estate', 'farm-large'],
-    ['palisade', 'stone', 'wall-segment'],
-    ['palisade', 'spikes', 'palisade-spikes'],
     ['barracks', null, 'barracks-v2'],
     ['barracks', 'knights', 'barracks-knights'],
     ['barracks', 'spears', 'barracks-spears'],

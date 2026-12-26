@@ -7,9 +7,10 @@
 import { SAVE_VERSION } from './state.js';
 import { buildPaths } from './map.js';
 import { CONFIG } from '../config.js';
-import { settle } from './actions.js';
-import { castleMaxHp } from './rules.js';
-import { barracksSlots } from './troops.js';
+import { applyAction, moveHome, settle } from './actions.js';
+import { inCourt, inspectSite } from './placement.js';
+import { castleMaxHp, maxHpOf, wallLevel } from './rules.js';
+import { barracksSlots, sectionOf } from './troops.js';
 import { lastNight, planNight } from './waves.js';
 import { openNightReport } from './night-report.js';
 
@@ -35,7 +36,62 @@ const STEPS = {
   27: (s) => ({ ...s, trails: {} }),
   // v29: the keep has its own five stages, settlers build farms and workshops, squads go to wall sections, every map has 12 nights.
   28: toFiveStages,
+  // v30: walls are of one kind and grow with the keep, they join into corners; the keep's ground stays free.
+  29: toOnePiece,
 };
+
+// What the wall upgrades of v29 cost: [level 2, level 3].
+const WALL_UPGRADES = { stone: [8, 23], spikes: [12, 32] };
+
+/** Paid wall upgrades come back as gold. Every drawn wall is drawn again, so it falls into place; one that cannot stand is paid back.
+ * Buildings on the keep's ground move to the nearest free place. A running night starts again in the morning. */
+function toOnePiece(s) {
+  const terrain = CONFIG.campaigns[s.campaign].terrain;
+  const over = s.phase === 'won' || s.phase === 'lost';
+  const palisade = CONFIG.buildings.palisade.cost;
+  const lines = [];
+  for (const slot of s.slots) {
+    const b = slot.building;
+    if (b?.type !== 'palisade') { if (slot.kind === 'wall' && !b) delete slot.wallLine; continue; }
+    if (b.level > 1) s.gold += WALL_UPGRADES[b.path]?.[Math.min(b.level, 3) - 2] ?? 0;
+    b.path = null; b.level = wallLevel(s);
+    b.maxHp = maxHpOf(s, 'palisade', b.level); b.hp = b.ruined ? 0 : b.maxHp;
+    if (slot.wallLine && slot.wallLine.parts[0] === slot.id) lines.push(slot.wallLine);
+  }
+  if (over) return s;
+  if (s.phase === 'night') { s.enemies = []; s.projectiles = []; s.fx = []; s.report = null; }
+  s.phase = 'day';
+  for (const { parts } of lines) for (const id of parts) { s.slots[id].building = null; delete s.slots[id].wallLine; }
+  s.paths = buildPaths(terrain, s.slots);
+  for (const slot of s.slots) {
+    const b = slot.building;
+    if (!b || slot.kind === 'wall' || !inCourt(slot.x, slot.y)) continue;
+    const site = nearestSite(s, b.type, slot);
+    if (!site) { s.gold += CONFIG.buildings[b.type].cost; slot.building = null; s.troops = s.troops.filter(t => t.home !== slot.id); continue; }
+    moveHome(s, slot, site.x, site.y);
+  }
+  const purse = s.gold;
+  for (const { start, end } of lines) {
+    s.gold = 1e6;
+    if (!applyAction(s, { type: 'buildWallPath', points: [start, end] }).ok) s.lostWalls = (s.lostWalls ?? 0) + 1;
+  }
+  s.gold = purse + (s.lostWalls ?? 0) * palisade;
+  delete s.lostWalls;
+  s.paths = buildPaths(terrain, s.slots);
+  for (const slot of s.slots) if (slot.post != null && sectionOf(s, slot.post) === null) delete slot.post;
+  s.nightReport = openNightReport(s);
+  return s;
+}
+
+function nearestSite(s, type, { id, x, y }) {
+  for (let r = 0; r <= 400; r += 12) {
+    for (let a = 0; a < 24; a++) {
+      const { site } = inspectSite(s, type, x + Math.cos(a / 12 * Math.PI) * r, y + Math.sin(a / 12 * Math.PI) * r, id);
+      if (site) return site;
+    }
+  }
+  return null;
+}
 
 // What the buildings that are gone since v29 cost the player: [level 1, 2, 3] together.
 const GONE = { farm: [20, 42, 70], lumber: [20, 36, 60], mason: [30, 75, 145], mine: [30, 54, 90], gate: [18, 32, 56], fireTrap: [10, 26, 50] };

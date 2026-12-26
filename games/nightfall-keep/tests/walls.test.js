@@ -20,12 +20,9 @@ test('a wall across a road has one gate where the road passes; its stage follows
   const gates = () => wallGates(state, line);
   assert.equal(gates().length, 1);
   assert.deepEqual([gates()[0].x, gates()[0].y], [road.x, road.y], 'the gate stands on the road');
-  assert.equal(gates()[0].stage, 'wood');
+  assert.equal(gates()[0].look, 4, 'the wall is made of what the keep is made of: Festung');
+  assert.equal(gates()[0].side, true, 'the road runs across the screen: the gate is seen from its side');
   assert.equal(gates()[0].damage, null);
-  assert.ok(applyAction(state, { type: 'upgrade', slot: road.id, path: 'stone' }).ok);
-  assert.equal(gates()[0].stage, 'stone');
-  assert.ok(applyAction(state, { type: 'upgrade', slot: road.id, path: 'stone' }).ok);
-  assert.equal(gates()[0].stage, 'fort');
 });
 
 test('the gate shows damage: smoke when hurt, broken open below a third', () => {
@@ -141,7 +138,7 @@ test('NK-124: an attack on a building beside the wall calls the guards there; th
   const { slots } = applyAction(state, { type: 'buildWallLine', start: { x: 190, y: -100 }, end: { x: 190, y: 100 } });
   const line = state.slots[slots[0]].wallLine;
   assert.ok(wallGuards(line, 'wood').length >= 2, 'a short wall has two guards');
-  const house = applyAction(state, { type: 'place', building: 'house', x: 225, y: 60 });
+  const house = applyAction(state, { type: 'place', building: 'house', x: 146, y: 70 });
   assert.ok(house.ok, house.reason);
   const far = applyAction(state, { type: 'place', building: 'house', x: -200, y: -60 });
   assert.ok(far.ok, far.reason);

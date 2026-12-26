@@ -10,7 +10,7 @@ const A = THEME.accent;
 const TAU = Math.PI * 2;
 
 /** drawBadge(x, y, text, z, ink, fill) comes from the main renderer, so signs look the same everywhere. */
-export function createPreviewPainter(ctx, { glow, drawBadge }) {
+export function createPreviewPainter(ctx, { drawBadge }) {
   /** Der Ort zählt: while a tower waits for its spot, every free hill shows a dashed ring and its range bonus. */
   function drawGroundChoices(state, terrain, placement, z, now, sheetEdge) {
     const rule = siteRule(placement.type);
@@ -70,13 +70,13 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
   }
 
   /** The planned wall in its real shape, half see-through, with a dark rim. */
-  function drawWallLineGhost(line, z, blend) {
+  function drawWallLineGhost(line, z, blend, look = 0) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.strokeStyle = A.ghostRim; ctx.lineWidth = 22 + 6 / z;
     ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y - 6); ctx.lineTo(line.end.x, line.end.y - 6); ctx.stroke();
     ctx.globalAlpha = 0.85;
-    drawWallLine(ctx, line, blend, glow);
+    drawWallLine(ctx, line, blend, look);
     ctx.restore();
   }
 
@@ -110,14 +110,14 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
 
   /** The wall under the finger (wall-draft.js): fixed pieces, the live piece (red when it cannot stand), corner posts,
    * the snap point with its ring, and beside the finger – never under it – length and price or the reason. */
-  function drawWallDraft(draft, cam, z, blend, now) {
+  function drawWallDraft(draft, cam, z, blend, now, look) {
     const { pts, end, finger, reason } = draft;
     const W = CONFIG.placement.wallLine;
     const from = pts.at(-1);
-    for (let i = 1; i < pts.length; i++) drawWallLineGhost({ start: pts[i - 1], end: pts[i] }, z, blend);
+    for (let i = 1; i < pts.length; i++) drawWallLineGhost({ start: pts[i - 1], end: pts[i] }, z, blend, look);
     const live = Math.hypot(end.x - from.x, end.y - from.y);
     if (reason) drawRedPiece(from, end, z);
-    else if (live >= 1) drawWallLineGhost({ start: from, end }, z, blend);
+    else if (live >= 1) drawWallLineGhost({ start: from, end }, z, blend, look);
     ctx.save();
     // A straight angle shows its ray beyond the finger.
     if (end.snap === 'angle' && live > 1) {

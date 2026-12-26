@@ -14,7 +14,6 @@ const paths = {
   mage: { fire: 'tower-mage-fire', frost: 'tower-mage-frost' },
   house: { market: 'village-market', guild: 'village-guild' },
   farm: { estate: 'farm-large' },
-  palisade: { stone: 'wall-segment', spikes: 'palisade-spikes' },
   barracks: { knights: 'barracks-knights', spears: 'barracks-spears' },
   mine: { deep: 'gold-mine-deep' },
   lumber: { sawmill: 'lumber-sawmill' },
@@ -30,6 +29,9 @@ const houseLooks = ['village-house', 'village-house-thatch', 'village-house-shin
 
 /** The keep's picture, stage 0 (Holzturm) to 4 (Festung). */
 export const keepSpriteName = (stage) => 'keep-stage-' + (stage + 1);
+
+/** The archer tower's picture: made of what the keep of this stage is made of. */
+export const towerSpriteName = (stage) => 'tower-stage-' + (stage + 1);
 
 /** Look of a plain house on the site with this id (stable for the whole game). */
 export function houseSpriteName(id) {

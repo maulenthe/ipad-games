@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.155.0 · 2026-12-26 · Eine Burg aus einem Guss
+
+- **Die Burg hat ihren Platz.** Vom ersten Tag an steht der Hof mit Zaun, Steinen und Balken. Er ist so groß wie die Festung. Beim Ausbau verschwindet kein Haus mehr hinter der Burg.
+- **Mauern werden ein Ganzes.** Du ziehst wie bisher. Beim Loslassen fällt die Mauer an ihren Platz: Nahe Enden werden eine Ecke mit Eckturm, offene Enden bekommen einen Abschluss. Mauern kreuzen sich nie. Am Fluss enden sie am Ufer, ein Tor steht nie im Wasser. Ein Haus im Weg rückt zur Seite.
+- **Alles aus einem Material.** Mauern, Tore, Ecktürme und Bogentürme passen immer zum Bergfried: Holz, Palisade, Feldstein, Quader, Festung. Baust du ihn aus, läuft das neue Material in einer Welle durch das ganze Dorf. Das kostet nichts extra. Stachelwall und einzelner Mauer-Ausbau sind weg.
+- **Fünf neue Bogenturm-Bilder.** Türme rasten auf Mauer-Ecken ein und werden zum Eckturm.
+- **Häuser stehen in Gassen.** Neben einer Straße rasten sie in einer Reihe ein. Türme halten mehr Abstand.
+- **Tore von der Seite.** Läuft die Straße nach links oder rechts, siehst du zwei Türme und einen Durchgang.
+- **Klar im Gedränge.** Schild und roter Kegel stehen vor den Mauern. Nachts leuchtet nur die bedrohte Mauer, der Rest wird dunkler. Ein Tipp trifft die nächste bedrohte Mauer.
+- **Das Ende ist wieder spannend.** Ab Nacht 7 kommt eine zweite Seite. Der Endgegner trifft alle Soldaten um sich und bricht zur Burg durch. Vorher konnten Trupps ihn endlos festhalten.
+- **Alte Spielstände** laufen weiter: Bezahlte Mauer-Stufen kommen als Gold zurück, Häuser im Hof rücken um, alte Mauern werden sauber verbunden. Eine laufende Nacht beginnt neu am Morgen.
+
 ## v0.154.0 · 2026-12-26 · Vom Holzturm zur Festung
 
 - **Morgens weißt du, woher der Feind kommt.** Eine Seite der Karte leuchtet rot. Ein Schild zeigt die Seite, die Gegner und ihre Zahl. Ab Nacht 6 kommen sie von zwei Seiten.

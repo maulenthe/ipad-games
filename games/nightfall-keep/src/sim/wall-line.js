@@ -5,17 +5,7 @@ import { buildCostOf } from './rules.js';
 import { buildPaths, pointOnPath } from './map.js';
 import { buildRadius, farReason, terrainOf } from './terrain.js';
 import { distToSegment } from './detour.js';
-
-function cross(a, b) { return a.x * b.y - a.y * b.x; }
-export function intersection(a, b, c, d) {
-  const r = { x: b.x - a.x, y: b.y - a.y }, s = { x: d.x - c.x, y: d.y - c.y };
-  const det = cross(r, s);
-  if (Math.abs(det) < 1e-8) return null;
-  const ca = { x: c.x - a.x, y: c.y - a.y };
-  const t = cross(ca, s) / det, u = cross(ca, r) / det;
-  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
-  return { x: a.x + t * r.x, y: a.y + t * r.y };
-}
+import { bestRun, crossing, doubles, joinPoint, wetAt } from './wall-shape.js';
 
 const NO_ROAD = 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.';
 const SPACING = 'Halte Abstand zu anderen Gebäuden.';
@@ -23,12 +13,13 @@ const ROAD_TAKEN = 'Hier steht schon etwas an der Straße. Ziehe die Mauer bis a
 const GATE_ROOM = 'Ein Gebäude steht zu nah an der Straße. Das Tor in der Mauer braucht Platz.';
 const TOO_SHORT = 'Die Mauer ist zu kurz. Ziehe weiter.';
 const TOO_LONG = 'Die Mauer ist zu lang. Halte kurz an für eine Ecke.';
+const IN_WATER = 'Das Tor steht nicht im Wasser.';
 const NO_GOLD = 'Nicht genug Gold für diesen Mauerzug.';
 
 // Why a drawn wall is red, in three words (the label beside the finger).
 const SHORT = new Map([[NO_ROAD, 'Straße nicht frei'], [SPACING, 'Gebäude zu nah'], [ROAD_TAKEN, 'Straße schon gesperrt'], [GATE_ROOM, 'Tor braucht Platz'],
   [TOO_SHORT, 'Noch zu kurz'], [TOO_LONG, 'Mauer zu lang'], [NO_GOLD, 'Zu wenig Gold'], ['Halte Abstand zur Burg.', 'Burg zu nah'],
-  ['Baue am Tag.', 'Nur am Tag'], ['Ein Gebäude steht im Weg.', 'Gebäude im Weg'], ['Hier steht schon eine Mauer.', 'Hier steht Mauer'],
+  ['Baue am Tag.', 'Nur am Tag'], ['Ein Gebäude steht im Weg.', 'Gebäude im Weg'], [IN_WATER, 'Tor im Wasser'], ['Hier steht schon eine Mauer.', 'Hier steht Mauer'],
   ['Dein Dorf hat die Baugrenze erreicht.', 'Baugrenze ist erreicht']]);
 export const shortReason = (reason) => SHORT.get(reason) ?? (reason.startsWith('Baue näher') ? 'Zu weit draußen' : 'Hier nicht möglich');
 
@@ -43,10 +34,14 @@ export function wallCost(state, length) {
 export function planWallLine(state, start, end, quick = false) {
   const limits = CONFIG.placement.wallLine;
   if (!start || !end || ![start.x, start.y, end.x, end.y].every(Number.isFinite)) return { reason: 'Ziehe eine Mauer über eine Straße.' };
-  start = snapToWallEnd(state, start); end = snapToWallEnd(state, end);
+  const drawn = Math.hypot(end.x - start.x, end.y - start.y);
+  if (drawn < limits.minLength) return { reason: TOO_SHORT };
+  if (drawn > limits.maxLength + 1) return { reason: TOO_LONG };
+  const run = bestRun(state, start, end);
+  if (!run) return { reason: 'Ein Gebäude steht im Weg.' };
+  ({ start, end } = roomForGate(state, run));
   const length = Math.hypot(end.x - start.x, end.y - start.y);
   if (length < limits.minLength) return { reason: TOO_SHORT };
-  if (length > limits.maxLength) return { reason: TOO_LONG };
   const dx = end.x - start.x, dy = end.y - start.y;
   const t = Math.max(0, Math.min(1, -(start.x * dx + start.y * dy) / (length * length)));
   if (Math.hypot(start.x + t * dx, start.y + t * dy) < CONFIG.map.castle.radius + CONFIG.placement.castleMargin) {
@@ -57,7 +52,7 @@ export function planWallLine(state, start, end, quick = false) {
   let crossed = false, blocked = null;
   for (const { pts } of state.paths) {
     let point = null;
-    for (let i = 1; i < pts.length && !point; i++) point = intersection(start, end, pts[i - 1], pts[i]);
+    for (let i = 1; i < pts.length && !point; i++) point = crossing(start, end, pts[i - 1], pts[i]);
     if (!point) continue;
     crossed = true;
     const { site, reason } = inspectSite(virtual, 'palisade', point.x, point.y);
@@ -70,12 +65,13 @@ export function planWallLine(state, start, end, quick = false) {
     sites.push(site);
     virtual.slots.push({ ...site, id: -sites.length, building: { type: 'palisade' } });
   }
-  // Over a road that already has a wall: join its end instead (the plan says why).
-  if (crossed && !sites.length) return { reason: blocked ?? NO_ROAD, roadBlocked: true };
+  // Every road through the wall gets its gate. Over a road that already has a wall: join its end instead (the plan says why).
+  if (crossed && blocked) return { reason: doubles(state, start, end) ? 'Hier steht schon eine Mauer.' : blocked, roadBlocked: true };
+  if (crossed && !sites.length) return { reason: NO_ROAD, roadBlocked: true };
   // Without a road the line is a ring wall: it only closes the ways around the walls on the roads.
   const ring = !sites.length;
   if (ring) {
-    const reason = ringReason(state, start, end);
+    const reason = ringReason(state, start, end) ?? (!quick && length < CONFIG.placement.wallShape.loose && run.free.every(Boolean) && ![start, end].some(p => wetAt(terrainOf(state), p.x, p.y, CONFIG.placement.wallShape.bank + 6)) ? TOO_SHORT : null);
     if (reason) return { reason };
     sites.push({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2, kind: 'wall', pathId: null, d: null, ux: dy / length, uy: -dx / length });
   }
@@ -86,17 +82,27 @@ export function planWallLine(state, start, end, quick = false) {
   return { start, end, sites, cost, detours: quick ? [] : wallEffect(state, sites, { start, end }) };
 }
 
-/** A wall end close to the end of a drawn wall joins it, so a ring closes without a gap. */
-export function snapToWallEnd(state, p) {
-  let best = p, reach = CONFIG.placement.wallLine.snap;
-  for (const slot of state.slots) {
-    if (!slot.building || !slot.wallLine) continue;
-    for (const q of [slot.wallLine.start, slot.wallLine.end]) {
-      const d = Math.hypot(q.x - p.x, q.y - p.y);
-      if (d < reach) { reach = d; best = { x: q.x, y: q.y }; }
+/** Beside its gate a wall reaches at least `gateRoom` px to each side, so no corner tower stands in the gate. */
+function roomForGate(state, { start, end, free }) {
+  const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
+  const ux = (end.x - start.x) / length, uy = (end.y - start.y) / length;
+  const { gateRoom } = CONFIG.placement.wallShape;
+  for (const { pts } of state.paths) {
+    for (let i = 1; i < pts.length; i++) {
+      const p = crossing(start, end, pts[i - 1], pts[i]);
+      if (!p) continue;
+      const grow = (q, k) => { const e = { x: p.x + ux * gateRoom * k, y: p.y + uy * gateRoom * k }; return Math.hypot(q.x - p.x, q.y - p.y) < gateRoom && !wetAt(terrainOf(state), e.x, e.y) ? e : q; };
+      if (free[0]) start = grow(start, -1);
+      if (free[1]) end = grow(end, 1);
     }
   }
-  return best;
+  return { start, end };
+}
+
+/** A wall end close to a corner, a wall end or a tower joins it, so a ring closes without a gap. */
+export function snapToWallEnd(state, p) {
+  const { x, y } = joinPoint(state, p);
+  return { x, y };
 }
 
 /** Why a ring wall cannot stand here, or null. */
@@ -104,17 +110,7 @@ function ringReason(state, start, end) {
   if (state.phase !== 'day') return 'Baue am Tag.';
   const radius = buildRadius(state);
   if (Math.hypot(start.x, start.y) > radius || Math.hypot(end.x, end.y) > radius) return farReason(state);
-  const block = CONFIG.walls.buildingBlock;
-  if (state.slots.some(s => s.building && s.kind !== 'wall' && distToSegment(start.x, start.y, end.x, end.y, s.x, s.y) < block)) {
-    return 'Ein Gebäude steht im Weg.';
-  }
-  // A ring wall on top of a drawn wall would only cost gold twice.
-  const t = CONFIG.walls.thickness;
-  const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
-  if (state.slots.some(({ building, wallLine: l }) => building && l
-    && [start, mid, end].every(p => distToSegment(l.start.x, l.start.y, l.end.x, l.end.y, p.x, p.y) < t))) {
-    return 'Hier steht schon eine Mauer.';
-  }
+  if (doubles(state, start, end)) return 'Hier steht schon eine Mauer.';
   return null;
 }
 
@@ -187,18 +183,4 @@ function regrow(state, touched, extra) {
   const paths = buildPaths(terrainOf(state), slots, touched.map(t => t.slot));
   return touched.map(({ pathId, slot, before }) =>
     ({ pathId, slot, before, detour: paths[pathId].walls.find(w => w.slot === slot).detour }));
-}
-
-/** A wall line grows as one: upgrades and refits act on every part at the same stage (the slot alone outside a line). */
-export function lineMates(state, slot) {
-  const { type, level, path } = slot.building;
-  return (slot.wallLine?.parts ?? [slot.id]).map(id => state.slots[id])
-    .filter(s => s?.building?.type === type && s.building.level === level && s.building.path === path);
-}
-
-/** Why a wall line cannot grow now, or null: every part must stand. */
-export function lineReason(state, slot) {
-  if (isRingWall(slot)) return 'Die Ringmauer wächst mit deinen Mauern an den Straßen.';
-  return (slot.wallLine?.parts ?? []).some(id => state.slots[id]?.building?.ruined)
-    ? 'Baue zuerst die Ruinen in diesem Mauerzug wieder auf.' : null;
 }

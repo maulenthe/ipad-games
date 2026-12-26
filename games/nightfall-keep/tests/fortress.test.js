@@ -48,16 +48,13 @@ test('the last wall of the plan says that it closes the ring', () => {
   assert.equal(closesRing(state, lines[0]), 0, 'a wall that is already there closes nothing');
 });
 
-test('guards shoot from the gates only while the ring is closed; the wall stage sets the damage', () => {
-  const [base, stone, fort] = CONFIG.walls.fortress.damage;
+test('guards shoot from the gates only while the ring is closed; the keep stage sets the damage', () => {
+  const { damage } = CONFIG.walls.fortress;
   const state = village();
   buildAll(state, planRing(state).lines);
   const gate = state.slots[fortress(state).walls[0]];
-  assert.equal(guardBow(gate).damage, base);
-  assert.ok(applyAction(state, { type: 'upgrade', slot: gate.id, path: 'stone' }).ok);
-  assert.equal(guardBow(state.slots[gate.id]).damage, stone);
-  assert.ok(applyAction(state, { type: 'upgrade', slot: gate.id, path: 'stone' }).ok);
-  assert.equal(guardBow(state.slots[gate.id]).damage, fort);
+  assert.equal(guardBow(gate).damage, damage.at(-1), 'the Festung');
+  for (let level = 1; level <= 5; level++) assert.equal(guardBow({ ...gate, building: { ...gate.building, level } }).damage, damage[level - 1]);
   assert.equal(guardBow({ id: 99, kind: 'build', x: 0, y: 0, building: { type: 'house', level: 1 } }), null, 'a house has no guards');
 
   runNight(state);
@@ -111,9 +108,10 @@ test('the fortress offers two rings: the cheaper one shelters fewer buildings; e
     playGame(state, goodBot, 4);
     assert.equal(state.phase, 'day', map);
     const choices = ringChoices(state);
-    assert.deepEqual(choices.map(c => c.kind), ['near', 'far'], map + ': two rings to choose');
-    const [near, far] = choices;
-    assert.ok(near.cost < far.cost && near.inside < far.inside, `${map}: a real trade-off (${near.cost}/${near.inside} vs ${far.cost}/${far.inside})`);
+    assert.ok(choices.length >= 1, map + ': a ring to build');
+    const [near, far = null] = choices; // one ring when the cheapest also shelters the most
+    assert.deepEqual(choices.map(c => c.kind), far ? ['near', 'far'] : ['only']);
+    if (far) assert.ok(near.cost < far.cost && near.inside < far.inside, `${map}: a real trade-off (${near.cost}/${near.inside} vs ${far.cost}/${far.inside})`);
     for (const ring of choices) {
       const sim = structuredClone(state);
       sim.gold = 9999;

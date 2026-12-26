@@ -28,10 +28,9 @@ export function closedReason(state, type) {
   return state.castle.stage < at ? `${CONFIG.buildings[type].name}: erst ab ${K.stages[at].name}.` : null;
 }
 
-/** Why this upgrade is closed, or null: stone walls and the master level wait for the keep. */
-export function upgradeClosed(state, type, level, path) {
-  const id = level >= 3 ? 'master' : type === 'palisade' && path === 'stone' ? 'stone' : null;
-  return !id || hasUnlock(state, id) ? null : 'Erst ab ' + K.stages[unlockStage(id)].name;
+/** Why this upgrade is closed, or null: the master level waits for the keep. */
+export function upgradeClosed(state, level) {
+  return level < 3 || hasUnlock(state, 'master') ? null : 'Erst ab ' + K.stages[unlockStage('master')].name;
 }
 
 /** The next stage, or null at the Festung: { stage, name, cost, unlock, income, hp } – income and hp are what it adds. */

@@ -9,7 +9,7 @@ import { createCouncil } from './council.js';
 import { applyAction, newBuilding } from './actions.js';
 import { inspectSite } from './placement.js';
 
-export const SAVE_VERSION = 29; // NK 3.0 started fresh at 21 (see migrate.js)
+export const SAVE_VERSION = 30; // NK 3.0 started fresh at 21 (see migrate.js)
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';

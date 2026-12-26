@@ -1,7 +1,43 @@
 import { worldToScreen } from './engine/camera.js';
-import { attackEntrance } from './sim/map.js';
+import { attackEntrance, pointOnPath } from './sim/map.js';
+import { CONFIG } from './config.js';
 import { sideName } from './sim/morning-choice.js';
 import { THEME } from './theme.js';
+
+const at = { x: 0, y: 0, ux: 0, uy: 0 };
+
+/** v0.155: the distance along a road where the village begins (its outermost building or gate there, at least the place of the front
+ * wall). Everything red – cone, chevrons, sign – stays outside of it. */
+export function villageEdge(state, path) {
+  const { reach, gap, look } = THEME.attackSide.edge;
+  const front = path.length - CONFIG.placement.frontDistance;
+  for (let d = front - look; d < front; d += 16) {
+    pointOnPath(path, d, at);
+    for (const s of state.slots) {
+      if (s.building && Math.abs(s.x - at.x) < reach && Math.abs(s.y - at.y) < reach) return d - gap;
+    }
+  }
+  return front - gap;
+}
+
+/** Where the sign of an attack stands: beside its road, outside the village, as near as it fits without covering a building. `w`, `h` and
+ * the result in world px; `clamp(p)` keeps it on the screen. */
+export function signSpot(state, path, w, h, clamp) {
+  const { step, tries, off } = THEME.attackSide.edge;
+  const from = villageEdge(state, path);
+  let first = null;
+  for (let i = 0; i < tries; i++) {
+    // The near end of the sign, not its middle, begins at the village edge.
+    const flat = Math.abs(pointOnPath(path, from, at).ux) > Math.abs(at.uy);
+    const p = pointOnPath(path, Math.max(0, from - (flat ? w : h) / 2 - i * step), at);
+    for (const side of flat ? [-1, 1] : [0]) {
+      const q = clamp({ x: p.x, y: p.y + side * off });
+      first ??= q;
+      if (!state.slots.some(s => s.building && Math.abs(s.x - q.x) < w / 2 + 36 && q.y + h / 2 > s.y - 66 && q.y - h / 2 < s.y + 30)) return q;
+    }
+  }
+  return first;
+}
 
 const arrows = [['↖', '↑', '↗'], ['←', '', '→'], ['↙', '↓', '↘']];
 

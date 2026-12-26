@@ -68,12 +68,12 @@ test('the ground decides: water, rock and forest block, the road stays free', ()
   assert.match(inspectSite(state, 'house', 300, -60).reason, /Bach/);
   assert.match(inspectSite(state, 'house', 208, -262).reason, /Felsen/);
   assert.match(inspectSite(state, 'house', -262, -305).reason, /Wald/);
-  assert.match(inspectSite(state, 'house', -150, 10).reason, /Straße/);
+  assert.match(inspectSite(state, 'house', -170, 10).reason, /Straße/);
   assert.match(inspectSite(state, 'house', -10, -400).reason, /draußen/);
   assert.match(inspectSite(state, 'house', 5, -60).reason, /Burg/);
-  assert.ok(inspectSite(state, 'house', -60, -120).site);
-  assert.ok(place(state, 'house', { x: -60, y: -120 }));
-  assert.match(inspectSite(state, 'house', -40, -110).reason, /Abstand/);
+  assert.ok(inspectSite(state, 'house', -90, -150).site);
+  assert.ok(place(state, 'house', { x: -90, y: -150 }));
+  assert.match(inspectSite(state, 'house', -70, -150).reason, /Abstand/);
 });
 
 test('the site gives the bonus: a tower on a hill shoots further', () => {
@@ -92,7 +92,7 @@ test('walls snap onto any road inside the village', () => {
     assert.ok(result.ok, result.reason);
     const slot = state.slots[result.slot];
     assert.equal(slot.pathId, path.id);
-    assert.ok(Math.abs(slot.d - (path.length - 190)) < 16);
+    assert.ok(Math.abs(slot.d - (path.length - CONFIG.placement.frontDistance)) < 16);
     assert.deepEqual(state.paths[path.id].walls.map(w => w.slot), [slot.id]);
   }
   assert.match(inspectSite(state, 'palisade', -100, 200).reason, /Straße/);
@@ -214,7 +214,9 @@ test('the suggested wall line moves along the road when the front is taken, and 
   const state = createState(1, 'normal', 'graupass');
   const pathId = state.wave.attacks[0].pathId;
   const first = suggestWallLine(state, pathId);
-  assert.ok(place(state, 'archer', first.sites[0]), 'a tower on the front spot');
+  state.castle.stage = 2; // room to move out
+  const at = first.sites[0];
+  assert.ok(place(state, 'archer', { x: at.x, y: at.y + 50 }), 'a tower beside the front spot');
   const moved = suggestWallLine(state, pathId);
   assert.equal(moved.reason, undefined);
   assert.notDeepEqual(moved.sites[0], first.sites[0]);

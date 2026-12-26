@@ -7,12 +7,15 @@ import { inspectSite } from '../src/sim/placement.js';
 import { siteBonus, terrainOf } from '../src/sim/terrain.js';
 import { buildCostOf } from '../src/sim/rules.js';
 import { closedReason, hasUnlock, nextStage } from '../src/sim/keep.js';
+import { suggestWallLine } from '../src/sim/wall-line.js';
+import { fortress } from '../src/sim/fortress.js';
+import { planRing } from '../src/sim/ring-plan.js';
+import { wallNodes } from '../src/sim/wall-shape.js';
 import { sideDefence } from '../src/sim/weak-point.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 const MAX_NIGHT_SECONDS = 600;
 const TAU = Math.PI * 2;
-const WALL_HALF = 100;
 
 /** Runs the current night until morning, victory or defeat. */
 export function runNight(state, onTick) {
@@ -65,7 +68,7 @@ export function place(state, type, at) {
 }
 
 /** Where a village meets a road: a good place for the wall and its towers. */
-export const front = (path) => pointOnPath(path, path.length - 190);
+export const front = (path) => pointOnPath(path, path.length - CONFIG.placement.frontDistance);
 export const count = (state, type) => state.slots.filter(s => s.building?.type === type && !s.building.ruined).length;
 // Road ids: every wall rebuilds state.paths, so a kept path object would be stale.
 const attacked = (state) => state.wave.attacks.map(({ pathId }) => pathId);
@@ -81,28 +84,54 @@ function wallRoads(state, roads = attacked(state)) {
   for (const id of roads) {
     const path = state.paths[id];
     if (path.walls.some(({ slot }) => state.slots[slot].building?.type === 'palisade')) continue;
-    // Long enough that raiders would rather break it than walk around.
-    const p = front(path);
-    const h = WALL_HALF;
-    applyAction(state, { type: 'buildWallLine', start: { x: p.x - p.uy * h, y: p.y + p.ux * h }, end: { x: p.x + p.uy * h, y: p.y - p.ux * h } });
+    // The wall the game suggests: long enough that raiders would rather break it than walk around.
+    const line = suggestWallLine(state, id);
+    if (!line.reason) applyAction(state, { type: 'buildWallLine', start: line.start, end: line.end });
   }
 }
 
-/** One more archer tower (or mage tower) beside this road; false when no gold or no room is left. */
-function tower(state, id, type = 'archer') {
+/** Behind the walls, where a planned village keeps its buildings. */
+const inside = ({ x, y }) => Math.hypot(x, y) < CONFIG.placement.frontDistance - 8;
+
+/** One more archer tower (or mage tower) for this road; false when no gold or no room is left. The first ones take the ends of its
+ * wall (they become its corner towers), then a hill beside the road, then the ground behind the wall. */
+function tower(state, id, type = 'archer', depth = 0) {
   const path = state.paths[id];
   const terrain = terrainOf(state);
-  const p = pointOnPath(path, path.length - 150); // behind the wall, where it shoots over it
-  const open = !walled(state, path); // a road without a wall keeps its wall place free
-  const clear = (s) => !open || Math.hypot(s.x - p.x, s.y - p.y) >= CONFIG.placement.spacing;
   if (state.gold < buildCostOf(state, type)) return false;
-  const onHill = spot(state, type, p, 170, s => clear(s) && siteBonus(terrain, type, s.x, s.y).active);
-  return Boolean(place(state, type, onHill ?? spot(state, type, p, 170, clear)));
+  const at = front(path);
+  const free = (n) => !state.slots.some(s => s.building && s.kind !== 'wall' && Math.hypot(s.x - n.x, s.y - n.y) < 8);
+  const corner = wallNodes(state.slots).filter(n => free(n) && Math.hypot(n.x - at.x, n.y - at.y) < 190 && inspectSite(state, type, n.x, n.y).site)
+    .sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0];
+  if (corner) return Boolean(place(state, type, corner));
+  // No corner left: the wall goes on round the village and brings the next one.
+  if (depth < 2 && state.night >= 6 && state.castle.stage >= 1 && walled(state, path) && !fortress(state).closed) {
+    const next = planRing(state).lines.map(l => ({ l, d: Math.min(...[l.start, l.end].map(p => Math.hypot(p.x - at.x, p.y - at.y))) })).sort((a, b) => a.d - b.d)[0]?.l;
+    if (next && state.gold >= next.cost + buildCostOf(state, type) && applyAction(state, { type: 'buildWallLine', start: next.start, end: next.end }).ok) return tower(state, id, type, depth + 1);
+  }
+  const p = pointOnPath(path, path.length - 195); // behind the wall, where it shoots over it
+  const open = !walled(state, path); // a road without a wall keeps its wall place free
+  const clear = (s) => inside(s) && (!open || Math.hypot(s.x - at.x, s.y - at.y) >= CONFIG.placement.spacing * 2);
+  const onHill = spot(state, type, p, 150, s => clear(s) && siteBonus(terrain, type, s.x, s.y).active);
+  return Boolean(place(state, type, onHill ?? spot(state, type, p, 190, clear) ?? spot(state, type, p, 190)));
 }
 
+/** Houses line the roads inside the walls, the quiet ones first. */
 function houses(state, limit, reserve = 10) {
+  const hot = attacked(state);
+  const roads = state.paths.map(p => p.id).sort((a, b) => hot.includes(a) - hot.includes(b));
   while (count(state, 'house') < limit && state.gold >= buildCostOf(state, 'house') + reserve) {
-    if (!place(state, 'house', spot(state, 'house', { x: -40, y: -140 }, 280))) break;
+    let site = null;
+    for (const id of roads) site ??= spot(state, 'house', pointOnPath(state.paths[id], state.paths[id].length - 165), 95, inside);
+    if (!place(state, 'house', site ?? spot(state, 'house', { x: -40, y: -170 }, 280, inside) ?? spot(state, 'house', { x: -40, y: -170 }, 280))) break;
+  }
+}
+
+/** Closes the ring between the gates, wall by wall, while the gold lasts. */
+function ring(state, reserve) {
+  for (const { start, end, cost } of planRing(state).lines) {
+    if (state.gold < cost + reserve) return;
+    applyAction(state, { type: 'buildWallLine', start, end });
   }
 }
 
@@ -137,7 +166,7 @@ function secure(state, roads, goal, reserve = 0) {
     if (!open || state.gold < reserve) return;
     const { road } = open;
     const before = state.gold;
-    if (hasUnlock(state, 'barracks') && count(state, 'barracks') < Math.min(5, 1 + Math.floor(state.night / 3))) place(state, 'barracks', spot(state, 'barracks', { x: 60, y: 90 }, 200));
+    if (hasUnlock(state, 'barracks') && count(state, 'barracks') < Math.min(5, 1 + Math.floor(state.night / 3))) place(state, 'barracks', spot(state, 'barracks', { x: 60, y: 130 }, 300, inside) ?? spot(state, 'barracks', { x: 60, y: 130 }, 200));
     if (state.gold !== before) continue;
     if (hasUnlock(state, 'mage') && !near(state, 'mage', front(state.paths[road]), 200) && tower(state, road, 'mage')) continue;
     if (hasUnlock(state, 'master')) upgradeAll(state, 'archer', 'longbow', reserve, 3, [road]);
@@ -173,12 +202,12 @@ export const goodBot = {
     if (state.night === 1) { secure(state, roads, 0.9); houses(state, 9, 0); return; }
     const late = state.night >= 11;
     secure(state, roads, late ? 1 : 0.9);
-    if (state.night <= 4) houses(state, 2 + state.night * 1, 0);
+    houses(state, Math.min(9, 2 + state.night), 0);
     growKeep(state);
-    if (hasUnlock(state, 'stone')) upgradeAll(state, 'palisade', 'stone', 40, 3, roads);
     if (state.castle.stage >= 2) houses(state, 7);
     if (state.castle.stage >= 2 && !late) upgradeAll(state, 'house', 'market', 110, 2);
     if (!nextStage(state) || late) { secure(state, roads, 1); upgradeAll(state, 'archer', 'longbow', 0, 3, roads); upgradeAll(state, 'mage', 'fire', 0, 3, roads); }
+    if (state.castle.stage >= 1 && state.night >= 4) ring(state, 20);
     send(state);
   },
 };

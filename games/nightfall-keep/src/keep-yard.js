@@ -62,9 +62,45 @@ function cobbles(c, stage, rx, ry, cy, t, size, k0, k1) {
   }
 }
 
+/** The fence round the yard before the castle fills it: posts and rails, open where a road leads in. */
+function yardFence(c, stage, rx, ry, cy, t, roads) {
+  const n = 46;
+  const open = (a) => roads.some(r => Math.abs(Math.atan2(Math.sin(a - r), Math.cos(a - r))) < 0.2);
+  const at = (i) => { const a = i / n * TAU; const f = rimFactor(stage, a) * 0.98; return [Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f, a]; };
+  for (let i = 0; i < n; i++) {
+    const [x0, y0, a0] = at(i); const [x1, y1, a1] = at(i + 1);
+    if (open(a0)) continue;
+    if (!open(a1)) {
+      for (const [w, k] of [[3, C.poleWood], [1.6, C.fence]]) {
+        c.strokeStyle = pick(k, t); c.lineWidth = w;
+        for (const h of [4, 8]) { c.beginPath(); c.moveTo(x0, y0 - h); c.lineTo(x1, y1 - h); c.stroke(); }
+      }
+    }
+    c.fillStyle = pick(C.poleWood, t); c.fillRect(x0 - 1.8, y0 - 11, 3.6, 12);
+    c.fillStyle = pick(C.fence, t); c.fillRect(x0 - 1.1, y0 - 10.4, 1.5, 10);
+  }
+}
+
+/** Building material waiting for the next stage: cut stones on the left, beams on the right (none at the Festung). */
+function yardStores(c, stage, rx, ry, cy, t) {
+  if (stage > 3) return;
+  const sx = -rx * 0.72; const sy = cy + ry * 0.2;
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) {
+    const x = sx + i * 9 + r * 4.5; const y = sy - r * 6;
+    c.fillStyle = pick(C.curbDark, t); c.fillRect(x, y, 8.4, 6.4);
+    c.fillStyle = pick(i % 2 ? C.curb : C.curbLight, t); c.fillRect(x + 0.4, y + 0.3, 7.6, 3.6);
+  }
+  const bx = rx * 0.5; const by = cy + ry * 0.24;
+  for (let i = 0; i < 5; i++) {
+    const y = by - (i > 2 ? 5 : 0) + (i % 3) * 4 + (i > 2 ? 1.5 : 0);
+    c.fillStyle = pick(C.poleWood, t); c.fillRect(bx + (i > 2 ? 3 : 0), y - 1, 32, 4.4);
+    c.fillStyle = pick(C.fence, t); c.fillRect(bx + (i > 2 ? 3 : 0), y - 1, 32, 1.8);
+  }
+}
+
 /** Paints the yard ground of `stage` for night factor t (0 or 1) into a canvas; returns { cv, x, y, w, h } in world px. */
-function paintCourt(stage, rx, ry, cy, t) {
-  const pad = 8;
+function paintCourt(stage, rx, ry, cy, t, roads) {
+  const pad = 16;
   const w = 2 * (rx + pad); const h = 2 * (ry + pad);
   const cv = document.createElement('canvas');
   cv.width = Math.ceil(w * C.scale); cv.height = Math.ceil(h * C.scale);
@@ -81,17 +117,17 @@ function paintCourt(stage, rx, ry, cy, t) {
   if (surface === 'earth') {
     // Trodden patches and straw.
     c.fillStyle = pick(C.earthDark, t);
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 22; i++) {
       c.globalAlpha = 0.35;
       c.beginPath(); c.ellipse((rnd(i, 1) - 0.5) * rx * 1.6, cy + (rnd(i, 2) - 0.5) * ry * 1.4, 6 + rnd(i, 3) * 12, 3 + rnd(i, 4) * 5, 0, 0, TAU); c.fill();
     }
     c.globalAlpha = 1; c.strokeStyle = pick(C.straw, t); c.lineWidth = 1;
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 60; i++) {
       const x = (rnd(i, 5) - 0.5) * rx * 1.8; const y = cy + (rnd(i, 6) - 0.5) * ry * 1.7; const a = rnd(i, 7) * Math.PI;
       c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 4, y + Math.sin(a) * 2); c.stroke();
     }
   } else if (surface === 'gravel') {
-    for (let i = 0; i < 140; i++) {
+    for (let i = 0; i < 420; i++) {
       const x = (rnd(i, 8) - 0.5) * rx * 2; const y = cy + (rnd(i, 9) - 0.5) * ry * 2;
       c.fillStyle = pick(rnd(i, 10) > 0.5 ? C.pebble : C.pebbleLight, t);
       c.beginPath(); c.ellipse(x, y, 1.2 + rnd(i, 11) * 1.4, 0.9 + rnd(i, 12), 0, 0, TAU); c.fill();
@@ -136,31 +172,33 @@ function paintCourt(stage, rx, ry, cy, t) {
   } else {
     // Grass tufts grow over the edge of an earth or gravel yard.
     c.strokeStyle = pick(C.tuft, t); c.lineWidth = 1.4; c.lineCap = 'round';
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 40; i++) {
       const a = rnd(i, 14) * TAU; const f = rimFactor(stage, a) * (0.97 + rnd(i, 15) * 0.06);
       const x = Math.cos(a) * rx * f; const y = cy + Math.sin(a) * ry * f;
       for (const d of [-2.2, 0, 2.2]) { c.beginPath(); c.moveTo(x + d * 0.6, y); c.lineTo(x + d, y - 3 - Math.abs(d)); c.stroke(); }
     }
   }
+  if (stage < 3) yardFence(c, stage, rx, ry, cy, t, roads);
+  yardStores(c, stage, rx, ry, cy, t);
   return { cv, x: -rx - pad, y: cy - ry - pad, w, h };
 }
 
 /** Draws the yard ground; `rx`, `ry` = radii, `cy` = centre below the keep, `blend` = night factor. Caches per stage. */
 export function createYardPainter() {
   const cache = new Map();
-  const court = (stage, rx, ry, cy, t) => {
-    const key = `${stage}|${t}|${rx}`;
+  const court = (stage, rx, ry, cy, t, paths) => {
+    const key = `${stage}|${t}|${paths[0].name}`;
     let img = cache.get(key);
-    if (!img) { img = paintCourt(stage, rx, ry, cy, t); cache.set(key, img); }
+    if (!img) { img = paintCourt(stage, rx, ry, cy, t, paths.map(({ pts }) => Math.atan2(pts.at(-2).y / ry, pts.at(-2).x / rx))); cache.set(key, img); }
     return img;
   };
   let colorT = -1; const cloth = [[], []]; let pole = ''; let finial = ''; let hem = '';
 
-  function drawGround(ctx, stage, rx, ry, cy, blend) {
+  function drawGround(ctx, stage, rx, ry, cy, blend, paths) {
     for (const t of [0, 1]) {
       const a = t ? blend : 1;
       if (a <= 0.01 || (!t && blend >= 0.99)) continue;
-      const img = court(stage, rx, ry, cy, t);
+      const img = court(stage, rx, ry, cy, t, paths);
       ctx.globalAlpha = a;
       ctx.drawImage(img.cv, img.x, img.y, img.w, img.h);
     }

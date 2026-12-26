@@ -2,15 +2,13 @@
 // Every sign goes through drawBadge, which keeps signs from covering each other (freeRow). Draws only.
 import { CONFIG } from './config.js';
 import { THEME, alpha } from './theme.js';
-import { pointOnPath } from './sim/map.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
-import { freeRow, belowCovers } from './attack-view.js';
+import { freeRow, belowCovers, signSpot } from './attack-view.js';
 import { byThreat, sideName } from './sim/morning-choice.js';
 import { enemySpriteName, loadSprite } from './sprites.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
-const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 const signs = []; // signs placed this frame
 
 export const isRoadBarrierSlot = (state, id) => {
@@ -66,15 +64,13 @@ export function createSignPainter(ctx) {
     }
   }
 
-  /** One sign per attacked side: "Osten", then every kind with its face and number. It stands at the camp, the mouth of the red cone. */
+  /** One sign per attacked side: "Osten", then every kind with its face and number. It stands beside the road, outside the walls. */
   function drawAttackSigns(state, z, hudEdge, attackEdges) {
     if (state.phase !== 'day') return;
     const S = THEME.attackSide.sign;
     for (const atk of state.wave.attacks) {
       if (attackEdges.some(edge => edge.pathId === atk.pathId)) continue;
       const path = state.paths[atk.pathId];
-      const at = pointOnPath(path, path.entryD - CONFIG.map.attackEntranceOffset - CONFIG.map.campBack, tmp);
-      if (at.x > sheetEdge) continue; // under the open side panel
       const kinds = byThreat(atk.counts);
       const face = S.face / z; const font = S.font / z; const pad = S.pad / z; const gap = S.gap / z;
       ctx.font = `800 ${font}px ${THEME.font}`;
@@ -83,10 +79,11 @@ export function createSignPainter(ctx) {
       const nameW = ctx.measureText(name).width;
       const w = pad * 2 + nameW + kinds.reduce((sum, [, n]) => sum + gap + face + ctx.measureText(String(n)).width, 0);
       const h = face + pad * 0.6;
-      let x = Math.max(screen.left + w / 2, Math.min(screen.right - w / 2, at.x));
-      x = Math.min(x, sheetEdge - w / 2 - gap);
-      let y = Math.min(Math.max(at.y - 70, hudEdge + h / 2), screen.bottom - h / 2);
-      y = freeRow(signs, x, belowCovers(covers, x, y, w, h, gap), w, h, gap, hudEdge);
+      const right = Math.min(screen.right, sheetEdge - gap);
+      const spot = signSpot(state, path, w, h, (p) => ({ x: Math.max(screen.left + w / 2, Math.min(right - w / 2, p.x)),
+        y: belowCovers(covers, p.x, Math.min(Math.max(p.y, hudEdge + h / 2), screen.bottom - h / 2), w, h, gap) }));
+      const { x } = spot;
+      const y = freeRow(signs, x, spot.y, w, h, gap, hudEdge);
       ctx.fillStyle = THEME.squad.danger;
       ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
       ctx.strokeStyle = A.previewText; ctx.lineWidth = 2.5 / z; ctx.stroke();

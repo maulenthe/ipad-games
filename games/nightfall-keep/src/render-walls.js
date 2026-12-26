@@ -4,28 +4,42 @@ import { THEME } from './theme.js';
 import { oval, drawPool, drawStamp, hitShake } from './drawing.js';
 import { CONFIG } from './config.js';
 import { col, lanePoint, pal, rnd } from './landscape.js';
-import { intersection } from './sim/wall-line.js';
+import { crossing } from './sim/wall-shape.js';
 import { damageLevel } from './village-props.js';
 
 const TAU = Math.PI * 2;
 
-/** Gate stage of a wall: 'wood' (stakes, spikes), 'stone' (stone wall 2) or 'fort' (fortified wall 3). */
-export function gateStage(building) {
-  if (building?.path !== 'stone' || building.level < 2) return 'wood';
-  return building.level >= 3 ? 'fort' : 'stone';
-}
+/** v0.155 one family: what a wall is made of, by its level: 0 Holz, 1 Palisade, 2 Feldstein, 3 Quader, 4 Festung. */
+export const wallLook = (building) => Math.max(0, Math.min(4, (building?.level ?? 1) - 1));
+const isStone = (look) => look >= 2;
+/** Coarse kind of a look for guards, torches and doors. */
+const lookKind = (look) => (look < 2 ? 'wood' : look < 4 ? 'stone' : 'fort');
 
-/** One gate per road section of a wall line: where the road passes, the wall's stage, and its damage. */
-export function wallGates(state, line) {
+/** One gate per road section of a wall line: where the road passes, what it is made of, its damage. `side`: the road runs across the
+ * screen, so the gate is seen from its side (two towers behind each other, the road goes through between them). */
+export function wallGates(state, line, look = null) {
   const gates = [];
   for (const id of line.parts) {
     const s = state.slots[id];
     const b = s?.building;
     if (!b || s.pathId == null) continue;
-    gates.push({ x: s.x, y: s.y, stage: gateStage(b), damage: damageLevel(b.hp, b.maxHp, b.ruined), hit: Math.max(0, b.hit || 0),
+    gates.push({ x: s.x, y: s.y, id, look: look ?? wallLook(b), side: Math.abs(s.ux) > THEME.wall.sideGate, damage: damageLevel(b.hp, b.maxHp, b.ruined), hit: Math.max(0, b.hit || 0),
       attackers: state.phase === 'night' ? state.enemies.filter(e => e.target?.kind === 'slot' && e.target.id === id).length : 0 });
   }
   return gates;
+}
+
+/** The stretches of a wall that stand beside its gates: [[start, end]] as points. */
+export function solidRuns({ start, end }, gates, look = 0) {
+  const len = Math.hypot(end.x - start.x, end.y - start.y) || 1;
+  const { half } = THEME.wall.gate[look];
+  const open = gates.map(g => offLine({ start, end }, g.x, g.y).d).sort((a, b) => a - b);
+  const p = (d) => ({ x: start.x + (end.x - start.x) * d / len, y: start.y + (end.y - start.y) * d / len });
+  const out = [];
+  let from = 0;
+  for (const d of open) { if (d - half - from > 4) out.push([p(from), p(d - half)]); from = Math.max(from, d + half); }
+  if (len - from > 4) out.push([p(from), end]);
+  return out;
 }
 
 /** NK-124: buildings under attack near a wall line (not the wall itself) as alarm points [{ x, y, attackers }]: the guards
@@ -56,12 +70,12 @@ export function wallPosterns(line, lanes, gates = []) {
     [a.x, a.y] = lanePoint(lane, 0);
     for (let i = 1; i <= P.samples; i++) {
       [b.x, b.y] = lanePoint(lane, i / P.samples);
-      const hit = intersection(start, end, a, b);
+      const hit = crossing(start, end, a, b);
       a.x = b.x; a.y = b.y;
       if (!hit || Math.min(Math.hypot(hit.x - start.x, hit.y - start.y), Math.hypot(hit.x - end.x, hit.y - end.y)) < P.endClear) continue;
       if (gates.some(g => Math.hypot(g.x - hit.x, g.y - hit.y) < P.gateClear)) continue;
       if (out.some(p => Math.hypot(p.x - hit.x, p.y - hit.y) < P.merge)) continue;
-      out.push(hit);
+      out.push({ x: hit.x, y: hit.y });
     }
   }
   return out;
@@ -258,6 +272,11 @@ function drawTorch(ctx, x, y, top, lit, t, now, seed) {
 /** A drawn wall line by stage: wooden stakes (level 1 and the spike path, with spikes), a stone wall
  * with battlements (stone 2) and a fortified wall with corner towers at both ends (stone 3).
  * NK-102: a bank of trodden earth carries the wall, and every road through it gets a gate. */
+// The stone of the look being painted ('' = Quader, 'Field', 'Fine'); pictures are painted one at a time.
+let tone = '';
+const TONES = ['', '', 'Field', '', 'Fine'];
+const sc = (key, t, a) => col(key + tone, t, a);
+
 // --- NK-171 masonry: walls and gates as blocks of stone seen from above (pure geometry is exported and tested) ---
 
 /** Footprint of a straight wall from a to b, `w` wide: four corners around the line. */
@@ -304,14 +323,37 @@ function polyPath(ctx, pts, lift) {
   ctx.closePath();
 }
 
+/** Rough round stones of different size, laid in uneven rows over a dark joint (Feldstein). */
+function fieldStones(ctx, { a, b, len, shade }, h, base, t, seed) {
+  const ux = (b.x - a.x) / len; const uy = (b.y - a.y) / len;
+  const rows = Math.max(1, Math.round(h / 6)); const rh = h / rows;
+  ctx.fillStyle = col('mortar', t, 0.8);
+  ctx.beginPath(); ctx.moveTo(a.x, a.y - base); ctx.lineTo(b.x, b.y - base); ctx.lineTo(b.x, b.y - base - h); ctx.lineTo(a.x, a.y - base - h); ctx.closePath(); ctx.fill();
+  for (let k = 0; k < rows; k++) {
+    for (let d = -rnd(k, seed) * 5, i = 0; d < len; i++) {
+      const w = 6 + rnd(i * 7 + k, seed + 1) * 6; const c = rnd(i + k * 13, seed + 2);
+      const d0 = Math.max(0, d) + 0.5; const d1 = Math.min(len, d + w) - 0.5; const y0 = base + k * rh + 0.4; const y1 = base + (k + 1) * rh - 0.4;
+      d += w;
+      if (d1 - d0 < 1.5) continue;
+      const m = Math.min(1.8, (d1 - d0) / 3);
+      const P = (q, y) => ctx.lineTo(a.x + ux * q, a.y + uy * q - y);
+      ctx.beginPath(); P(d0 + m, y0); P(d1 - m, y0); P(d1, y0 + m); P(d1, y1 - m); P(d1 - m, y1); P(d0 + m, y1); P(d0, y1 - m); P(d0, y0 + m); ctx.closePath();
+      ctx.fillStyle = c > 0.7 ? col('masonryTopField', t) : col('masonryField', t); ctx.fill();
+      const dark = shade * 0.7 + (c < 0.25 ? 0.3 : 0);
+      if (dark > 0.05) { ctx.fillStyle = col('masonryShadeField', t, Math.min(0.9, dark)); ctx.fill(); }
+    }
+  }
+}
+
 /** One block of masonry standing on `pts` (from `base` up to `base + h`): faces with shade, courses and joints, lit top. */
 function drawMasonry(ctx, pts, h, t, seed, base = 0, joints = true) {
   const faces = visibleFaces(pts);
   for (const f of faces) {
     const { a, b } = f;
     const face = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y - base); ctx.lineTo(b.x, b.y - base); ctx.lineTo(b.x, b.y - base - h); ctx.lineTo(a.x, a.y - base - h); ctx.closePath(); };
-    face(); ctx.fillStyle = col('masonry', t); ctx.fill();
-    if (f.shade > 0.02) { ctx.fillStyle = col('masonryShade', t, f.shade * 0.85); ctx.fill(); }
+    face(); ctx.fillStyle = sc('masonry', t); ctx.fill();
+    if (f.shade > 0.02) { ctx.fillStyle = sc('masonryShade', t, f.shade * 0.85); ctx.fill(); }
+    if (tone === 'Field') { fieldStones(ctx, f, h, base, t, seed + f.i); continue; }
     if (!joints || f.len < THEME.masonry.block) continue;
     const ux = (b.x - a.x) / f.len; const uy = (b.y - a.y) / f.len;
     const { rows, joints: js } = courseJoints(f.len, h, seed + f.i);
@@ -320,7 +362,7 @@ function drawMasonry(ctx, pts, h, t, seed, base = 0, joints = true) {
     for (const [d, y0, y1] of js) { const x = a.x + ux * d; const y = a.y + uy * d - base; ctx.moveTo(x, y - y0); ctx.lineTo(x, y - y1); }
     ctx.strokeStyle = col('mortar', t, 0.55); ctx.lineWidth = 0.8; ctx.stroke();
   }
-  ctx.beginPath(); polyPath(ctx, pts, base + h); ctx.fillStyle = col('masonryTop', t); ctx.fill();
+  ctx.beginPath(); polyPath(ctx, pts, base + h); ctx.fillStyle = sc('masonryTop', t); ctx.fill();
   return faces;
 }
 
@@ -340,12 +382,12 @@ function drawMerlons(ctx, centres, ux, uy, base, t, len = THEME.masonry.merlon.l
       const a = corner(c, f.i); const b = corner(c, (f.i + 1) % 4);
       ctx.moveTo(a.x, a.y - base); ctx.lineTo(b.x, b.y - base); ctx.lineTo(b.x, b.y - base - mh); ctx.lineTo(a.x, a.y - base - mh); ctx.closePath();
     }
-    ctx.fillStyle = col('masonry', t); ctx.fill();
-    if (f.shade > 0.02) { ctx.fillStyle = col('masonryShade', t, f.shade * 0.85); ctx.fill(); }
+    ctx.fillStyle = sc('masonry', t); ctx.fill();
+    if (f.shade > 0.02) { ctx.fillStyle = sc('masonryShade', t, f.shade * 0.85); ctx.fill(); }
   }
   ctx.beginPath();
   for (const c of centres) polyPath(ctx, [0, 1, 2, 3].map(k => corner(c, k)), base + mh);
-  ctx.fillStyle = col('masonryTop', t); ctx.fill();
+  ctx.fillStyle = sc('masonryTop', t); ctx.fill();
 }
 
 /** Moss tufts, ivy and fallen stones at the foot of the visible faces (in winter the moss is snow). */
@@ -375,51 +417,115 @@ function drawFoot(ctx, faces, t, seed) {
   ctx.fillStyle = col('masonryShade', t); ctx.fill();
 }
 
-/** A round corner tower of a fortified wall: coursed body lit from the left, rim of merlons, floor and an arrow slit. */
-function drawRoundTower(ctx, p, t, seed) {
-  const T = THEME.masonry.tower; const { r } = T; const ry = r * T.squash; const th = T.h;
-  oval(ctx, p.x + 5, p.y + 7, r + 5, ry + 1, col('hillShade', t, 0.5));
+/** A round corner tower: body lit from the left in the wall's stone, rim of merlons; the Festung gives it a red roof. */
+function drawRoundTower(ctx, p, t, seed, r, th, roof) {
+  const T = THEME.masonry.tower; const ry = r * T.squash;
+  oval(ctx, p.x + 5, p.y + 6, r + 5, ry + 1, col('hillShade', t, 0.5));
   ctx.save();
   ctx.beginPath(); ctx.moveTo(p.x - r, p.y - th); ctx.lineTo(p.x - r, p.y); ctx.ellipse(p.x, p.y, r, ry, 0, Math.PI, 0, true);
   ctx.lineTo(p.x + r, p.y - th); ctx.closePath();
-  ctx.fillStyle = col('masonry', t); ctx.fill();
+  ctx.fillStyle = tone === 'Field' ? col('mortar', t) : sc('masonry', t); ctx.fill();
   ctx.clip();
-  ctx.fillStyle = col('masonryShade', t, 0.75); ctx.fillRect(p.x + r * 0.25, p.y - th - ry, r, th + ry * 2);
-  ctx.fillStyle = col('masonryShade', t, 0.35); ctx.fillRect(p.x - r * 0.15, p.y - th - ry, r * 0.4, th + ry * 2);
-  ctx.fillStyle = col('masonryTop', t, 0.5); ctx.fillRect(p.x - r, p.y - th - ry, r * 0.35, th + ry * 2);
-  // Courses follow the curve; joints are staggered round the tower.
-  const rows = Math.round(th / THEME.masonry.course); const ch = th / rows;
-  ctx.beginPath();
-  for (let k = 1; k <= rows; k++) {
-    const y = p.y - k * ch;
-    ctx.moveTo(p.x - r, y); ctx.ellipse(p.x, y, r, ry, 0, Math.PI, 0, true);
-    for (let a = (k % 2 ? 0.35 : 0.6) + rnd(k, seed) * 0.15; a < Math.PI - 0.1; a += 0.5) {
-      const x = p.x + Math.cos(a) * r; const yy = y + Math.sin(a) * ry;
-      ctx.moveTo(x, yy); ctx.lineTo(x, yy + ch);
+  const rows = Math.round(th / (tone === 'Field' ? 6 : THEME.masonry.course)); const ch = th / rows;
+  if (tone === 'Field') {
+    for (let k = 0; k <= rows; k++) {
+      for (let a = (k % 2) * 0.2 - 0.1, i = 0; a < Math.PI; i++) {
+        const w = 0.34 + rnd(i + k * 11, seed) * 0.24; const m = a + w / 2; const c = rnd(i * 5 + k, seed + 3); a += w;
+        oval(ctx, p.x - Math.cos(m) * r, p.y - (k + 0.5) * ch + Math.sin(m) * ry, Math.max(1.2, r * w * 0.5 * Math.sin(m)), ch * 0.46, col(c > 0.65 ? 'masonryTopField' : 'masonryField', t));
+      }
     }
   }
-  ctx.strokeStyle = col('mortar', t, 0.5); ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.fillStyle = sc('masonryShade', t, 0.7); ctx.fillRect(p.x + r * 0.3, p.y - th - ry, r, th + ry * 2);
+  ctx.fillStyle = sc('masonryShade', t, 0.32); ctx.fillRect(p.x - r * 0.15, p.y - th - ry, r * 0.45, th + ry * 2);
+  ctx.fillStyle = sc('masonryTop', t, 0.4); ctx.fillRect(p.x - r, p.y - th - ry, r * 0.35, th + ry * 2);
+  if (tone !== 'Field') {
+    ctx.beginPath();
+    for (let k = 1; k <= rows; k++) {
+      const y = p.y - k * ch;
+      ctx.moveTo(p.x - r, y); ctx.ellipse(p.x, y, r, ry, 0, Math.PI, 0, true);
+      for (let a = (k % 2 ? 0.35 : 0.6) + rnd(k, seed) * 0.15; a < Math.PI - 0.1; a += 0.5) {
+        const x = p.x + Math.cos(a) * r; const yy = y + Math.sin(a) * ry;
+        ctx.moveTo(x, yy); ctx.lineTo(x, yy + ch);
+      }
+    }
+    ctx.strokeStyle = col('mortar', t, 0.5); ctx.lineWidth = 0.8; ctx.stroke();
+  }
   ctx.restore();
-  ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(p.x - 1.5, p.y - th * 0.62, 3, 9); // arrow slit
-  // Top: rim, sunken floor, then merlons back to front.
-  oval(ctx, p.x, p.y - th, r, ry, col('masonryTop', t));
-  oval(ctx, p.x + 1, p.y - th + 0.5, r - 4, ry - 3, col('masonryShade', t, 0.7));
+  ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(p.x - 1.5, p.y - th * 0.55, 3, 8); // arrow slit
+  oval(ctx, p.x, p.y - th, r, ry, sc('masonryTop', t));
+  oval(ctx, p.x + 1, p.y - th + 0.5, r - 4, ry - 3, sc('masonryShade', t, 0.7));
   const back = []; const front = [];
   for (let a = 0; a < T.merlons; a++) {
     const ang = (a / T.merlons) * TAU;
     (Math.sin(ang) < 0 ? back : front).push({ x: p.x + Math.cos(ang) * (r - 2.5), y: p.y - th + Math.sin(ang) * (ry - 1.5) });
   }
   drawMerlons(ctx, back, 1, 0, 0, t, 5, 4);
+  if (roof) coneRoof(ctx, p.x, p.y - th - 3, r * 0.92, r * 1.75, t);
   drawMerlons(ctx, front, 1, 0, 0, t, 5, 4);
 }
 
-/** NK-171: the body of a stone wall (masonry, wall walk, merlons, moss, corner towers) – everything that changes only when
- * the wall is built or upgraded. */
-function paintStoneWall(ctx, { start, end }, fort, t) {
-  const M = THEME.masonry; const dim = fort ? M.fort : M.stone;
+/** A pointed red roof with shingle rows and a gold tip: lit on the left, shaded on the right. */
+function coneRoof(ctx, x, y, r, h, t) {
+  const ry = r * 0.42;
+  ctx.fillStyle = col('roof', t);
+  ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x, y - h); ctx.lineTo(x + r, y); ctx.ellipse(x, y, r, ry, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = col('bridgeDark', t, 0.28);
+  ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + r, y); ctx.ellipse(x, y, r, ry, 0, 0, Math.PI * 0.42); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = col('bridgeDark', t, 0.4); ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  for (const k of [0.4, 0.7, 1]) { ctx.moveTo(x + r * k, y - h * (1 - k)); ctx.ellipse(x, y - h * (1 - k), r * k, ry * k, 0, 0, Math.PI); }
+  ctx.stroke();
+  oval(ctx, x, y - h - 1, 1.9, 2.6, THEME.accent.gold);
+}
+
+const nodeKeys = new Map();
+/** A corner or an open end of the walls in the wall's material: `corner` ones are larger. One still picture each. */
+export function drawWallNode(ctx, x, y, look, corner, t, now) {
+  const id = look * 100 + (corner ? 50 : 0) + (Math.abs(x * 3 + y * 7) | 0) % 6;
+  let key = nodeKeys.get(id);
+  if (!key) { key = 'node|' + id; nodeKeys.set(id, key); }
+  drawStamp(ctx, key, x, y, t, paintWallNode, id, THEME.wall.node.box);
+  if (t > 0.05 && corner) {
+    const top = THEME.wall.node.torch[look];
+    drawTorch(ctx, x + THEME.wall.node.r[look] * 0.8, y + 2, top, 1, t, now, x);
+  }
+}
+
+function paintWallNode(ctx, t, id) {
+  const look = Math.floor(id / 100); const corner = id % 100 >= 50; const seed = id % 50;
+  const N = THEME.wall.node; const r = N.r[look] * (corner ? 1 : N.endScale); const h = N.h[look] * (corner ? 1 : 0.86);
+  if (isStone(look)) {
+    tone = TONES[look];
+    drawRoundTower(ctx, { x: 0, y: 0 }, t, seed, r, h, look === 4 && corner);
+    tone = '';
+    return;
+  }
+  oval(ctx, 4, 4, r + 4, r * 0.55 + 1, col('hillShade', t, 0.45));
+  if (look === 0) { // a thick corner post with a rope and a cap
+    drawLog(ctx, 0, 3, r * 0.75, h, 6, t, seed, true);
+    ctx.fillStyle = col('rope', t); ctx.fillRect(-r * 0.75 - 1, -h * 0.55, r * 1.5 + 2, 2.4);
+    if (corner) for (const side of [-1, 1]) drawLog(ctx, side * r * 0.95, 5, r * 0.4, h * 0.6, 4, t, seed + side, false);
+    return;
+  }
+  // Palisade: a drum of logs, with a plank floor behind the front row.
+  const n = 9; const logs = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.2; logs.push([Math.cos(a) * r, Math.sin(a) * r * 0.55, i]); }
+  logs.sort((p, q) => p[1] - q[1]);
+  for (const [x, y, i] of logs) {
+    if (i === logs[Math.floor(n / 2)][2]) oval(ctx, 0, -h * 0.62, r, r * 0.55, col('bridge', t));
+    drawLog(ctx, x, y + 2, N.log, h, 6, t, i + seed, i % 3 === 0);
+  }
+  ctx.strokeStyle = col('rope', t); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, -h * 0.45, r + N.log, r * 0.55 + 2, 0, 0.1, Math.PI - 0.1); ctx.stroke();
+}
+
+/** NK-171: the body of a stone wall (masonry, wall walk, merlons, moss; the Festung hangs out its banners). */
+function paintStoneWall(ctx, { start, end }, look, t) {
+  const M = THEME.masonry; const dim = M.walls[look];
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
   const seed = (start.x * 7 + start.y * 13) | 0;
+  tone = TONES[look];
   const faces = drawMasonry(ctx, wallFootprint(start, end, dim.w), dim.h, t, seed);
   ctx.beginPath();
   for (let d = M.block * 1.5; d < len - 3; d += M.block * 1.5) {
@@ -435,88 +541,128 @@ function paintStoneWall(ctx, { start, end }, fort, t) {
   }
   drawMerlons(ctx, merlons, ux, uy, dim.h, t);
   drawFoot(ctx, faces, t, seed);
-  if (fort) {
-    const [a, b] = start.y <= end.y ? [start, end] : [end, start];
-    drawRoundTower(ctx, a, t, seed); drawRoundTower(ctx, b, t, seed + 1);
+  if (look === 4) {
+    for (const f of faces) {
+      const n = Math.floor(f.len / M.bannerStep);
+      for (let i = 0; i < n; i++) {
+        const d = f.len * (i + 0.5) / n; const x = f.a.x + (f.b.x - f.a.x) * d / f.len; const y = f.a.y + (f.b.y - f.a.y) * d / f.len - dim.h;
+        ctx.fillStyle = col('banner', t);
+        ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.lineTo(x + 5, y + 15); ctx.lineTo(x, y + 19); ctx.lineTo(x - 5, y + 15); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col('bannerHem', t); ctx.fillRect(x - 5, y, 10, 2); oval(ctx, x, y + 8, 2, 2.4, col('bannerHem', t));
+      }
+    }
   }
+  tone = '';
 }
 
-// Painted once per wall, stage, look and day or night; drawn as a picture every frame and crossfaded at dusk (like the castle yard).
-// `kind`: 'stone' | 'fort' (masonry, NK-171) or 'wood' | 'spikes2' | 'spikes3' (palisade, NK-173; gates leave a gap in the logs).
+/** Holz: a low fence of posts and three rails. */
+function paintFence(ctx, a, b, t) {
+  const F = THEME.wall.fence;
+  if (b.y < a.y) [a, b] = [b, a];
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1; const ux = (b.x - a.x) / len; const uy = (b.y - a.y) / len;
+  const n = Math.max(1, Math.round(len / F.step));
+  ctx.lineCap = 'butt';
+  for (let i = 0; i < n; i++) {
+    const x0 = a.x + ux * len * i / n; const y0 = a.y + uy * len * i / n; const x1 = a.x + ux * len * (i + 1) / n; const y1 = a.y + uy * len * (i + 1) / n;
+    // A cross brace between the posts, the rails over it; a steep fence shows its posts close together instead.
+    for (const [w, c] of [[3.6, 'bridgeDark'], [2, 'stake']]) {
+      ctx.strokeStyle = col(c, t); ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(x0, y0 - 3); ctx.lineTo(x1, y1 - F.height + 3); ctx.stroke();
+    }
+    for (const r of F.rails) {
+      for (const [w, c] of [[5.4, 'bridgeDark'], [3.6, i % 2 ? 'stake' : 'stakeLight']]) {
+        ctx.strokeStyle = col(c, t); ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(x0, y0 - F.height * r); ctx.lineTo(x1, y1 - F.height * r + (rnd(i, 4) - 0.5) * 2); ctx.stroke();
+      }
+    }
+    drawLog(ctx, x0, y0 + 1, F.post, F.height + rnd(i, 5) * 3, 4, t, i, i % 2 === 0);
+  }
+  drawLog(ctx, b.x, b.y + 1, F.post, F.height, 4, t, n, true);
+}
+
+// Painted once per wall, look and day or night; drawn as a picture every frame and crossfaded at dusk (like the castle yard).
 const wallPics = new Map();
-function wallPic(line, kind, night, gates = []) {
+function wallPic(line, look, night, gates = []) {
   const { start, end } = line; const M = THEME.masonry; const W = THEME.wall;
-  let key = `${start.x},${start.y},${end.x},${end.y},${kind},${night},${pal(kind === 'stone' || kind === 'fort' ? 'masonryTop' : 'stakeCut')[night]}`;
+  const stone = isStone(look);
+  let key = `${start.x},${start.y},${end.x},${end.y},${look},${night},${pal(stone ? 'masonryTop' : 'stakeCut')[night]}`;
   for (const g of gates) key += `|${g.x | 0},${g.y | 0}`;
-  for (const p of line.hide ?? []) key += `/${p.x | 0},${p.y | 0}`;
   let pic = wallPics.get(key);
   const now = performance.now();
   if (pic) { pic.seen = now; return pic; }
   for (const [k, p] of wallPics) if (now - p.seen > M.keepMs) wallPics.delete(k); // pictures of walls gone or upgraded
-  const fort = kind === 'fort'; const stone = fort || kind === 'stone';
-  const dim = fort ? M.fort : M.stone;
-  const pad = (stone ? (fort ? M.tower.r + 6 : dim.w / 2) : W.walk.offset + W.walk.width + spikeReach(3)) + M.pad;
-  const up = (stone ? (fort ? M.tower.h + M.tower.r * M.tower.squash : dim.h + M.ivy) + M.merlon.h : W.height + W.jitter + W.tip + W.walk.lift) + M.pad;
+  const dim = M.walls[look];
+  const pad = (stone ? dim.w / 2 : W.walk.offset + W.walk.width) + M.pad;
+  const up = (stone ? dim.h + M.ivy + M.merlon.h : W.height + W.jitter + W.tip + W.walk.lift) + M.pad;
   const x0 = Math.min(start.x, end.x) - pad; const y0 = Math.min(start.y, end.y) - pad - up;
   const w = Math.abs(end.x - start.x) + pad * 2; const h = Math.abs(end.y - start.y) + pad * 2 + up;
   const res = Math.min(M.res, M.maxPic / Math.max(w, h));
   const cv = document.createElement('canvas'); cv.width = Math.ceil(w * res); cv.height = Math.ceil(h * res);
   const c = cv.getContext('2d'); c.scale(res, res); c.translate(-x0, -y0);
-  if (stone) paintStoneWall(c, line, fort, night);
-  else paintWoodWall(c, line, night, gates, kind === 'wood' ? 0 : Number(kind.slice(-1)));
-  pic = { cv, x0, y0, w, h, seen: now };
+  paintWall(c, line, look, night, gates);
+  pic = { cv, x0, y0, w, h, res, seen: now };
   if (wallPics.size >= M.cache) wallPics.delete(wallPics.keys().next().value);
   wallPics.set(key, pic);
   return pic;
 }
 
-/** NK-180: a stone wall stands among the buildings like a wooden one. It is cut into strips, each drawn at `key` = the lowest
+/** The whole wall between its gates in the look's material. */
+function paintWall(c, line, look, t, gates) {
+  for (const [a, b] of solidRuns(line, gates, look)) {
+    if (look === 0) paintFence(c, a, b, t);
+    else if (look === 1) paintWoodWall(c, { start: a, end: b }, t);
+    else paintStoneWall(c, { start: a, end: b }, look, t);
+  }
+}
+
+/** NK-180: a wall stands among the buildings. It is cut into strips, each drawn at `key` = the lowest
  * foot of the wall in it, so a house behind the wall is drawn first and a house in front of it after. A flat wall is cut
  * upright (screen x from x0 to x1), a steep one across (screen y from y0 to y1, shifted up by the wall height `lift`: there
- * the top of the wall is what shows). The outer strips are open to the side. Pure, tested. */
-export function stoneStrips({ start, end }, lift = THEME.masonry.stone.h, width = THEME.masonry.strip, slope = THEME.masonry.stripSlope) {
+ * the top of the wall is what shows). The outer strips are open to the side. `d0`, `d1`: the strip's stretch along the wall. Pure, tested. */
+export function stoneStrips({ start, end }, lift = THEME.masonry.walls[3].h, width = THEME.masonry.strip, slope = THEME.masonry.stripSlope) {
   const dx = end.x - start.x; const dy = end.y - start.y;
   const flat = Math.abs(dx) >= slope * (Math.hypot(dx, dy) || 1);
   const [a, b] = (flat ? dx > 0 : dy > 0) ? [start, end] : [end, start];
   const span = flat ? b.x - a.x : b.y - a.y;
   const n = Math.max(1, Math.round(span / width));
   const strips = [];
+  const len = Math.hypot(dx, dy);
   for (let i = 0; i < n; i++) {
+    const d0 = (a === start ? i : n - 1 - i) / n * len; const d1 = d0 + len / n;
     const ya = a.y + (b.y - a.y) * i / n; const yb = a.y + (b.y - a.y) * (i + 1) / n;
     const lo = i ? (flat ? a.x + (b.x - a.x) * i / n : ya - lift) : -Infinity;
     const hi = i < n - 1 ? (flat ? a.x + (b.x - a.x) * (i + 1) / n : yb - lift) : Infinity;
-    strips.push(flat ? { x0: lo, x1: hi, y0: -Infinity, y1: Infinity, key: Math.max(ya, yb) }
-      : { x0: -Infinity, x1: Infinity, y0: lo, y1: hi, key: Math.max(ya, yb) });
+    strips.push(flat ? { x0: lo, x1: hi, y0: -Infinity, y1: Infinity, key: Math.max(ya, yb), d0, d1 }
+      : { x0: -Infinity, x1: Infinity, y0: lo, y1: hi, key: Math.max(ya, yb), d0, d1 });
   }
   return strips;
 }
 
-/** Draw a cached wall picture, crossfaded between day and night (t = 0 day .. 1 night). */
-function drawWallPic(ctx, line, kind, t, gates) {
+/** Draw a cached wall picture (or only the part inside `strip`), crossfaded between day and night (t = 0 day .. 1 night). */
+function drawWallPic(ctx, line, look, t, gates, strip) {
+  const before = ctx.globalAlpha;
   for (const night of [0, 1]) {
     const a = night ? t : 1;
     if (a < 0.01 || (!night && t > 0.99)) continue;
-    const pic = wallPic(line, kind, night, gates);
-    ctx.globalAlpha = a; ctx.drawImage(pic.cv, pic.x0, pic.y0, pic.w, pic.h);
+    const { cv, x0, y0, w, h, res } = wallPic(line, look, night, gates);
+    ctx.globalAlpha = before * a;
+    if (!strip) { ctx.drawImage(cv, x0, y0, w, h); continue; }
+    const l = Math.max(x0, strip.x0); const u = Math.max(y0, strip.y0);
+    const sw = Math.min(x0 + w, strip.x1) - l; const sh = Math.min(y0 + h, strip.y1) - u;
+    if (sw > 0 && sh > 0) ctx.drawImage(cv, (l - x0) * res, (u - y0) * res, sw * res, sh * res, l, u, sw, sh);
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = before;
 }
 
-const spikeReach = (level) => 8 + level * 3;
-
-/** NK-173: the body of a wooden wall – plank walk on the village side, logs with rope lashings, grass at the foot and,
- * on the spikes path, sharpened poles leaning out (`spikes` = level, 0 = none). Painted once (or live for the build ghost). */
-function paintWoodWall(ctx, { start, end, hide }, t, gates, spikes) {
+/** NK-173: the body of a wooden wall – plank walk on the village side, logs with rope lashings, grass at the foot. */
+function paintWoodWall(ctx, { start, end }, t) {
   const W = THEME.wall; const { walk } = W;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
   const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
   const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
   const seed = (start.x * 7 + start.y * 13) | 0;
-  // QA 15.12.: walk and spikes only where logs stand (`logRuns` counts from the end higher on screen).
-  const flip = end.y < start.y;
-  const runs = logRuns(palisadeLogs(start, end, gates, hide), len).map(([a, b]) => flip ? [len - b, len - a] : [a, b]);
-  const standing = (d) => runs.some(([a, b]) => d >= a && d <= b);
+  const runs = [[0, len]];
   // Grass tufts along the outer foot (the village side is trodden).
   ctx.fillStyle = col('tuft', t);
   for (let d = W.tuftStep / 2; d < len; d += W.tuftStep) {
@@ -538,121 +684,85 @@ function paintWoodWall(ctx, { start, end, hide }, t, gates, spikes) {
     }
     ctx.fillStyle = col('bridgeDark', t);
     for (let d = 6; d < len - 3; d += walk.step) {
-      if (!standing(d)) continue;
       const x = start.x + ux * d + ox; const y = start.y + uy * d + oy;
       ctx.fillRect(x - 1, y + walk.width / 2, 2, walk.lift); // post under the board
       ctx.fillRect(x - walk.width / 2 * Math.abs(uy) - 0.5, y - walk.width / 2 * Math.abs(ux), walk.width * Math.abs(uy) + 1, walk.width * Math.abs(ux) + 1); // plank seam
     }
   };
   if (oy + walk.lift <= 0) board(); // the walk lies behind the logs
-  drawStakes(ctx, start, end, t, gates, hide);
+  drawStakes(ctx, start, end, t);
   if (oy + walk.lift > 0) board();
-  if (!spikes) return;
-  // Sharpened poles lean out to both sides: dark pole, light cut tip.
-  const reach = spikeReach(spikes);
-  for (const [w, c] of [[3, col('bridgeDark', t)], [1.6, col('stake', t)]]) {
-    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (let d = 4; d < len; d += 10) {
-      if (!standing(d)) continue;
-      const x = start.x + ux * d; const y = start.y + uy * d - 7;
-      for (const side of [-1, 1]) {
-        ctx.moveTo(x - uy * side * 6, y + ux * side * 6);
-        ctx.lineTo(x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4);
-      }
-    }
-    ctx.stroke();
-  }
-  const cut = col('stakeCut', t);
-  for (let d = 4; d < len; d += 10) {
-    if (!standing(d)) continue;
-    const x = start.x + ux * d; const y = start.y + uy * d - 7;
-    for (const side of [-1, 1]) oval(ctx, x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4, 1.6, 1.3, cut);
-  }
 }
 
 /** The ground of a wall: a bank of trodden earth, then the shadow the wall casts to the lower right (light from the upper left).
  * QA 15.12.: drawn under every building, so a wall drawn among them never paints its shadow on a house. */
-export function drawWallBank(ctx, { start, end }, t, building = null) {
-  const towers = building?.path === 'stone' && building.level >= 3;
+export function drawWallBank(ctx, { start, end }, t, look = 0) {
+  const w = THEME.wall.bank[look];
   ctx.lineCap = 'round';
-  ctx.strokeStyle = col('laneEdge', t); ctx.lineWidth = THEME.wall.bank + (towers ? 6 : 0);
+  ctx.strokeStyle = col('laneEdge', t); ctx.lineWidth = w;
   ctx.beginPath(); ctx.moveTo(start.x, start.y + 2); ctx.lineTo(end.x, end.y + 2); ctx.stroke();
-  ctx.strokeStyle = col('hillShade', t, 0.5); ctx.lineWidth = towers ? 16 : 12;
+  ctx.strokeStyle = col('hillShade', t, 0.5); ctx.lineWidth = w * 0.7;
   ctx.beginPath(); ctx.moveTo(start.x + 9, start.y + 5); ctx.lineTo(end.x + 9, end.y + 5); ctx.stroke();
 }
 
-export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0, alarms = [], posterns = []) {
+/** How high the wall stands (its top, where a guard walks). */
+export const wallTop = (look) => (isStone(look) ? THEME.masonry.walls[look].h : look ? THEME.wall.height : THEME.wall.fence.height);
+
+/** Everything on a wall that moves or burns, laid out once per frame: { guards, torches, posterns }. */
+export function wallLife(line, look, gates, now, alarms, posterns) {
+  const guards = wallGuards(line, lookKind(look), gates, now, alarms); const torches = wallTorches(line, lookKind(look), gates);
+  // A ring wall between the gates is quiet: one guard, every second torch (also cheaper to draw).
+  return gates.length ? { posterns, guards, torches } : { posterns, guards: guards.filter((g, i) => !i || g.alarm), torches: torches.filter((q, i) => i % 2) };
+}
+
+/** A wall in the look's material. `strip` (stoneStrips) draws only that part with what stands on it; `life` from wallLife (null: the bare wall). */
+export function drawWallLine(ctx, line, t, look = 0, gates = [], now = 0, life = null, strip = null) {
   const { start, end } = line;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
-  const stone = building?.path === 'stone' && building.level >= 2;
-  const towers = stone && building.level >= 3;
-  ctx.save();
-  ctx.lineCap = 'round';
-  // A wall drawn among the buildings (`hide`) had its ground drawn under them already (`drawWallBank`).
-  if (!line.hide) drawWallBank(ctx, line, t, building);
-  let top = 22; // where the torches sit
-  const M = THEME.masonry; const dim = towers ? M.fort : M.stone;
-  if (stone) {
-    // NK-171: a block of masonry – coursed face, lit wall walk with slabs, merlons on the outer edge, moss at the foot.
-    drawWallPic(ctx, line, towers ? 'fort' : 'stone', t);
-    top = towers ? M.tower.h + 12 : dim.h + 10;
-  } else {
-    // NK-173: logs, lashings, walk and spikes as one picture; the build ghost (no building yet) is painted live.
-    const spikes = building?.path === 'spikes' ? building.level : 0;
-    if (building) drawWallPic(ctx, line, spikes ? 'spikes' + spikes : 'wood', t, gates);
-    else paintWoodWall(ctx, line, t, gates, 0);
-    top = THEME.wall.height + THEME.wall.tip + 4;
-  }
-  for (let i = 0; i < posterns.length; i++) drawPostern(ctx, posterns[i].x, posterns[i].y, towers ? 'fort' : stone ? 'stone' : 'wood', t, now, i);
-  for (const gate of gates) drawGate(ctx, gate, t, glow, now);
-  // NK-121: guards on the wall walk (wood) or on top of the masonry (stone), lantern in hand at night.
-  {
-    const G = THEME.wall.guard;
-    const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
-    const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
-    const { walk } = THEME.wall;
-    const gx = stone ? 0 : -uy * inward * walk.offset; const gy = stone ? -dim.h : ux * inward * walk.offset - walk.lift;
-    const guards = wallGuards(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates, now, alarms);
-    for (let i = 0; i < guards.length; i++) {
-      const key = (start.x | 0) + ',' + (start.y | 0) + ',' + i;
-      let g = guardAt.get(key);
-      if (!g || now - g.last > 1) g = { d: guards[i].d, last: now, face: 1, moving: 0 };
-      const dt = Math.min(0.1, Math.max(0, now - g.last));
-      const want = guards[i].d - g.d; const max = G.run * dt;
-      const move = Math.max(-max, Math.min(max, want));
-      g.d += move; g.last = now; g.moving = Math.abs(move) > 1e-3;
-      if (g.moving) g.face = Math.sign(move * (ux || 1)) || g.face;
-      guardAt.set(key, g);
-      const step = g.moving ? Math.sin(now * (Math.abs(want) > max ? 15 : 9) + i) : 0;
-      const x = start.x + ux * g.d + gx; const y = start.y + uy * g.d + gy;
-      if (hiddenAt(line.hide, start.x + ux * g.d, start.y + uy * g.d)) continue; // behind a building drawn first
-      const look = guards[i].look;
-      if (look && !g.moving) g.face = Math.sign(look.x - x) || g.face;
-      if (look && t > 0.05 && !g.moving) drawBeam(ctx, x - g.face * 2.8 * G.scale, y - 1.5 * G.scale, look, t, now, i);
-      drawGuard(ctx, x, y, g.face, step, t, now, i + start.x);
-    }
-  }
+  drawWallPic(ctx, line, look, t, gates, strip);
+  if (!life) return;
+  const here = (d) => !strip || (d >= strip.d0 && (d < strip.d1 || strip.d1 >= len - 0.01));
+  const along = (p) => (p.x - start.x) * ux + (p.y - start.y) * uy;
+  const kind = lookKind(look);
+  life.posterns.forEach((p, i) => { if (here(along(p))) drawPostern(ctx, p.x, p.y, kind, t, now, i); });
+  // NK-121: guards on the wall walk (wood) or on top of the masonry (stone), lantern in hand at night. The low fence has none.
+  const G = THEME.wall.guard;
+  const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
+  const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
+  const { walk } = THEME.wall;
+  const stone = isStone(look);
+  const gx = stone ? 0 : -uy * inward * walk.offset; const gy = stone ? -wallTop(look) : ux * inward * walk.offset - (look ? walk.lift : 0);
+  life.guards.forEach((guard, i) => {
+    if (!here(guard.d)) return;
+    const key = (start.x | 0) + ',' + (start.y | 0) + ',' + i;
+    let g = guardAt.get(key);
+    if (!g || now - g.last > 1) g = { d: guard.d, last: now, face: 1, moving: 0 };
+    const dt = Math.min(0.1, Math.max(0, now - g.last));
+    const want = guard.d - g.d; const max = G.run * dt;
+    const move = Math.max(-max, Math.min(max, want));
+    g.d += move; g.last = now; g.moving = Math.abs(move) > 1e-3;
+    if (g.moving) g.face = Math.sign(move * (ux || 1)) || g.face;
+    guardAt.set(key, g);
+    const step = g.moving ? Math.sin(now * (Math.abs(want) > max ? 15 : 9) + i) : 0;
+    const x = start.x + ux * g.d + gx; const y = start.y + uy * g.d + gy;
+    const { look: eye } = guard;
+    if (eye && !g.moving) g.face = Math.sign(eye.x - x) || g.face;
+    if (eye && t > 0.05 && !g.moving) drawBeam(ctx, x - g.face * 2.8 * G.scale, y - 1.5 * G.scale, eye, t, now, i);
+    drawGuard(ctx, x, y, g.face, step, t, now, i + start.x);
+  });
   if (t > 0.05) {
-    // NK-116: torches along the wall; the corner towers of a fortified wall carry theirs on top.
-    const torches = wallTorches(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates);
     const clear = THEME.wall.postern.torchClear;
-    for (let i = 0; i < torches.length; i++) {
-      const p = torches[i];
-      if (posterns.some(q => Math.hypot(q.x - p.x, q.y - p.y) < clear)) continue; // the door's lamp lights this stretch
-      if (hiddenAt(line.hide, p.x, p.y)) continue;
-      drawTorch(ctx, p.x, p.y, towers && (i === 0 || i === torches.length - 1) ? top : THEME.wall.torch.height, p.lit, t, now, i + start.x);
-    }
+    life.torches.forEach((p, i) => {
+      if (!here(along(p)) || life.posterns.some(q => Math.hypot(q.x - p.x, q.y - p.y) < clear)) return; // the door's lamp lights this stretch
+      drawTorch(ctx, p.x, p.y, THEME.wall.torch.height, p.lit, t, now, i + start.x);
+    });
   }
-  ctx.restore();
 }
 
-/** NK-173: where the logs of a palisade from a to b stand, back to front: `{ x, y, h, seed, d }` (none within a gate). Pure, tested.
- * QA 15.12.: `hide` = buildings drawn before this wall. No log stands where it would stick into one of them: behind its foot
- * (the building covers it), and, for a wall running away from the viewer, so close in front that its tips spear the body. */
-export function palisadeLogs(a, b, gates = [], hide = []) {
-  const { gap, height, jitter, lean, zigzag } = THEME.wall; const H = THEME.wall.hide;
+/** NK-173: where the logs of a palisade from a to b stand, back to front: `{ x, y, h, seed, d }`. Pure, tested. */
+export function palisadeLogs(a, b) {
+  const { gap, height, jitter, lean, zigzag } = THEME.wall;
   if (b.y < a.y) [a, b] = [b, a];
   const dx = b.x - a.x; const dy = b.y - a.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len; const face = Math.abs(ux);
@@ -662,33 +772,9 @@ export function palisadeLogs(a, b, gates = [], hide = []) {
   const logs = [];
   for (let i = 0; i <= n; i++) {
     const d = (i / n) * len; const side = (rnd(i, 5) - 0.5) * 2 * lean + (i % 2 ? zigzag : -zigzag) * (double ? 1 : 1 - face);
-    const x = a.x + ux * d - uy * side; const y = a.y + uy * d + ux * side;
-    if (gates.some(g => Math.hypot(g.x - x, g.y - y) < THEME.wall.gate.wood.half)) continue; // the road passes the gate
-    const clear = double ? H.clear : 0;
-    if (hide.some(p => Math.abs(p.x - x) < H.half && y > p.y - H.top && y < p.y + H.foot + clear)) continue;
-    logs.push({ x, y, h: height + rnd(i, 3) * jitter, seed: i, d });
+    logs.push({ x: a.x + ux * d - uy * side, y: a.y + uy * d + ux * side, h: height + rnd(i, 3) * jitter, seed: i, d });
   }
   return double ? logs.sort((p, q) => p.y - q.y) : logs;
-}
-
-/** QA 15.12.: the stretches [d0, d1] along the wall (from the end higher on screen) where logs stand: rope, walk and spikes
- * stop at a gate and where a building hides the logs. */
-export function logRuns(logs, len) {
-  const { gap } = THEME.wall;
-  const along = logs.slice().sort((p, q) => p.seed - q.seed);
-  const runs = [];
-  for (let i = 0; i < along.length; i++) {
-    const first = along[i];
-    while (i + 1 < along.length && along[i + 1].seed === along[i].seed + 1) i++;
-    runs.push([first.d < gap ? 0 : first.d - gap / 2, along[i].d > len - gap ? len : along[i].d + gap / 2]);
-  }
-  return runs;
-}
-
-/** True when (x, y) on a wall stands behind one of the buildings in `hide` (a guard or torch there is covered by it). */
-export function hiddenAt(hide, x, y) {
-  const H = THEME.wall.hide;
-  return !!hide?.some(p => Math.abs(p.x - x) < H.half && y > p.y - H.top && y < p.y + H.foot);
 }
 
 /** One log seen from the front: round body lit from the upper left, bark rings, a sharpened tip of cut wood (NK-173). */
@@ -710,12 +796,12 @@ function drawLog(ctx, x, y, w, h, tip, t, seed, dark = rnd(seed, 11) < THEME.wal
 }
 
 /** Upright pointed logs from a to b, back to front, lit from the upper left; rope lashings where the wall faces the viewer. */
-export function drawStakes(ctx, a, b, t, gates = [], hide = []) {
+export function drawStakes(ctx, a, b, t) {
   const { width, tip, rails, knot } = THEME.wall;
   if (b.y < a.y) [a, b] = [b, a];
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const face = Math.abs(b.x - a.x) / len;
-  const logs = palisadeLogs(a, b, gates, hide);
+  const logs = palisadeLogs(a, b);
   const w = width / 2;
   for (const g of logs) drawLog(ctx, g.x, g.y, w, g.h, tip, t, g.seed);
   if (face < 0.2) return;
@@ -725,13 +811,9 @@ export function drawStakes(ctx, a, b, t, gates = [], hide = []) {
   for (const [lw, c] of [[3, col('bridgeDark', t)], [1.6, col('rope', t)]]) {
     ctx.strokeStyle = c; ctx.lineWidth = lw;
     ctx.beginPath();
-    // One rope per run of standing logs: it stops at a gate or a hidden stretch.
-    const ux = (b.x - a.x) / len; const uy = (b.y - a.y) / len;
-    for (const [d0, d1] of logRuns(logs, len)) {
-      for (const r of rails) {
-        const lift = THEME.wall.height * r;
-        ctx.moveTo(a.x + ux * d0, a.y + uy * d0 - lift); ctx.lineTo(a.x + ux * d1, a.y + uy * d1 - lift);
-      }
+    for (const r of rails) {
+      const lift = THEME.wall.height * r;
+      ctx.moveTo(a.x, a.y - lift); ctx.lineTo(b.x, b.y - lift);
     }
     ctx.stroke();
   }
@@ -745,28 +827,26 @@ export function drawStakes(ctx, a, b, t, gates = [], hide = []) {
 /** A gate seen from the front: two posts (wood) or two stone towers astride the road, a door or portcullis between them.
  * Damage shows on the door: planks missing with smoke (cracks in stone), broken open with fire. When hit (`hit` = seconds left)
  * the gate shakes and its door glows red – no white block, so the stage and the damage stay readable (NK-120). */
-export function drawGate(ctx, gate, t, glow, now = 0) {
-  const { x: x0, y, stage, damage, hit } = gate;
+export function drawGate(ctx, gate, t, now = 0) {
+  const { x: x0, y, look, side, damage, hit } = gate;
   const x = hit > 0 ? x0 + hitShake(hit, CONFIG.fx.hitFlash) : x0;
-  const G = THEME.wall.gate[stage];
-  const { half, height, post } = G;
-  const stone = stage !== 'wood';
+  const { half, height, post } = THEME.wall.gate[look];
   const broken = damage === 'fire' || damage === 'ruin';
   const doorTop = y - height * 0.62; const dw = half - post / 2;
-  // NK-191 (60 FPS): the gate itself is one still picture per stage, damage and stone pattern; door glow and torches stay live.
-  const key = 'gate|' + stage + '|' + (damage ?? '') + '|' + (stone ? gateSeed(x0, y) : 0);
-  drawStamp(ctx, key, x, y, t, paintGate, gate, THEME.wall.gate.box);
+  // NK-191 (60 FPS): the gate itself is one still picture per look, damage and stone pattern; door glow and torches stay live.
+  const key = 'gate|' + look + (side ? 's' : '') + '|' + (damage ?? '') + '|' + (isStone(look) ? gateSeed(x0, y) : 0);
+  drawStamp(ctx, key, x, y, t, side ? paintSideGate : paintGate, gate, THEME.wall.gateBox);
   if (hit > 0) {
     ctx.globalAlpha = THEME.hit.doorAlpha * Math.min(1, hit / CONFIG.fx.hitFlash); ctx.fillStyle = THEME.hit.door;
-    ctx.beginPath(); doorPath(ctx, x, y, dw, doorTop, stone); ctx.fill();
+    ctx.beginPath(); if (side) ctx.rect(x - post / 2, y - half, post, half * 2); else doorPath(ctx, x, y, dw, doorTop, isStone(look)); ctx.fill();
     ctx.globalAlpha = 1;
   }
   // Torches on both posts: warm light at night. A gate broken open has lost its torches (NK-116).
   if (t > 0.05 && !broken) {
     const T = THEME.wall.torch;
-    for (const side of [-1, 1]) {
-      const px = x + side * (half + post / 2 + 2); const py = y - height * 0.7;
-      const f = 1 + T.flicker * Math.sin(now * 9 + side * 3 + x);
+    for (const k of [-1, 1]) {
+      const px = x + (side ? post / 2 + 3 : k * (half + post / 2 + 2)); const py = y - height * (side ? 0.45 : 0.7) + (side ? k * half : 0);
+      const f = 1 + T.flicker * Math.sin(now * 9 + k * 3 + x);
       drawPool(ctx, px, y + T.drop, T.poolRx, T.poolRy, T.pool * t * f);
       drawPool(ctx, px, py, T.halo, T.halo, T.pool * t * f);
       oval(ctx, px, py, 2.5 * f, 4.5 * f, THEME.accent.fire);
@@ -778,13 +858,69 @@ export function drawGate(ctx, gate, t, glow, now = 0) {
 const gateSeed = (x, y) => (x * 3 + y) | 0;
 
 /** The gate picture around its foot (0, 0): shadow, then the wooden or stone gate; n = 0 day, 1 night. */
-function paintGate(ctx, n, { x, y, stage, damage }) {
-  const { half, height, post } = THEME.wall.gate[stage];
+function paintGate(ctx, n, { x, y, look, damage }) {
+  const { half, height, post } = THEME.wall.gate[look];
   const broken = damage === 'fire' || damage === 'ruin';
   const doorTop = -height * 0.62; const dw = half - post / 2;
   oval(ctx, 4, 6, half + post, 9, col('hillShade', n, 0.45));
-  if (stage !== 'wood') drawStoneGate(ctx, 0, 0, stage, damage, broken, doorTop, dw, n, gateSeed(x, y));
-  else drawWoodGate(ctx, 0, 0, damage, broken, doorTop, dw, n);
+  if (isStone(look)) { tone = TONES[look]; drawStoneGate(ctx, 0, 0, look, damage, broken, doorTop, dw, n, gateSeed(x, y)); tone = ''; }
+  else drawWoodGate(ctx, 0, 0, look, damage, broken, doorTop, dw, n);
+}
+
+/** A gate whose road runs across the screen: the far tower, the covered way over the road, the near tower in front. */
+function paintSideGate(ctx, n, { x, y, look, damage }) {
+  const { half, height, post, lintel } = THEME.wall.gate[look];
+  const broken = damage === 'fire' || damage === 'ruin';
+  const seed = gateSeed(x, y); const stone = isStone(look);
+  const w = post * (stone ? 1.5 : 1.3); const deck = height * 0.74;
+  oval(ctx, 8, 4, w, half + 8, col('hillShade', n, 0.45));
+  tone = TONES[look];
+  const rect = (y0, y1, k = 1) => [{ x: -w / 2 * k, y: y0 }, { x: w / 2 * k, y: y0 }, { x: w / 2 * k, y: y1 }, { x: -w / 2 * k, y: y1 }];
+  const tower = (cy, near) => {
+    if (stone) {
+      drawMasonry(ctx, rect(cy - post * 0.5, cy + post * 0.5), height, n, seed + near);
+      ctx.fillStyle = col('bridgeDark', n); ctx.fillRect(-1.3, cy + post * 0.5 - height * 0.6, 2.6, 8);
+      const top = cy - height;
+      if (look === 4) hipRoof(ctx, 0, top + post * 0.5 + 1, w / 2 + 3, post * 1.7, n);
+      else for (const yy of [cy - post * 0.36, cy + post * 0.36]) drawMerlons(ctx, [-1, 0, 1].map(k => ({ x: k * (w / 2 - 2.6), y: yy })), 1, 0, height, n, 4.6);
+    } else {
+      for (const k of [-1, 1]) drawLog(ctx, k * w * 0.32, cy + 3, post * 0.42, height + (look ? 6 : 0), post * 0.6, n, 7 + k + near, false);
+    }
+  };
+  tower(-half, 0);
+  // The way under the gate lies in shade; the door leaf stands across it.
+  ctx.fillStyle = col('bridgeDark', n, 0.5); ctx.fillRect(-w / 2, -half + 2, w, half * 2 - 6);
+  if (!broken) {
+    ctx.fillStyle = col('stakeShade', n); ctx.fillRect(-2.5, -half - 2, 5, half * 2 - 4);
+    ctx.fillStyle = col('stake', n); ctx.fillRect(-2.5, -half - 2, 2, half * 2 - 4);
+  } else drawSplinters(ctx, 0, 2, w / 2, n);
+  if (stone) drawMasonry(ctx, rect(-half + post * 0.4, half - post * 0.4, 0.86), lintel, n, seed + 5, deck);
+  else {
+    ctx.fillStyle = col('bridgeDark', n); ctx.fillRect(-w / 2, -half - deck, w, half * 2 + lintel);
+    ctx.fillStyle = col(look ? 'roof' : 'bridge', n); ctx.fillRect(-w / 2 + 1, -half - deck + 1, w - 2, half * 2 + lintel - 4);
+    ctx.fillStyle = col('bridgeDark', n, 0.5);
+    for (let d = 6; d < half * 2; d += 6) ctx.fillRect(-w / 2 + 1, -half - deck + d, w - 2, 1.1);
+    ctx.fillStyle = col('stakeLight', n, 0.35); ctx.fillRect(-w / 2 + 1, -half - deck + 1, w * 0.4, half * 2 + lintel - 4);
+  }
+  tower(half, 1);
+  if (damage) {
+    ctx.strokeStyle = col('bridgeDark', 1, 0.85); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-2, half - height + 6); ctx.lineTo(2, half - height + 14); ctx.lineTo(-2, half - height + 21); ctx.lineTo(1, half - height + 29); ctx.stroke();
+  }
+  tone = '';
+}
+
+/** A steep square roof with its lit left half, shaded right half, shingle rows and a gold tip. */
+function hipRoof(ctx, x, y, w, h, t) {
+  ctx.fillStyle = col('roof', t);
+  ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - h); ctx.lineTo(x + w, y); ctx.quadraticCurveTo(x, y + 4, x - w, y); ctx.fill();
+  ctx.fillStyle = col('bridgeDark', t, 0.3);
+  ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + w, y); ctx.quadraticCurveTo(x + w * 0.4, y + 3.6, x, y + 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = col('bridgeDark', t, 0.45); ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  for (const k of [0.35, 0.68]) { const yy = y - h * (1 - k); ctx.moveTo(x - w * k, yy); ctx.quadraticCurveTo(x, yy + 2.4 * k, x + w * k, yy); }
+  ctx.stroke();
+  oval(ctx, x, y - h - 1, 1.8, 2.4, THEME.accent.gold);
 }
 
 /** The door opening: a flat wooden arch, or a round stone arch. */
@@ -801,8 +937,8 @@ function drawSplinters(ctx, x, y, dw, t) {
   ctx.beginPath(); ctx.moveTo(x - dw + 2, y - 2); ctx.lineTo(x - 2, y + 4); ctx.moveTo(x + 3, y + 3); ctx.lineTo(x + dw, y - 4); ctx.stroke();
 }
 
-function drawWoodGate(ctx, x, y, damage, broken, doorTop, dw, t) {
-  const G = THEME.wall.gate.wood; const { half, height, post } = G;
+function drawWoodGate(ctx, x, y, look, damage, broken, doorTop, dw, t) {
+  const G = THEME.wall.gate[look]; const { half, height, post } = G;
   const dark = col('bridgeDark', t); const wood = col('stake', t); const light = col('stakeLight', t);
   ctx.fillStyle = col('bridgeDark', 1);
   ctx.beginPath(); doorPath(ctx, x, y, dw, doorTop, false); ctx.fill();
@@ -835,6 +971,7 @@ function drawWoodGate(ctx, x, y, damage, broken, doorTop, dw, t) {
   ctx.fillStyle = dark; ctx.fillRect(x - half, ly - 1, half * 2, G.lintel + 2);
   ctx.fillStyle = wood; ctx.fillRect(x - half, ly, half * 2, G.lintel);
   ctx.fillStyle = light; ctx.fillRect(x - half, ly, half * 2, 1.6);
+  if (!G.roof) return;
   const rt = ly - G.roof;
   ctx.fillStyle = dark;
   ctx.beginPath(); ctx.moveTo(x - half - post / 2 - 3, ly + 1); ctx.lineTo(x - half * 0.55, rt); ctx.lineTo(x + half * 0.55, rt);
@@ -856,8 +993,8 @@ export function portcullisDrop(t) {
 
 /** NK-171: a stone gatehouse – coursed gate wall with a round arch of voussoirs and a keystone, a wooden portcullis with iron
  * spikes (raised by day, down at night), two square towers with merlons (fortified: pointed roofs and a pennant). */
-function drawStoneGate(ctx, x, y, stage, damage, broken, doorTop, dw, t, seed) {
-  const M = THEME.masonry; const G = THEME.wall.gate[stage]; const { half, height, post } = G;
+function drawStoneGate(ctx, x, y, look, damage, broken, doorTop, dw, t, seed) {
+  const M = THEME.masonry; const { half, height, post } = THEME.wall.gate[look];
   const depth = post * M.gate.depth;
   const rect = (x0, y0, x1, y1) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
   const wallH = height * 0.8; const front = y - 1;
@@ -880,12 +1017,12 @@ function drawStoneGate(ctx, x, y, stage, damage, broken, doorTop, dw, t, seed) {
   } else drawSplinters(ctx, x, y, dw, t);
   // Voussoirs round the arch, keystone on top.
   const cy = doorTop + dw; const vr = dw + 2.4;
-  ctx.strokeStyle = col('masonryTop', t); ctx.lineWidth = 4.8; ctx.lineCap = 'butt';
+  ctx.strokeStyle = sc('masonryTop', t); ctx.lineWidth = 4.8; ctx.lineCap = 'butt';
   ctx.beginPath(); ctx.arc(x, cy, vr, Math.PI, 0); ctx.stroke();
   ctx.beginPath();
   for (let k = 1; k < 7; k++) { const a = Math.PI + (k / 7) * Math.PI; ctx.moveTo(x + Math.cos(a) * (dw + 0.2), cy + Math.sin(a) * (dw + 0.2)); ctx.lineTo(x + Math.cos(a) * (vr + 2.4), cy + Math.sin(a) * (vr + 2.4)); }
   ctx.strokeStyle = col('mortar', t, 0.6); ctx.lineWidth = 0.9; ctx.stroke();
-  ctx.fillStyle = col('masonryTop', t); ctx.fillRect(x - 3, doorTop - 6, 6, 7.5);
+  ctx.fillStyle = sc('masonryTop', t); ctx.fillRect(x - 3, doorTop - 6, 6, 7.5);
   ctx.strokeStyle = col('mortar', t, 0.6); ctx.strokeRect(x - 3, doorTop - 6, 6, 7.5);
   const md = M.merlon.depth; const crest = [];
   for (let cx = x - half + post / 2 + 4; cx < x + half - post / 2 - 2; cx += 7) crest.push({ x: cx, y: front - md / 2 });
@@ -895,23 +1032,8 @@ function drawStoneGate(ctx, x, y, stage, damage, broken, doorTop, dw, t, seed) {
     const px = x + side * half; const top = y - height;
     drawMasonry(ctx, rect(px - post / 2, y - depth, px + post / 2, y + 1), height, t, seed + side);
     ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(px - 1.2, y - height * 0.62, 2.4, 8); // arrow slit
-    if (stage === 'fort') {
-      // Pointed roof: lit left half, shaded right half, eaves and two shingle rows; a pennant on the left tower.
-      const ry = top - depth / 2 + 1; const apex = ry - post * 1.6; const l = px - post / 2 - 3; const r = px + post / 2 + 3;
-      ctx.fillStyle = col('roof', t);
-      ctx.beginPath(); ctx.moveTo(l, ry); ctx.lineTo(px, apex); ctx.lineTo(r, ry); ctx.quadraticCurveTo(px, ry + 4, l, ry); ctx.fill();
-      ctx.fillStyle = col('bridgeDark', t, 0.3);
-      ctx.beginPath(); ctx.moveTo(px, apex); ctx.lineTo(r, ry); ctx.quadraticCurveTo(px + post * 0.4, ry + 3.6, px, ry + 2); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = col('bridgeDark', t, 0.45); ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      for (const k of [0.35, 0.68]) { const yy = apex + (ry - apex) * k; const ww = (r - l) / 2 * k; ctx.moveTo(px - ww, yy); ctx.quadraticCurveTo(px, yy + 2.4 * k, px + ww, yy); }
-      ctx.stroke();
-      if (side < 0) {
-        ctx.strokeStyle = col('bridgeDark', t); ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(px, apex); ctx.lineTo(px, apex - 12); ctx.stroke();
-        ctx.fillStyle = THEME.accent.preview;
-        ctx.beginPath(); ctx.moveTo(px, apex - 12); ctx.lineTo(px + 11, apex - 9); ctx.lineTo(px, apex - 6); ctx.fill();
-      }
+    if (look === 4) {
+      hipRoof(ctx, px, top - depth / 2 + 1, post / 2 + 3, post * 1.6, t);
     } else {
       const ml = 4.5; const back = y - depth + md / 2; const fr = y + 1 - md / 2;
       drawMerlons(ctx, [{ x: px - post / 2 + ml / 2, y: back }, { x: px + post / 2 - ml / 2, y: back }], 1, 0, height, t, ml);

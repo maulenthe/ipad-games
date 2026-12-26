@@ -13,7 +13,13 @@ const variants = Object.fromEntries([...Object.entries(CONFIG.upgrades),
   ])),
 ]));
 
+const walls = CONFIG.castle.walls.map(w => ({ ...CONFIG.buildings.palisade, ...w }));
+
+/** A wall's level is the keep's stage + 1: all walls are of one kind. */
+export const wallLevel = (state) => state.castle.stage + 1;
+
 export function buildingDef(type, level = 1, path = null) {
+  if (type === 'palisade') return walls[Math.min(walls.length, level) - 1];
   return variants[type]?.[path]?.[level - 1] ?? CONFIG.buildings[type];
 }
 
@@ -47,7 +53,7 @@ export function buildCostOf(state, type) {
 
 export function rebuildCostOf(state, type, level = 1, path = null) {
   let value = buildCostOf(state, type);
-  for (let stage = 2; stage <= level; stage++) value += buildingDef(type, stage, path).cost;
+  if (type !== 'palisade') for (let stage = 2; stage <= level; stage++) value += buildingDef(type, stage, path).cost;
   return Math.ceil(value * rebuildFactor(state));
 }
 

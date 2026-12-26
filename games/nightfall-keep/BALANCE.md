@@ -2,6 +2,26 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-26 – v0.155.0, „Eine Burg aus einem Guss“, Normal, Seeds 1–3
+
+Guter Bot: 23 von 30 gewonnen (v0.154: 28), Burg nach dem Sieg im Schnitt 64 % (v0.154: 97 %). Reine Verteidigung fällt 20 von 20 in Nacht 11–12. Der Bot baut jetzt Ecktürme und den Ring.
+
+| Karte | Druck alt → neu | Ergebnis (Burg am Ende) |
+|---|---|---|
+| Kronland | 0,7 | W 30 %, W 11 %, W 40 % |
+| Graupass | 1,2 → 1,0 | W 37 %, W 41 %, W 41 % |
+| Steinkrone | 1,15 → 0,95 | N12, W 37 %, W 86 % |
+| Weidenfurt | 1,12 → 1,32 | W 100 %, W 54 %, W 100 % |
+| Nebelmoor | 1,55 → 1,3 | N5, W 100 %, W 100 % |
+| Frostmark | 1,12 → 1,06 | W 77 %, N12, N12 |
+| Rabenhöhe | 0,97 → 1,15 | N12, W 96 %, W 93 % |
+| Klippenwacht | 1,36 → 1,22 | N12, W 100 %, W 100 % |
+| Dornwald | 1,33 → 1,44 | N12, W 100 %, W 46 % |
+| Nachtzinne | 0,74 → 0,85 | W 13 %, W 50 %, W 9 % |
+
+Hebel: zweite Seite ab Nacht 6 → 7 · Endgegner trifft alle Soldaten in 46 px, 1,5-facher Schaden (neu; vorher hielten Trupps ihn endlos fest) · Rüstung 13 → 10 · LP König 3000 → 3600, Hydra 3000 → 5000, Finsternis 2700 → 4200 · Trupps heilen 12 → 6 LP/s · Mauer-LP je Stufe 150/220/460/600/740, ohne Kosten.
+Schranken: Siege gesamt ≥ 26 → 18–25 · je Karte ≥ 2 → ≥ 1 von 3 · neu: Burg nach dem Sieg im Schnitt < 70 %.
+
 ## 2026-12-26 – v0.154.0, „Vom Holzturm zur Festung“, Normal, Seeds 1–3
 
 Bots in `tests/helpers.js`. Wert je Seed: W = gewonnen mit tiefster Burg in %, N = Nacht der Niederlage. Seeds 1–3.
@@ -97,19 +117,3 @@ Versuch: späte Fledermausschwärme (Klippenwacht ab N12, Nachtzinne ab N13, 3 +
 - **Vorher (v0.105.1):** `siegeBot` und `ringBot` gewinnen 8 von 10 Karten mit dem Holzturm (Stufe 0). Nur Steinkrone und Nachtzinne zwingen den Burgbau.
 - **Neu:** `CONFIG.castle.stageIncome/stageDamage/stageRange` je Stufe. `keepBot` (Steinmetz ab Nacht 3, Burgbau mit 40 Gold Rest): 29 von 30 Partien gewonnen, Festung in Nacht 4–8. Einzige Niederlage: Frostmark Seed 3, Nacht 5 (zu früh zu viel in die Burg).
 - Mit Steinmetz ab Nacht 2 und 30 Gold Rest: 18 von 20 gewonnen (Furt und Heide Seed 2 fallen in Nacht 4–5). Der frühe Burgbau ist ein Risiko, kein Automatismus.
-- **v0.106.1 (NK-127):** `stageIncome` [0, 6, 14, 24] → [0, 4, 12, 22]. Der Steinmetz (30 Gold) zahlt sich über sein Gold erst nach 7,5 Nächten zurück (vorher 5). `keepBot`-Tests in `maps.test.js` und alle Bot-Tests bleiben grün.
-- `siegeBot` unverändert (alle Karten gewonnen), passiv fällt unverändert. Endlos: `keepBot` fällt in Nacht 52–55, `siegeBot` in Nacht 51–52.
-
-## 2026-12-10 – v0.83.0, Belagerung fragt wieder (NK-Lead), Normal, Bot-Test Seeds 1–10
-
-- Neu: `siege.hp` = Gegner-LP +x je Belagerungsnacht (`enemyHpFactor` in `sim/waves.js`, HUD „+ % LP“).
-- Graupass 0,15: `siegeBot` 10 / 10 gewonnen, 1–3 Gebäude in Nacht 6–12 verloren (vorher 0). `villageBot` (Seeds 1, 3, 7): 2 / 3 gewonnen, 7–8 verloren.
-- `troopBot` fiel ab 0,12 in Nacht 7 (Mauer gebrochen): Er steckte jedes Gold in neue Kasernen, nie in Ritter oder Steinmauer. Neu baut er ab Nacht 6 zuerst Mauer und Ritter aus → Graupass 3 / 3 gewonnen (0–1 verloren), Frostmark unverändert.
-- Rabenhöhe: ohne LP-Zuwachs verliert `siegeBot` schon 0–9 Gebäude (8 / 10 Seeds mit Verlust; Seed 7 war die Ausnahme). 0,03: bis 22 verloren, 0,05: 2 / 10 Niederlagen → bleibt 0.
-- Kronland (Lernkarte) nutzt die Runden aus `campaignAssaults`, keinen zweiten Akt → bleibt.
-
-## 2026-12-10 – v0.82.0, NK-103 Vorhut plündert (NK-Lead), Normal, Seeds 1–20, alle zehn Karten
-
-- `siegeBot`: 1 / 200 verloren (Furt, Nacht 11; v0.81: 2). Beute je Partie 0–10 Gold (Tiefwald 9,8, Furt 6,8): Die gute Burg schützt ihre Häuser.
-- `villageBot` (kein Mauerbau an neuen Straßen): Beute bis 11 Gold je Partie (Tiefwald). Niederlagen wie vorher am Ende der Belagerung (Steinkrone, Klippenwacht, Nachtzinne).
-- Test: Frostmark Seed 11, drei Häuser an der neuen Straße → 3 Häuser geplündert, −21 Gold.

@@ -64,7 +64,7 @@ test('signs: every attacked side gets one sign by day, with its name and a numbe
   const { planNight } = await import('../src/sim/waves.js');
   const { sideName } = await import('../src/sim/morning-choice.js');
   const state = createState(1, 'normal', 'graupass');
-  state.night = 6; state.wave = planNight(state, 6);
+  state.night = 7; state.wave = planNight(state, 7);
   const texts = [];
   const ctx = fakeCtx();
   ctx.fillText = (t) => texts.push(t);

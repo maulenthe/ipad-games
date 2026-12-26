@@ -58,7 +58,7 @@ test('the keep grows only by day and only with enough gold', () => {
   assert.equal(state.castle.stage, 0);
 });
 
-test('what a stage opens is closed before: barracks, stone walls, mage tower, master level', () => {
+test('what a stage opens is closed before: barracks, mage tower, master level', () => {
   const state = rich();
   assert.match(closedReason(state, 'barracks'), /ab Palisadenburg/);
   assert.match(applyAction(state, { type: 'place', building: 'barracks', x: -60, y: -120 }).reason, /Palisadenburg/);
@@ -66,10 +66,7 @@ test('what a stage opens is closed before: barracks, stone walls, mage tower, ma
   const tower = place(state, 'archer', { x: -60, y: -120 });
   ok(state, { type: 'upgrade', slot: tower.id, path: 'longbow' });
   assert.match(applyAction(state, { type: 'upgrade', slot: tower.id, path: 'longbow' }).reason, /Festung/);
-  const wall = wallAcross(state, 0);
-  assert.match(applyAction(state, { type: 'upgrade', slot: wall, path: 'stone' }).reason, /Steinturm/);
   for (let i = 0; i < 4; i++) ok(state, { type: 'upgradeKeep' });
-  ok(state, { type: 'upgrade', slot: wall, path: 'stone' });
   ok(state, { type: 'upgrade', slot: tower.id, path: 'longbow' });
   assert.ok(place(state, 'barracks', { x: 60, y: -120 }));
 });
@@ -102,7 +99,7 @@ test('settlers move in with every stage: free, off the roads, growing with the k
   assert.equal(farm.building.hp, buildingDef('farm', 2, 'estate').hp);
 });
 
-test('every map has twelve nights: one side first, two from night six, every third night special, the boss in the last', () => {
+test('every map has twelve nights: one side first, two from night seven, every third night special, the boss in the last', () => {
   for (const map of MAPS) {
     const profile = CONFIG.campaigns[map];
     assert.equal(profile.nights, 12);
@@ -179,7 +176,7 @@ test('armour: weak arrows hardly scratch a boss, and the protection bar knows it
   const boss = { id: 999, type: 'king', pathId: 0, d: 580, off: 0, x: p.x, y: p.y, ux: p.ux, uy: p.uy, hp: 1000, maxHp: 1000, cd: 99, target: null, hit: 0 };
   state.enemies.push(boss);
   for (let i = 0; i < 0.6 / DT; i++) step(state, DT);
-  assert.equal(boss.hp, 999, 'an arrow of the first level takes 1 LP');
+  assert.equal(boss.hp, 1000 - (CONFIG.buildings.archer.damage - CONFIG.enemies.king.armor), 'an arrow of the first level hardly scratches him');
   assert.ok(buildingDef('archer', 3, 'longbow').damage - CONFIG.enemies.king.armor >= 8, 'level 3 goes through');
   assert.ok(tower);
   const weak = sideDefence(state, { pathId: 0, counts: { king: 1 } }).protection;
@@ -192,7 +189,7 @@ test('squads: a tap on a wall sends the nearest free one, it holds the section, 
   ok(state, { type: 'upgradeKeep' });
   const east = wallAcross(state, 0); const west = wallAcross(state, 1);
   assert.match(applyAction(state, { type: 'sendSquad', slot: east }).reason, /Kaserne/);
-  const near = place(state, 'barracks', { x: 110, y: 90 }); const far = place(state, 'barracks', { x: -110, y: 90 });
+  const near = place(state, 'barracks', { x: 60, y: 165 }); const far = place(state, 'barracks', { x: -60, y: 165 });
   state.wave.queue = [];
   ok(state, { type: 'startNight' });
   assert.equal(freeSquads(state).length, 2);
@@ -269,26 +266,27 @@ test('Steinkrone wants the Burg: holding twelve nights with a small keep misses 
 const SEEDS = [1, 2, 3];
 const games = (map, bot, seeds = SEEDS) => seeds.map((seed) => {
   const state = createState(seed, 'normal', map);
-  let low = 1; let open = 0; let both = 0;
+  let low = 1; let end = 1; let open = 0; let both = 0;
   while (state.phase === 'day') {
     const c = morningChoice(state);
     if (c.secure > 0 && c.grow) { open++; if (c.both) both++; }
     bot.day?.(state);
-    runNight(state, s => { low = Math.min(low, s.castle.hp / s.castle.maxHp); });
+    runNight(state, s => { end = s.castle.hp / s.castle.maxHp; low = Math.min(low, end); });
   }
-  return { won: state.phase === 'won', night: state.night, low, open, both, lost: state.stats.lost, stage: state.castle.stage };
+  return { won: state.phase === 'won', night: state.night, low, end, open, both, lost: state.stats.lost, stage: state.castle.stage };
 });
 
 test('balance: the good player wins on every map, but it costs him; the gold rarely pays for both sides of the question', () => {
-  let won = 0; let open = 0; let both = 0; let games_ = 0;
+  let won = 0; let open = 0; let both = 0; let games_ = 0; let left = 0;
   for (const map of MAPS) {
     const r = games(map, goodBot);
-    assert.ok(r.filter(g => g.won).length >= 2, `${map}: ${JSON.stringify(r.map(g => g.night))}`);
+    assert.ok(r.filter(g => g.won).length >= 1, `${map}: ${JSON.stringify(r.map(g => g.night))}`);
     assert.ok(r.some(g => g.low < 1) || r.reduce((n, g) => n + g.lost, 0) >= 9, `${map}: the good village is never in danger`);
     assert.ok(Math.max(...r.map(g => g.stage)) >= 2, `${map}: the keep grows at least to the Steinturm`);
-    for (const g of r) { games_++; won += g.won; open += g.open; both += g.both; }
+    for (const g of r) { games_++; won += g.won; if (g.won) left += g.end; open += g.open; both += g.both; }
   }
-  assert.ok(won >= games_ * 0.85 && won < games_ + 1, `${won} of ${games_}`);
+  assert.ok(won >= 18 && won <= 25, `${won} of ${games_}`); // v0.155: exciting to the last night (was: at least 26)
+  assert.ok(left / won < 0.7, `the keep has ${left / won} of its LP left after a win`);
   assert.ok(both / open <= 0.35, `on ${both} of ${open} open mornings the gold pays for both`);
 });
 

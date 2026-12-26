@@ -89,6 +89,15 @@ export function villageBounds(terrain) {
 /** The village plus the marked entrances of all active attack roads. */
 export function nightViewBounds(state, terrain) {
   const bounds = villageBounds(terrain);
+  // The whole ring stays in sight, with the height of its towers.
+  const { towerTop, side } = CONFIG.camera.villagePad;
+  for (const s of state.slots) {
+    if (!s.building) continue;
+    for (const { x, y } of s.wallLine ? [s.wallLine.start, s.wallLine.end] : [s]) {
+      bounds.minX = Math.min(bounds.minX, x - side); bounds.maxX = Math.max(bounds.maxX, x + side);
+      bounds.minY = Math.min(bounds.minY, y - towerTop); bounds.maxY = Math.max(bounds.maxY, y + side);
+    }
+  }
   for (const { pathId } of state.wave.attacks) {
     const { x, y } = attackEntrance(state.paths[pathId]);
     bounds.minX = Math.min(bounds.minX, x);

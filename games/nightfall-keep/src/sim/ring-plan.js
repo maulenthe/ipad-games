@@ -2,12 +2,13 @@
 // first a wall across every road without one, then ring walls from the wall end next to the gap towards
 // the next wall end around the keep, until the flood finds no way out (fortress.js). Pure, no DOM.
 import { CONFIG } from '../config.js';
-import { applyAction } from './actions.js';
+import { applyAction, planWallPath } from './actions.js';
 import { fortress, sheltered, wayOut } from './fortress.js';
 import { blockedAt, distToSegment, wallSegments } from './detour.js';
 import { buildRadius, terrainOf } from './terrain.js';
 import { planWallLine, snapToWallEnd, suggestWallLine } from './wall-line.js';
 import { isRoadBarrier } from './rules.js';
+import { isTower } from './wall-shape.js';
 
 const F = CONFIG.walls.fortress;
 
@@ -45,7 +46,8 @@ export function ringRadius(state, reach) {
 
 function plan(state, reach) {
   const now = fortress(state);
-  if (now.closed) return { result: { closed: true, lines: [], cost: 0, gap: null }, sim: state };  if (state.phase !== 'day') return { result: { closed: false, lines: [], cost: 0, gap: now.gap }, sim: state };
+  if (now.closed) return { result: { closed: true, lines: [], cost: 0, gap: null }, sim: state };
+  if (state.phase !== 'day') return { result: { closed: false, lines: [], cost: 0, gap: now.gap }, sim: state };
   const target = ringRadius(state, reach);
   let sim = structuredClone(state);
   sim.gold = Infinity;
@@ -154,13 +156,14 @@ function traceArc(sim, from, to, turn, bend, target) {
   const lines = [];
   let anchor = from, last = null;
   const lay = (a, b) => {
-    const plan = planWallLine(sim, a, b);
-    if (plan.reason || !build(sim, plan)) return false;
-    lines.push(lineOf(plan));
+    // Past a tower or over a brook the piece stands as several walls.
+    const { lines: pieces, reason } = planWallPath(sim, [a, b]);
+    if (reason) return false;
+    for (const plan of pieces) if (build(sim, plan)) lines.push(lineOf(plan));
     return true;
   };
   const block = CONFIG.walls.buildingBlock;
-  const houses = sim.slots.filter(s => s.building && s.kind !== 'wall');
+  const houses = sim.slots.filter(s => s.building && s.kind !== 'wall' && !isTower(s.building)); // a tower becomes a corner
   // planWallLine snaps both ends to wall ends nearby: test the line it will really draw.
   const hits = (a, b) => { a = snapToWallEnd(sim, a); b = snapToWallEnd(sim, b);
     return houses.some(s => distToSegment(a.x, a.y, b.x, b.y, s.x, s.y) < block); };

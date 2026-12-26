@@ -42,7 +42,7 @@ export function defeatAdvice(state) {
   const r = state.result ?? {};
   const where = r.side ? ` (im ${r.side} des Dorfs)` : '';
   if (r.defence === 'overflown') lines.push('Tipp: Flieger gehen über Mauern. Bogentürme und Magier treffen sie.');
-  else if (r.breach) lines.push(`Tipp: Baue die Mauer an der Straße aus ${r.breach}${where} zur Steinmauer aus oder ziehe sie länger.`);
+  else if (r.breach) lines.push(`Tipp: Schicke einen Trupp an die Mauer an der Straße aus ${r.breach}${where}. Mit dem Bergfried werden alle Mauern stärker.`);
   else if (r.defence === 'open' && r.direction) lines.push(`Tipp: Ziehe einen Mauerzug über die Straße aus ${r.direction}${where} und stelle Türme dahinter.`);
   return lines;
 }

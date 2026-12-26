@@ -26,18 +26,18 @@ function recorder() {
 test('NK-191: a gate is one picture by day; wooden gates share it, stone gates keep their own pattern and damage', () => withCanvas((made) => {
   clearStamps();
   const { ctx, calls } = recorder();
-  const gate = (x, y, stage, damage = null) => ({ x, y, stage, damage, hit: 0 });
-  drawGate(ctx, gate(100, 50, 'wood'), 0, null, 0);
-  drawGate(ctx, gate(400, -80, 'wood'), 0, null, 0);
+  const gate = (x, y, look, damage = null) => ({ x, y, look, damage, hit: 0 });
+  drawGate(ctx, gate(100, 50, 1), 0, 0);
+  drawGate(ctx, gate(400, -80, 1), 0, 0);
   assert.equal(calls.length, 2, 'one drawImage per gate, nothing else by day');
   assert.equal(made(), 1, 'both wooden gates use the same picture');
-  const [bx, by, bw, bh] = THEME.wall.gate.box;
+  const [bx, by, bw, bh] = THEME.wall.gateBox;
   assert.deepEqual([calls[0].x, calls[0].y, calls[0].w, calls[0].h], [100 + bx, 50 + by, bw, bh], 'the box hangs on the gate foot');
-  drawGate(ctx, gate(100, 50, 'wood', 'smoke'), 0, null, 0);
+  drawGate(ctx, gate(100, 50, 1, 'smoke'), 0, 0);
   assert.equal(made(), 2, 'a hurt gate shows its damage');
-  drawGate(ctx, gate(100, 50, 'stone'), 0, null, 0);
-  drawGate(ctx, gate(100, 50, 'stone'), 0, null, 0);
-  drawGate(ctx, gate(300, 50, 'stone'), 0, null, 0);
+  drawGate(ctx, gate(100, 50, 3), 0, 0);
+  drawGate(ctx, gate(100, 50, 3), 0, 0);
+  drawGate(ctx, gate(300, 50, 3), 0, 0);
   assert.equal(made(), 4, 'a stone gate keeps the stone pattern of its place');
 }));
 
@@ -47,7 +47,7 @@ test('NK-191: a gate hit by the enemy shakes as a picture; its door glows red li
   const fills = [];
   const ctx = new Proxy({ globalAlpha: 1, drawImage(i, x) { calls.push(x); }, fill() { fills.push(this.fillStyle); } },
     { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
-  drawGate(ctx, { x: 100, y: 50, stage: 'wood', damage: null, hit: 0.1 }, 0, null, 0);
+  drawGate(ctx, { x: 100, y: 50, look: 1, damage: null, hit: 0.1 }, 0, 0);
   assert.equal(calls.length, 1);
   assert.deepEqual(fills, [THEME.hit.door], 'the red door is drawn over the picture');
 }));

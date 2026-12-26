@@ -21,14 +21,8 @@ export function depthOrder(slots, splitY, out, key = depthY) {
   return front;
 }
 
-/** QA 15.12.: where a slot stands in the drawing order. A single wooden palisade is a short wall across its road: it counts
- * at its front end, so every building beside it is drawn first (its logs leave room for them, `palisadeLogs`). Masonry has
- * no logs to leave out and keeps its middle. */
-export function depthY(s) {
-  const b = s.building;
-  const wood = s.kind === 'wall' && b?.type === 'palisade' && !s.wallLine && !(b.path === 'stone' && b.level >= 2);
-  return wood ? s.y + Math.abs(s.ux) * THEME.wall.single : s.y;
-}
+/** Where a slot stands in the drawing order: its foot. */
+export const depthY = (s) => s.y;
 
 /** NK-113: a warm pool of light with a soft, bell-shaped edge (no disc). Draw it with `screen`, so grass turns amber, not grey. */
 export function warmPool() {

@@ -8,7 +8,7 @@ import { applyAction, planWallPath } from './sim/actions.js';
 import { buildCostOf } from './sim/rules.js';
 import { morningChoice, sideName } from './sim/morning-choice.js';
 import { keepStage } from './sim/keep.js';
-import { sectionOf } from './sim/troops.js';
+import { sectionAt } from './sim/troops.js';
 import { nightViewBounds, pointOnPath } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput, LONG_PRESS_MS } from './engine/input.js';
@@ -367,7 +367,6 @@ function sendSquad(slotId) {
   }
 }
 
-const mid = ({ start, end }) => ({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 });
 
 /** NK-157: the whole planned ring in the middle of the free part left of the build panel (zoom stays). */
 function frameRing(lines) {
@@ -399,7 +398,7 @@ function previewAt(w) {
   placement.preview = check.site ?? null;
   // A red footprint shows where and why the ground is blocked.
   placement.blocked = check.reason ? { x: w.x, y: w.y, reason: check.reason } : null;
-  placement.ground = siteBonus(terrainOf(state), placement.type, w.x, w.y);
+  placement.ground = siteBonus(terrainOf(state), placement.type, check.site?.x ?? w.x, check.site?.y ?? w.y);
   placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
   // A road defence shows before building whether enemies can walk around it.
   const blocksRoad = check.site?.kind === 'wall';
@@ -483,8 +482,8 @@ attachInput(canvas, {
     const w = screenToWorld(cam, x, y);
     if (state.phase === 'night') {
       // A tap on a wall sends the nearest free squad; a tap on an enemy away from the walls says what it is.
-      const wall = wallPieceAt(w, CONFIG.map.tapRadius);
-      if (wall && sectionOf(state, wall.id) !== null) { sendSquad(wall.id); return; }
+      const wall = sectionAt(state, w.x, w.y + CONFIG.placement.wallLine.pieceReach / 2, CONFIG.map.tapRadius / Math.min(1, cam.zoom)); // walls stand up from their line
+      if (wall !== null) { sendSquad(wall); return; }
       const e = enemyAt(state, w.x, w.y, CONFIG.map.tapRadius / Math.min(1, cam.zoom));
       if (e) ui.showToast(enemyInfo(state, e).join('\n'), CONFIG.map.enemyCardSeconds * 1000);
       return;
