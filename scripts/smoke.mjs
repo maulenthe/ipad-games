@@ -41,7 +41,7 @@ const PHONE = [852, 393]; // iPhone landscape
 const FROZEN = { 'supply-line': { sizes: [[1180, 820], [1366, 1024]], browsers: ['chromium'] } };
 const EXTRA = { 'ricochet-grid': [PHONE] };
 // Known gaps on the way to the release check: reported as OFFEN, not as a failure. The game's agent fixes them and deletes its entry.
-const PENDING = { 'nightfall-keep': ['1180x660'], 'ricochet-grid': ['852x393'] };
+const PENDING = { 'nightfall-keep': ['1180x660'] };
 const plan = (slug) => FROZEN[slug] ?? { sizes: [...IPAD, ...(EXTRA[slug] ?? [])], browsers };
 
 await mkdir(new URL('./out/', import.meta.url), { recursive: true });
@@ -54,7 +54,7 @@ for (const name of browsers) {
   try {
     browser = await pw[name].launch();
   } catch (e) {
-    const why = e.message.split('\n')[0];
+    const why = e.message.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 6).join(' | ');
     if (strict) { console.log(`FAIL ${name}: Browser startet nicht (${why}).`); failed++; } else console.log(`SKIP ${name}: Browser nicht startbar (${why}).`);
     continue;
   }

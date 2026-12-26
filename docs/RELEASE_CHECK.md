@@ -9,6 +9,11 @@ Je Spiel führt `games/<slug>/RELEASE.md` die Befunde (A = verhindert TestFlight
 - Bilder: `node scripts/shots.mjs <slug> [szene] [--vp BxH] [--browser webkit]`, Szenen in `games/<slug>/scenes.mjs`.
 - Spielen wie ein Mensch: `node scripts/play.mjs` (Hilfe ohne Argumente). Finger-Schritte, danach ein Bild; die Spielzeit steht zwischen den Befehlen.
 
+- Maße (Tap-Ziele, Überlappung, Schriftgröße) über die Layout-Boxen prüfen (`getBoundingClientRect`, `getComputedStyle`), am besten als feste Prüfung in `window.__smoke`. Zentrieren per `transform` täuscht einfache Rechnungen.
+- Speicher über 30 Minuten: eine Szene `soak`, die die Bildschleife mit einem Bot durch 30 Minuten Spielzeit pumpt und Speicher und DOM-Knoten am Anfang und Ende misst (Vorbild: `games/ricochet-grid/scenes.mjs`).
+- Bot-Vergleiche zwischen Varianten (Kerne, Karten, Wahlen) brauchen 64 Seeds; 32 streuen um ±3 Siege.
+- Vorbild für Aufbau und Tiefe von `RELEASE.md`: `games/ricochet-grid/RELEASE.md`.
+
 ## Tutorial (in jedem Spiel)
 - Zeigen statt erklären: Finger-Animation und Markierung am echten Objekt. Höchstens ein Satz zur Zeit, kein Fachwort, das noch nicht eingeführt ist.
 - Reihenfolge: Ziel → erste Handlung → sichtbare Wirkung → Kaufen und warum → Gefahr → wie ich gewinne und verliere.

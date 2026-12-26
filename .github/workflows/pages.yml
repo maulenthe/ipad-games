@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned (CEO, 2026-12-26): Playwright 1.49 ships WebKit for Ubuntu 24.04; on a newer runner image WebKit does not start.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
