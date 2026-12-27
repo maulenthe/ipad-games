@@ -122,7 +122,7 @@ const scenes = {
     await wait(page, 500);
   },
   // The first seconds of level 3: the till is explained, then the first buy.
-  moneyTip: async (page) => { await knows(page); await page.evaluate(() => { const g = window.__game; g.career.tips = { empty: true, ring: true }; g.start('alpine', 5); }); await wait(page, 1200); },
+  moneyTip: async (page) => { await knows(page); await page.evaluate(() => { const g = window.__game; g.career.tips = { empty: true, ring: true }; g.start('alpine', 5); }); await wait(page, 5600); },
   buyTip: async (page) => { await knows(page); await page.evaluate(() => { const g = window.__game; g.career.tips = { empty: true, ring: true, cash: true }; g.start('alpine', 5); }); await wait(page, 300); await connect(page, 'ZRH', 'PAR'); await wait(page, 1500); },
   shopPoor: async (page) => { await played(page, 'transatlantic', 60, 3); await page.evaluate(() => { window.__game.state.cash = 12; }); await wait(page, 300); await tapAct(page, 'buy', 1); },
   shopFull: async (page) => { await played(page, 'europe', 60, 3); await page.evaluate(() => { const g = window.__game; g.state.cash = 98765; for (let i = 0; i < 3; i++) g.dispatch({ type: 'buyPlane', plane: 'jumbo' }); }); await wait(page, 500); },
