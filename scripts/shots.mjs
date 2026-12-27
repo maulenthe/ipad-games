@@ -47,7 +47,8 @@ for (const name of names) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  if (!keep) await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
+  // Clear the saved game once per scene, not again on a reload inside the scene.
+  if (!keep) await page.addInitScript(() => { try { if (!sessionStorage.getItem('__shots')) { localStorage.clear(); sessionStorage.setItem('__shots', '1'); } } catch {} });
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForTimeout(600);
   try { await scenes[name](page); } catch (e) { errors.push(`scene: ${e.message}`); }
