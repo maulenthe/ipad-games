@@ -6,7 +6,7 @@
 // game says stand inside the band – nothing hides behind the display.
 
 export const CONFIG = {
-  version: '0.20.0',
+  version: '0.99.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40, top: 84 },
@@ -177,9 +177,9 @@ export const CONFIG = {
     // Soft glow of the field: trails, walls and units drawn once more into a buffer of 1/`glowRes` size, laid over
     // with 'lighter' (alpha `glow`), and a second time `mirror` px lower as their reflection in the glass (`mirrorAlpha`).
     glowRes: 4, glow: 0.7, mirror: 12, mirrorAlpha: 0.14 },
-  menuRuns: 3,          // the title shows cores and danger after the first win or this many runs
+  menuRuns: 3,          // the title shows cores and danger as soon as a core was won, or after this many runs
   // End screen (sim/advice.js): what to say after a lost run. `units` = with fewer units than this from wave `from` on
-  // the advice is "buy units"; `spare` = with this much light unspent before the last wave it is "spend your light".
+  // the advice is "buy units"; `spare` = with this much light unspent before the last wave (it grows like the prices: enough for a card) it is "spend your light".
   advice: { units: 3, from: 4, spare: 15 },
   // Guided first run (guide.js). The steps are data: `at` = phase it belongs to, `hold` = the wave stands still until
   // it is done, `time` = seconds it stays (a step without `time` waits for the player), `mark` = what it points at.
@@ -187,7 +187,7 @@ export const CONFIG = {
   // The run itself forgives: wave 1 cannot be lost, its light does not go out and it pays at least `light` (enough for
   // the first card, so the first shop always teaches buying); hits cost `hit` of their damage through wave `until`.
   guide: {
-    nudge: 8, ease: { hit: 0.7, until: 5, light: 15, more: 10, wait: 2.5, cross: 4 }, // `more` = seconds the first wave lasts longer · `wait` = its first sign of an arrival comes this much later (time to learn the finger) · `cross` = and stands this long (the sentence about it is read while it is there)
+    nudge: 8, ease: { hit: 0.7, until: 5, light: 15, more: 10, wait: 2.5, cross: 4, near: 320 }, // `near` = in the first wave signs stand at most this far from the core, where the runner's lines cross (its first hit comes sooner) · `more` = seconds the first wave lasts longer · `wait` = its first sign of an arrival comes this much later (time to learn the finger) · `cross` = and stands this long (the sentence about it is read while it is there)
     steps: [
       { id: 'goal', at: 'wave', hold: true, mark: 'core' },       // stays until the player says "Weiter" or touches the field
       { id: 'mate', at: 'wave', hold: true, mark: 'unit' },       // the unit is yours and fights alone: said before it flies
@@ -208,13 +208,14 @@ export const CONFIG = {
   // One line the first time something shows up (kept in the lasting progress): every enemy kind when its wave starts,
   // and the things in `keys` (`start` = a line about the start of a wave is said in its first seconds or next time). `time` = seconds a line stays in a wave · `hold` = seconds a line of the shop stays at
   // least (then the next tap takes it away) · `max` = lines that may wait at once.
-  tips: { time: 5, hold: 2, max: 4, start: 10, keys: ['refill', 'safe', 'hit', 'fade', 'dealt', 'star', 'prices', 'reroll'] },
+  tips: { time: 5, hold: 2, max: 4, start: 10, keys: ['refill', 'safe', 'hit', 'fade', 'dealt', 'star', 'prices', 'reroll', 'shrink'] },
   finale: { won: 1.4, lost: 1.6, boss: 1.3 }, // seconds of the end scene before the end sheet (a tap skips it) · `boss` = a boss fell: its name stands this long before the shop
   demo: { units: ['runner', 'orbiter', 'gunner', 'tracer'], wave: 3 }, // title: a quiet show match behind the name
   save: { slug: 'ricochet-grid' },
   // Weight of a blow (fx.js, only the picture – the sim never waits). A blow is heavy when it takes `share` of the
   // life of an enemy whose kind has at least `hp` life: its number jumps out, at most one every `numGap` s. The picture
   // never stops while the player steers – only when a boss falls (`bossDown` s). Jolt: px and seconds.
+  burnFlash: 20,        // an enemy in a burning lane blinks white at most once in this many ticks: its colour stays readable
   feel: { share: 0.3, hp: 40, bossDown: 0.09, numGap: 0.22, jolt: { coreHit: [6, 0.14], bossDown: [6, 0.16] }, warn: 1, tick: 5 },
   // Sound (sound.js): everything is made with Web Audio, nothing is loaded. `voices` = sounds at once (all kinds);
   // each tone: `gain` (0–1 before the master), `max` = its voices at once, `gap` = seconds between two of it,

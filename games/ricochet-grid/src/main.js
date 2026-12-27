@@ -199,6 +199,8 @@ function look() {
   for (let i = 0; i < rt.shardTop; i++) { const s = rt.shards[i]; if (s.alive && !s.pull) { see.lying++; if (rt.waveTick - s.born > FADING) fading = true; } }
   // The first light that runs out: said now, while it can be seen (before any line that waits), with a ring on it.
   if (fading && !meta.seen.fade && !tips.includes('fade') && !(note && note.key === 'fade') && !(state.intro && state.wave === 1)) tips.unshift('fade');
+  // The Gegen-Kern moves the frame in for the first time.
+  if (rt.inset > 0 && !meta.seen.shrink && !tips.includes('shrink') && !(note && note.key === 'shrink')) tips.unshift('shrink');
   for (const m of rt.marks) if (m.alive) see.marks = true;
   see.offer = view.offer; see.afford = shop && canBuy(state, view.offer); see.bought = shop && boughtNow(); see.canBuy = shop && canBuyAny();
   see.unit = shop && state.shop.offers.some(o => o.sold && o.kind === 'unit');

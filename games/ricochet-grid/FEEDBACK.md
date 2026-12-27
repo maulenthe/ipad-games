@@ -10,7 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 > **Befund von Mauritz (25.12., v0.15 gespielt):** „Macht noch nicht so Spaß. Die Bedienung ist hakelig. Man hat die unterschiedlichen Typen, erkennt sie im Spiel aber nicht. Unklar, warum man was kaufen sollte. Ich dachte mehr an Brotato.“ Seine Wahl: Kern bewegen, Waffen und Werte im Shop, Farbe und Form je Typ, 20 Wellen je 20–60 s. Kein Dauer-Fortschritt: „Entwickelt erstmal ein wirklich spielwertes Spiel.“
 
 - [ ] [NORMAL] (RG-Lead, 2026-12-25) Laufgefühl und Härte am iPad prüfen → RG-018, RG-019.
-- [ ] [NORMAL] (RG-Lead, 2026-12-26) Fragen aus dem Release-Check (`RELEASE.md`, Abschnitt „Fragen“): Feldgröße am iPhone (RG-021); App schließen mitten in der Welle startet die Welle neu.
+- [ ] [NORMAL] (RG-Lead, 2026-12-26) Fragen aus dem Release-Check (`RELEASE.md`, Abschnitt „Fragen“): App schließen mitten in der Welle startet die Welle neu.
 
 > **Befund von Mauritz (22.12., v0.11 am iPad gespielt):** „Die Idee gefällt mir. Die Umsetzung ist komplett messy und all over the place. Sehr viel AI-Mist. Man versteht nichts: da steht ‚verschmelzen‘, ‚Zinslast‘, zwischen den Wellen kommen komische Boni, von denen man nicht weiß, wozu. Wirtschaft und Baum sind gut gedacht, müssen aber Sinn ergeben. Die Logik darf im Hintergrund laufen wie bei Brotato, aber die Oberfläche muss viel einfacher sein. Den Knopf ‚Welle starten‘ sieht man nicht. Die Figur ist manchmal schwer zu erwischen. Die Bahn ändern macht großen Spaß – geht das auch bei den anderen Einheiten?“ Bild: Safari mit Tab-Leiste, Spielfläche etwa 1180 × 660; die Werkstatt-Leiste läuft rechts aus dem Bild, „Welle starten“ ist abgeschnitten.
 

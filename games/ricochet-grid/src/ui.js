@@ -369,6 +369,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       }
       const news = result.cores.map(id => `<span class="new">${TEXT.newCore(TEXT.cores[id].name)}</span>`).join('')
         + (result.danger > 0 ? `<span class="new">${TEXT.dangerOpen(result.danger)}</span>` : '')
+        + (result.cores.length || result.danger > 0 ? `<span>${TEXT.chooseNew}</span>` : '')
         + (result.record ? `<span class="new">${TEXT.record}</span>` : '');
       const squad = state.units.map(u => `<span class="mate" style="--unit: var(--u-${u.type})"><img src="${iconUrl('unit', u.type, 40)}" alt="${TEXT.units[u.type].name}">${stars(u.tier)}</span>`).join('');
       const boss = won && state.last && state.last.boss ? `<p class="boss-end">${TEXT.endBoss(TEXT.enemies[state.last.boss].name, state.last.down)}</p>` : '';

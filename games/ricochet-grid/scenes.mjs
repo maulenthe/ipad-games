@@ -86,21 +86,21 @@ const intro = async (page, upTo) => {
   await page.waitForTimeout(500);
 };
 /** The end of a run: `wave` reached, `won` or fallen to `by`. */
-const end = async (page, wave, won, by = 'charger') => {
+const end = async (page, wave, won, by = 'charger', full = won) => {
   await known(page, 0);
-  await page.evaluate(async ([wave, won, by]) => {
+  await page.evaluate(async ([wave, won, by, full]) => {
     const { addUnit } = await import('./src/sim/state.js');
     const { recalc } = await import('./src/sim/mods.js');
     const g = window.__game; g.act('new');
     const s = g.state;
-    s.phase = 'shop'; s.wave = wave; s.light = won ? 12 : 41;
-    for (const [t, n] of won ? [['runner', 3], ['orbiter', 3], ['gunner', 4], ['weaver', 2], ['pulsar', 2]] : [['orbiter', 1]]) for (let i = 0; i < n; i++) addUnit(s, t);
+    s.phase = 'shop'; s.wave = wave; s.light = full ? 12 : 41;
+    for (const [t, n] of full ? [['runner', 3], ['orbiter', 3], ['gunner', 4], ['weaver', 2], ['pulsar', 2]] : [['orbiter', 1]]) for (let i = 0; i < n; i++) addUnit(s, t);
     recalc(s);
-    s.stats.kills = won ? 1342 : 187; s.stats.collected = won ? 1065 : 112;
+    s.stats.kills = full ? 1342 : 187; s.stats.collected = full ? 1065 : 112;
     g.view.inShop = true; g.act('start');
     if (won) s.rt.waveTick = s.rt.endTick - 2;
     else { s.last.by[by] = 38; s.last.by.runner = 21; s.core.hp = 0; }
-  }, [wave, won, by]);
+  }, [wave, won, by, full]);
   await page.waitForTimeout(2600);
 };
 const manual = async (page, n) => { await page.locator('[data-act="manual"]').tap(); for (let i = 0; i < n; i++) await page.locator('.manual footer .btn.main').tap(); await page.waitForTimeout(500); };
@@ -180,8 +180,9 @@ export default {
   // ---- A run: early, middle, late, bosses
   wave3: async (page) => { await play(page, 3, 12, EARLY); await page.waitForTimeout(350); },
   wave12: async (page) => { await play(page, 12, 17, MID, ['force', 'spring', 'heart']); await page.waitForTimeout(350); },
+  wave15: async (page) => { await play(page, 15, 16, LATE.slice(0, 5), ['force', 'spring', 'heart']); await page.waitForTimeout(350); },
   boss: async (page) => { await play(page, 10, 9, MID); await page.waitForTimeout(500); },
-  final: async (page) => { await play(page, 20, 16, LATE, ['force', 'force']); await page.waitForTimeout(500); },
+  final: async (page) => { await play(page, 20, 6, LATE.slice(0, 5)); await page.waitForTimeout(500); },
   // All eight unit types side by side on the field (colour, silhouette, trail).
   types: async (page) => { await play(page, 1, 4, ['runner', 'orbiter', 'gunner', 'shuttle', 'tracer', 'pulsar', 'weaver', 'anchor'].slice(0, 6).map(t => [t, 1])); await page.waitForTimeout(500); },
 
@@ -217,6 +218,7 @@ export default {
   ask: async (page) => { await play(page, 3, 6, EARLY); await page.locator('.menu-btn').tap(); await page.locator('[data-tab="restart"]').tap(); await page.waitForTimeout(500); },
   lost: (page) => end(page, 7, false),
   lostEarly: (page) => end(page, 2, false, 'swarm'),
+  lostBoss: (page) => end(page, 20, false, 'anticore', true),
   won: (page) => end(page, 20, true),
   error: async (page) => { await play(page, 3, 6, EARLY); await page.evaluate(() => window.__game.ui.error(false)); await page.waitForTimeout(400); },
   // Both saves broken: the game opens on its title and offers a new run.

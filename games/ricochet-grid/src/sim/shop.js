@@ -6,7 +6,8 @@ import { recalc, value } from './mods.js';
 
 const MAX = CONFIG.tier.max;
 
-function inflate(state, price) {
+/** A price of wave 1 as it stands in the running wave. */
+export function inflate(state, price) {
   const dear = state.danger >= 2 ? 1 + CONFIG.danger.price : 1;
   return Math.round(price * (1 + CONFIG.economy.inflation * (state.wave - 1)) * dear);
 }

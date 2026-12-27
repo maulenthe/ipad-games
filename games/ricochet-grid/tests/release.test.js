@@ -276,6 +276,8 @@ test('lost run: the sheet names who took the most life in the last wave and give
   addUnit(s, 'orbiter'); addUnit(s, 'gunner'); s.light = 40; s.last.collected = 10;
   a = advise(s); assert.deepEqual([a.tip, a.spare], ['light', 30], 'light that lay unspent before the wave');
   s.light = 12; a = advise(s); assert.equal(a.tip, 'enemy');
+  s.light = 30; s.wave = 18; assert.equal(advise(s).tip, 'enemy', '20 light buys no card in wave 18: no advice to spend it');
+  s.light = 45; assert.equal(advise(s).tip, 'light'); s.wave = 6;
   for (const t of Object.keys(CONFIG.enemies)) assert.ok(TEXT.enemies[t].tip.length > 8, `advice against ${t}`);
   assert.ok(TEXT.adviceUnits(1).includes('1 Einheit:') && TEXT.adviceUnits(2).includes('2 Einheiten') && TEXT.adviceLight(1250).includes('1.250'));
   // The last wave only: an earlier wave is forgiven (every wave starts whole).

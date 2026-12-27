@@ -1,10 +1,20 @@
 # Ricochet Grid – Release-Check
 
-Stand 27.12.2026, v0.20.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung. CI-Lauf 52130862835 zu v0.20.0: alle Tests grün, Ricochet Grid in allen fünf Größen in Chromium und WebKit grün.
+Stand 27.12.2026, v0.99.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung. CI-Lauf 52130862835 zu v0.20.0: alle Tests grün, Ricochet Grid in allen fünf Größen in Chromium und WebKit grün.
 
-**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund, beide liegen Mauritz vor), dazu, was nur am Gerät prüfbar ist. Gegenprobe 3 (v0.19.0) war knapp nicht bestanden: Ziel, Handgriffe und Geld richtig, 7 Stellen geraten, eine davon schwer. Alle 11 Befunde sind in v0.20.0 behoben (Abschnitt „Gegenprobe 3“), dazu zwei eigene aus einer selbst gespielten Partie. Gegenprobe 4 steht aus.
+**Urteil (v0.99.0):** Kein A- und kein B-Punkt offen. Offen ist, was nur am Gerät prüfbar ist. Welle 15, Welle 20, Sieg und Niederlage sind über Szenen geprüft, nicht von einem Fremden gespielt (Abschnitt „v0.99“). Gegenprobe 3 (v0.19.0) war knapp nicht bestanden: Ziel, Handgriffe und Geld richtig, 7 Stellen geraten, eine davon schwer. Alle 11 Befunde sind in v0.20.0 behoben (Abschnitt „Gegenprobe 3“), dazu zwei eigene aus einer selbst gespielten Partie. Gegenprobe 4 steht aus.
 
 Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 100 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet; seit v0.19 auch: ein Finger auf die Mitte jedes Knopfs erreicht ihn wirklich, die Zahlen der Kopfleiste enden im Band, ein Satz der laufenden Welle steht im Band zwischen Uhr und Licht). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
+
+## v0.99
+
+| Befund | Ursache | Behoben, Beleg |
+|---|---|---|
+| Welle 15: Gegner in einer brennenden Spur sind weiß statt orange | Jeder Brand-Tick (10 je Sekunde) ließ sie weiß blitzen | höchstens 3-mal je Sekunde kurz (`burnFlash` 20 Ticks). `enemies.test.js`, Szene `wave15` |
+| Welle 20: Der Rahmen rückt nach innen, niemand sagt es | kein Hinweis beim ersten Mal | Satz in der Kopfleiste (`tips.shrink`). Szene `final` |
+| Niederlage spät: „Gib dein Licht aus“, obwohl keine Karte so wenig kostet | feste Schwelle von 15 Licht | Schwelle steigt mit den Preisen (Welle 20: 31). `release.test.js` „lost run“, Szene `lostBoss` |
+| Endbild: „Neuer Kern“ sagt nicht, wo man ihn wählt; nach Partie 1 und 2 zeigte der Titel ihn nicht einmal | Kernwahl erst ab Sieg oder Partie 3 | Satz am Endbild, Wahl erscheint mit dem ersten neuen Kern. `meta.test.js`, Szene `won` |
+| B18: Der Läufer trifft spät | Die ersten Gegner kamen am Rand an | Ankunft in Welle 1 der Einführung höchstens 320 px vom Kern. Erster Treffer, 64 Seeds, Bot in Bewegung: Median 9,5 → 9,1 s, 9 von 10 Partien 13,1 → 9,3 s (der erste Gegner erscheint nach 6,5 s) |
 
 ## Befunde
 
@@ -25,7 +35,7 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | A9 | Neulinge spielen den schwächsten Kern: Prisma 8 Siege von 32, die anderen 13 bis 22 (guter Bot). | behoben (RG-020): Messung unten, `meta.test.js` „the cores are level“ |
 | A10 | App-Icon nur 180 und 512 px, beide mit Alphakanal. | behoben: `icon-1024.png`, `-512`, `-180` als RGB ohne Alpha (`scenes.mjs` `icon`). `release.test.js` „app icon“ |
 
-### B – stört (18 gefunden, 2 offen)
+### B – stört (18 gefunden, 0 offen)
 
 | # | Befund | Status und Beleg |
 |---|---|---|
@@ -45,8 +55,8 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | B14 | Neue Gegner kamen ohne ein Wort. | behoben: eine Zeile beim ersten Auftreten, ebenso Zinsen und zweiter Stern. Szene `tip` |
 | B15 | Doppeltipp auf „Neu“ kostete zweimal. | behoben: 350 ms Sperre nur für diesen Knopf (`main.js`) |
 | B16 | Der Kern ragte am Rand aus dem Bild, der Lebensring war abgeschnitten. | behoben: `CONFIG.core.edge` 36 (vorher 26) |
-| B17 | **iPhone: Das Feld ist klein.** Bei 852 × 393 misst es 561 × 393, links und rechts bleiben Balken, der Kern ist 20 px groß. Alles ist bedienbar und lesbar, aber eng. | **offen.** Grund: Das Feld zu füllen ändert, was man sieht (Ausschnitt statt ganzes Feld), also das Spielprinzip. Frage an Mauritz (RG-021) |
-| B18 | In Welle 1 trifft der Läufer allein oft erst nach 8–10 Sekunden. Der Satz „Dein Läufer kämpft von selbst“ steht dann vor einem Feld ohne Treffer. | **offen.** Grund: Balance nur auf Auftrag; der erste Erfolg (Welle geschafft, erste Karte) kommt nach etwa 30 Sekunden. Mit der Rückmeldung der Tester entscheiden (RG-022) |
+| B17 | **iPhone: Das Feld ist klein.** Bei 852 × 393 misst es 561 × 393, links und rechts bleiben Balken, der Kern ist 20 px groß. Alles ist bedienbar und lesbar, aber eng. | **geschlossen in v0.99.0.** Szene `wave12` bei 852 × 393: Typen, Kugeln und Stoßbahn sind klar zu trennen, die Kopfleiste ist schon einzeilig (39 px). Zahlen in den Seitenbalken brächten 11 % mehr Maßstab, passen aber neben der Kerbe nicht (55 px). Am Gerät bestätigen |
+| B18 | In Welle 1 trifft der Läufer allein oft erst nach 8–10 Sekunden. Der Satz „Dein Läufer kämpft von selbst“ steht dann vor einem Feld ohne Treffer. | **behoben in v0.99.0** (`guide.ease.near`, siehe „v0.99“). `guide.test.js` |
 
 ### C – Detail (10 gefunden, 2 offen)
 

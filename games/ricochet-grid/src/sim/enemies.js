@@ -23,11 +23,13 @@ export function announce(state, type, n = 1, time = M.time) {
   const mark = rt.marks.find(o => !o.alive);
   if (!mark) return null;
   const top = Math.max(I, TOP + markRadius(type, n) * M.ring);
+  const near = state.intro && state.wave === 1 ? CONFIG.guide.ease.near : Infinity; // the first enemies come where the runner's lines cross
   let bx = 0, by = 0, far = -1;
   for (let i = 0; i < 6; i++) { // the first spot that is clear of the core; else the farthest one tried
     let x = I + random(state) * (W - 2 * I), y = top + random(state) * (H - I - top);
     if (boss || random(state) < M.edge) { const s = Math.floor(random(state) * 4); if (s === 0) y = top; else if (s === 1) x = W - I; else if (s === 2) y = H - I; else x = I; }
-    const d = Math.hypot(x - me.x, y - me.y);
+    let d = Math.hypot(x - me.x, y - me.y);
+    if (d > near) { x = me.x + (x - me.x) * near / d; y = Math.max(top, me.y + (y - me.y) * near / d); d = Math.hypot(x - me.x, y - me.y); }
     if (d > far) { far = d; bx = x; by = y; }
     if (d > M.clear * (boss ? 1.5 : 1)) break;
   }
@@ -66,7 +68,8 @@ export function spawnAt(state, type, x, y) {
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
   if (def.boss && state.endless) e.maxHp = e.hp = Math.ceil(def.hp * (1 + 0.2 * (state.wave - CONFIG.waves)));
   e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1) * (def.boss ? 1 : 1 + CONFIG.mixed * (random(state) - 0.5));
-  e.flash = e.burnt = e.slowUntil = e.mode = e.kb = 0;
+  e.flash = -CONFIG.burnFlash;
+  e.burnt = e.slowUntil = e.mode = e.kb = 0;
   e.spin = random(state) * TAU;
   // First bolt after most of a pause; a charger may charge at once; the Rammbock waits with its lane shown.
   e.timer = def.every ? ticks(def.every * (0.6 + 0.4 * random(state))) : def.wait ? ticks(def.wait) : 0;
@@ -98,7 +101,8 @@ export function hurt(state, e, dmg, ang, knock = 0, burn = false) {
   // A heavy blow (a large share of the life of a tough kind): the picture and the sound give it weight.
   if (!burn && def.hp >= CONFIG.feel.hp && dmg >= e.maxHp * CONFIG.feel.share) emit('big', e.x, e.y, dmg, def.boss ? 1 : 0);
   e.hp -= dmg;
-  e.flash = burn ? 2 : 4;
+  if (!burn) e.flash = 4;
+  else if (e.flash <= -CONFIG.burnFlash) e.flash = 2;
   if (e.hp > 0) {
     if (!burn) emit('hit', e.x, e.y, ang, 0);
     if (knock && !def.boss && e.mode === 0) { const k = knock * Math.min(1, 16 / e.r); e.x += Math.cos(ang) * k; e.y += Math.sin(ang) * k; }
@@ -221,7 +225,7 @@ export function moveEnemies(state) {
     if (!e.alive) continue;
     const def = CONFIG.enemies[e.type];
     e.px = e.x; e.py = e.y;
-    if (e.flash > 0) e.flash--;
+    if (e.flash > -CONFIG.burnFlash) e.flash--; // below 0 = ticks since the last blink
     const mx = me.x - e.x, my = me.y - e.y, d = Math.hypot(mx, my) || 1;
     if (e.kb > 0) { // thrown back by a hit on the core: fast at first, then slower
       const v = (C.shovePush * 2 * e.kb) / (KB * (KB + 1));

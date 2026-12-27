@@ -2,20 +2,16 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 27.12., v0.20 Ein klares Feld):** Gegenprobe 3 eingearbeitet, Tabelle in `RELEASE.md`.
-**Das Feld endet bei `CONFIG.field.top` (84) für alle:** Gegner, Kreuze, Kugeln, Licht (`sim/enemies.js`), Einheiten und Schüsse (`sim/units.js`: Abpraller prallen dort ab, die anderen gleiten). `render.js` zeichnet das Feld mit `clip()` nur darunter; die Kopfleiste ist glattes Glas.
-`rollShop(state, shown)`: „Neue Karten“ meidet die vier gezeigten. Boss fällt: `endTick = waveTick` (sofort Shop-Phase), `main.js` zeigt 1,3 s „Rammbock besiegt“ (`CONFIG.finale.boss`).
-Treffer: `emit('hitBy', x, y, Art, Kugel)` vor `coreHit`; `fx.dmgs[].kind/bolt`, `render.js` zeichnet das Zeichen neben die Zahl.
-Hinweise (`main.js`): gelten erst nach ihrer Standzeit als gesagt (`read()`); Start-Hinweise (Boss, neuer Gegner, volles Leben) nur in den ersten `tips.start` 10 s; `fade` kommt sofort nach vorn, mit Ring (`note.mark`). Zinsen-Hinweis entfernt: die Regel steht am Betrag.
-Einführung: erstes Kreuz nach `ease.wait` 2,5 s, steht `ease.cross` 4 s; Schritt `cross` endet mit dem Kreuz.
-Balance: `hpGrowth` 0.17 → 0.21 (kleineres Feld für Abpraller). Kerne, 64 Seeds: Prisma 25, Magnet 19, Pendel 22, Bankhaus 29, Spiegel 27, Glutkern 22. Die Messung streut stark (± 6); Skript-Idee: mehr Seeds.
-Selbst gespielt bis Welle 8 (253 Befehle); Wellen 10–20 nur über Szenen gesehen.
+**Übergabenotiz (RG-Lead, 27.12., v0.99 Bereit für Tester):** Spätes Spiel über Szenen geprüft (`wave15`, `final`, `won`, `lostBoss` neu), Tabelle „v0.99“ in `RELEASE.md`.
+`e.flash` läuft jetzt bis `-CONFIG.burnFlash` herunter (unter 0 = Ticks seit dem letzten Blitz); Brand blitzt erst dann wieder.
+`guide.ease.near` 320: Ankunft in Welle 1 der Einführung, nur dort (`announce`). `advise()` misst Restlicht mit `inflate()`. `menuOpen()`: ab dem ersten neuen Kern.
+Hinweis `shrink` (`main.js` `look()`) kommt beim ersten Einrücken des Rahmens.
+Das Feld endet weiter bei `CONFIG.field.top` (84) für alle. Balance unverändert.
+Nicht geprüft: eine ganze Partie bis Welle 20 von Hand, alles am Gerät.
 
 - RG-018 Laufgefühl am iPad einstellen: Tempo 300, Stick-Weg 44 px, Totzone 5 px; Bildrate in Welle 18 messen (am Gerät offen)
 - RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`) (am Gerät offen)
 - RG-019 Härte nach der ersten Rückmeldung (Mensch gegen Bot), Welle 9 ist eine Stufe (nach dem Test)
-- RG-021 iPhone: Das Feld ist klein (561 × 393 von 852 × 393, Kern 20 px). Frage an Mauritz: Balken lassen oder Feld füllen (ändert, was man sieht)
-- RG-022 In Welle 1 trifft der Läufer allein oft erst nach 8–10 Sekunden: mit der Rückmeldung der Tester entscheiden (nach dem Test)
 
 ## Ideen
 
@@ -26,6 +22,7 @@ Selbst gespielt bis Welle 8 (253 Befehle); Wellen 10–20 nur über Szenen geseh
 
 ## Erledigt
 
+- v0.99 Bereit für Tester: spätes Spiel, Rat nach der Niederlage, erster Treffer (RG-022), iPhone-Feld belegt (RG-021) (v0.99.0)
 - v0.20 Gegenprobe 3: Feld endet unter der Kopfleiste, neue Karten sind neu, Boss besiegt = sofort geschafft, Verursacher am Treffer, ruhigeres Bild (v0.20.0)
 - v0.19 Gegenprobe 2: nichts Gefährliches hinter der Anzeige, Sätze in der Kopfleiste, Boss mit Regel und Ergebnis, Menü im Shop, Treffer-Zahl, Restlicht (v0.19.0)
 - v0.18 Gegenprobe 1: Ziel bleibt stehen, Steuerung richtig gezeigt, Schaden je Einheit im Shop, Anzeigen frei, Hinweise beim ersten Auftreten (v0.18.0)

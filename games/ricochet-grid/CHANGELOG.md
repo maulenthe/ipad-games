@@ -1,5 +1,13 @@
 # Changelog Ricochet Grid
 
+## v0.99.0 – 2026-12-27 · Bereit für Tester
+- **Dein Läufer trifft früher:** In der ersten Welle der Einführung erscheinen die Gegner dort, wo seine Bahnen sich kreuzen.
+- **Gegner behalten ihre Farbe:** In einer brennenden Spur flackern sie nicht mehr weiß.
+- **Der Gegen-Kern erklärt sich:** Rückt der Rahmen zum ersten Mal nach innen, sagt es das Spiel.
+- **Ehrlicher Rat nach der Niederlage:** „Gib dein Licht aus“ steht nur da, wenn es für eine Karte gereicht hätte.
+- **Neue Kerne sofort wählbar:** Das Endbild sagt, wo du sie findest, und der Titel zeigt sie ab der nächsten Partie.
+- Eine Partie aus v0.20 geht weiter.
+
 ## v0.20.0 – 2026-12-27 · Ein klares Feld
 - **Das Feld beginnt unter der Kopfleiste:** Leben, Uhr und Licht stehen auf glattem Glas. Nichts fliegt mehr dahinter durch, auch nicht deine Einheiten, ihre Spuren oder die Bahn eines Bosses. Deine Einheiten prallen am oberen Rand des Feldes ab.
 - **„Neue Karten“ bringt neue Karten:** Die vier, die gerade lagen, kommen beim Tausch nicht sofort wieder.

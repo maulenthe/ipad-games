@@ -132,6 +132,10 @@ test('the guided run forgives: wave 1 cannot be lost and pays for a first card, 
       assert.ok(Math.abs(stands() - CONFIG.guide.ease.cross) < 0.1, 'the first cross of the guided run stands four seconds'); assert.ok(CONFIG.guide.ease.cross >= 3.5);
       assert.ok(stands() < 1, 'the second one stands as always');
     }
+    { // every sign of the first wave stands near enough to the core for the runner to meet it soon
+      const t = createState(seed, { intro: true }); beginWave(t);
+      while (t.phase === 'wave') { step(t); for (const m of t.rt.marks) if (m.alive) assert.ok(Math.hypot(m.x - t.rt.me.x, m.y - t.rt.me.y) <= CONFIG.guide.ease.near + 1); }
+    }
     assert.ok(s.rt.spawns.at(-1).tick + CONFIG.mark.time * CONFIG.tickRate < s.rt.endTick - 5 * CONFIG.tickRate, 'and its last one has come well before the clock runs out');
     while (s.phase === 'wave') step(s); // nobody touches the glass
     assert.equal(s.phase, 'shop', `seed ${seed}: the first wave of the guided run ends in the shop`);

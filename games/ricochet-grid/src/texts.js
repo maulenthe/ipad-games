@@ -53,7 +53,7 @@ export const TEXT = {
   hurtBy: (name, dmg) => `${name}: −${num(dmg)} Leben`,
   adviceUnits: (n) => (n === 1 ? 'Du hattest nur 1 Einheit: Kauf zuerst Einheiten.' : `Du hattest nur ${n} Einheiten: Kauf zuerst Einheiten.`),
   adviceLight: (n) => `Du hattest ${num(n)} Licht übrig: Gib es vor der Welle aus.`,
-  newCore: (name) => `Neuer Kern: ${name}`, dangerOpen: (n) => `Gefahr ${n} ist offen`, record: 'Rekord im Endlos-Modus',
+  newCore: (name) => `Neuer Kern: ${name}`, dangerOpen: (n) => `Gefahr ${n} ist offen`, chooseNew: 'Wähle das im Titel vor der nächsten Partie.', record: 'Rekord im Endlos-Modus',
   // Something broke.
   error: { title: 'Etwas ist schiefgelaufen', saved: 'Dein Spielstand ist gesichert.', reset: 'Die laufende Partie war beschädigt und wurde entfernt. Deine Kerne bleiben.', reload: 'Weiterspielen' },
 
@@ -84,6 +84,7 @@ export const TEXT = {
     foe: (name, tip) => `Neu: ${name}. ${tip}`,
     boss: (name) => `${name}: Halte durch bis 0. Besiegst du ihn, endet die Welle sofort.`,
     fade: 'Blasses Licht erlischt gleich. Was am Wellenende liegt, gehört dir.',
+    shrink: 'Der Rahmen rückt nach innen: Dein Feld wird kleiner.',
     star: 'Gleiche Einheit noch einmal kaufen: ein Stern mehr.',
     refill: 'Jede Welle beginnt mit vollem Leben.',
     safe: 'Ein Treffer stößt Gegner weg und schützt dich kurz (weißer Ring).',

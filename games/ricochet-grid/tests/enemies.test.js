@@ -174,3 +174,11 @@ test('light that still lies at the end of a wave is swept up – and the shop ca
   while (s.phase === 'wave') step(s);
   assert.equal(s.last.swept, 10); assert.equal(s.last.collected, 10); assert.equal(s.light, before + 10 + s.last.interest);
 });
+
+test('an enemy in a burning lane keeps its colour: it blinks white for a moment, at most 3 times a second', () => {
+  const s = quiet(12), e = spawnAt(s, 'brute', 300, 300); e.maxHp = e.hp = 1e6;
+  let blinks = 0, white = 0, last = false;
+  run(s, 300, () => { if (s.rt.waveTick % CONFIG.wall.check === 0) hurt(s, e, 1, 0, 0, true); const on = e.flash > 0; if (on) white++; if (on && !last) blinks++; last = on; });
+  assert.ok(blinks > 5 && blinks <= 15, `${blinks} blinks in 5 s`); assert.ok(white <= 45, `${white} of 300 ticks white`);
+  hurt(s, e, 1, 0); assert.equal(e.flash, 4, 'a blow always shows');
+});

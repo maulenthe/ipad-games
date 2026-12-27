@@ -30,9 +30,9 @@ export function readMeta(data) {
   return meta;
 }
 
-/** The title shows cores and danger levels after the first win or a few runs; until then: one button. */
+/** The title shows cores and danger levels as soon as there is a second choice or after a few runs; until then: one button. */
 export function menuOpen(meta) {
-  return !!meta.feats.win || meta.runs >= CONFIG.menuRuns;
+  return Object.keys(meta.feats).length > 0 || meta.runs >= CONFIG.menuRuns;
 }
 
 export function coreOpen(meta, id) {

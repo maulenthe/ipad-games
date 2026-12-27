@@ -106,9 +106,9 @@ test('a run from before v0.16 is dropped; open cores and records stay', () => {
   assert.ok(coreOpen(meta, 'spiegel') && coreOpen(meta, 'pendel')); assert.equal(meta.cores.magnet.best, 1); assert.equal(meta.last.core, 'spiegel');
 });
 
-test('title: only "Spielen" until the first win or the third run', () => {
+test('title: only "Spielen" until the first new core or the third run', () => {
   const m = newMeta();
-  assert.ok(!menuOpen(m)); m.runs = 3; assert.ok(menuOpen(m)); m.runs = 1; m.feats.win = true; assert.ok(menuOpen(m));
+  assert.ok(!menuOpen(m)); m.runs = 3; assert.ok(menuOpen(m)); m.runs = 1; assert.ok(!menuOpen(m)); m.feats.boss = true; assert.ok(menuOpen(m), 'a new core can be chosen at once');
 });
 
 test('a save comes back as the same shop and plays on', () => {
