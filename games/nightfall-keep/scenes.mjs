@@ -197,7 +197,7 @@ export default {
   anchors: async (page) => { await bot(page, 'graupass', 3); await page.tap('[data-build="palisade"]'); await settle(page); },
   tooClose: async (page) => {
     await bot(page, 'graupass', 4); await page.tap('[data-build="archer"]'); await page.waitForTimeout(300);
-    const at = await page.evaluate(() => { const { cam, state } = window.__game; const t = state.slots.find(s => s.building?.type === 'archer'); return { x: (t.x + 40 - cam.x) * cam.zoom + cam.viewW / 2, y: (t.y + 30 - cam.y) * cam.zoom + cam.viewH / 2 }; });
+    const at = await page.evaluate(() => { const { cam, state } = window.__game; const t = state.slots.filter(s => s.building?.type === 'archer').sort((a, b) => a.x - b.x)[0]; return { x: (t.x - 52 - cam.x) * cam.zoom + cam.viewW / 2, y: (t.y + 34 - cam.y) * cam.zoom + cam.viewH / 2 }; });
     await page.touchscreen.tap(at.x, at.y); await settle(page);
   },
   // The chosen pace of the night stays after closing and opening the app.

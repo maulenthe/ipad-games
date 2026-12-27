@@ -1,11 +1,11 @@
 # Nightfall Keep – Release-Check
 
-Stand 27.12.2026, v0.156.0, NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI: dort sind alle vier Größen grün (siehe „Messungen“).
+Stand 27.12.2026, v0.157.0, NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI: dort sind alle vier Größen grün (siehe „Messungen“).
 
-**Urteil:** Kein A-Punkt offen. Drei B-Punkte offen (mit Grund: B17 am Gerät, B18 und B20 Balance nach dem Test), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
+**Urteil:** Gegenprobe 1 (27.12., v0.156) **nicht bestanden**: Der Tester musste raten und erfuhr erst nach der Niederlage, was er gebraucht hätte. Alle 11 Befunde sind in v0.157 an der Ursache behoben, dazu 4 eigene (Abschnitt „Gegenprobe 1“). Offen: Gegenprobe 2 mit einem neuen Tester, drei B-Punkte (B17 am Gerät, B18 und B20 Balance nach dem Test) und was nur am Gerät prüfbar ist.
 
 **Belege:**
-- Tests in `tests/` (`node --test "games/nightfall-keep/tests/*.test.js"`, 316 Tests; neu: `release.test.js`, `guide.test.js`).
+- Tests in `tests/` (`node --test "games/nightfall-keep/tests/*.test.js"`, 332 Tests; `release.test.js`, `guide.test.js`, seit v0.157 `gegenprobe.test.js` mit einem Test je Befund).
 - Der Browser-Check `window.__smoke` (`src/smoke.js`, läuft über `npm run smoke -- nightfall-keep` in allen vier Größen). Er geht mit echten Tipps durch jeden Bildschirm und misst die Layout-Boxen: alles im Fenster, Schrift ab 13 px (Sätze ab 15, Zahlen der Kopfleiste ab 17), Tap-Ziele ab 44 px mit 8 px Abstand, kein Text vom Feld abgeschnitten, nichts ragt aus seinem Kasten, keine zwei Kästen über der Karte liegen aufeinander, höchstens 6 Dinge in der Kopfleiste, kein Fenster braucht Scrollen (außer drei Listen).
 - **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit fremder, breiter Schrift (DejaVu Serif) und 110 % Textgröße. Kein Feld darf an den Maßen einer Schrift hängen.
 - Szenen in `scenes.mjs` (`node scripts/shots.mjs nightfall-keep <szene> [--vp 1180x660]`): jeder Bildschirm, die Einführung Schritt für Schritt, Nahaufnahmen der späten Burg, Messungen.
@@ -70,6 +70,36 @@ Gefunden in v0.155.0 durch Fotos jedes Bildschirms in 1180 × 820 und 1180 × 66
 | C10 | Siedlerhöfe stehen teils außerhalb eines engen Rings (NK-196 c). | gestrichen: Das ist die Wahl „enger oder weiter Ring“. Höfe kosten nichts und bauen sich selbst wieder auf |
 | C11 | Die Karte der Einführung zeigte beim Turm-Bauen die Hinweise „+45 Reichweite“ auf vier Hügeln. | behoben: In der Einführung zählt nur die markierte Stelle. Szene `intro3` |
 
+## Gegenprobe 1 (27.12., fremder Tester auf v0.156: Einführung und eine Partie, 235 Befehle, Niederlage in Nacht 12)
+
+Bilder des Testers: `scripts/out/play/nk-t1/`. Behoben in v0.157.0. Jeder Befund hat einen Test in `tests/gegenprobe.test.js` („finding n“) oder eine Prüfung im Browser-Check (`src/smoke.js`).
+
+| # | Befund des Testers | Ursache | Status in v0.157 und Beleg |
+|---|---|---|---|
+| 1 | Die Siegbedingung der letzten Nacht kam zu spät. „Starke Treffer“: Was ist stark? Elf Nächte ohne Fehler, dann unlösbar. | Die Rüstung stand nur als Wort da. Die Karte „sichern“ riet gegen den Endgegner zu neun neuen Holztürmen (je 2 Schaden). Wer nur der Karte folgte, baute nie Häuser, nie Kasernen und kam nie zur Festung. | **behoben.** (a) Einführung, neuer Schritt: „Nacht zwölf bringt den Nachtkönig: Baue die Burg vorher zur Festung aus.“ (b) Fünf Punkte unter dem Leben der Burg; „Ausbauen“ zeigt „Stufe 3 von 5“. (c) Ab Nacht 8 jeden Morgen eine Zeile in der Karte: „Nachtkönig in 4 Nächten · Rüstung 10: Ein Turm auf Stufe 1 trifft ihn nur mit 2, auf Stufe 3 mit 13. Stufe 3 gibt es ab der Festung: noch 3 Stufen, 390 Gold.“ (Zahlen aus `config.js`, `sim/boss-plan.js`). (d) „Sichern“ plant Schritt für Schritt, was je Gold am meisten schützt: Turm ausbauen, neuer Turm, Kaserne (`weak-point.js`). (e) „Ausbauen“ bietet erst Häuser, dann die nächste Stufe (`morning-choice.js growStep`). (f) Der Schutzbalken am Morgen des Endgegners ist an ganzen Bot-Nächten geeicht. (g) Der Rat nach der Niederlage passt zur Burg. Tests „finding 1“ (5 Tests), Szenen `card-8`, `card-10`, `card-12`, `intro12` |
+| 1 (Check) | Kann ein Spieler, der immer „sichern“ wählt, die Festung bezahlen? | – | **Check-Befund, behoben über den Rat der Karte, kein Wert geändert.** Bot `cardBot` (folgt nur der Karte). Vorher (v0.156-Karte, Normal, 48 Partien): Festung 0, Siege 0. Jetzt: Kronland Leicht 13 von 16 Siegen, Festung in 13 (im Schnitt Nacht 10,1); Normal: Kronland 4 von 16, Graupass 9 von 16, Weidenfurt siehe Messungen. Der gute Bot bleibt bei 14–16 von 16. **Offen für Gegenprobe 2:** Auf „Normal“ gewinnt, wer nur der Karte folgt, seltener als die Hälfte |
+| 2 | Mauer-Logik nicht lesbar. Mauer bis an den Hügel, trotzdem „gehen herum“. Rote „Umweg“-Pfeile an Mauern, die „sichern“ selbst gebaut hatte, daneben „hält“. „Ring zeigen“ zeigte in den Südwesten, der Angriff kam aus Norden. | Ein Hügel hält niemanden auf; das stand nirgends. Die Mauer der Karte war eine feste kurze Linie. Der Schutzbalken rechnete Gegner, die herumgehen, als aufgehalten. | **behoben.** (a) Im Mauer-Werkzeug zeigen helle Kästchen, wo eine Mauer dicht anschließt (Wald, Fels, Wasser); der Text sagt es, auch: „Ein Hügel hält niemanden auf.“ (b) Die Mauer von „sichern“ wird an jedem Ende länger, bis niemand mehr herumgeht (`secureWallLine`). (c) Wer herumgeht, zählt beim Schutz als nicht aufgehalten. (d) Eine Sprache: rot und „Offen: Wölfe gehen herum“ nur, solange die Seite nicht gesichert ist; reichen die Türme, grau und „… gehen herum · Türme reichen“. (e) Die Karte nennt „Mauer schließen“ mit Preis und legt die Mauer vom offenen Ende zum nächsten Hindernis (`closeLeak`). (f) „Ring zeigen“ beginnt an der Seite, die heute angegriffen wird. Tests „finding 2“ (3 Tests), Szenen `anchors`, `place`, `tooClose` |
+| 3 | „Unbesetzt · Mauer 56 %“ ohne Kaserne. „1 Trupp frei“, obwohl alle an Mauern stehen. Bricht die Mauer, bleibt nichts zu tun. | Das Schild kannte keine Dörfer ohne Trupp. „Frei“ hieß „versetzbar“. Trupps hatten nur Mauern als Ziel. | **behoben.** Ohne Trupp im Dorf zeigt das Schild nur „Mauer 56 %“. „Frei“ heißt: ohne Posten; sonst „Alle Trupps stehen an Mauern · Tippe auf eine andere Mauer“. Ein Tipp auf die Burg schickt alle freien Trupps davor (`defendKeep`); stehen Gegner an der Burg, sagt die Leiste „Gegner an der Burg · Tippe auf die Burg“. Test „finding 3“, Smoke „squads at the keep“, Szenen `card-12-night`, `card-12-keep`. **Ehrlich:** Gegen den Endgegner selbst richten Soldaten wenig aus (3 Schaden je Treffer nach Rüstung); gegen alles andere an der Burg helfen sie |
+| 4 | Woher Kronpunkte kommen, stand nirgends. „Ein Kronpunkt blieb liegen“, obwohl nichts kaufbar war. Nach dem Kauf sprang die Karte auf „Zu wenig Kronpunkte“. | – | **behoben.** Im Kronrat steht oben: „Jede Nacht bringt 1 Kronpunkt, ein Endgegner 3.“ Übrige Punkte zählen nur, wenn ein Beschluss erreichbar war. Nach einem Beschluss zeigt die Karte den nächsten bezahlbaren, sonst den eben gefassten. Test „finding 4“ |
+| 5 | Langbogen oder Ballista: geraten. „−20 % Schaden“ an Mauern unklar. „Zu nah am nächsten Turm“ ohne sichtbare Zone. „Nacht überspringen“: aufgeben? | – | **behoben.** Langbogen: „… erreicht Gegner früher, auch Flieger.“ Ballista: „… stark gegen dichte Gruppen.“ Stufe 3 zeigt „Trifft den Endgegner trotz Rüstung hart.“ Bonus der Kaserne: „Mauer nimmt 20 % weniger Schaden“. Die gesperrte Fläche um den Turm im Weg erscheint als roter Kreis. Der Knopf heißt „Nacht vorspulen“. Test „finding 5“, Szene `tooClose` |
+| 6 | „Dein Gold reicht nur für eines“ bei 181 und 77 Gold; Sichern 225, Festung 185. | Der Satz kannte nur „beides“ oder „eines“. | **behoben.** Drei Fälle aus den Zahlen (`affordOf`): beides, eines, „Dein Gold reicht für keines ganz. Sichere, so weit es geht.“ Test „finding 6“ (alle Fälle, dazu jeder Morgen einer ganzen Partie) |
+| 7 | Gleicher Turm: Karte „+35 Reichweite“, Fenster „+80 Reichweite durch die Lage“. | Die Karte zeigte den Nachbar-Bonus, das Fenster die Summe aus Hügel und Nachbar. | **behoben.** Eine Quelle (`synergies.js bonusParts`): Fenster und Karte nennen jede Quelle einzeln („Hügel: +45 Reichweite“, „Mauer daneben: +35 Reichweite“). Test „finding 7“ (Summe der Teile = Bonus des Turms) |
+| 8 | Hinweis und „Stufe 2 erreicht“ verdeckten das Angriffsschild. | Die Meldung hatte einen festen Platz. | **behoben.** Die Meldung nimmt den ersten freien von drei Plätzen (über der Bauleiste, unter der Kopfleiste, Mitte) und liegt nie auf einem Schild, einem Angriffspfeil oder der Karte des Morgens. Smoke „late morning with a message“ |
+| 9 | Tipp auf einen Turm am Mauerende wählte die Mauer; sie hieß dort „Quadermauer“. | Der Tipp zählte nur am Fuß; Mauern gewannen bei gleicher Nähe. | **behoben.** Ein Tipp zählt über die Höhe des Gebäudes, Haus und Turm gehen vor Mauer (`placement.js slotAtPoint`). Die Mauer heißt immer „Mauer“; ihr Material steht als Zeile darunter. Test „finding 9“ |
+| 10 | Lebensbalken des Endgegners winzig. | – | **behoben.** Breiter Balken oben mit Namen und „1.769 von 3.600 Leben“, solange er lebt. Smoke „boss on the field“, Szene `card-12-night` |
+| 11 | Nach dem Neustart sprang das Tempo von 2× auf 1×. | Das Tempo wurde nicht gemerkt. | **behoben.** Es steht im gemerkten Stand (`meta.pace`). Smoke, Szene `pace` (lädt die Seite neu und prüft „2×“) |
+
+**Beim Nachspielen mit dem Finger selbst gefunden (alle behoben):**
+
+| # | Befund | Status |
+|---|---|---|
+| E1 | Ein Tipp neben den Morgenbericht schloss ihn und startete mit demselben Tipp die Nacht (der Knopf lag darunter). So verlor ich eine Partie in Nacht 4. | behoben: Fenster schließen beim Loslassen, nicht beim Aufsetzen. Test „a tap beside a window …“ |
+| E2 | Eine verblasste Meldung lag unsichtbar über der Karte und schluckte Tipps (auch schon in v0.156, über der Bauleiste). | behoben in `style.css`; der Browser-Check prüft es auf jedem Bildschirm |
+| E3 | Ein Hinweis des Tages blieb über der Nacht stehen. | behoben: Nachtbeginn räumt ihn weg |
+| E4 | Grüne Punkte hatten zwei Bedeutungen (Nachbar-Bonus und Mauer-Anschluss). | behoben: Anschlüsse sind helle Kästchen; in der Einführung bleiben sie weg |
+
+**Nachgespielt:** Nächte 1–3 mit `scripts/play.mjs` (Sitzung `nk157`, 79 Bilder, keine Konsolenfehler): Einführung mit dem neuen Schritt, erster freier Morgen, „sichern“ (Mauer, dann Turm am Mauerende auf dem Hügel), „Haus bauen“. Nächte 8–12 als Szenen `card-*` mit echten Finger-Tipps auf einem Dorf, das nur der Karte folgt (`play.mjs` kann keinen Stand laden; ich darf `scripts/` nicht ändern). **Weiß ein Fremder jetzt, was er für Nacht 12 braucht?** Ja, an drei Stellen: in der Einführung, an den fünf Punkten und ab Nacht 8 jeden Morgen in Zahlen. Ob er es auch liest, zeigt Gegenprobe 2.
+
 ## Jede angezeigte Zahl und ihre Quelle
 
 | Wo | Zahl | Quelle | Test |
@@ -77,7 +107,14 @@ Gefunden in v0.155.0 durch Fotos jedes Bildschirms in 1180 × 820 und 1180 × 66
 | Kopfleiste | Gold | `Math.floor(state.gold)` (`ui.js update`) | Fuzz (nie negativ, nie NaN) |
 | Kopfleiste | „Nacht 3 von 12“ | `state.night`, `lastNight(state)` = `CONFIG.campaigns[..].nights` | „German numbers“, Smoke |
 | Kopfleiste | Leben der Burg, Balken | `Math.ceil(state.castle.hp)`, `hp / maxHp`; `maxHp` = `castleMaxHp` | Fuzz, `five-stages.test.js` |
-| Tempo-Knopf | „2×“ | `fast` in `main.js` | Smoke |
+| Tempo-Knopf | „2×“ | `fast` in `main.js`, gemerkt in `meta.pace` | Smoke, Szene `pace` |
+| Kopfleiste | fünf Punkte der Burg | `state.castle.stage`, `CONFIG.castle.stages.length` | Smoke (Kopfleiste), „finding 1“ |
+| Karte des Morgens | „Mauer + 1 Turm · 59 Gold“, „2 Türme ausbauen + 3 Kasernen · 324 Gold“ | `morningChoice` → `sideDefence` (Plan Schritt für Schritt, Preise aus `upgradeOptions`, `buildings`), Mauer aus `secureWallLine` oder `closeLeak` | „morning report and end screen …“, „finding 1“, „finding 2“ |
+| Karte des Morgens | „Haus bauen · +7 Gold jeden Morgen · 18 Gold“ | `CONFIG.buildings.house`, `houseStep`, `growStep` | „finding 1: ausbauen offers houses first …“ |
+| Karte des Morgens | „Nachtkönig in 4 Nächten · Rüstung 10 … mit 2 … mit 13 … noch 3 Stufen, 390 Gold“ | `bossPlan`: `CONFIG.enemies[boss].armor`, Schaden des Bogenturms Stufe 1 und 3, Summe der fehlenden `castle.stages[].cost` | „finding 1: from four mornings before the boss …“ |
+| Nacht | Balken des Endgegners „1.769 von 3.600 Leben“ | `enemy.hp`, `enemy.maxHp` | Smoke „boss on the field“ |
+| Gebäude-Fenster | „Hügel: +45 Reichweite“, „Mauer daneben: +35 Reichweite“ | `bonusParts` (Boden: `siteBonus`, Nachbar: `CONFIG.synergies.bonuses`) | „finding 7“ |
+| Kronrat | „Jede Nacht bringt 1 Kronpunkt, ein Endgegner 3.“ | `CONFIG.council.pointsPerNight`, `pointsPerBoss` | „finding 4“ |
 | Bau-Knopf, ✓ | Preis | `buildCostOf(state, type)` = `CONFIG.buildings[..].cost`; abgebucht wird derselbe Wert | „price shown = gold taken“, Smoke |
 | ✓ an einer Mauer | Preis | `planWallPath(..).cost` oder `planWallLine(..).cost` (nach Länge) | „price shown = gold taken“, `wall-draw.test.js`, Smoke |
 | Bau-Knopf Kaserne | „5 von 5“ | `CONFIG.troops.maxSquads` | `five-stages.test.js` |
@@ -234,6 +271,19 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (ohne Grafikkarte). Am iPad si
   | Kronrat: Burgsegen, Steuern, dann Magie | 28 | 34 |
 
   Lesart: Beim Ausbau ist keine Wahl nutzlos und keine überall die beste (Ballista verliert am Graupass, hält an der Furt). Im Kronrat gewinnt der Bot gemischt am meisten; eine Reihe allein ist schwächer, Militär am Graupass und Magie an der Furt deutlich (B20). Die Spalte „Leben der Burg nach dem Sieg“ sagt nichts: Die Burg ist am Morgen wieder heil.
+- **Wer nur der Karte des Morgens folgt** (`tests/helpers.js cardBot`: „sichern“, bis die Seite hält, dann „ausbauen“; 16 Seeds):
+
+  | | Siege | Festung steht | im Schnitt in Nacht |
+  |---|---|---|---|
+  | vor v0.157, Normal, drei Karten (48 Partien) | 0 | 0 | – |
+  | Kronland, Leicht (die erste Partie) | 13 von 16 | 13 von 16 | 10,1 |
+  | Kronland, Normal | 4 von 16 | 4 von 16 | 11,0 |
+  | Graupass, Normal | 9 von 16 | 0 von 16 | – |
+  | Weidenfurt, Normal | 4 von 16 | 14 von 16 | 7,5 |
+  | zum Vergleich guter Bot, Normal (Kronland · Graupass · Weidenfurt) | 14 · 16 · 15 von 16 | 10 · 0 · 15 | 11,0 · – · 9,5 |
+
+  Der gute Bot gewinnt am Graupass ohne Festung (Türme auf Stufe 2, fünf Kasernen): Die Festung ist der Rat des Spiels, kein Muss. Darum sagt das Spiel „Baue … aus“ und nennt die Treffer in Zahlen.
+- **Schutzbalken am Morgen des Endgegners** (105 Bot-Partien, vier Karten, vier Bots): ab 0,9 gewonnen 16 von 16; 0,8–0,9: 13 von 13; 0,65–0,8: 11 von 13; darunter 2 von 63. „Hält“ sagt die Karte erst ab 0,9.
 - **Balance-Schranken unverändert** (`five-stages.test.js`): guter Bot 18–25 von 30, Burg nach dem Sieg im Schnitt unter 70 %, je Karte mindestens 1 von 3.
 
 ## Balance-Änderungen (alt → neu)
@@ -244,6 +294,15 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (ohne Grafikkarte). Am iPad si
 | Einführung | – | Partie auf „Leicht“ (20 % weniger Gegner); in Nacht 1 und 2 fällt das Leben der Burg nie unter 30 % | Tutorial-Regeln |
 | Freischalten von Steinkrone | nach der Einführung oder nach Graupass | nur nach Graupass | eine Regel für alle Karten |
 | Zwei Seiten im Schild | „Mauer + 9 Türme“ mit Liste aller Gegner | unverändert in der Sache, kürzerer Text | B13 |
+
+**v0.157 (Gegenprobe 1):** Kein Wert des Spiels ist geändert (Kosten, Schaden, Leben, Gegner). Geändert ist nur, was die Karte des Morgens rät und wie sie rechnet:
+
+| Was | alt | neu | Warum |
+|---|---|---|---|
+| „Sichern“: der Plan | Mauer, dann neue Bogentürme (höchstens 9) | je Schritt, was je Gold am meisten schützt: Turm ausbauen, neuer Turm, Kaserne | Befund 1: neun Holztürme gegen Rüstung halfen nicht |
+| „Ausbauen“ | immer die nächste Stufe der Burg | erst Häuser (bis 2 + Nacht, höchstens 9), dann die Stufe; ein Haus nur, solange es sich bis zur letzten Nacht lohnt | Check-Befund: ohne Häuser reicht das Gold nie für die Festung |
+| Schutz gegen den Endgegner | wie gegen jeden Gegner (zu niedrig: 9 von 9 Türmen fehlten immer) | eigene Rechnung: sein Weg und die Zeit, bis die Burg fällt, × 1,7 (`threat.bossStay`, an Bot-Nächten geeicht) | der Balken sagte am letzten Morgen nie „hält“ |
+| Gegner, die um die Mauer gehen | zählten als aufgehalten | zählen als nicht aufgehalten | Befund 2 |
 
 Keine Schranke wurde gelockert.
 

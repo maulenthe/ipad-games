@@ -182,18 +182,18 @@ export function secureTowerSite(state, pathId) {
   return ground;
 }
 
-/** A free place for a house or a barracks inside the walls, as near to `toward` as there is one; outside only when the village is
- * full inside. Null when there is no room at all. */
+/** A free place for a house or a barracks as the card offers it: the first one inside the village (a building's width behind the
+ * place of the walls) going out from `toward`; in a full village the free place nearest to the keep. Null when there is no room. */
 export function villageSite(state, type, toward) {
-  const inside = P.frontDistance - 8;
-  let outside = null;
-  for (let r = 0; r <= P.frontDistance; r += 12) {
+  const inside = P.frontDistance - P.spacing;
+  let best = null;
+  for (let r = 0; r <= 2 * P.frontDistance; r += 12) { // far enough to reach the other side of the keep
     for (let a = 0; a < 24; a++) {
       const { site } = inspectSite(state, type, toward.x + Math.cos(a / 12 * Math.PI) * r, toward.y + Math.sin(a / 12 * Math.PI) * r);
       if (!site) continue;
       if (Math.hypot(site.x, site.y) < inside) return site;
-      outside ??= site;
+      if (!best || Math.hypot(site.x, site.y) < Math.hypot(best.x, best.y)) best = site;
     }
   }
-  return outside;
+  return best;
 }

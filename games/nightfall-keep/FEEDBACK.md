@@ -9,7 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-> **Stand 26.12. (v0.156.0):** „Testreif für TestFlight“ ist gebaut (unten unter „Übernommen“). Offen: Gegenprobe mit fremden Testern und was nur am Gerät prüfbar ist (`RELEASE.md`).
+> **Stand 27.12. (v0.157.0):** Gegenprobe 1 ist ausgewertet und behoben (unten unter „Übernommen“). Offen: Gegenprobe 2 mit einem neuen Tester und was nur am Gerät prüfbar ist (`RELEASE.md`).
 
 > **Mauritz (26.12., v0.154 gespielt):** „Klappt alles schon viel besser. Am Ende wird es ein bisschen chaotisch mit den Mauern und wie sich die Burg weiterentwickelt. Geh da bitte nochmal mit Liebe zum Detail durch.“
 
@@ -26,6 +26,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 > Spielstände: Für NK 3.0 gilt „clean Start“ (Gesellschafter 07.12.): Ein alter Stand startet sauber neu.
 
 ## Übernommen
+
+- [x] [SOFORT] (CEO, 2026-12-27) **Gegenprobe 1 nicht bestanden:** Der Tester musste raten und erfuhr erst nach der Niederlage, was er für Nacht 12 gebraucht hätte. 11 Befunde (Weg zum Endgegner, Mauern, Trupps, Kronrat, Wörter, Zahlen).
+  → erledigt in v0.157.0 (alle 11 behoben, dazu 4 eigene; je Befund ein Test; wer nur der Karte folgt, gewinnt Kronland auf „Leicht“ 13 von 16 statt nie). Einzelheiten: `RELEASE.md`, Abschnitt „Gegenprobe 1“.
 
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.156.0 „Testreif für TestFlight“.** Jeder versteht das Spiel ohne Hilfe, spielt eine ganze Partie ohne Fehler, und jede Zahl stimmt. Maßstab `docs/RELEASE_CHECK.md`. Dazu: Liebe zum Detail bei Mauern und Burg im späten Spiel.
   → erledigt in v0.156.0 (10 A-Befunde behoben, 16 von 19 B-Befunden; neue Einführung mit Finger, Menü, „So spielst du“, alle Texte in `texts.js`, Fuzz- und Spielstand-Tests, Icon; Mauern mit Wehrgang, offene Tore, Sterne). Offen mit Grund: `RELEASE.md`.

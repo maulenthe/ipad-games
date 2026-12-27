@@ -1,5 +1,12 @@
 # Nightfall Keep – Spezifikation
 
+> **Nichts mehr raten (v0.157.0, 27.12., nach Gegenprobe 1) – gilt vor allem darunter.**
+>
+> - **Der Weg zum Sieg ist von Anfang an lesbar:** Die Einführung nennt Nacht zwölf und die Festung. Fünf Punkte unter dem Leben der Burg zeigen die Stufe. Ab vier Morgen vor dem Endgegner sagt die Karte jeden Tag in Zahlen, was seine Rüstung schluckt und was fehlt.
+> - **Die Karte des Morgens rät, was hilft:** „Sichern“ nennt den nächsten Schritt mit dem meisten Schutz je Gold (Mauer, Mauer schließen, Turm ausbauen, neuer Turm, Kaserne). „Ausbauen“ bietet erst Häuser, dann die nächste Stufe. Der Satz passt zum Gold: beides, eines, keines.
+> - **Mauern in einer Sprache:** rot und „Offen: … gehen herum“ nur, solange die Seite nicht gesichert ist. Helle Kästchen zeigen, wo eine Mauer dicht anschließt. Ein Hügel hält niemanden auf.
+> - **Trupps:** „Frei“ heißt ohne Posten. Ein Tipp auf die Burg schickt die freien Trupps davor.
+
 > **Testreif (v0.156.0, 26.12.) – gilt vor allem darunter, wo es um Wörter und Bedienung geht.**
 >
 > - **Wörter:** Das Gebäude in der Mitte heißt in jedem Spieltext „Burg“ (Stufen: Holzturm, Palisadenburg, Steinturm, Steinburg, Festung). „Leben“ statt „LP“, „Ausbau“ statt „Upgrade“, „Einführung“ statt „Tutorial“. Eine Seite heißt nach ihrer Himmelsrichtung; Straßen haben keine Namen mehr.

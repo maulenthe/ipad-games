@@ -2,6 +2,11 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-27 – v0.157.0, „Nichts mehr raten“
+
+Kein Wert des Spiels geändert, Schranken unverändert. Geändert ist der Rat der Karte des Morgens (Plan je Gold, Häuser vor der Burg, Kasernen) und die Rechnung des Schutzes gegen den Endgegner (`threat.bossStay` 1,7).
+Wer nur der Karte folgt (`cardBot`, 16 Seeds): Kronland Leicht 13 Siege (vorher nie, Festung nie); Normal Kronland 4, Graupass 9, Weidenfurt 4. Guter Bot, Normal: 14 · 16 · 15. Eichung des Balkens am Morgen des Endgegners (105 Partien): ab 0,9 immer gewonnen, unter 0,65: 2 von 63. Tabellen in `RELEASE.md`.
+
 ## 2026-12-26 – v0.156.0, „Testreif“, Normal
 
 Kein Druck und kein Einkommen geändert. Schranken unverändert (`five-stages.test.js`). Geändert: Der letzte Beschluss jeder Kronrat-Reihe kostet 5 statt 8 Punkte (vorher in einer Kampagne mit 11 Punkten unerreichbar). Die Einführung spielt auf „Leicht“ und hält die Burg in Nacht 1 und 2 über 30 %.
@@ -107,12 +112,3 @@ Versuch verworfen: Plünderer plündern in der Belagerung (wie die Vorhut). Sie 
 | Kronland, Steinkrone, Heide, Furt, Moor | alle gewonnen | alle gewonnen, gleich oder besser; Kronland/Steinkrone kaum Pfeile (Türme töten vorher) |
 
 Befund: Vorher (v0.125) hat kein Bot einen Ring geschlossen; der Ring wirkte nur gegen Wölfe (Umwege). Jetzt verliert `fortressBot` nie und hält die Burg gleich gut oder besser (Dornwald, Frostmark deutlich). Der Ring kostet 50–100 Gold, also 2–4 Türme. Offen: `planRing` findet in 5 von 40 Partien keinen Weg (Häuser dicht am Ring, Straße quer zum Bogen) – dann zieht der Spieler die Lücke von Hand.
-
-## 2026-12-14 – v0.114.0, NK-137b Klippenwacht und Nachtzinne (NK-Lead), Normal, Seeds 1–3, ab Nacht 8
-
-| Karte | Bot | Ergebnis | Burg tiefste LP | Gebäude verloren ab N8 | Gold am Ende |
-|---|---|---|---|---|---|
-| Klippenwacht | `siegeBot` / `troopBot` / `keepBot` | alle gewonnen | 100 % | 8–32 / 26–27 / 3–46 | 35–140 / 766–768 / 18–336 |
-| Nachtzinne | `siegeBot` / `troopBot` / `keepBot` | alle gewonnen | 100 % (einmal 98 %) | 8–15 / 37–39 / 15–22 | 15–291 / 885–966 / 338–493 |
-
-Versuch: späte Fledermausschwärme (Klippenwacht ab N12, Nachtzinne ab N13, 3 + 0,5 je Nacht) ändern fast nichts (Burg 100 %, einmal 89 %). **Entscheidung NK-137b:** keine Änderung. Der Druck der zweiten Hälfte liegt bei den Gebäuden (2–3 fallen je Nacht und müssen neu gebaut werden), nicht bei der Burg. Das Gold des `troopBot` ist eine Grenze des Bots (er baut höchstens 9 Kasernen und 12 Häuser), kein Beleg für zu sichere Truppen. Neu prüfen, wenn QA oder Mauritz die zweite Hälfte langweilig finden.

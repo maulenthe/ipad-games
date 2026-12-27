@@ -3,13 +3,16 @@
 ## v0.157.0 · 2026-12-27 · Nichts mehr raten
 
 - **Der Weg zum Sieg steht von Anfang an da.** Die Einführung sagt: Bis Nacht zwölf brauchst du die Festung. Fünf Punkte unter dem Leben der Burg zeigen, wie weit du bist.
-- **Vier Morgen vor dem Endgegner** sagt die Karte oben jeden Tag, was er verlangt und was dir fehlt: erst die Festung, dann Türme auf Stufe 3.
-- **„Sichern“ rät nur, was hilft.** Gegen den Endgegner nennt die Karte Türme auf Stufe 3 statt neuer Holztürme. Ihre Mauer reicht jetzt bis an Wald, Fels oder Wasser, wenn sonst jemand herumginge.
-- **Mauern sind lesbar.** Grüne Punkte zeigen, wo eine Mauer dicht anschließt. Rot und „Offen“ steht nur dort, wo heute wirklich jemand herumgeht. Ein Hügel hält niemanden auf: Das steht jetzt da.
+- **Vier Morgen vor dem Endgegner** sagt die Karte oben jeden Tag in Zahlen, was seine Rüstung schluckt und was dir fehlt: „Ein Turm auf Stufe 1 trifft ihn nur mit 2, auf Stufe 3 mit 13.“
+- **„Sichern“ rät, was hilft.** Die Karte nennt den nächsten Schritt mit dem meisten Schutz für dein Gold: Mauer, Turm ausbauen, neuer Turm oder Kaserne. Ihre Mauer reicht bis an Wald, Fels oder Wasser, wenn sonst jemand herumginge.
+- **„Ausbauen“ beginnt mit Häusern.** Sie bringen jeden Morgen Gold. Hat dein Dorf genug, bietet die Karte die nächste Stufe der Burg. Der Satz darüber passt zu deinem Gold: beides, eines oder keines.
+- **Mauern sind lesbar.** Helle Kästchen zeigen, wo eine Mauer dicht anschließt. Rot und „Offen“ steht nur dort, wo heute wirklich jemand herumgeht. Ein Hügel hält niemanden auf: Das steht jetzt da.
 - **Trupps:** Tippe nachts auf die Burg, dann verteidigen deine freien Trupps sie. „Frei“ heißt nur noch: ohne Posten. Ohne Kaserne fragt kein Schild nach einem Trupp.
 - **Der Endgegner hat einen großen Lebensbalken** oben, solange er lebt.
 - **Kronrat:** Oben steht, woher Kronpunkte kommen. Nach einem Beschluss springt die Karte nicht mehr auf etwas, das du nicht bezahlen kannst.
 - **Klarere Wörter:** „Nacht vorspulen“ statt „überspringen“. Eine Mauer heißt immer „Mauer“. Ein Bonus nennt seine Quelle („Hügel: +45 Reichweite“, „Mauer daneben: +35 Reichweite“). Langbogen und Ballista sagen, wogegen sie helfen.
+- **Zwei Fehltipps weg:** Ein Tipp neben den Morgenbericht startet nicht mehr die Nacht. Eine verblasste Meldung schluckt keine Tipps mehr.
+- **Nach einer Niederlage** passt der Rat zu deiner Burg.
 - **Kleines:** Meldungen liegen nicht mehr auf dem roten Angriffsschild. Ein Tipp auf einen Turm am Mauerende wählt den Turm. Das Tempo der Nacht bleibt nach dem Neustart. „Zu nah am nächsten Turm“ zeigt die gesperrte Fläche.
 
 ## v0.156.0 · 2026-12-26 · Testreif
