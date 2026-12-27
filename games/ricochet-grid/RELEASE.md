@@ -1,6 +1,6 @@
 # Ricochet Grid – Release-Check
 
-Stand 27.12.2026, v0.19.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung. CI-Lauf zu v0.19.0: läuft nach dem Push, die Nummer steht im Bericht in Issue #107.
+Stand 27.12.2026, v0.19.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung. CI-Lauf 52097129337 zu v0.19.0: 2.458 Tests grün, Ricochet Grid in allen fünf Größen in Chromium und WebKit grün.
 
 **Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund, beide liegen Mauritz vor), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 und 2 sind nicht bestanden. In Gegenprobe 2 nannte der Tester Ziel, Handgriffe und Währung richtig, musste aber an 16 Stellen raten; alle 12 Befunde sind in v0.19.0 an der Ursache behoben (Abschnitt „Gegenprobe 2“). Gegenprobe 3 steht aus.
 
