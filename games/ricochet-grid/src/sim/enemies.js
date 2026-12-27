@@ -6,20 +6,27 @@ import { hpFactor, waveDef } from './waves.js';
 import { hitCore } from './core.js';
 
 const T = CONFIG.tickRate, DT = 1 / T, C = CONFIG.core;
-const { w: W, h: H } = CONFIG.field;
+const { w: W, h: H, top: TOP } = CONFIG.field; // TOP = the band of the numbers: nothing of the enemies is ever above it
 const TAU = Math.PI * 2, M = CONFIG.mark;
 const KB = Math.round(C.shoveTime * T); // ticks a thrown enemy flies
 const ticks = (s) => Math.round(s * T);
 
-/** A sign on the field: `n` enemies of `type` arrive here in a moment – inside the field or at the frame, never on top of the core. */
+/** Size of the sign of an arrival when its ring has closed (it starts `M.ring` times as wide). */
+export const markRadius = (type, n) => CONFIG.enemies[type].r + (n > 1 ? 14 : 4);
+
+/**
+ * A sign on the field: `n` enemies of `type` arrive here in a moment – inside the field or at the frame, never on top
+ * of the core and never in the band of the numbers (the whole sign stands below it).
+ */
 export function announce(state, type, n = 1) {
   const rt = state.rt, me = rt.me, boss = CONFIG.enemies[type].boss, I = rt.inset + 24;
   const mark = rt.marks.find(o => !o.alive);
   if (!mark) return null;
+  const top = Math.max(I, TOP + markRadius(type, n) * M.ring);
   let bx = 0, by = 0, far = -1;
   for (let i = 0; i < 6; i++) { // the first spot that is clear of the core; else the farthest one tried
-    let x = I + random(state) * (W - 2 * I), y = I + random(state) * (H - 2 * I);
-    if (boss || random(state) < M.edge) { const s = Math.floor(random(state) * 4); if (s === 0) y = I; else if (s === 1) x = W - I; else if (s === 2) y = H - I; else x = I; }
+    let x = I + random(state) * (W - 2 * I), y = top + random(state) * (H - I - top);
+    if (boss || random(state) < M.edge) { const s = Math.floor(random(state) * 4); if (s === 0) y = top; else if (s === 1) x = W - I; else if (s === 2) y = H - I; else x = I; }
     const d = Math.hypot(x - me.x, y - me.y);
     if (d > far) { far = d; bx = x; by = y; }
     if (d > M.clear * (boss ? 1.5 : 1)) break;
@@ -53,7 +60,7 @@ export function spawnAt(state, type, x, y) {
   const def = CONFIG.enemies[type], e = rt.enemies[i], row = waveDef(state.wave, state.danger);
   const grow = hpFactor(state.wave, state.danger) * (row.hp || 1);
   e.alive = true; e.type = type; e.r = def.r;
-  e.x = e.px = Math.min(W - 6, Math.max(6, x)); e.y = e.py = Math.min(H - 6, Math.max(6, y));
+  e.x = e.px = Math.min(W - 6, Math.max(6, x)); e.y = e.py = Math.min(H - 6, Math.max(TOP + def.r, y));
   const d = Math.hypot(rt.me.x - e.x, rt.me.y - e.y) || 1;
   e.dx = (rt.me.x - e.x) / d; e.dy = (rt.me.y - e.y) / d;
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
@@ -106,6 +113,7 @@ export function hurt(state, e, dmg, ang, knock = 0, burn = false) {
   e.alive = false;
   rt.alive--;
   state.stats.kills++;
+  if (def.boss && state.last) state.last.down++;
   dropLight(state, e);
   emit(def.boss ? 'bossDown' : 'kill', e.x, e.y, ang, e.r);
   if (def.split) { // two halves run on, side by side
@@ -138,7 +146,7 @@ export function moveBolts(state) {
     if (!b.alive) continue;
     b.px = b.x; b.py = b.y;
     b.x += b.vx * DT; b.y += b.vy * DT; b.life -= DT;
-    if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > W || b.y > H) { b.alive = false; continue; }
+    if (b.life <= 0 || b.x < 0 || b.y < TOP || b.x > W || b.y > H) { b.alive = false; continue; }
     const dx = b.x - me.x, dy = b.y - me.y;
     if (dx * dx + dy * dy < reach * reach && hitCore(state, b.dmg, b.type, b.x, b.y)) b.alive = false;
   }
@@ -179,9 +187,9 @@ const AI = {
       return;
     }
     e.x += e.dx * def.charge * DT; e.y += e.dy * def.charge * DT;
-    const lo = e.r;
-    if ((e.x < lo && e.dx < 0) || (e.x > W - lo && e.dx > 0) || (e.y < lo && e.dy < 0) || (e.y > H - lo && e.dy > 0)) {
-      e.x = Math.min(W - lo, Math.max(lo, e.x)); e.y = Math.min(H - lo, Math.max(lo, e.y));
+    const lo = e.r, top = TOP + lo;
+    if ((e.x < lo && e.dx < 0) || (e.x > W - lo && e.dx > 0) || (e.y < top && e.dy < 0) || (e.y > H - lo && e.dy > 0)) {
+      e.x = Math.min(W - lo, Math.max(lo, e.x)); e.y = Math.min(H - lo, Math.max(top, e.y));
       e.mode = 0; e.timer = ticks(def.wait);
       emit('bossStop', e.x, e.y, Math.atan2(H / 2 - e.y, W / 2 - e.x), 0);
       if (e.hp < e.maxHp / 2) boltRing(state, e, def);
@@ -227,9 +235,9 @@ export function moveEnemies(state) {
       if (field && !def.boss) { const ax = e.x - anchor.x, ay = e.y - anchor.y; if (ax * ax + ay * ay < field.field * field.field) keep = Math.min(keep, 1 - field.slow[anchor.tier - 1]); }
       AI[def.ai](state, e, def, e.speed * keep * DT, d);
     }
-    const lo = def.boss ? e.r : I + 6;
+    const lo = def.boss ? e.r : I + 6, top = Math.max(lo, TOP + e.r);
     if (e.x < lo) e.x = lo; else if (e.x > W - lo) e.x = W - lo;
-    if (e.y < lo) e.y = lo; else if (e.y > H - lo) e.y = H - lo;
+    if (e.y < top) e.y = top; else if (e.y > H - lo) e.y = H - lo;
     const reach = C.hitR + e.r * 0.85, hx = me.x - e.x, hy = me.y - e.y;
     if (me.safe === 0 && hx * hx + hy * hy < reach * reach) hitCore(state, def.hit, e.type, e.x, e.y);
   }
@@ -245,8 +253,8 @@ export function moveEnemies(state) {
       const dy = b.y - a.y, d2 = dx * dx + dy * dy;
       if (d2 >= min * min) continue;
       const d = Math.sqrt(d2) || 1, push = ((min - d) / d) * CONFIG.apart * 0.5, heavy = a.r / (a.r + b.r); // the big one stays
-      if (!CONFIG.enemies[a.type].boss) { a.x -= (dx || 0.1) * push * (1 - heavy) * 2; a.y -= dy * push * (1 - heavy) * 2; }
-      if (!CONFIG.enemies[b.type].boss) { b.x += (dx || 0.1) * push * heavy * 2; b.y += dy * push * heavy * 2; }
+      if (!CONFIG.enemies[a.type].boss) { a.x -= (dx || 0.1) * push * (1 - heavy) * 2; a.y = Math.max(TOP + a.r, a.y - dy * push * (1 - heavy) * 2); }
+      if (!CONFIG.enemies[b.type].boss) { b.x += (dx || 0.1) * push * heavy * 2; b.y = Math.max(TOP + b.r, b.y + dy * push * heavy * 2); } // never up into the band
     }
   }
 }

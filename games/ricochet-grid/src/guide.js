@@ -5,7 +5,7 @@ import { CONFIG } from './config.js';
 
 const G = CONFIG.guide, STEPS = G.steps;
 const CLOCK = 6; // the clock is shown in the last seconds of the wave
-const WAITS = { goal: 1, move: 1, light: 1, pick: 1, buy: 1, go: 1 }; // steps that wait for the player (they nag after a while)
+const WAITS = { goal: 1, mate: 1, move: 1, light: 1, pick: 1, buy: 1, go: 1 }; // steps that wait for the player (they nag after a while)
 
 export function createGuide() {
   // step: index in STEPS, -1 = nothing to say now · t: seconds in this step · bold: shown again, bolder ·
@@ -17,7 +17,7 @@ export function createGuide() {
 
   /** Id of the step that stands now ('' = none). */
   g.id = () => (at() ? at().id : '');
-  /** What the step points at: core | finger | foe | unit | light | clock | card | buy | go | cross | life | ''. */
+  /** What the step points at: core | finger | foe | unit | light | clock | card | buy | star | go | cross | life | ''. */
   g.mark = () => (at() ? at().mark : '');
   /** The wave stands still until this step is done. */
   g.hold = () => !!(at() && at().hold);
@@ -35,8 +35,9 @@ export function createGuide() {
 
   /**
    * Once per frame while the game is not paused. `dt` = seconds, `see` = what main.js sees:
-   * { phase, wave, ok (the goal was confirmed: "Los" or a touch on the field), pulling, foes (enemies on the field),
-   * kills, lying, collected, left, marks, offer, afford (the chosen card can be paid), bought, canBuy (any card can be paid) }.
+   * { phase, wave, ok (the step was confirmed: its button or a touch on the field), pulling, foes (enemies on the field),
+   * kills, lying, collected, left, marks, offer, afford (the chosen card can be paid), bought, unit (a unit was bought),
+   * canBuy (any card can be paid) }.
    * Returns true when the step (or its boldness) changed – then main.js shows the new sentence.
    */
   g.update = (dt, see) => {
@@ -47,24 +48,28 @@ export function createGuide() {
     if (see.phase === 'shop') {
       if (see.wave !== 2) g.finish();
       else if (!step || step.at !== 'shop') go(see.bought || !see.canBuy ? 'go' : 'pick');
-      else if (see.bought) { if (id !== 'go') go('go'); }
+      else if (see.bought) { // a unit: first what its star means, then the way on
+        if (id === 'star') { if (g.t >= step.time) go('go'); } else if (id !== 'go') go(see.unit ? 'star' : 'go');
+      }
       else if (id === 'pick' && see.offer >= 0 && see.afford) go('buy');
       else if (id === 'buy' && !(see.offer >= 0 && see.afford)) go('pick'); // put back, or one that is too dear
     } else if (see.phase !== 'wave') rest(); // the run is over
     else if (see.wave > 2) g.finish();
     else if (see.wave === 2) {
-      if (!step || step.at !== 'wave' || (id !== 'cross' && id !== 'life')) { rest(); if (see.marks) go('cross'); }
-      else if (id === 'cross' && g.t >= step.time) go('life');
-      else if (id === 'life' && g.t >= step.time) g.finish();
-    } else if (id === 'goal') { if (see.ok) go('move'); } // the goal stands until the player has said yes
+      if (id !== 'life') go('life'); // from now on the core can fall
+      else if (g.t >= step.time) g.finish();
+    } else if (id === 'goal') { if (see.ok) go('mate'); } // the goal stands until the player has said yes
+    else if (id === 'mate') { if (see.ok) go('move'); }   // and so does the unit: it is yours, before it flies
     else if (id === 'move') { if (see.pulling) go('stop'); }
     else if (see.left <= CLOCK) { if (id !== 'clock') go('clock'); }
     else if (id === 'stop') { if ((!see.pulling && g.t > 0.4) || g.t >= step.time) rest(); }
+    else if (id === 'cross') { if (g.t >= step.time) rest(); }
     else if (id === 'dodge') { if (see.kills > 0) go('unit'); }
     else if (id === 'unit') { if (g.t >= step.time) rest(); }
     else if (id === 'light') { if (see.collected >= step.need) rest(); }
     else if (!id) { // between two steps of the first wave: each thing is said in the moment it happens
-      if (see.kills > 0 && !g.did.unit) go('unit');          // the first kill: the unit fights by itself
+      if (see.marks && !g.did.cross) go('cross');            // the first sign of an arrival
+      else if (see.kills > 0 && !g.did.unit) go('unit');     // the first kill: the unit fights by itself
       else if (see.foes > 0 && !see.kills && !g.did.dodge) go('dodge');
       else if (g.did.unit && see.lying > 0 && !g.did.light) go('light');
     }

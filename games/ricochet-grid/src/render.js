@@ -3,8 +3,9 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, ITEM_GLYPH, VALUE_GLYPH, SIGN_GLYPH, CORE_MARK, hexagon, tierMarks } from './glyphs.js';
-import { TRAIL, CORE_TRAIL, DMG_TIME } from './fx.js';
+import { TRAIL, CORE_TRAIL, DMG_TIME, HIT_TIME } from './fx.js';
 import { value } from './sim/mods.js';
+import { markRadius } from './sim/enemies.js';
 
 const { w: W, h: H, cell: CELL } = CONFIG.field;
 const CX = W / 2, CY = H / 2, TAU = Math.PI * 2, T = CONFIG.tickRate;
@@ -12,8 +13,10 @@ const RIPPLE_TIME = 0.2, RIPPLE_RUN = 120;
 const PART_COLOR = [THEME.ember, THEME.ion, THEME.volt, THEME.rose];
 const PART_HOT = [THEME.emberHot, THEME.ionHot, '#fff6d0', '#ffd0e2'];
 const FACES = { runner: 1, divider: 1, half: 1, charger: 1, shooter: 1, ram: 1 }; // enemies that look at the core
-const DMG_FONT = `400 26px ${THEME.fontNum}`;
+const DMG_FONT = `400 26px ${THEME.fontNum}`, WORTH_FONT = `400 17px ${THEME.fontNum}`;
+const WORTH = Array.from({ length: 100 }, (_, i) => String(i)); // what a big light is worth, as text (nothing is built per frame)
 const ZOOM = 1.8; // signs of the units are drawn this much larger than their 24 px raster
+const BOLT_TAIL = 0.13; // seconds of its way a bolt drags behind it
 const CORE = CONFIG.core.r, RING = CORE + 11, LOOK = CONFIG.look, WARN = CONFIG.feel.warn, SAFE = CONFIG.core.safe * T;
 // Every unit type leaves its own trail: `len` ticks, `w` width, `style` line | dots | rails (see drawTrail).
 const TRAILS = {
@@ -61,7 +64,7 @@ export function createRenderer(canvas) {
     }
     s.shard = sprite(12, 2.2, THEME.volt, '#fff6d0', (g) => { g.moveTo(0, -5); g.lineTo(3.6, 0); g.lineTo(0, 5); g.lineTo(-3.6, 0); g.closePath(); }, 12, 1.6, 0.4);
     s.spark = sprite(16, 3, THEME.ionHot, '#ffffff', (g) => { g.moveTo(0, 0); g.lineTo(0.01, 0); });
-    s.bolt = sprite(CONFIG.bolt.r + 13, 3, THEME.ember, '#ffffff', (g) => { g.moveTo(CONFIG.bolt.r * 0.7, 0); g.arc(0, 0, CONFIG.bolt.r * 0.7, 0, TAU); }, 12, 1, 1);
+    s.bolt = sprite(CONFIG.bolt.r + 13, 11, THEME.ember, '#ffffff', (g) => { g.moveTo(0, 0); g.lineTo(0.01, 0); }, 12, 1); // a filled point: white-hot, ember glow
     return s;
   }
 
@@ -217,8 +220,8 @@ export function createRenderer(canvas) {
   function drawFrame(state, fx, I) {
     ctx.beginPath(); ctx.rect(1, 1, W - 2, H - 2);
     glowStroke(THEME.ionDim, THEME.ionDim, 1.5);
-    if (state.phase === 'wave' && I < CONFIG.core.top - CORE) { // the band of the numbers: the core stays below this quiet line
-      const y = CONFIG.core.top - RING - 2;
+    if (state.phase === 'wave' && I < CONFIG.field.top) { // the band of the numbers: the core and everything that hurts stay below this quiet line
+      const y = CONFIG.field.top;
       ctx.beginPath(); ctx.moveTo(1, y); ctx.lineTo(W - 1, y); ctx.setLineDash([2, 14]); ctx.strokeStyle = THEME.ionDim; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
     if (I > 0.5) { // Gegen-Kern: the frame has closed in
@@ -321,7 +324,7 @@ export function createRenderer(canvas) {
       for (const m of rt.marks) {
         if (!m.alive || !!CONFIG.enemies[m.type].rose !== (pass === 1)) continue;
         any = true;
-        const p = clamp((rt.waveTick + alpha - m.born) / (m.at - m.born), 0, 1), r0 = CONFIG.enemies[m.type].r + (m.n > 1 ? 14 : 4), r = r0 * (1.9 - 0.9 * p), q = 6 + r0 * 0.18;
+        const p = clamp((rt.waveTick + alpha - m.born) / (m.at - m.born), 0, 1), r0 = markRadius(m.type, m.n), r = r0 * (CONFIG.mark.ring - (CONFIG.mark.ring - 1) * p), q = 6 + r0 * 0.18;
         ctx.moveTo(m.x + r, m.y); ctx.arc(m.x, m.y, r, 0, TAU * p);
         ctx.moveTo(m.x - q, m.y - q); ctx.lineTo(m.x + q, m.y + q); ctx.moveTo(m.x + q, m.y - q); ctx.lineTo(m.x - q, m.y + q);
       }
@@ -344,7 +347,6 @@ export function createRenderer(canvas) {
   const near = (x, y) => LOOK.dim + (1 - LOOK.dim) * clamp((LOOK.far - Math.hypot(x - mx, y - my)) / (LOOK.far - LOOK.near), 0, 1);
 
   function drawEnemies(rt, alpha, time) {
-    let boss = null;
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];
       if (!e.alive) continue;
@@ -355,7 +357,6 @@ export function createRenderer(canvas) {
       const wind = def.wind && e.timer < def.wind * T ? 0.3 * (1 - e.timer / (def.wind * T)) : 0;
       const size = 1 + wind + (def.r > 16 ? 0.05 * Math.sin(time * 2.4 + e.spin) : 0);
       const light = def.rose ? 1 : near(x, y);
-      if (def.boss && !boss) boss = e;
       const lane = def.ai === 'charge' && e.mode === 1 ? def.dash * def.dashTime + def.r : def.ai === 'ram' && e.mode === 0 ? 1500 : 0;
       const life = def.boss || (def.hp >= LOOK.lifeFrom && e.hp < e.maxHp);
       if (lane || life) {
@@ -363,7 +364,7 @@ export function createRenderer(canvas) {
         if (lane) drawLane(x, y, e.dx, e.dy, lane, e.r * 2, 1 - e.timer / ((def.aim || def.wait) * T), color);
         if (life) { // what is left of a tough one, as an arc
           ctx.beginPath(); ctx.arc(x, y, e.r + 10, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, e.hp / e.maxHp));
-          ctx.strokeStyle = def.rose ? THEME.rose : THEME.emberHot; ctx.globalAlpha = 0.85 * light; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.strokeStyle = def.rose ? THEME.rose : THEME.emberHot; ctx.globalAlpha = 0.85 * light; ctx.lineWidth = def.boss ? 5 : 2.4; ctx.stroke();
         }
       }
       ctx.globalAlpha = light; ctx.globalCompositeOperation = 'source-over';
@@ -371,15 +372,13 @@ export function createRenderer(canvas) {
       ctx.globalCompositeOperation = 'lighter';
     }
     ctx.globalAlpha = 1;
-    for (const b of rt.bolts) if (b.alive) put(sprites.bolt, b.px + (b.x - b.px) * alpha, b.py + (b.y - b.py) * alpha, 0, 1.1 + 0.15 * Math.sin(time * 14 + b.vx));
+    // Bolts: a white-hot dot that drags a short tail (no ring: rings are the swarm).
     field();
-    if (boss) { // a boss is an event: its life also runs as a long rose line along the bottom of the field
-      const L = LOOK.bossBar, y = H - LOOK.bossBarY, share = Math.max(0, boss.hp / boss.maxHp);
-      ctx.beginPath(); ctx.moveTo(CX - L / 2, y); ctx.lineTo(CX + L / 2, y);
-      ctx.strokeStyle = THEME.rose; ctx.globalAlpha = 0.2; ctx.lineWidth = 2; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(CX - L / 2, y); ctx.lineTo(CX - L / 2 + L * share, y);
-      glowStroke(THEME.rose, '#ffd0e2', 3, 1);
-    }
+    ctx.beginPath();
+    for (const b of rt.bolts) { if (!b.alive) continue; const x = b.px + (b.x - b.px) * alpha, y = b.py + (b.y - b.py) * alpha; ctx.moveTo(x, y); ctx.lineTo(x - b.vx * BOLT_TAIL, y - b.vy * BOLT_TAIL); }
+    ctx.strokeStyle = THEME.ember; ctx.globalAlpha = 0.5; ctx.lineWidth = 6; ctx.stroke(); ctx.globalAlpha = 1;
+    for (const b of rt.bolts) if (b.alive) put(sprites.bolt, b.px + (b.x - b.px) * alpha, b.py + (b.y - b.py) * alpha, 0, 1);
+    field();
   }
 
   function drawUnits(state, fx, alpha, time) {
@@ -520,6 +519,8 @@ export function createRenderer(canvas) {
     if (g.mark === 'light') {
       let best = null, d2 = Infinity;
       for (let i = 0; i < rt.shardTop; i++) { const s = rt.shards[i]; if (!s.alive || s.pull) continue; const d = (s.x - mx) ** 2 + (s.y - my) ** 2; if (d < d2) { d2 = d; best = s; } }
+      // The circle that gathers light, bright: this is what the sentence means.
+      ctx.beginPath(); ctx.arc(mx, my, CONFIG.core.collect * (1 + value(rt.m, 'collect')), 0, TAU); ctx.setLineDash([2, 10]); ctx.lineDashOffset = calm ? 0 : -time * 10; glowStroke(THEME.volt, '#fff6d0', 2.4, 0.6 + 0.4 * beat); ctx.setLineDash([]);
       if (!best) return;
       ctx.beginPath(); ctx.arc(best.x, best.y, (24 + 8 * beat) * size, 0, TAU); glowStroke(THEME.volt, '#fff6d0', 2.6, 1);
       if (g.bold) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(best.x, best.y); ctx.setLineDash([10, 10]); ctx.lineDashOffset = calm ? 0 : -time * 40; ctx.strokeStyle = THEME.volt; ctx.globalAlpha = 0.8; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
@@ -592,15 +593,30 @@ export function createRenderer(canvas) {
     }
     if (wave) {
       drawMarks(rt, alpha);
-      const fade = CONFIG.economy.fade * T, blink = CONFIG.economy.blink * T;
+      // Light lies still and bright. In its last seconds it shrinks and pales until it is gone (no blinking); the
+      // light of the guided first wave never runs out. A big one carries what it is worth.
+      const fade = state.intro && state.wave === 1 ? Infinity : CONFIG.economy.fade * T, blink = CONFIG.economy.blink * T;
+      let worth = false;
       for (let i = 0; i < rt.shardTop; i++) {
         const s = rt.shards[i];
         if (!s.alive) continue;
-        const left = fade - (rt.waveTick - s.born);
-        ctx.globalAlpha = !s.pull && left < blink ? (calm ? 0.45 : Math.sin(time * 14 + i) > 0 ? 0.85 : 0.3) : 0.8 + 0.2 * Math.sin(time * 7 + i * 1.7);
-        put(sprites.shard, s.px + (s.x - s.px) * alpha, s.py + (s.y - s.py) * alpha, 0, s.val > 2 ? 1.5 : 1);
+        const left = s.pull ? 1 : clamp((fade - (rt.waveTick - s.born)) / blink, 0, 1), big = s.val >= LOOK.worth;
+        ctx.globalAlpha = 0.35 + 0.65 * left;
+        put(sprites.shard, s.px + (s.x - s.px) * alpha, s.py + (s.y - s.py) * alpha, 0, (big ? 1.5 : 1) * (0.45 + 0.55 * left));
+        if (big) worth = true;
       }
       ctx.globalAlpha = 1;
+      if (worth) { // few: only brutes, elites and bosses drop them
+        ctx.font = WORTH_FONT; ctx.fillStyle = THEME.volt; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const z = Math.max(1, 14 / (17 * view.scale)); // never under 14 px on the glass
+        for (let i = 0; i < rt.shardTop; i++) {
+          const s = rt.shards[i];
+          if (!s.alive || s.val < LOOK.worth) continue;
+          ctx.setTransform(k * z, 0, 0, k * z, ox + (s.px + (s.x - s.px) * alpha + 13) * k, oy + (s.py + (s.y - s.py) * alpha) * k);
+          ctx.fillText(WORTH[Math.min(99, s.val)], 0, 0);
+        }
+        field();
+      }
       drawUnits(state, fx, alpha, time);
       drawEnemies(rt, alpha, time);
     }
@@ -626,15 +642,20 @@ export function createRenderer(canvas) {
     if (!opts.inShop) drawCore(state, fx, time, wave);
     if (wave && opts.guide && opts.guide.mark) { field(); drawGuide(state, opts.guide, time, alpha); }
     // Heavy blows: their number jumps out of the enemy and rises (few: fx.js lets one through every 0.2 s).
-    ctx.font = DMG_FONT; ctx.fillStyle = THEME.ionHot; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // A hit on the core: what it cost, in ember, larger and longer.
+    ctx.font = DMG_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalCompositeOperation = 'source-over';
     for (const n of fx.dmgs) {
-      if (n.t >= DMG_TIME) continue;
-      const p = n.t / DMG_TIME, z = (p < 0.15 ? 1.3 - 2 * p : 1) * Math.max(1, 14 / (26 * view.scale)); // never under 14 px on the glass
+      const len = n.own ? HIT_TIME : DMG_TIME;
+      if (n.t >= len) continue;
+      const p = n.t / len, z = (p < 0.15 ? 1.3 - 2 * p : 1) * (n.own ? 1.5 : 1) * Math.max(1, 14 / (26 * view.scale)); // never under 14 px on the glass
+      ctx.fillStyle = n.own ? THEME.emberHot : THEME.ionHot;
       ctx.globalAlpha = p < 0.6 ? 1 : (1 - p) / 0.4;
+      if (n.own) { ctx.strokeStyle = THEME.void; ctx.lineWidth = 5; ctx.lineJoin = 'round'; }
       ctx.setTransform(k * z, 0, 0, k * z, fox + n.x * k, foy + (n.y - 30 * (1 - (1 - p) * (1 - p))) * k);
+      if (n.own) ctx.strokeText(n.text, 0, 0); // a dark rim: it reads on any trail
       ctx.fillText(n.text, 0, 0);
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter';
     ox = fox; oy = foy;
     if (wave && opts.stick && opts.stick.on) drawStick(opts.stick);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -651,7 +672,7 @@ export function createRenderer(canvas) {
     const g = c.getContext('2d');
     const enemy = kind === 'enemy', rose = enemy && CONFIG.enemies[type].rose, r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
-    const color = kind === 'unit' ? THEME.unit[type] : rose ? THEME.rose : enemy ? THEME.ember : kind === 'sign' && type !== 'star' ? (type === 'light' ? THEME.volt : THEME.ember) : THEME.ion;
+    const color = kind === 'unit' ? THEME.unit[type] : rose ? THEME.rose : enemy ? THEME.ember : kind === 'sign' && type !== 'star' ? (type === 'light' || type === 'ring' ? THEME.volt : THEME.ember) : THEME.ion;
     const line = (enemy ? Math.min(3.4, ENEMY_LINE[type] + 1) : 3.4) * (px / 32) / zoom;
     g.lineJoin = g.lineCap = 'round';
     g.translate(px, px); g.scale(zoom, zoom);

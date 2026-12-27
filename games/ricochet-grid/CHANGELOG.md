@@ -1,5 +1,20 @@
 # Changelog Ricochet Grid
 
+## v0.19.0 – 2026-12-27 · Nichts hinter der Anzeige
+- **Oben ist frei:** Kein Kreuz, kein Gegner, keine Kugel und kein Licht liegt mehr hinter Leben, Uhr oder Licht. Alles Gefährliche bleibt unter der feinen Linie.
+- **Hinweise verdecken nichts mehr:** In der laufenden Welle steht jeder Satz oben in der Kopfleiste, zwischen Uhr und Licht.
+- **Boss-Wellen sagen, was zählt:** Halte durch, bis die Uhr abläuft. Besiegst du den Boss, endet die Welle sofort und er lässt sein Licht fallen. Danach steht im Shop, ob du ihn besiegt hast. Der rosa Balken am unteren Rand ist weg, das Leben des Bosses ist der dicke Bogen um ihn.
+- **Das Menü öffnet auch im Shop:** Das Pause-Zeichen oben rechts reagierte dort nicht. Jetzt schon.
+- **Treffer mit Zahl:** Wirst du getroffen, steht am Kern, was es gekostet hat.
+- **Licht ist ehrlich:** Es liegt ruhig. In den letzten Sekunden schrumpft es, dann ist es weg. Großes Licht trägt seine Zahl. Was am Wellenende noch liegt, bekommst du, und der Shop nennt es: „davon Restlicht +9“.
+- **Die Einführung in der richtigen Reihenfolge:** Erst „Das ist dein Läufer. Er kämpft allein, du lenkst nur den Kern“, dann die Steuerung. Das erste Kreuz wird erklärt, wenn es dasteht. Der gestrichelte Kreis ist der Sammelkreis. Nach dem ersten Kauf: was der zweite Stern bringt.
+- **„Einführung überspringen“ steht jetzt im Menü,** nicht mehr neben „Weiter“. Ein Fehltipp beendet sie nicht mehr.
+- **Kugeln sehen anders aus als Schwärme:** Kugeln sind helle Punkte mit Schweif.
+- **„Gegner ansehen“** über „Welle starten“ sieht jetzt aus wie ein Knopf.
+- **Rüstung sagt, was sie tut:** „−1 Rüstung (Treffer +1)“.
+- **Menü:** Über „Einführung“ und „Neu starten“ steht „Beendet diese Partie:“.
+- Eine Partie aus v0.18 geht weiter.
+
 ## v0.18.0 – 2026-12-27 · Nichts mehr raten
 - **Das Ziel bleibt stehen:** „Du bist der Kern: Überlebe 20 Wellen“ steht, bis du „Los“ tippst oder das Feld berührst.
 - **Steuerung, wie sie wirklich ist:** Die Einführung zeigt: Finger ein Stück schieben und liegen lassen, der Kern läuft weiter. Loslassen oder zurück zur Mitte: Er steht. Beides probierst du einmal selbst.

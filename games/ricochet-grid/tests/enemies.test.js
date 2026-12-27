@@ -5,7 +5,8 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { beginWave, step } from '../src/sim/step.js';
-import { spawnAt, announce, hurt } from '../src/sim/enemies.js';
+import { spawnAt, announce, hurt, markRadius } from '../src/sim/enemies.js';
+import { runner } from './bots.js';
 import { planWave, dropScale, waveDef, secondsLeft } from '../src/sim/waves.js';
 
 function quiet(wave = 1) { const s = createState(2); s.wave = wave; beginWave(s); s.rt.spawns = []; s.units = []; return s; }
@@ -52,7 +53,7 @@ test('Werfer: keeps its distance and throws bolts slower than the core runs', ()
 });
 
 test('a bolt hurts once; the elite throws a ring', () => {
-  const s = quiet(12), e = spawnAt(s, 'elite', 100, 100); e.speed = 0;
+  const s = quiet(12), e = spawnAt(s, 'elite', 300, 500); e.speed = 0;
   let most = 0;
   run(s, 220, () => { most = Math.max(most, s.rt.bolts.filter(b => b.alive).length); });
   assert.equal(most, CONFIG.enemies.elite.ring);
@@ -111,4 +112,59 @@ test('plan: everything of the row arrives before the end; light stays inside the
     assert.ok(dropScale(w) <= 1);
   }
   assert.ok(dropScale(18) < 0.6);
+});
+
+test('nothing hides behind the numbers: no sign of an arrival, no enemy, no bolt and no light is ever in the band at the upper edge', () => {
+  const TOP = CONFIG.field.top, M = CONFIG.mark;
+  assert.ok(CONFIG.core.top - CONFIG.core.r - 11 >= TOP, 'the core with its ring of life stays below the band, too');
+  // Every kind, announced a hundred times: the whole sign (its ring at its widest) stands below the band.
+  const q = quiet(10);
+  for (const type of Object.keys(CONFIG.enemies)) for (let i = 0; i < 100; i++) {
+    const n = 1 + (i % 6), m = announce(q, type, n);
+    assert.ok(m.y - markRadius(type, n) * M.ring >= TOP - 1e-9, `${type} × ${n} is announced at y ${m.y.toFixed(0)}`);
+    m.alive = false;
+  }
+  // Whole waves with the core held at the very top (the pack comes up to it): the bosses, the throwers, the dividers.
+  for (const wave of [5, 9, 10, 12, 20]) {
+    const s = createState(wave); s.wave = wave; beginWave(s);
+    const hands = runner();
+    for (let t = 0; t < 40 * 60 && s.phase === 'wave'; t++) {
+      if (t % 600 < 300) applyAction(s, { type: 'move', x: Math.sin(t / 90), y: -1 }); else hands(s);
+      s.core.hp = s.core.maxHp; step(s);
+      if (s.phase !== 'wave') break;
+      for (const m of s.rt.marks) if (m.alive) assert.ok(m.y - markRadius(m.type, m.n) * M.ring >= TOP - 1e-9, `wave ${wave}: a sign at y ${m.y.toFixed(0)}`);
+      for (const e of s.rt.enemies) if (e.alive) assert.ok(e.y - e.r >= TOP - 1e-9, `wave ${wave}: ${e.type} at y ${e.y.toFixed(1)}`);
+      for (const b of s.rt.bolts) if (b.alive) assert.ok(b.y >= TOP, `wave ${wave}: a bolt at y ${b.y.toFixed(1)}`);
+      for (const l of s.rt.shards) if (l.alive) assert.ok(l.y >= TOP, `wave ${wave}: light at y ${l.y.toFixed(1)}`);
+    }
+  }
+});
+
+test('a boss wave has an outcome: beaten (the wave ends at once, its light is yours) or survived – the shop knows which', () => {
+  // Survived: the clock runs out, the boss still stands.
+  const a = createState(4); a.wave = 10; beginWave(a);
+  assert.deepEqual([a.last.boss, a.last.bosses, a.last.down], ['ram', 1, 0]);
+  const dodge = runner();
+  while (a.phase === 'wave') { dodge(a); a.core.hp = a.core.maxHp; a.units.length = 0; step(a); }
+  assert.equal(a.phase, 'shop'); assert.deepEqual([a.last.wave, a.last.boss, a.last.down], [10, 'ram', 0], 'not beaten: no light of the boss');
+  // Beaten: the wave ends a moment later, and the light the boss drops is part of what the wave brought.
+  const b = createState(4); b.wave = 10; beginWave(b);
+  while (b.phase === 'wave' && !b.rt.enemies.some(e => e.alive && e.type === 'ram')) { b.core.hp = b.core.maxHp; step(b); }
+  const boss = b.rt.enemies.find(e => e.alive && e.type === 'ram'), at = b.rt.waveTick;
+  hurt(b, boss, 1e6, 0);
+  assert.equal(b.last.down, 1);
+  while (b.phase === 'wave') { b.core.hp = b.core.maxHp; step(b); }
+  assert.ok(b.rt.waveTick - at <= 1.5 * 60 + 1, 'the wave ends at once');
+  assert.ok(b.last.swept >= CONFIG.enemies.ram.light && b.last.collected >= b.last.swept, 'its light was swept up with the rest');
+  // A wave without a boss knows none.
+  const c = createState(4); c.wave = 3; beginWave(c); assert.deepEqual([c.last.boss, c.last.bosses], ['', 0]);
+});
+
+test('light that still lies at the end of a wave is swept up – and the shop can say how much that was', () => {
+  const s = quiet(3);
+  for (let i = 0; i < 7; i++) Object.assign(s.rt.shards[i], { alive: true, x: 200 + i * 40, y: 600, val: i === 0 ? 4 : 1, born: 0, pull: 0 });
+  s.rt.shardTop = 7; s.rt.waveTick = s.rt.endTick - 60; for (const l of s.rt.shards) l.born = s.rt.waveTick;
+  const before = s.light;
+  while (s.phase === 'wave') step(s);
+  assert.equal(s.last.swept, 10); assert.equal(s.last.collected, 10); assert.equal(s.light, before + 10 + s.last.interest);
 });

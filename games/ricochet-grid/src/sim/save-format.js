@@ -24,7 +24,7 @@ function check(s) {
   if (!s.shop || !Array.isArray(s.shop.offers) || !count(s.shop.rerolls)) bad('shop');
   for (const o of s.shop.offers) if (!o || !(o.kind === 'unit' ? CONFIG.units : o.kind === 'item' ? CONFIG.items : {})[o.type] || !count(o.price)) bad('offer');
   if (!s.stats || !count(s.stats.kills) || !count(s.stats.collected) || !s.stats.by || typeof s.stats.by !== 'object') bad('stats');
-  if (s.last && (!count(s.last.collected) || !count(s.last.interest) || !s.last.by || typeof s.last.by !== 'object')) bad('last wave');
+  if (s.last && (!count(s.last.collected) || !count(s.last.interest) || !s.last.by || typeof s.last.by !== 'object' || !count(s.last.swept) || !count(s.last.bosses) || !count(s.last.down) || (s.last.boss && !CONFIG.enemies[s.last.boss]))) bad('last wave');
 }
 
 /** Returns the state, or null for a run of the game before v0.16 (it cannot go on). Throws on a broken save. */

@@ -17,12 +17,19 @@ export const TEXT = {
   play: 'Spielen', resume: 'Weiter', newRun: 'Neue Partie', again: 'Nochmal', toTitle: 'Zum Titel', endless: 'Endlos weiter',
   manual: 'So spielst du', howTab: 'Anleitung', lookup: 'Nachschlagen', intro: 'Einführung', restart: 'Neu starten', back: 'Zurück', next: 'Weiter', close: 'Schließen',
   soundOn: 'Ton: an', soundOff: 'Ton: aus', skip: 'Einführung überspringen', ok: 'Los',
+  ends: 'Beendet diese Partie:', // menu: the label over the buttons that cost the run
   menu: 'Menü', pause: 'Pause', version: (v) => `Version ${v}`,
   rotate: 'Dreh dein Gerät ins Querformat.',
   // HUD and shop.
   life: 'Leben', light: 'Licht', wave: 'Welle', seconds: 's',
   waveOf: (n, all) => `Welle ${n} von ${all}`, waveN: (n) => `Welle ${n}`,
-  done: (n) => `Welle ${n} geschafft`, interest: 'Zinsen', nextWave: 'Nächste Welle',
+  done: (n) => `Welle ${n} geschafft`, interest: 'Zinsen', showFoes: 'Gegner ansehen', showBoss: 'Boss ansehen', // the button over "Welle n starten": what the next wave brings
+  swept: (n) => `davon Restlicht +${num(n)}`, // light that still lay on the field when the wave ended
+  bossDown: (name, light) => `${name} besiegt (${num(light)} Licht)`, bossLeft: (name) => `${name} nicht besiegt`,
+  // Before a boss wave (the list of its enemies) and after a won run.
+  bossRule: (name, light) => `Boss-Welle: Halte durch, bis die Uhr abläuft. Besiegst du den ${name}, endet die Welle sofort und er lässt ${num(light)} Licht fallen.`,
+  endBoss: (name, down) => (down ? `${name} besiegt.` : `${name} überstanden.`),
+  armorHit: (v) => `Treffer ${v > 0 ? '−' : '+'}${num(Math.abs(v))}`, // what armour does, said at the item
   buy: 'Kaufen', sell: 'Verkaufen', reroll: 'Neue Karten', start: (n) => `Welle ${n} starten`,
   damage: 'Schaden', slow: 'Bremse',
   full: 'Alle Plätze voll: Verkaufe eine Einheit.', maxed: 'Schon ★★★★.',
@@ -51,26 +58,30 @@ export const TEXT = {
   // Guided first run: one sentence at a time, at the thing itself. `again` = said bolder after a while without the move.
   guide: {
     goal: `Du bist der Kern: Überlebe ${C.waves} Wellen.`,
+    mate: (unit) => `Das ist dein ${unit}. Er kämpft allein, du lenkst nur den Kern.`,
     move: 'Schieb den Finger und lass ihn liegen: Der Kern läuft weiter.',
     moveAgain: 'Leg einen Finger aufs Feld, schieb ihn und halte ihn dort.',
     stop: 'Lass los oder schieb zurück: Der Kern bleibt stehen.',
     dodge: 'Orange ist Gefahr: Weich aus.',
-    unit: (unit) => `Dein ${unit} kämpft von selbst.`,
-    light: 'Sammle das Licht: Damit kaufst du.',
+    unit: (unit) => `Treffer! Dein ${unit} kämpft allein.`,
+    light: 'Licht im gestrichelten Kreis fliegt zu dir. Damit kaufst du.',
     lightAgain: 'Lauf zu den gelben Rauten.',
     clock: 'Halte durch, bis die Uhr bei 0 ist.',
     pick: 'Kauf dir Hilfe: Tippe auf eine Karte.',
     pickOther: 'Dafür fehlt dir Licht: Tippe auf eine andere Karte.',
     buyUnit: (unit) => `Der ${unit} kämpft für dich: Tippe auf „Kaufen“.`,
     buyItem: 'Der Gegenstand macht dich stärker: Tippe auf „Kaufen“.',
+    star: `Dieselbe Einheit nochmal kaufen: ★★, ${num(C.tier.power[1])}-facher Schaden.`,
     go: 'Starte die nächste Welle.',
     poor: 'Zu wenig Licht: Starte die Welle und sammle mehr.',
-    cross: 'Ein Kreuz zeigt, wo Gegner erscheinen.',
+    cross: 'Ein Kreuz zeigt: Hier erscheint gleich ein Gegner.',
     life: 'Treffer kosten Leben: Bei 0 ist die Partie vorbei.',
   },
   // Said once, the first time it matters.
   tips: {
     foe: (name, tip) => `Neu: ${name}. ${tip}`,
+    boss: (name) => `${name}: Halte durch bis 0. Besiegst du ihn, endet die Welle sofort.`,
+    fade: `Licht erlischt nach ${num(E.fade)} s. Der Rest am Wellenende gehört dir.`,
     interest: (per, cap) => `Zinsen: Je ${per} gespartes Licht bringen 1 dazu, höchstens ${cap}.`,
     star: 'Gleiche Einheit noch einmal kaufen: ein Stern mehr.',
     refill: 'Jede Welle beginnt mit vollem Leben.',
@@ -84,9 +95,9 @@ export const TEXT = {
 
   // „So spielst du“: five cards.
   cards: [
-    { id: 'goal', title: 'Dein Ziel', lines: [`Überlebe ${C.waves} Wellen. Jede dauert ${Math.min(...lens)} bis ${Math.max(...lens)} Sekunden.`, `In Welle ${bosses.join(' und ')} wartet ein Boss.`] },
-    { id: 'move', title: 'Steuerung', lines: ['Schieb den Finger in eine Richtung: Der Kern läuft dorthin, solange der Finger liegt.', 'Lass los oder schieb zurück zur Mitte: Er bleibt stehen.'] },
-    { id: 'shop', title: 'Licht und Shop', lines: [`Gegner lassen Licht fallen. Es verlischt nach ${num(E.fade)} Sekunden.`, 'Nach jeder Welle kaufst du damit Einheiten und Gegenstände.', 'Gleiche Einheit noch einmal: ein Stern mehr.'] },
+    { id: 'goal', title: 'Dein Ziel', lines: [`Überlebe ${C.waves} Wellen. Jede dauert ${Math.min(...lens)} bis ${Math.max(...lens)} Sekunden.`, `In Welle ${bosses.join(' und ')} kommt ein Boss: Halte durch oder besiege ihn.`] },
+    { id: 'move', title: 'Steuerung', lines: ['Schieb den Finger in eine Richtung: Der Kern läuft dorthin, solange der Finger liegt.', 'Lass los oder schieb zurück zur Mitte: Er bleibt stehen.', 'Deine Einheiten kämpfen allein. Du lenkst nur den Kern.'] },
+    { id: 'shop', title: 'Licht und Shop', lines: ['Gegner lassen Licht fallen: Damit kaufst du nach jeder Welle.', `Licht erlischt nach ${num(E.fade)} Sekunden. Der Rest am Wellenende gehört dir.`, 'Gleiche Einheit noch einmal: ein Stern mehr.'] },
     { id: 'danger', title: 'Gefahren', lines: ['Alles in Orange schadet dir. Ein Kreuz zeigt, wo Gegner erscheinen.', `Nach einem Treffer bist du ${num(C.core.safe)} Sekunden geschützt.`, 'Jede Welle beginnt mit vollem Leben.'] },
     { id: 'tips', title: 'Drei Tipps', lines: ['Lauf Bögen, nie in die Ecke.', 'Kauf zuerst Einheiten, dann Gegenstände.', `Spar Licht: Je ${E.interestPer} gibt es 1 Zinsen, höchstens ${E.interestCap}.`] },
   ],
@@ -111,13 +122,14 @@ export const TEXT = {
     speed: { name: 'Einheiten-Tempo', what: 'Deine Einheiten fliegen schneller und feuern öfter.' },
     move: { name: 'Lauftempo', what: 'So viel schneller läufst du.' },
     collect: { name: 'Sammelradius', what: 'So viel weiter fliegt Licht zu dir.' },
-    armor: { name: 'Rüstung', what: 'Jeder Treffer kostet so viel weniger Leben.' },
+    armor: { name: 'Rüstung', what: 'So viel weniger kostet jeder Treffer. Im Minus: mehr.' },
   },
   signs: {
-    light: { name: 'Licht', what: 'Dein Geld. Lauf darüber, um es zu sammeln.' },
+    light: { name: 'Licht', what: 'Dein Geld. Eine Zahl daneben zeigt seinen Wert.' },
+    ring: { name: 'Sammelkreis', what: 'Licht in diesem Kreis fliegt zu dir.' },
     cross: { name: 'Kreuz', what: 'Hier erscheint gleich ein Gegner.' },
     lane: { name: 'Band', what: 'Hier stößt gleich ein Gegner durch: Geh zur Seite.' },
-    bolt: { name: 'Kugel', what: 'Langsam, kostet Leben: Lauf quer.' },
+    bolt: { name: 'Kugel', what: 'Heller Punkt mit Schweif. Langsam: Lauf quer.' },
     star: { name: 'Sterne', what: `Stärke einer Einheit, ★ bis ${'★'.repeat(C.tier.max)}.` },
   },
   // `what` = what it does · `tip` = what helps (also the advice after a lost run).
@@ -130,7 +142,7 @@ export const TEXT = {
     charger: { name: 'Stürmer', what: 'Bleibt stehen, zeigt seine Bahn, stößt zu.', tip: 'Er zeigt seine Bahn: Geh zur Seite.' },
     shooter: { name: 'Werfer', what: 'Hält Abstand und wirft langsame Kugeln.', tip: 'Seine Kugeln sind langsam: Lauf quer.' },
     elite: { name: 'Elite', what: 'Zäh. Wirft Kugeln im Kreis.', tip: 'Sie wirft Kugeln im Kreis: Geh durch die Lücke.' },
-    ram: { name: 'Rammbock', what: `Boss in Welle ${bosses[0]}. Rast quer durchs Feld.`, tip: 'Er zeigt seine Bahn: Geh zur Seite.' },
+    ram: { name: 'Rammbock', what: `Boss in Welle ${bosses[0]}. Rast durchs Feld, ruft Schwärme, wirft Kugeln.`, tip: 'Geh aus seiner Bahn. Seine Kugeln sind langsam: Lauf durch eine Lücke.' },
     anticore: { name: 'Gegen-Kern', what: `Boss in Welle ${bosses[1]}. Wirft eine Spirale, der Rahmen rückt nach innen.`, tip: 'Lauf mit der Spirale mit.' },
   },
   cores: {

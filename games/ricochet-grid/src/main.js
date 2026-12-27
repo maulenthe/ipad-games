@@ -12,7 +12,7 @@ import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
 import { finishRun, coreOpen, dangerOpen, menuOpen, newMeta } from './sim/meta.js';
 import { advise } from './sim/advice.js';
-import { bossAhead, secondsLeft, waveDef } from './sim/waves.js';
+import { bossAhead, bossOf, secondsLeft, waveDef } from './sim/waves.js';
 import { createRenderer } from './render.js';
 import { createFx } from './fx.js';
 import { createUi } from './ui.js';
@@ -61,7 +61,7 @@ let held = false;        // the guided run holds the first wave until the finger
 // until the player taps something.
 const tips = [];
 let note = null;
-let okGoal = false;      // guided run: the player has said yes to the goal ("Los", or a touch on the field)
+let okGoal = false;      // guided run: the player has said yes to the step that waits (its button, or a touch on the field)
 let said = '';           // what the plate shows now (so the DOM is touched only on a change)
 // What the shop shows (selected unit id, selected offer) and what the renderer needs besides the state.
 const view = { selected: null, offer: -1, stick, inShop: false, needBuy: false, calm: false, guide: { mark: '', t: 0, bold: false } };
@@ -160,35 +160,44 @@ function startWave() {
   held = guide.hold();
   if (!held) ui.banner(state); // the guided first wave shows its number when it really begins
   ui.refill(hurt); // the life fills up where the player can see it
-  if (hurt) tip('refill');
+  // What counts in a boss wave is said every time; a new enemy kind is named once (before anything else: it comes now).
+  const boss = bossOf(state.wave, state.danger);
+  if (boss) { meta.seen[boss] = true; tip('boss'); }
   const fresh = Object.keys(waveDef(state.wave, state.danger).mix).find(t => !meta.seen[t]);
-  if (fresh) tip(fresh); // a new enemy kind is named once
+  if (fresh) tip(fresh);
+  if (hurt) tip('refill');
   // Remember that this wave runs: if the app is closed now, the shop says so when it comes back.
   meta.inWave = state.wave; saver.saveMeta(meta);
 }
 
-/** A line that is said once waits for its turn (`again` is said every time it happens). */
+/** A line that is said once waits for its turn (those in `EVERY` are said every time they happen). */
+const EVERY = { again: true, boss: true };
 function tip(key) {
-  if ((meta.seen[key] && key !== 'again') || tips.includes(key) || tips.length >= CONFIG.tips.max) return;
+  if ((meta.seen[key] && !EVERY[key]) || tips.includes(key) || tips.length >= CONFIG.tips.max) return;
   tips.push(key);
 }
 /** The text and sign of a line. */
 function tipText(key) {
   if (CONFIG.enemies[key]) return { text: TEXT.tips.foe(TEXT.enemies[key].name, TEXT.enemies[key].tip), icon: renderer.iconUrl('enemy', key, 28) };
   const T = TEXT.tips;
+  if (key === 'boss') { const b = bossOf(state.wave, state.danger); return { text: T.boss(TEXT.enemies[b].name), icon: renderer.iconUrl('enemy', b, 28) }; }
   return { text: key === 'interest' ? T.interest(interestPer(state), interestCap(state)) : key === 'again' ? T.again(state.wave) : T[key], icon: '' };
 }
 
 /** What the guide needs to see (reused: nothing is allocated per frame). */
-const see = { phase: '', wave: 0, ok: false, pulling: false, foes: 0, kills: 0, lying: 0, collected: 0, left: 0, marks: false, offer: -1, afford: false, bought: false, canBuy: false };
+const see = { phase: '', wave: 0, ok: false, pulling: false, foes: 0, kills: 0, lying: 0, collected: 0, left: 0, marks: false, offer: -1, afford: false, bought: false, unit: false, canBuy: false };
+const FADING = (CONFIG.economy.fade - CONFIG.economy.blink) * CONFIG.tickRate; // from this age on a light on the field runs out
 function look() {
   const rt = state.rt, shop = state.phase === 'shop';
   see.phase = state.phase; see.wave = state.wave; see.ok = okGoal; see.pulling = !!(stick.vx || stick.vy); see.foes = rt.alive;
   see.kills = state.stats.kills; see.collected = state.last ? state.last.collected : 0; see.left = secondsLeft(state);
   see.lying = 0; see.marks = false;
-  for (let i = 0; i < rt.shardTop; i++) if (rt.shards[i].alive && !rt.shards[i].pull) see.lying++;
+  let fading = false;
+  for (let i = 0; i < rt.shardTop; i++) { const s = rt.shards[i]; if (s.alive && !s.pull) { see.lying++; if (rt.waveTick - s.born > FADING) fading = true; } }
+  if (fading && !(state.intro && state.wave === 1)) tip('fade'); // the first light that runs out: said once
   for (const m of rt.marks) if (m.alive) see.marks = true;
   see.offer = view.offer; see.afford = shop && canBuy(state, view.offer); see.bought = shop && boughtNow(); see.canBuy = shop && canBuyAny();
+  see.unit = shop && state.shop.offers.some(o => o.sold && o.kind === 'unit');
   return see;
 }
 
@@ -197,6 +206,7 @@ function guideText(id) {
   const G = TEXT.guide, o = state.shop.offers[view.offer];
   switch (id) {
     case 'move': return guide.bold ? G.moveAgain : G.move;
+    case 'mate': return G.mate(TEXT.units[state.units[0].type].name);
     case 'unit': return G.unit(TEXT.units[state.units[0].type].name);
     case 'light': return guide.bold ? G.lightAgain : G.light;
     case 'pick': return o && !o.sold ? G.pickOther : G.pick; // a card is chosen that cannot be paid
@@ -208,23 +218,28 @@ function guideText(id) {
 
 /** One message at a time, always on the same plate: the step of the guide, else a line that is said once. */
 function talk() {
-  let text = null, bold = false, skip = false, icon = '', mark = '', arg = 0;
+  let text = null, bold = false, icon = '', mark = '', arg = 0, ok = '';
+  const wave = state.phase === 'wave';
   const id = guide.id();
   if (!id && !note && !tips.length) { // nothing to say (the usual frame): no string is built
     if (said !== 'quiet') { said = 'quiet'; ui.say(null); ui.mark(''); }
     return;
   }
   if (id) {
-    text = guideText(id); bold = guide.bold; skip = true; mark = guide.mark();
+    // A step that holds the wave stands large on the field; in a running wave the sentence stands in the band of the
+    // numbers. The way out of the guide is in the menu.
+    text = guideText(id); bold = guide.bold; mark = guide.mark();
+    ok = id === 'goal' ? TEXT.next : id === 'mate' ? TEXT.ok : '';
+    if (id === 'star' && !meta.seen.star) { meta.seen.star = true; saver.saveMeta(meta); }
     if (mark === 'card') arg = Math.max(0, state.shop.offers.findIndex((o, i) => canBuy(state, i)));
   } else {
     // The guide is silent: the next line that waits takes the plate (in a wave for a few seconds, in the shop until a tap).
     if (note && note.until && time > note.until) note = null;
     if (!note && tips.length && !guide.on) {
       const key = tips.shift();
-      if (!meta.seen[key] || key === 'again') {
-        note = { ...tipText(key), since: time, until: state.phase === 'wave' ? time + CONFIG.tips.time : 0 };
-        if (key !== 'again') { meta.seen[key] = true; saver.saveMeta(meta); }
+      if (!meta.seen[key] || EVERY[key]) {
+        note = { ...tipText(key), since: time, until: wave ? time + CONFIG.tips.time : 0 };
+        if (!EVERY[key]) { meta.seen[key] = true; saver.saveMeta(meta); }
       }
     }
     if (note) { text = note.text; icon = note.icon; }
@@ -232,8 +247,19 @@ function talk() {
   const key = `${text}|${bold}|${mark}|${arg}`;
   if (key === said) return;
   said = key;
-  ui.say(text, { skip, bold, icon, ok: id === 'goal' });
+  ui.say(text, { guide: !!id, bold, icon, ok, band: wave && !guide.hold() });
   ui.mark(mark, arg);
+}
+
+/** Once per frame of a wave or the shop: the guided run moves on, then the plate shows what is to be said. */
+function says(dt) {
+  if (guide.update(dt, look())) {
+    okGoal = false; // every step that waits wants its own yes
+    guided();
+    if (held && !guide.hold()) { held = false; ui.banner(state); }
+    if (view.inShop && view.needBuy !== (guide.on && state.wave === 2 && !boughtNow() && canBuyAny())) showShop(false);
+  }
+  talk();
 }
 
 function dispatch(action) {
@@ -258,7 +284,7 @@ function buyOffer(i) {
 
 /** Lays a sheet over the game; the game stands still under it. */
 function open(name) { sheet = name; paused = true; stick.clear(); }
-function openMenu() { open('menu'); ui.menu(state, sound.muted, state.phase === 'wave'); }
+function openMenu() { open('menu'); ui.menu(state, sound.muted, state.phase === 'wave', guide.on); }
 /** Takes the sheet away: back to the game, or to the title. */
 function closeSheet() {
   sheet = ''; paused = false; lastFrame = performance.now();
@@ -306,6 +332,7 @@ function act(name, arg) {
     // What the next wave brings: every enemy kind with its name and one sentence.
     case 'foes': how.from = sheet; open('foes'); ui.foes(state); break;
     case 'skip': // the guided run: its sentences stop, the run goes on
+      if (sheet === 'menu') closeSheet();
       guide.finish(); guided();
       if (held) { held = false; ui.banner(state); }
       if (view.inShop) showShop(false);
@@ -386,17 +413,10 @@ const loop = createLoop({
     if (run && dt * 1000 > CONFIG.render.slow) { if (++slowFrames >= CONFIG.render.frames) { slowFrames = 0; renderer.lower(); } } else slowFrames = 0;
     if (fx.freeze > 0) fx.freeze -= dt; // a boss falls: the picture holds its breath for 90 ms
     else if (!paused) { time += dt; fx.update(dt); }
-    if (mode === 'game' && !paused && (wave || view.inShop)) { // the guided run and the lines that are said once
-      if (guide.update(dt, look())) {
-        guided();
-        if (held && !guide.hold()) { held = false; ui.banner(state); }
-        if (view.inShop && view.needBuy !== (guide.on && state.wave === 2 && !boughtNow() && canBuyAny())) showShop(false);
-      }
-      talk();
-    }
+    if (mode === 'game' && !paused && (wave || view.inShop)) says(dt);
     view.guide.mark = mode === 'game' ? guide.mark() : ''; view.guide.t = guide.t; view.guide.bold = guide.bold; view.calm = calm.matches;
     renderer.render(state, fx, run ? alpha : 1, time, view);
-    if (mode === 'game') ui.frame(state, fx, wave ? renderer.view.x + state.rt.me.x * renderer.view.scale : -999, renderer.view.y + state.rt.me.y * renderer.view.scale);
+    if (mode === 'game') ui.frame(state, fx);
     ui.tick(time, calm.matches);
     // The ground swells with the wave.
     const D = CONFIG.sound.drone;
@@ -404,7 +424,7 @@ const loop = createLoop({
   },
 });
 
-function resize() { renderer.resize(); ui.resize(); }
+function resize() { renderer.resize(); ui.resize(renderer.view.y + CONFIG.field.top * renderer.view.scale); } // the band of the numbers in window px
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
 
@@ -448,6 +468,7 @@ function fail(err) {
 window.addEventListener('error', (e) => fail(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => fail(e.reason));
 
+resize();
 toTitle();
 loop.start();
 
@@ -471,7 +492,7 @@ window.__smoke = () => {
   const touch = (type, x, y, id = 1) => canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: id, bubbles: true }));
   const words = (el) => el.textContent.split(/\s+/).filter(w => /\p{L}/u.test(w)).length;
   const run = (ticks) => { for (let i = 0; i < ticks && state.phase === 'wave'; i++) update(); };
-  const frame = (n = 1) => { for (let i = 0; i < n; i++) if (guide.update(0.1, look())) guided(); talk(); };
+  const frame = (n = 1) => { for (let i = 0; i < n; i++) says(0.1); };
   const skip = () => { state.rt.waveTick = state.rt.endTick - 1; update(); clearTimeout(endTimer); enterShop(); };
   // Layout box in the window (offsets, so an entrance animation in flight does not count).
   const box = (el) => { let x = 0, y = 0; for (let o = el; o; o = o.offsetParent) { x += o.offsetLeft; y += o.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
@@ -505,6 +526,27 @@ window.__smoke = () => {
     const over = $('.overlay.dim'); // a sheet covers the game: only what lies on it can be tapped
     const taps = all.filter(el => el.matches('[data-act]') && !el.matches('.sold') && (!over || over.contains(el)));
     for (const el of taps) { const b = box(el); if (b.w < 43.5 || b.h < 43.5) fail(`${name}: tap target <${el.className}> is ${b.w} × ${b.h} (at least 44)`); }
+    // No dead button: a finger on the middle of a tap target reaches it (nothing that takes taps lies over it).
+    for (const el of taps) {
+      const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!hit || !(el.contains(hit) || hit.contains(el) && hit.matches('[data-act]'))) fail(`${name}: a tap on <${el.className}> lands on <${hit ? hit.className || hit.tagName : 'nothing'}>`);
+    }
+    // The sentence of the guided shop never lies on what the wave brought or on the purse.
+    { const c = $('.coach:not([hidden])'), g = $('.in-shop.guiding .got'); if (c && g && seen(g) && !over) { const a = c.getBoundingClientRect(), b = g.getBoundingClientRect(); if (a.right > b.left + 1 && a.left < b.right && a.bottom > b.top + 1 && a.top < b.bottom) fail(`${name}: the sentence lies on what the wave brought (it ends at ${px(a.right)}, that begins at ${px(b.left)})`); } }
+    // The band of the numbers: they end inside it, and a line that is said in a running wave stands inside it, between
+    // the clock and the light – the field below belongs to the game alone.
+    if (!$('.hud').hidden) {
+      const band = renderer.view.y + CONFIG.field.top * renderer.view.scale;
+      for (const el of $$('.stat-life .bar, .stat-time .num b, .stat-light .num b').filter(seen)) { range.selectNodeContents(el); const r = el.matches('.bar') ? el.getBoundingClientRect() : range.getBoundingClientRect(); if (r.bottom > band + 1.5) fail(`${name}: <${el.parentElement.className}> ends at ${px(r.bottom)}, below the band of the numbers (${px(band)})`); }
+      const line = $('.coach.band:not([hidden]) p');
+      if (line) {
+        const r = line.getBoundingClientRect(), a = $('.stat-time').getBoundingClientRect(), b = $('.stat-light').getBoundingClientRect();
+        range.selectNodeContents(line.querySelector('span'));
+        const t = range.getBoundingClientRect();
+        if (r.bottom > band + 1.5 || r.left < a.right || r.right > b.left) fail(`${name}: the line of the wave leaves its room in the band (${px(r.left)}–${px(r.right)} × ${px(r.top)}–${px(r.bottom)}, band ${px(band)}, clock ends ${px(a.right)}, light begins ${px(b.left)})`);
+        if (t.height > r.height + 1.5 || t.width > r.width + 1.5) fail(`${name}: "${line.textContent.slice(0, 24)}" does not fit the band (text ${px(t.width)} × ${px(t.height)}, room ${px(r.width)} × ${px(r.height)})`);
+      }
+    }
     for (const a of taps) for (const c of taps) {
       if (a === c || a.contains(c) || c.contains(a)) continue;
       const p = box(a), q = box(c), gx = Math.max(q.x - (p.x + p.w), p.x - (q.x + q.w)), gy = Math.max(q.y - (p.y + p.h), p.y - (q.y + q.h));
@@ -548,8 +590,14 @@ window.__smoke = () => {
   frame(120);
   if (guide.id() !== 'goal' || !$('.coach.big .ok') || $('.coach .ok').hidden) fail(`The goal must stay until it is confirmed (the guide stands at "${guide.id()}")`);
   check('goal, waiting');
+  // Then the unit: it is yours and fights alone – said and shown before it flies. Then the steering.
   $('.coach .ok').click(); frame();
-  if (guide.id() !== 'move') fail(`After "Los" the guide must show the steering (it stands at "${guide.id()}")`);
+  if (guide.id() !== 'mate' || !$('.coach p').textContent.includes(TEXT.units[state.units[0].type].name) || $('.coach .ok').hidden || $('.coach [data-act="skip"]')) fail(`After the goal the guide must show the own unit (it stands at "${guide.id()}")`);
+  check('own unit');
+  frame(5);
+  if (guide.id() !== 'mate') fail('One yes must not answer two steps');
+  touch('pointerdown', 400, 400); touch('pointerup', 400, 400); frame(); // a touch on the field is a yes, too
+  if (guide.id() !== 'move') fail(`After the unit the guide must show the steering (it stands at "${guide.id()}")`);
   check('steering');
   frame(90);
   if (!guide.bold || !$('.coach.bold')) fail('After 8 seconds without the drag the step must show itself again, bolder');
@@ -561,9 +609,20 @@ window.__smoke = () => {
   touch('pointerdown', 600, 300, 2); touch('pointermove', 550, 200, 2); touch('pointerup', 550, 200, 2);
   if (!(stick.vx > 0.9) || Math.abs(stick.vy) > 0.01) fail('A second finger must not change the course');
   if (guide.id() !== 'stop') fail(`While the finger pulls the guide must say how to stop (it stands at "${guide.id()}")`);
+  if (!$('.coach.band') || !$('.coach .ok').hidden) fail('In a running wave the line must stand in the band of the numbers, without buttons');
+  check('line in the band');
   touch('pointerup', 260, 300);
   run(8);
   if (Math.abs(me.vx) > 2) fail('The core must stand when the finger lets go');
+  // The first sign of an arrival comes only after the finger is learnt – and is explained while it stands there.
+  if (state.rt.marks.some(m => m.alive) || state.rt.alive) fail('The first enemy of the guided run must wait until the finger is learnt');
+  frame(50);
+  for (let i = 0; i < 600 && !state.rt.marks.some(m => m.alive); i++) update();
+  if (state.rt.waveTick < CONFIG.guide.ease.wait * CONFIG.tickRate) fail('The first enemy of the guided run came too early');
+  frame();
+  if (!state.rt.marks.some(m => m.alive) || guide.id() !== 'cross') fail(`The first cross must be explained while it stands on the field (the guide stands at "${guide.id()}")`);
+  check('first cross');
+  frame(45);
   // The first kill is the moment for "your unit fights by itself".
   frame(6); state.stats.kills = 1; frame(); state.stats.kills = 0;
   if (guide.id() !== 'unit' || !$('.coach p').textContent.includes(TEXT.units[state.units[0].type].name)) fail(`At the first kill the guide must name the unit that fights (it stands at "${guide.id()}")`);
@@ -578,7 +637,8 @@ window.__smoke = () => {
   $('.menu-btn').click();
   const tick0 = state.rt.waveTick;
   if (!paused || sheet !== 'menu') fail('The menu must pause the wave');
-  for (const a of ['menu', 'manual', 'sound', 'ask', 'quit']) if (!$(`.menu-sheet [data-act="${a}"]`)) fail(`The menu lacks "${a}"`);
+  for (const a of ['menu', 'manual', 'sound', 'ask', 'quit', 'skip']) if (!$(`.menu-sheet [data-act="${a}"]`)) fail(`The menu lacks "${a}"`);
+  if (!$('.menu-sheet .grid .label').textContent.includes(TEXT.ends)) fail('The menu must say which buttons end the run');
   if (!$('.menu-sheet .version').textContent.includes(CONFIG.version)) fail('The menu must show the version');
   check('menu');
   // No line of the guide (or any other) lies on top of a sheet.
@@ -615,11 +675,15 @@ window.__smoke = () => {
   $('.card[data-arg="0"]').click(); frame();
   if (guide.id() !== 'buy' || !$('.slot.aim')) fail('A chosen unit must show its place on the board, and the guide must point at "Kaufen"');
   $('.card.sel .buy').click(); frame();
-  if (state.units.length !== 2 || guide.id() !== 'go' || $('.go-btn.off')) fail('After the buy the guide must point at the next wave');
+  if (state.units.length !== 2 || guide.id() !== 'star' || !$('.shop.mark-star') || $('.go-btn.off')) fail(`After the buy of a unit the guide must say what its star means (it stands at "${guide.id()}")`);
+  check('first shop, the star');
+  frame(70);
+  if (guide.id() !== 'go' || $('.finger').hidden) fail('Then the guide must point at the next wave');
   $('.go-btn').click(); frame();
   if (state.phase !== 'wave' || state.wave !== 2) fail('The second wave did not start');
-  $('[data-act="skip"]')?.click(); guide.finish(); guided();
-  if (!meta.guided || guide.on) fail('Skipping must end the guide for good');
+  // The way out of the guided run is in the menu (never beside "Weiter", where a slip would cost the whole guide).
+  $('.menu-btn').click(); $('.menu-sheet [data-act="skip"]').click();
+  if (!meta.guided || guide.on || sheet || paused) fail('Skipping in the menu must end the guide for good and go on with the wave');
   // What a unit did in the last wave stands at its place: the number of the sim, the strongest bar is full.
   run(5);
   for (const e of state.rt.enemies) e.alive = false;
@@ -633,11 +697,18 @@ window.__smoke = () => {
   if ($('.coach').hidden || !(meta.seen.dealt || meta.seen.interest)) fail('The first shop after the guide must say one of the lines that are said once');
   check('shop with a line');
   $('.next').click();
+  if (!$('.next.btn')) fail('The way to the enemies of the next wave must look like a button');
   if (sheet !== 'foes' || $$('.foes .entry').length !== Object.keys(waveDef(state.wave, state.danger).mix).length || !$('.foes .entry b').textContent) fail('A tap on the signs of the next wave must name every enemy kind of it');
   if (getComputedStyle($('.coach')).visibility !== 'hidden') fail('A line on the plate must step back while a sheet is open');
   check('next wave');
   $('.foes [data-act="no"]').click();
   if (sheet) fail('"back" must close the list of the next wave');
+  // The menu opens from the shop, too: a real tap on its sign reaches it.
+  { const r = $('.menu-btn').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!hit || !hit.closest('.menu-btn')) fail('In the shop a tap on the menu sign must reach it'); }
+  $('.menu-btn').click();
+  if (sheet !== 'menu' || !paused || $('.menu-sheet [data-act="skip"]')) fail('The menu must open in the shop (without the way out of a guide that is over)');
+  check('menu in the shop');
+  $('.menu-sheet [data-act="menu"]').click();
   // The start unit was free: its place says so instead of "+0".
   act('select', state.units[0].id);
   if (!$('.unit-info .sell') || $('.unit-info .sell .num') || !$('.unit-info').textContent.includes(TEXT.starter)) fail('The start unit must say that selling pays nothing');

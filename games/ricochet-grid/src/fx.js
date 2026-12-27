@@ -8,6 +8,7 @@ const PARTS = 400, RIPPLES = 24, FLIES = 64, DMGS = 6;
 const F = CONFIG.feel;
 export const CORE_TRAIL = CONFIG.slots;  // index of the core in the trail buffer
 export const DMG_TIME = 0.55;      // seconds a number splinter of a heavy blow stays
+export const HIT_TIME = 1.1;       // seconds the number of a hit on the core stays (`own`)
 const CX = CONFIG.field.w / 2, CY = CONFIG.field.h / 2;
 const INWARD = [Math.PI / 2, Math.PI, -Math.PI / 2, 0]; // direction into the field per edge N E S W
 /** Particle colours: 0 ember · 1 ion · 2 volt · 3 rose. */
@@ -25,7 +26,7 @@ export function createFx() {
     sinceNum: 9,        // seconds since the last number splinter
     joltT: 9, joltLen: 1, joltAmp: 0, joltAng: 0, // the picture is pushed `joltAmp` px towards `joltAng`, fading over `joltLen` s
     warnT: 9,           // a boss is about to arrive
-    dmgs: Array.from({ length: DMGS }, () => ({ t: 9, x: 0, y: 0, text: '' })), dmgAt: 0,
+    dmgs: Array.from({ length: DMGS }, () => ({ t: 9, x: 0, y: 0, text: '', own: false })), dmgAt: 0,
     boom: 9, boomX: 0, boomY: 0,
     ring: 9,            // seconds since the wave-start ring left the core
     took: 9,            // seconds since the core took light (it flashes gold)
@@ -47,6 +48,7 @@ export function createFx() {
   }
   const ALL = Math.PI * 2;
   function jolt(kind, ang) { const [amp, len] = F.jolt[kind]; fx.joltT = 0; fx.joltAmp = amp; fx.joltLen = len; fx.joltAng = ang; }
+  const num = (x, y, text, own) => { const n = fx.dmgs[fx.dmgAt]; fx.dmgAt = (fx.dmgAt + 1) % DMGS; n.t = 0; n.x = x; n.y = y; n.text = text; n.own = own; };
   const pulse = (x, y, r, slot) => { const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = r; p.slot = slot; };
 
   /** Listener for sim/events.js. */
@@ -66,6 +68,7 @@ export function createFx() {
         fx.coreHit = 0; fx.x = x; fx.y = y; jolt('coreHit', a + Math.PI);
         burst(16, x, y, a, 2.4, 120, 420, EMBER, 0.45);
         pulse(x, y, CONFIG.core.shove, -2);
+        if (b > 0) num(x, y > CONFIG.field.top + 150 ? y - 52 : y + 96, `−${Math.round(b)}`, true); // what the hit cost stands at the core (below it when the core is close under the numbers)
         break;
       case 'collect': fx.took = 0; fx.gained += b; burst(2, x, y, 0, ALL, 30, 110, VOLT, 0.22); break;
       case 'sweep': { const f = fx.flies[fx.flyAt]; fx.flyAt = (fx.flyAt + 1) % FLIES; f.t = 0; f.x = x; f.y = y; fx.gained += b; break; }
@@ -75,8 +78,7 @@ export function createFx() {
       case 'big': // a heavy blow: now and then its number
         if (fx.sinceNum >= F.numGap) {
           fx.sinceNum = 0;
-          const n = fx.dmgs[fx.dmgAt]; fx.dmgAt = (fx.dmgAt + 1) % DMGS;
-          n.t = 0; n.x = x; n.y = y - 24; n.text = String(Math.round(a));
+          num(x, y - 24, String(Math.round(a)), false);
         }
         break;
       case 'bossWarn': fx.warnT = 0; break;

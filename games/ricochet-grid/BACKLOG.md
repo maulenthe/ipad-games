@@ -2,13 +2,14 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 27.12., v0.18 Nichts mehr raten):** Gegenprobe 1 eingearbeitet, jeder Befund mit Status in `RELEASE.md`.
-`src/guide.js`: Schritte goal (wartet auf „Los“), move, stop, dodge, unit (beim ersten Treffer), light, clock, pick, buy, go, cross, life; `g.did` verhindert Wiederholungen.
-`main.js`: `tips` = Warteschlange der einmaligen Hinweise (`tip(key)`), `note` = der auf der Platte; im Shop bleibt er bis zum Tipp. `meta.inWave` merkt die laufende Welle („beginnt neu“).
-Sim: `unit.dealt` (Schaden der letzten Welle, `hurt` gibt den echten Schaden zurück), `CONFIG.core.top` (Band der Kopfleiste), `ease.more` (Welle 1 der Einführung +10 s). SAVE_VERSION 12, Fixtures v0.16 und v0.17.
-Der Bot kennt die harte Grenze des Bands. Ein Bot, der sich zusätzlich vom Band fernhält, gewinnt doppelt so oft: Mitte halten ist stark.
-`window.__smoke`: zwei Durchgänge (normal, dann fremde Schrift und 110 % Text); prüft Platte unter Blättern, Kopfleiste bei Kern oben, Zahl am Platz, Liste der nächsten Welle.
-Szenen: `introGoal` … `introLife`, `foes`, `shopTip`, `again`, `top`, `hard*`.
+**Übergabenotiz (RG-Lead, 27.12., v0.19 Nichts hinter der Anzeige):** Gegenprobe 2 eingearbeitet, jeder Befund mit Ursache und Beleg in `RELEASE.md`.
+**Band der Kopfleiste** = `CONFIG.field.top` (84): `sim/enemies.js` hält Kreuze (`markRadius`), Gegner (auch nach Stößen), Bosse und Kugeln darunter; der Kern über `core.top`.
+**Sätze:** `ui.say(text, { band })`. In der laufenden Welle steht der Satz im Band zwischen Uhr und Licht (`place()` misst), sonst auf der Platte. Kein Ausweichen mehr. „Überspringen“ nur im Menü.
+`guide.js`: goal, mate (eigene Einheit), move, stop, cross (Welle 1), dodge, unit, light, clock, pick, buy, star, go, life. Jeder wartende Schritt braucht sein eigenes Ja (`okGoal` wird je Schritt gelöscht, `says(dt)`).
+Sim: `state.last` = { …, swept, boss, bosses, down } (SAVE_VERSION 13, Fixture v0.18), `ease.wait` (erster Gegner der Einführung 4 s später). Tipps: `fade` einmal, `boss` jedes Mal (`EVERY`).
+Bild: Licht ruhig, schrumpft am Ende, Zahl ab Wert 3; Kugeln mit Schweif; Treffer-Zahl am Kern (`fx.dmgs[].own`); kein Boss-Balken.
+`window.__smoke` neu: Finger-Probe für jeden Knopf (`elementFromPoint`), Zahlen und Satz im Band, Satz nie auf der Rechnung des Shops.
+Kerne mit dem neuen Band (64 Seeds): Prisma 29, Magnet 12, Pendel 29, Bankhaus 24, Spiegel 27, Glutkern 18. Magnet ist jetzt der schwerste (RG-019).
 
 - RG-018 Laufgefühl am iPad einstellen: Tempo 300, Stick-Weg 44 px, Totzone 5 px; Bildrate in Welle 18 messen (am Gerät offen)
 - RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`) (am Gerät offen)
@@ -20,11 +21,13 @@ Szenen: `introGoal` … `introLife`, `foes`, `shopTip`, `again`, `top`, `hard*`.
 
 - Mehr Gegenstände mit eigener Wirkung (nach dem Spaß-Test), Einheiten-Kombinationen
 - Englisch: zweite Tabelle neben `TEXT` in `src/texts.js`, Sprache im Menü
-- Karte nennt bei Spurleger und Anker „je Sekunde“; Kreuze nie unter der Uhr; Schau-Kern auf dem iPhone-Titel neben den Knöpfen
+- Karte nennt bei Spurleger und Anker „je Sekunde“; Schau-Kern auf dem iPhone-Titel neben den Knöpfen
+- Eigene Einheiten fliegen noch durch das Band der Kopfleiste (harmlos; nur falls Tester es stört)
 - Bot, der auf Sterne spielt (wenige Einheiten), als zweite Balance-Schranke
 
 ## Erledigt
 
+- v0.19 Gegenprobe 2: nichts Gefährliches hinter der Anzeige, Sätze in der Kopfleiste, Boss mit Regel und Ergebnis, Menü im Shop, Treffer-Zahl, Restlicht (v0.19.0)
 - v0.18 Gegenprobe 1: Ziel bleibt stehen, Steuerung richtig gezeigt, Schaden je Einheit im Shop, Anzeigen frei, Hinweise beim ersten Auftreten (v0.18.0)
 - RG-020 Kerne angeglichen, Prisma ist nicht mehr der schwächste (v0.17.0)
 - v0.17 Testreife: Einführung, Menü, So spielst du, Texte an einer Stelle, iPhone, sichere Ränder, Fuzz-Test, Spielstand-Prüfung (v0.17.0)

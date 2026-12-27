@@ -1,12 +1,14 @@
 // Ricochet Grid – every balance value and the version live here (CLAUDE.md: no magic numbers in code).
 // No words for the player in here: every text lives in texts.js and takes its numbers from this file.
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
+// `field.top` = the band of the numbers (Leben, Uhr, Licht) at the upper edge: no enemy, no sign of an arrival, no bolt
+// and no light is ever above this line, and the lines the game says stand inside it – nothing hides behind the display.
 
 export const CONFIG = {
-  version: '0.18.0',
+  version: '0.19.0',
   tickRate: 60,
 
-  field: { w: 1200, h: 840, cell: 40 },
+  field: { w: 1200, h: 840, cell: 40, top: 84 },
   slots: 6,
   waves: 20,
   start: { light: 0, unit: 'runner', offers: ['orbiter', 'force', 'gunner', 'heart'] }, // offers = the first shop
@@ -16,7 +18,7 @@ export const CONFIG = {
 
   // The core is the player. `grip` / `stop` = share of the speed change made per tick when the finger pulls / lets go
   // (0.5 = nine tenths of full speed after 4 ticks). `r` = drawn size, `hitR` = what enemies have to touch (smaller, fair).
-  core: { r: 22, hitR: 15, edge: 36, top: 120, speed: 300, grip: 0.5, stop: 0.6, safe: 0.7, // `edge` = it stays this far inside the frame (its ring of life fits); `top` = and this far below the upper edge: the numbers of the HUD stand there
+  core: { r: 22, hitR: 15, edge: 36, top: 120, speed: 300, grip: 0.5, stop: 0.6, safe: 0.7, // `edge` = it stays this far inside the frame (its ring of life fits); `top` = and this far below the upper edge: its ring of life ends under the band (`field.top`)
     collect: 95, pull: 520, pullGrow: 1500, take: 26,       // light within `collect` flies to the core
     shove: 150, shovePush: 90, shoveTime: 0.2 },            // a hit throws enemies within `shove` back
   // Floating stick (screen px): it appears under the finger. Below `dead` nothing moves, at `full` the core runs at full
@@ -74,9 +76,9 @@ export const CONFIG = {
       every: 0.34, spin: 0.42, arms: 2, bolt: 11, stages: 3, callEvery: 6, call: ['runner', 'swarm', 'charger'], callCount: [5, 8, 2] },
   },
   bolt: { speed: 165, r: 7, life: 7 },
-  mark: { time: 0.85, clear: 250, edge: 0.45, group: 3 }, // arrival: a sign stands on the field this long, never within `clear` of the core
+  mark: { time: 0.85, clear: 250, edge: 0.45, group: 3, ring: 1.9 }, // arrival: a sign stands on the field this long, never within `clear` of the core; its ring closes from `ring` times its size
   apart: 0.5,           // enemies that overlap push each other apart by this share per tick
-  look: { dim: 0.78, far: 620, near: 260, lifeFrom: 40, bossBar: 520, bossBarY: 26 }, // far enemies are quieter lines
+  look: { dim: 0.78, far: 620, near: 260, lifeFrom: 40, worth: 3 }, // far enemies are quieter lines · light worth `worth` or more shows its number
   shrink: 55,           // Gegen-Kern: every stage moves the frame in by this much on all four sides
   hpGrowth: 0.17,       // enemy life grows by this share per wave after wave 1 …
   hpGrowth2: 0.04,     // … plus this share times the square of the waves passed
@@ -113,7 +115,7 @@ export const CONFIG = {
 
   economy: {
     budget: { base: 17, perWave: 2.8 },  // a wave drops about base + perWave × wave light (an elite and bosses add theirs)
-    fade: 9, blink: 2.5,                 // light lies this long and blinks before it goes out – what still lies at the end is yours
+    fade: 9, blink: 2.5,                 // light lies this long; in its last `blink` seconds it shrinks – what still lies at the end is yours
     interestPer: 10, interestCap: 5,     // +1 light per this much saved light, up to this many per wave
     sellShare: 0.5,
     inflation: 0.055,                    // prices rise by this share per wave
@@ -184,26 +186,28 @@ export const CONFIG = {
   // The run itself forgives: wave 1 cannot be lost, its light does not go out and it pays at least `light` (enough for
   // the first card, so the first shop always teaches buying); hits cost `hit` of their damage through wave `until`.
   guide: {
-    nudge: 8, ease: { hit: 0.7, until: 5, light: 15, more: 10 }, // `more` = seconds the first wave lasts longer
+    nudge: 8, ease: { hit: 0.7, until: 5, light: 15, more: 10, wait: 4 }, // `more` = seconds the first wave lasts longer · `wait` = its first enemy comes this much later (time to learn the finger)
     steps: [
-      { id: 'goal', at: 'wave', hold: true, mark: 'core' },       // stays until the player says "Los" or touches the field
+      { id: 'goal', at: 'wave', hold: true, mark: 'core' },       // stays until the player says "Weiter" or touches the field
+      { id: 'mate', at: 'wave', hold: true, mark: 'unit' },       // the unit is yours and fights alone: said before it flies
       { id: 'move', at: 'wave', hold: true, mark: 'finger' },     // until the finger pulls
       { id: 'stop', at: 'wave', time: 4, mark: '' },              // letting go stops the core
+      { id: 'cross', at: 'wave', time: 4, mark: 'cross' },        // the first sign of an arrival stands on the field
       { id: 'dodge', at: 'wave', mark: 'foe' },                   // enemies are on the field
       { id: 'unit', at: 'wave', time: 4, mark: 'unit' },          // at the first kill: the unit fights by itself
       { id: 'light', at: 'wave', mark: 'light', need: 3 },
       { id: 'clock', at: 'wave', mark: 'clock' },
       { id: 'pick', at: 'shop', mark: 'card' },
       { id: 'buy', at: 'shop', mark: 'buy' },
+      { id: 'star', at: 'shop', time: 6, mark: 'star' },          // a unit was bought: what its star means
       { id: 'go', at: 'shop', mark: 'go' },
-      { id: 'cross', at: 'wave', time: 5, mark: 'cross' },
       { id: 'life', at: 'wave', time: 6, mark: 'life' },
     ],
   },
   // One line the first time something shows up (kept in the lasting progress): every enemy kind when its wave starts,
   // and the things in `keys`. `time` = seconds a line stays in a wave · `hold` = seconds a line of the shop stays at
   // least (then the next tap takes it away) · `max` = lines that may wait at once.
-  tips: { time: 5, hold: 2, max: 4, keys: ['refill', 'safe', 'hit', 'interest', 'dealt', 'star', 'prices', 'reroll'] },
+  tips: { time: 5, hold: 2, max: 4, keys: ['refill', 'safe', 'hit', 'fade', 'interest', 'dealt', 'star', 'prices', 'reroll'] },
   finale: { won: 1.4, lost: 1.6 }, // seconds of the end scene before the end sheet (a tap skips it)
   demo: { units: ['runner', 'orbiter', 'gunner', 'tracer'], wave: 3 }, // title: a quiet show match behind the name
   save: { slug: 'ricochet-grid' },

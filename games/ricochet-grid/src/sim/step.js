@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { emit } from './events.js';
 import { placeUnit } from './state.js';
-import { planWave, dropScale, waveDef } from './waves.js';
+import { planWave, dropScale, waveDef, bossOf } from './waves.js';
 import { announce, arrive, moveEnemies, moveBolts } from './enemies.js';
 import { moveUnit, unitActs, burn, moveShots, coreFires } from './units.js';
 import { moveCore, moveLight, sweepLight } from './core.js';
@@ -21,14 +21,20 @@ export function beginWave(state) {
   clearField(rt);
   rt.spawnAt = rt.waveTick = rt.gunCd = rt.inset = 0;
   rt.spawns = planWave(state);
-  // The first wave of the guided run lasts longer: all enemies have come, there is time to learn light and clock.
-  rt.endTick = (waveDef(state.wave, state.danger).len + (state.intro && state.wave === 1 ? CONFIG.guide.ease.more : 0)) * CONFIG.tickRate;
+  // The first wave of the guided run lasts longer: its first enemy waits until the finger is learnt, and when all
+  // enemies have come there is time to learn light and clock.
+  const ease = state.intro && state.wave === 1 ? CONFIG.guide.ease : null;
+  if (ease) for (const p of rt.spawns) p.tick += ease.wait * CONFIG.tickRate;
+  rt.endTick = (waveDef(state.wave, state.danger).len + (ease ? ease.more : 0)) * CONFIG.tickRate;
   rt.dropScale = dropScale(state.wave, state.danger);
   me.x = me.px = CONFIG.field.w / 2; me.y = me.py = CONFIG.field.h / 2;
   me.vx = me.vy = me.safe = rt.stick.x = rt.stick.y = 0;
   state.core.hp = state.core.maxHp; // every wave starts whole
   state.units.forEach((u, i) => { placeUnit(u, i, state.units.length, me); u.dealt = 0; });
-  state.last = { wave: state.wave, collected: 0, interest: 0, damage: 0, by: {} }; // `by` = damage at the core by enemy type
+  // What the shop says about this wave: `by` = damage at the core by enemy type · `swept` = light that still lay at
+  // the end (part of `collected`) · `boss` = the boss kind of the wave ('' = none), `bosses` came, `down` were beaten.
+  const boss = bossOf(state.wave, state.danger) || '';
+  state.last = { wave: state.wave, collected: 0, interest: 0, damage: 0, by: {}, swept: 0, boss, bosses: boss ? waveDef(state.wave, state.danger).mix[boss] : 0, down: 0 };
   state.phase = 'wave';
   emit('waveStart', me.x, me.y, state.wave, 0);
 }

@@ -5,7 +5,7 @@ import { seedRng } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc, value } from './mods.js';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 const { w: W, h: H } = CONFIG.field;
 
 function pool(n, make) {

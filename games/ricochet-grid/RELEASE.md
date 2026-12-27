@@ -1,10 +1,10 @@
 # Ricochet Grid – Release-Check
 
-Stand 27.12.2026, v0.18.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52058503009 zu v0.18.0, 2.430 Tests grün, alle fünf Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.19.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung. CI-Lauf zu v0.19.0: läuft nach dem Push, die Nummer steht im Bericht in Issue #107.
 
-**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund, beide liegen Mauritz vor), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 ist nicht bestanden; ihre 11 Befunde sind in v0.18.0 behoben. Gegenprobe 2 steht aus.
+**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund, beide liegen Mauritz vor), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 und 2 sind nicht bestanden. In Gegenprobe 2 nannte der Tester Ziel, Handgriffe und Währung richtig, musste aber an 16 Stellen raten; alle 12 Befunde sind in v0.19.0 an der Ursache behoben (Abschnitt „Gegenprobe 2“). Gegenprobe 3 steht aus.
 
-Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 92 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
+Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 99 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet; seit v0.19 auch: ein Finger auf die Mitte jedes Knopfs erreicht ihn wirklich, die Zahlen der Kopfleiste enden im Band, ein Satz der laufenden Welle steht im Band zwischen Uhr und Licht). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
 
 ## Befunde
 
@@ -48,7 +48,7 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | B17 | **iPhone: Das Feld ist klein.** Bei 852 × 393 misst es 561 × 393, links und rechts bleiben Balken, der Kern ist 20 px groß. Alles ist bedienbar und lesbar, aber eng. | **offen.** Grund: Das Feld zu füllen ändert, was man sieht (Ausschnitt statt ganzes Feld), also das Spielprinzip. Frage an Mauritz (RG-021) |
 | B18 | In Welle 1 trifft der Läufer allein oft erst nach 8–10 Sekunden. Der Satz „Dein Läufer kämpft von selbst“ steht dann vor einem Feld ohne Treffer. | **offen.** Grund: Balance nur auf Auftrag; der erste Erfolg (Welle geschafft, erste Karte) kommt nach etwa 30 Sekunden. Mit der Rückmeldung der Tester entscheiden (RG-022) |
 
-### C – Detail (10 gefunden, 4 offen)
+### C – Detail (10 gefunden, 2 offen)
 
 | # | Befund | Status |
 |---|---|---|
@@ -57,9 +57,9 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | C3 | Der Smoke-Test hing vom Zufall ab (Angebote im Shop). | behoben: fester Würfel im Smoke-Test |
 | C4 | Fehlermeldungen im Code auf Deutsch, Kommentare mit Spielnamen. | behoben |
 | C5 | Bankhaus-Zinsen: Der Hinweis nannte die Grundregel. | behoben: Zahlen aus `interestPer`, `interestCap` |
-| C6 | Ein Ankunfts-Kreuz kann unter der Uhr liegen. | offen (selten, kostet kein Leben) |
+| C6 | Ein Ankunfts-Kreuz kann unter der Uhr liegen. | behoben in v0.19.0 (Gegenprobe 2, H1): kein Kreuz im Band der Kopfleiste |
 | C7 | „Schaden 16“ beim Spurleger gilt je Sekunde, bei den anderen je Treffer. | offen (Idee im Backlog) |
-| C8 | Die Start-Einheit zeigt „Verkaufen +0“. Die Zahl stimmt. | offen |
+| C8 | Die Start-Einheit zeigt „Verkaufen +0“. Die Zahl stimmt. | behoben in v0.18.0 (G8) |
 | C9 | iPhone-Titel: Der Kern der Schau-Partie liegt hinter den Knöpfen. | offen |
 | C10 | WebKit (CI-Lauf 51991872196, alle fünf Größen): „The card of Läufer ★★ cuts its content“. Die Vorschau war ein Canvas, das selbst im Layout stand; die Maschinen messen das verschieden. Dazu hingen die Sterne der Plätze an der Breite eines Schriftzeichens. | behoben in v0.17.1: Jedes Canvas füllt einen einfachen Block, Sterne sind gezeichnete Formen, feste Höhen mit Text sind Mindesthöhen. Beleg: Härteprüfung in allen fünf Größen |
 
@@ -83,6 +83,31 @@ Nicht bestanden: Der Tester musste an mehreren Stellen raten. Gut liefen: Preise
 
 Dazu aus dem eigenen Nachspielen der Einführung (v0.18.0, `play.mjs`, 52 Befehle, jedes Schlüsselbild angesehen): Ziel-Satz steht bis „Los“; die Steuerung zeigt Ruhen und Zurück; beim ersten Treffer (25 s Rest) nennt die Platte den Läufer; im zweiten Shop stehen 104 und 120 an Läufer und Orbiter und der Zinsen-Hinweis. Ein Hinweis wechselt an den unteren Rand, wenn der Kern unter ihn läuft.
 
+## Gegenprobe 2 (fremder Tester rg-t2, nur Bilder und Finger, v0.18.0, bis Welle 10, 270 Befehle, 0 Konsolenfehler)
+
+Nicht bestanden: Ziel, Handgriffe und Währung nannte er richtig; Preise, Vorschau und die Rechnung am Wellenende stimmten. Er musste aber an 16 Stellen raten. Alle Befunde sind in v0.19.0 behoben. Vor dem Bauen habe ich seine Bilder zu jedem Befund angesehen (`scripts/out/play/rg-t2/`).
+
+| # | Befund | Ursache | Was geändert ist | Beleg |
+|---|---|---|---|---|
+| H1 | Gefahr hinter der Anzeige: Kreuze und Gegner unter „Welle x von 20“, Leben, Licht, Pause. Hinweise lagen über Licht, einem Kreuz und Gegnern. | Nur der Kern kannte das Band der Kopfleiste. Kreuze entstanden bis 24 px unter dem Rand, Gegner liefen bis 6 px heran. Die Hinweis-Platte lag auf dem Feld und wich nur dem Kern aus. | **Das Band gilt für alles Gefährliche** (`CONFIG.field.top` 84): Kein Kreuz (mit seinem ganzen Ring), kein Gegner (auch nicht gestoßen, geworfen oder als Boss am Rand), keine Kugel und kein Licht ist je darin. **Jeder Satz einer laufenden Welle steht im Band**, zwischen Uhr und Licht; das Ausweichen der Platte ist entfernt. Am iPhone stehen Leben und Uhr links in einer Zeile, damit der Satz Platz hat. Für niedrige Fenster schrumpfen die Zahlen mit dem Band. | `enemies.test.js` „nothing hides behind the numbers“ (jede Art 100-mal angekündigt; fünf ganze Wellen mit dem Kern am oberen Rand, jeder Tick geprüft). Smoke in fünf Größen und Härteprüfung: Zahlen enden im Band, Satz steht im Band und passt. Szenen `tip`, `bossTip`, `introCross`, `hit` (auch 852 × 393, 1180 × 660) |
+| H2 | Boss in Welle 10 ohne Auflösung: Muss ich ihn besiegen, bringt es etwas? Angekündigt war nur „rast quer durchs Feld“, er warf aber Kugeln. Der rosa Balken unten war unbeschriftet und lag auf dem Feld. | Die Regel (Uhr oder Boss) stand nirgends, das Ergebnis wurde nicht gemerkt. Der Text des Bosses war unvollständig. Der Balken wiederholte den Bogen am Boss. | **Vorher:** Knopf „Boss ansehen“ (rosa) über „Welle 10 starten“; die Liste beginnt mit „Boss-Welle: Halte durch, bis die Uhr abläuft. Besiegst du den Rammbock, endet die Welle sofort und er lässt 30 Licht fallen.“ Zu Beginn jeder Boss-Welle steht im Band: „Rammbock: Halte durch bis 0. Besiegst du ihn, endet die Welle sofort.“ **Danach:** Der Shop nennt „Rammbock besiegt (30 Licht)“ oder „Rammbock nicht besiegt“; das Endbild nach einem Sieg „Gegen-Kern besiegt.“ oder „überstanden.“ Der Text des Rammbocks nennt Schwärme und Kugeln. Der Balken ist entfernt; der Bogen um den Boss ist dicker. | `enemies.test.js` „a boss wave has an outcome“ (überstanden: 0 von 1; besiegt: Welle endet in 1,5 s, sein Licht ist im Restlicht), `release.test.js` (Texte mit Zahlen aus `config.js`, kein `bossBar`), Szenen `bossFoes`, `bossTip`, `bossShop`, `bossLeft`, `won` |
+| H3 | Toter Pause-Knopf im Shop. | Der Shop füllt das Fenster und lag über dem Knopf: Er war zu sehen, bekam aber keinen Tipp. Der Smoke-Test rief den Knopf direkt auf und merkte es nicht. | Der Knopf liegt über dem Shop (`z-index`). **Neue Prüfung für jeden Bildschirm:** Ein Finger auf die Mitte jedes Tap-Ziels muss es erreichen. | Smoke („a tap on … lands on …“, „In the shop a tap on the menu sign must reach it“), eigener Finger-Tipp mit `play.mjs` (Bild `039-tap.png`), Szene `menuShop` |
+| H4 | Licht springt am Wellenende hoch, ohne Erklärung. | Das Restlicht wurde still dazugezählt; im ersten Shop verdeckte die Einführung die Kopfzeile ganz. | Die Sim merkt das Restlicht (`last.swept`). Der Shop nennt es: „+20 · davon Restlicht +13 · +2 Zinsen“. Im ersten Shop bleibt diese Rechnung neben dem Satz der Einführung sichtbar. Dazu einmal: „Licht erlischt nach 9 s. Der Rest am Wellenende gehört dir.“ | `enemies.test.js` „light that still lies at the end …“, `release.test.js` (Text), Smoke (Satz liegt nie auf der Rechnung), Bild `036-tap.png`, Szene `introPick` |
+| H5 | Licht wird heller und dunkler, manche Rauten sind weg: Verfällt es? Größere Raute: mehr wert? | Jede Raute pulsierte ständig; vor dem Verlöschen blinkte sie. Der Wert war nur an der Größe zu ahnen. | Licht liegt ruhig. In den letzten 2,5 Sekunden schrumpft und verblasst es. Einmal gesagt, wenn das erste Licht ausläuft (siehe H4). Licht ab 3 Wert trägt seine Zahl (Brocken 4, Elite 12, Boss 30). | `release.test.js` „the picture: light lies still …“, Szene `hit` (Zahlen 4 und 12, eine schrumpfende Raute) |
+| H6 | Treffer unlesbar: Leben 115 → 71, er sah nicht, was wie viel kostete. | Ein Treffer zeigte Blitz und Ruck, aber keine Zahl. | Am Kern steht, was der Treffer kostete („−26“, groß, mit dunklem Rand, 1,1 s; unter dem Kern, wenn er dicht unter der Kopfleiste steht). Die Zahl ist die der Sim. | `feel.test.js` (Zahl und Ort), Szene `hit` |
+| H7 | Einführung: Der Läufer fliegt, bevor gesagt ist, dass er mir gehört. Das Kreuz erscheint in Welle 1, erklärt wird es in Welle 2. Gestrichelter Kreis unerklärt. Sterne spät erklärt. | Die Reihenfolge folgte dem Ablauf des Codes, nicht dem, was der Spieler zuerst sieht. | Neue Reihenfolge: Ziel → **„Das ist dein Läufer. Er kämpft allein, du lenkst nur den Kern.“** (Ring am Läufer, wartet auf „Los“) → Steuerung → Stehen → **erstes Kreuz in Welle 1** (der erste Gegner kommt dafür 4 s später) → Gefahr → erster Treffer → **„Licht im gestrichelten Kreis fliegt zu dir. Damit kaufst du.“** (der Kreis leuchtet) → Uhr → Karte → Kaufen → **„Dieselbe Einheit nochmal kaufen: ★★, 2-facher Schaden.“** → Welle starten → Leben. | `guide.test.js` (Reihenfolge; ein Ja je Schritt; Kreuz nur einmal; erster Gegner wartet), Smoke, Szenen `introMate`, `introCross`, `introLight`, `introStar`, eigenes Nachspielen |
+| H8 | „Nächste Welle“ sieht nicht nach Knopf aus. | Graues Feld mit Label, ohne die Form der anderen Knöpfe. | Ein Knopf wie alle anderen: „Gegner ansehen“ mit den Zeichen (vor einem Boss rosa: „Boss ansehen“). | Smoke (`.next.btn`), Szenen `shop`, `bossFoes` |
+| H9 | „−1 Rüstung“ bei Rüstung 0: ins Minus oder gratis? | Die Karte nannte nur den Wert, nicht, was er tut. | Rüstung sagt an jeder Karte, was sie mit einem Treffer macht: „−1 Rüstung (Treffer +1)“, „+3 Rüstung (Treffer −3)“. Nachschlagen: „Im Minus: mehr.“ | `release.test.js` (Text und Sim: Rausch macht jeden Treffer genau 1 teurer, Blei 3 billiger) |
+| H10 | Kugeln und kleine Ring-Gegner sehen fast gleich aus. | Beide waren kleine orange Ringe. | Kugeln sind weiß-heiße Punkte mit kurzem Schweif in Flugrichtung. Ringe sind nur noch der Schwarm. | `release.test.js` (`BOLT_TAIL`), Szene `hit` |
+| H11 | „Einführung“ im Pause-Menü: Verliere ich meine Partie? | Die Nachfrage kam erst nach dem Tipp. | Im Menü steht über „Einführung“ und „Neu starten“: „Beendet diese Partie:“. Die Nachfrage bleibt. | Smoke, Szene `pause` |
+| H12 | Lenke ich den Läufer? | Es stand nirgends ausdrücklich. | Einführung (H7), Anleitung Karte „Steuerung“: „Deine Einheiten kämpfen allein. Du lenkst nur den Kern.“ | `guide.test.js`, `release.test.js` |
+
+Dazu aus dem eigenen Nachspielen (v0.19.0, `play.mjs --session rg`, 57 Befehle, Schlüsselbilder angesehen), **ein eigener Befund:** „Einführung überspringen“ stand direkt neben „Weiter“. Mein erster Tipp traf es, und die ganze Einführung war weg (teurer Fehltipp ohne Schutz). Behoben: Die Platte trägt nur noch „Weiter“ oder „Los“; „Einführung überspringen“ steht im Menü. Außerdem zeigt die Schau-Partie hinter dem Titel keine Treffer-Zahl.
+
+Nachgespielt und gesehen: Ziel → Läufer → Finger; „Lass los …“ in der Kopfleiste; erstes Kreuz nach 4 s; Ringe um die Gegner; Shop mit „+20 · davon Restlicht +13 · +2 Zinsen“; Kauf, Stern-Satz; Menü im Shop per Finger; Welle 2 mit „Treffer kosten Leben“, danach „Neu: Schwarm“ und „Jede Welle beginnt mit vollem Leben“. Keine Konsolenfehler.
+
+**Nicht behoben:** nichts aus dieser Liste. Offen bleiben B17 und B18 (Gründe oben).
+
 ## Jede angezeigte Zahl und ihre Quelle
 
 | Wo | Zahl | Quelle | Test |
@@ -93,6 +118,11 @@ Dazu aus dem eigenen Nachspielen der Einführung (v0.18.0, `play.mjs`, 52 Befehl
 | Kopfleiste, Shop | Licht | `state.light` | Fuzz (nie negativ), „shop: selling pays …“ |
 | Banner | Nummer der Welle, Name des Bosses | `state.wave`, `bossOf` | `feel.test.js` |
 | Shop oben | „Welle 4 geschafft“, „+27“, „+3 Zinsen“ | `state.wave − 1`, `state.last.collected`, `state.last.interest` | „shop: … interest is what the header says“ |
+| Shop oben | „davon Restlicht +9“ | `state.last.swept` (`sim/core.js sweepLight`: was am Wellenende noch lag, Teil von `collected`) | `enemies.test.js` „light that still lies at the end …“ |
+| Shop oben | „Rammbock besiegt (30 Licht)“ | `state.last.down × CONFIG.enemies[boss].light`; `down` zählt `sim/enemies.js hurt` | `enemies.test.js` „a boss wave has an outcome“ |
+| Feld | „−26“ am Kern | Schaden aus `sim/core.js hitCore` (derselbe Wert, der vom Leben abgeht) | `feel.test.js` |
+| Feld | Zahl an großem Licht | `shard.val` (ab `CONFIG.look.worth`) | `release.test.js` „the picture …“ |
+| Karte Gegenstand | „(Treffer +1)“ bei Rüstung | `CONFIG.items[id].fx.armor`, Vorzeichen gedreht (`TEXT.armorHit`) | `release.test.js` „what the shop says …“ |
 | Karte | Preis | `offer.price` (`sim/shop.js priceOf`); abgebucht wird genau `offer.price` | „card: before → after … price paid = price shown“, Smoke |
 | Karte Einheit | „Schaden 13“, „25 → 48“ | `powerOf(state, type, tier)` = Grundwert × Sterne × Schaden-Wert | „card: the damage it names is the damage one hit does“, „card: before → after“ |
 | Karte Anker | „Bremse 35 %“ | `CONFIG.units.anchor.slow[tier − 1]`; die Sim bremst mit `1 − slow` | dieselben, `units.test.js` |
@@ -131,7 +161,7 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · +15 %), Test
 ### 1. Verstehen und Einführung
 - [x] In 10 Sekunden klar, was das Ziel ist und was zuerst zu tun ist. Beleg: Szenen `introGoal` („Du bist der Kern: Überlebe 20 Wellen“ bleibt bis „Los“), `introMove` (Finger schiebt und ruht, ein blasser Kern läuft weiter), Selbstversuch mit v0.18.0. Der fremde Tester der Gegenprobe 1 erkannte beides in v0.17.1 nicht sicher; ob es jetzt reicht, zeigt Gegenprobe 2.
 - [x] Tutorial und Anleitung erfüllen die Regeln. Beleg: `guide.test.js` (Reihenfolge Ziel → Handlung → Wirkung → Kaufen → Gefahr → Verlieren; ein Satz je Schritt; 8 Sekunden; nicht verlierbar), Smoke, `release.test.js` „So spielst du“.
-- [x] Überspringbar, im Menü neu startbar. Beleg: Smoke („Skipping must end the guide for good“), Menü „Einführung“ mit Nachfrage.
+- [x] Überspringbar, im Menü neu startbar. Beleg: Smoke („Skipping in the menu must end the guide for good …“): „Einführung überspringen“ steht während der Einführung im Menü (nie neben „Weiter“), danach „Einführung“ mit Nachfrage.
 - [x] Jede neue Mechanik wird beim ersten Auftreten erklärt. Beleg: Szene `tip`; `main.js talk()`; Zinsen und Stern im Shop.
 - [x] Klappt bei falschem Tippen, Pause, App-Neustart. Beleg: Smoke (Welle startet nicht vor dem ersten Kauf; zu teure Karte führt zurück), `guide.test.js` „closing the app“.
 
@@ -165,7 +195,7 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · +15 %), Test
 - [x] Fuzz-Test: 3 × 2.000 zufällige Aktionen. `release.test.js` „fuzz“.
 - [x] Schließen an jeder Stelle: Der Stand hält immer den Shop vor der Welle; jeder Kauf wird gesichert. Selbstversuch (Neustart im Shop), `meta.test.js` „a save comes back …“. In der Welle geschlossen: Die Welle beginnt neu (siehe Fragen).
 - [x] Defekter Spielstand: „broken save“, Szene `broken`.
-- [x] Spielstand von v0.16 liegt bei und lädt: `tests/fixtures/save-v0.16.json`, Test „a save of v0.16 loads“.
+- [x] Spielstände von v0.16, v0.17 und v0.18 liegen bei und laden: `tests/fixtures/save-v0.1{6,7,8}.json`, Test „saves of v0.16, v0.17 and v0.18 load“ (SAVE_VERSION 13: die letzte Welle merkt Restlicht und Boss).
 - [x] Hintergrund: Pause, Ton aus, kein Zeitsprung: Smoke, Test „coming back from the background“. **Am Gerät offen:** Anruf und Sperre am echten Gerät.
 
 ### 6. Partie und Balance
@@ -181,7 +211,7 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · +15 %), Test
 ### 8. Gestaltung und Sprache
 - [x] Ein Look laut `ART.md`, keine Platzhalter: Szenen; keine Bild-Dateien außer den drei Icons.
 - [x] Gleiche Dinge heißen und aussehen gleich: ein Zeichen je Einheit im Feld, auf der Karte, im Platz, im Nachschlagen (`render.js iconUrl`); alle Namen aus `texts.js`.
-- [x] Texte kurz, Du-Form: Tests (Karten höchstens 4 Wörter, Einführung höchstens 11 Wörter und ein Satz).
+- [x] Texte kurz, Du-Form: Tests (Karten höchstens 4 Wörter, Einführung höchstens 12 Wörter und zwei kurze Sätze, Zeilen der laufenden Welle höchstens 72 Zeichen).
 - [x] Alle Spieltexte an einer Stelle: `src/texts.js`, Test.
 - [x] Wichtige Aktionen haben eine Rückmeldung: Kauf (Karte fliegt, Ton), Stern, Fehlkauf (Geldbeutel ruckt), volle Plätze, Licht (Zähler springt), Treffer, Wellenstart.
 - [x] „Bewegung reduzieren“, kein schnelles Blitzen: Test.
@@ -197,13 +227,14 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · +15 %), Test
 Gemessen im Headless-Chromium auf dem Bau-Rechner (2 Kerne, Software-Grafik). Am iPad sind Bildzeit und Start anders.
 
 - **Kerne (RG-020), guter Bot, Siege von 64 Seeds:** vorher (v0.16, 32 Seeds): Prisma 8, Magnet 17, Pendel 19, Bankhaus 22, Spiegel 22, Glutkern 13. v0.17 (64 Seeds): Prisma 19, Magnet 13, Pendel 17, Bankhaus 16, Spiegel 13, Glutkern 19. **v0.18.0 mit dem Band der Kopfleiste (64 Seeds): Prisma 30, Magnet 21, Pendel 14, Bankhaus 17, Spiegel 16, Glutkern 20.** Die Streuung liegt bei etwa ± 4 Siegen; Prisma ist klar nicht mehr der schwerste Kern. Die Schranke für Prisma (8–14 von 32, Seeds 1–32) steht bei 12.
+- **v0.19.0, das Band gilt auch für Gegner (64 Seeds): Prisma 29, Magnet 12, Pendel 29, Bankhaus 24, Spiegel 27, Glutkern 18.** Gegner stehen jetzt nie mehr im obersten Streifen; das hilft Einheiten, die am Kern arbeiten (Pendel, Spiegel), und trifft den Magnet-Kern. Die Schranken halten (Prisma 13 von 32 bei erlaubten 8–14; je Kern 1–11 von 16). Nachstellen nur auf Auftrag (RG-019).
 - **Band der Kopfleiste und Bot:** Ein Bot, der die Grenze nicht kennt, gewinnt mit Prisma 8 von 32 (ohne Band 9). Der Test-Bot kennt jetzt die harte Grenze (12 von 32). Ein Bot, der sich zusätzlich vom Band fernhält wie von einer Wand, gewinnt 18 von 32: Mitte halten ist stark.
 - **Einheiten als Liebling** (Bot kauft sie zuerst, 32 Seeds, Werte von v0.16): Läufer 13, Orbiter 8, Schütze 8, Pendler 12, Spurleger 13, Pulsar 12, Weber 8, Anker 15. Keine ist nutzlos, keine die einzige Wahl.
 - **Gegenstände als Liebling** (24 Seeds, Werte von v0.16): 2 bis 9 Siege, ohne Liebling 6. Wucht, Linse und Federn helfen, Panzer und Sohlen zuerst gekauft schaden. Keiner ist ein Selbstläufer.
 - **Balance-Schranken unverändert:** Stehen bleiben fällt bis Welle 4, Ausweichen ohne Kauf bis Welle 9, guter Bot 8–14 von 32 (Prisma). Die Schranke je Kern ist neu gefasst: vorher 8 Seeds, höchstens 6 Siege, Median ab Welle 9; jetzt 16 Seeds, 1–11 Siege, Median ab Welle 9.
-- **Bildzeit, Welle 18:** Median 1,3 ms, 95 % der Bilder unter 2,9 ms (1180 × 820, 43 Gegner, 6 Einheiten); bei 1366 × 1024 mit doppelter Schärfe Median 3,5 ms, 95 % unter 5,5 ms. Budget für 60 Bilder je Sekunde: 16,7 ms. Szene `perf`.
+- **Bildzeit, Welle 18 (v0.19.0):** Median 1,1 ms, 95 % der Bilder unter 1,8 ms (1180 × 820, 55 Gegner, 6 Einheiten); bei 1366 × 1024 mit doppelter Schärfe Median 3,1 ms, 95 % unter 3,5 ms. Budget für 60 Bilder je Sekunde: 16,7 ms. Szene `perf`.
 - **Speicher über 30 Minuten Spielzeit** (Bots spielen Partie um Partie durch die echte Schleife, jeder Frame wird gezeichnet): 0 min 1,47 MB · 5 min 2,50 · 10 min 2,51 · 15 min 2,58 · 20 min 2,60 · 25 min 2,63 · 30 min 2,64 MB (nach erzwungener Bereinigung). 146 bis 153 DOM-Knoten. Zwei Partien beendet, eine davon gewonnen, die dritte in Welle 16. Nach dem Aufwärmen wächst der Speicher um 0,14 MB in 25 Minuten (Zeichen-Bilder, die einmal erzeugt werden). Szene `soak`.
-- **Start bis bedienbar:** 165 ms vom ersten Byte bis zum tippbaren Titel (lokaler Server, Szene `start`). Es wird nichts nachgeladen: keine Bilder, keine Schriften.
+- **Start bis bedienbar:** 126 ms (v0.19.0) vom ersten Byte bis zum tippbaren Titel (lokaler Server, Szene `start`). Es wird nichts nachgeladen: keine Bilder, keine Schriften.
 
 ## Balance-Änderungen (alt → neu)
 
@@ -218,6 +249,9 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (2 Kerne, Software-Grafik). Am
 | Kern am Rand | 26 px vom Rahmen | 36 px | B16: Lebensring im Bild |
 | Einführung | – | Welle 1 nicht verlierbar, Licht verlischt nicht, mindestens 15 Licht, 30 statt 20 Sekunden (v0.18); Treffer −30 % bis Welle 5 | Tutorial-Regeln, Gegenprobe G1 |
 | Kern oben | bis 36 px an den oberen Rahmen | bleibt 120 px darunter (Band der Kopfleiste) | Gegenprobe G9: Anzeigen lesbar |
+| Gegner, Kreuze, Kugeln oben | Kreuze ab 24 px, Gegner ab 6 px unter dem oberen Rahmen, Kugeln bis zum Rahmen | nichts davon über 84 px (`CONFIG.field.top`); ein Kreuz steht mit seinem ganzen Ring darunter | Gegenprobe 2, H1: nichts Gefährliches hinter der Anzeige |
+| Einführung, Welle 1 | erster Gegner nach 0–1,7 s | 4 s später (`ease.wait`) | Gegenprobe 2, H7: erst den Finger lernen, dann das erste Kreuz erklären |
+| Boss-Balken | rosa Linie am unteren Feldrand | entfernt; Bogen um den Boss 5 statt 2,4 px | Gegenprobe 2, H2 |
 
 ## Fragen an Mauritz (über den CEO, beide liegen ihm vor; bis dahin so lassen)
 

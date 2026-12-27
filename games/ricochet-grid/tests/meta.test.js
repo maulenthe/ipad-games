@@ -99,7 +99,7 @@ test('stored progress is repaired: broken or foreign data gives fresh progress; 
 
 test('a run from before v0.16 is dropped; open cores and records stay', () => {
   const old = JSON.stringify({ saveVersion: 9, phase: 'shop', wave: 7, units: [{ type: 'runner' }], modules: [{ id: 'force' }], tree: { schaden: 1 } });
-  assert.equal(SAVE_VERSION, 12);
+  assert.equal(SAVE_VERSION, 13);
   assert.equal(deserialize(old), null);
   assert.throws(() => deserialize('{"saveVersion":99}'));
   const meta = readMeta({ v: 1, runs: 9, cores: { magnet: { best: 1, endless: 0 } }, feats: { win: true, boss: true }, last: { core: 'spiegel', danger: 0 } });

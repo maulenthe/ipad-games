@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .stat-time .num.beat b { display: inline-block; animation: beat 320ms var(--ease-out); }
 @keyframes beat { from { transform: scale(1.28); } }
 .stat-life { justify-self: start; }
-.stat-light { align-items: flex-end; justify-self: end; }
+.stat-light { align-items: flex-end; justify-self: end; min-width: 96px; }
 .stat-light .num { color: var(--volt); transition: transform 160ms var(--ease-out); transform-origin: right; }
 .stat-light .num.up { transform: scale(1.16); transition-duration: 0ms; }
 .stat-light .lt { font-size: 28px; }
@@ -99,19 +99,21 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes mark { 50% { outline-color: transparent; } }
 
 /* The menu: one quiet sign in the corner, high up, away from the thumbs. */
-.menu-btn { position: absolute; top: 12px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink-dim); }
+/* It lies over the shop, too (z-index): the shop fills the window and would take its taps. */
+.menu-btn { position: absolute; top: 12px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink-dim); z-index: 2; }
 .menu-btn:active { color: var(--ion-hot); transform: scale(.94); }
 .bars { width: 14px; height: 20px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
 .in-shop .menu-btn { top: 14px; }
 
 /* Shop: a whole screen. Four cards on top; below them your units, your six values and the way into the next wave. */
-.shop { position: absolute; inset: 0; margin: 0 auto; max-width: 1240px; padding: 16px 24px 20px; display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; gap: 16px;
+.shop { position: absolute; inset: 0; margin: 0 auto; max-width: 1240px; padding: 16px 24px 20px; display: grid; grid-template-rows: minmax(44px, auto) minmax(0, 1fr) auto; gap: 16px;
   transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out); }
 .shop::before, .overlay.dim::before { content: ""; position: fixed; inset: 0; background: rgba(4, 6, 11, .78); z-index: -1; }
 .shop.away { opacity: 0; transform: translateY(16px); pointer-events: none; visibility: hidden; transition-duration: 120ms; }
 .shop header { display: flex; align-items: center; gap: 24px; padding-right: 60px; min-width: 0; }
 .shop h2 { font-size: 24px; font-weight: 400; color: var(--ion-hot); white-space: nowrap; }
-.got { color: var(--ink-dim); font-size: 15px; display: flex; gap: 16px; align-items: baseline; white-space: nowrap; }
+.got { color: var(--ink-dim); font-size: 15px; display: flex; flex-wrap: wrap; gap: 0 16px; align-items: baseline; white-space: nowrap; min-width: 0; }
+.got .boss { color: var(--ink); } .got .boss.down { color: var(--rose); }
 .got b { font-size: 20px; font-weight: 400; color: var(--volt); }
 .shop header .reroll { margin-left: auto; }
 .purse { display: flex; align-items: center; color: var(--volt); white-space: nowrap; }
@@ -204,9 +206,9 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .value s { color: var(--ink-dim); }
 .value.better, .value.better b { color: var(--ion); } .value.worse, .value.worse b { color: var(--ember); }
 .go { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-/* What the next wave brings: its label on a line of its own, below it one sign per enemy kind (up to six). */
-.next { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; min-height: 48px; padding: 3px 10px; border: 1px solid var(--grid-hi); background-color: rgba(4, 6, 11, .5); }
-.next:active { border-color: var(--ion); }
+/* What the next wave brings: a button like every other one – its words, then one sign per enemy kind (up to six). */
+.next { flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; min-height: 48px; padding: 3px 10px 3px 12px; background-color: rgba(4, 6, 11, .5); }
+.next.boss { --line: var(--rose); border-color: var(--rose); color: var(--rose); }
 .next .signs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 6px; }
 .next img { width: 28px; height: 28px; display: block; }
 .go-btn { min-height: 64px; font-size: 19px; }
@@ -223,16 +225,24 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 /* The goal of the guided run: larger, and it stays until the player says yes. */
 .coach.big p { font-size: 23px; padding-right: 18px; }
 .coach .btn.ok { min-height: 48px; min-width: 96px; margin-right: 6px; }
-/* The core runs under the plate: the plate moves to the lower edge, the sentence stays readable. */
-.coach.low { top: auto; bottom: 24px; }
-.in-shop .coach.low { top: 70px; bottom: auto; }
+/* A running wave: the sentence stands in the band of the numbers, between the clock and the light (ui.js sets left
+   and right). No enemy, no sign and no light is ever in that band: the sentence hides nothing. */
+.coach.band { top: 0; height: var(--band, 80px); margin: 0; width: auto; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; justify-content: flex-start; }
+.coach.band p, .coach.band.bold p { font-size: 16px; line-height: 1.2; padding: 3px 8px 3px 10px; gap: 8px; border-left: 2px solid var(--ion); background: rgba(4, 6, 11, .5); max-height: 100%; overflow: hidden; }
+.coach.band.bold p { border-left-color: var(--ion-hot); border-left-width: 4px; }
+.coach.band img { width: 24px; height: 24px; }
 /* A sheet lies over the game (menu, manual, question, end): no line and no finger on top of it. */
 .covered .coach, .covered .finger { visibility: hidden; }
 .in-shop .coach { top: 70px; }
 .in-shop .coach p { font-size: 17px; }
-/* The guided first shop: the sentence takes the place of the header (the purse stays), one thing at a time. */
-.in-shop.guiding .shop header > :not(.purse) { visibility: hidden; }
-.in-shop.guiding .coach { top: 14px; left: 24px; right: auto; margin: 0; max-width: calc(100% - 230px); }
+/* Guided first shop: the step that says what a star means frames the stars. */
+.shop.mark-star h3 .stars { outline: 2px solid var(--ion-hot); outline-offset: 3px; }
+.shop.mark-star .slot.full { border-color: var(--ion-hot); } .shop.mark-star .slot .stars { color: var(--ion-hot); }
+/* The guided first shop: the sentence takes the place of the title of the header. What the wave brought and the
+   purse stay at the right (where the light of the first wave came from is part of the lesson); one thing at a time. */
+.in-shop.guiding .shop header h2 { visibility: hidden; flex: 0 0 var(--plate, 300px); overflow: hidden; } .in-shop.guiding .shop header .reroll { display: none; }
+.in-shop.guiding .shop header .got { margin-left: auto; justify-content: flex-end; }
+.in-shop.guiding .coach { top: 14px; left: 24px; right: auto; margin: 0; max-width: calc(100% - 600px); }
 @keyframes coach-in { from { opacity: 0; } }
 /* The pointing finger of the guided run in the shop: it taps the thing the sentence means. */
 .finger { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none !important; }
@@ -305,12 +315,15 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 /* What the next wave brings: one line per enemy kind. */
 .foes { gap: 16px; width: min(760px, calc(100% - 32px)); padding: 24px 32px 22px; }
 .foe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; width: 100%; }
+.sheet > .boss-rule { max-width: none; text-align: left; align-self: stretch; padding: 8px 12px; border-left: 2px solid var(--rose); background: rgba(255, 46, 126, .08); color: var(--ink); font-size: 15px; line-height: 1.35; }
+.sheet > .boss-end { margin-top: -14px; color: var(--rose); font-size: 17px; }
 .entry .more { color: var(--ink); }
 .menu-sheet { gap: 14px; padding: 28px 40px 20px; }
 .menu-sheet .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 8px; }
 .menu-sheet .grid .btn { min-width: 190px; min-height: 48px; }
 .menu-sheet .grid .btn.main { min-height: 56px; }
 .menu-sheet .wide { grid-column: 1 / -1; }
+.menu-sheet .grid .label { margin-top: 6px; text-align: left; }
 /* Why the run was lost: who took the most life, and one sentence of advice. */
 .why { display: flex; align-items: center; gap: 12px; max-width: 460px; }
 .why img { width: 36px; height: 36px; flex: none; }
@@ -348,13 +361,19 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 
 /* Narrower iPads: the list of values gives its signs away, the numbers keep their room. */
 @media (max-width: 1160px) { .value img { display: none; } }
+/* Lower windows (Safari bar, small iPad): the field is drawn smaller, so the band of the numbers is lower – the numbers shrink with it. */
+@media (max-height: 780px) { .hud { padding-top: 6px; } .stat .num { font-size: 30px; } .stat-time .num { font-size: 38px; } .bar { margin-top: 2px; } }
 
 /* Low windows (iPhone landscape): the same screens, closer together. Type stays at 13 px and more. */
 @media (max-height: 520px) {
-  .hud { padding: 6px 68px 0 16px; } .stat .num { font-size: 26px; } .stat .num i:not(.lt) { font-size: 15px; }
-  /* The clock stands in one flat row: the field under it stays free. */
-  .stat-time { flex-direction: row; align-items: baseline; gap: 10px; } .stat-time .num { font-size: 24px; } .risk { display: none; }
-  .bar { width: 110px; height: 4px; margin-top: 3px; }
+  .hud { padding: 3px 68px 0 16px; grid-template-columns: auto auto 1fr; column-gap: 30px; } .stat .num { font-size: 24px; } .stat .num i:not(.lt) { font-size: 15px; }
+  .hud .stat { padding: 2px 8px 3px; margin: -2px -8px 0; gap: 0 8px; } .stat-light { min-width: 72px; }
+  /* The clock stands in one flat row beside the life: the room up to the light belongs to the sentence of the game. */
+  .stat-time { flex-direction: row; align-items: baseline; gap: 10px; margin-left: 0; align-self: center; } .stat-time .num { font-size: 24px; } .risk { display: none; }
+  .stat-life { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 8px; } .stat-life .bar { grid-column: 1 / -1; width: 100%; min-width: 96px; }
+  .stat-light { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 8px; }
+  .coach.band p, .coach.band.bold p { font-size: 13px; line-height: 1.15; padding: 2px 6px 2px 8px; } .coach.band img { width: 20px; height: 20px; }
+  .bar { height: 4px; margin-top: 2px; }
   .stat-light .lt, .purse .lt { font-size: 20px; }
   .menu-btn { top: 2px; right: 8px; width: 44px; height: 44px; } .in-shop .menu-btn { top: 6px; }
   .shop { padding: 6px 16px 8px; gap: 8px; }
@@ -369,7 +388,7 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
   .value { font-size: 13px; gap: 6px; } .value img { display: none; } .value b, .value s { font-size: 15px; } .value s { font-size: 13px; } .values { gap: 0 10px; }
   .next { min-height: 44px; padding: 1px 6px; gap: 0; } .next .signs { gap: 0 4px; } .next img { width: 20px; height: 20px; } .go { gap: 8px; }
   .foes { gap: 8px; padding: 10px 20px; } .foe-list { gap: 4px 16px; } .go-btn { min-height: 52px; font-size: 16px; padding: 0 8px; }
-  .coach { top: 58px; padding: 2px 2px 2px 14px; } .coach.big p { font-size: 17px; } .coach .btn.ok { min-height: 44px; min-width: 72px; } .coach p, .in-shop .coach p { font-size: 15px; padding: 4px 10px 4px 0; } .coach.bold p { font-size: 16px; } .in-shop .coach { top: 60px; } .in-shop.guiding .coach { top: 1px; left: 16px; max-width: calc(100% - 170px); }
+  .coach { top: 58px; padding: 2px 2px 2px 14px; } .coach.big p { font-size: 17px; } .coach .btn.ok { min-height: 44px; min-width: 72px; } .coach p, .in-shop .coach p { font-size: 15px; padding: 4px 10px 4px 0; } .coach.bold p { font-size: 16px; } .in-shop .coach { top: 60px; } .in-shop.guiding .coach { top: 1px; left: 16px; max-width: calc(100% - 500px); } .in-shop.guiding .coach p { font-size: 13px; line-height: 1.2; }
   .banner { top: 22%; } .banner .num { font-size: 96px; }
   .overlay { gap: 12px; } .title { font-size: 28px; } .overlay h2 { font-size: 22px; }
   .overlay.menu { gap: 8px; padding-top: 10px; } .overlay.menu.first { padding-top: 7%; gap: 14px; }

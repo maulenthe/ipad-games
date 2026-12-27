@@ -46,7 +46,7 @@ export function hitCore(state, hit, type, x, y) {
     const e = rt.enemies[i];
     if (e.alive && !CONFIG.enemies[e.type].boss && Math.hypot(e.x - me.x, e.y - me.y) < C.shove) e.kb = Math.round(C.shoveTime * CONFIG.tickRate);
   }
-  emit('coreHit', me.x, me.y, Math.atan2(y - me.y, x - me.x), dmg);
+  emit('coreHit', me.x, me.y, Math.atan2(y - me.y, x - me.x), state.demo ? 0 : dmg); // the show match behind the title costs nothing
   return true;
 }
 
@@ -82,8 +82,8 @@ export function sweepLight(state) {
   for (let i = 0; i < rt.shardTop; i++) {
     const s = rt.shards[i];
     if (!s.alive) continue;
-    s.alive = false; gain(state, s.val); emit('sweep', s.x, s.y, 0, s.val);
+    s.alive = false; gain(state, s.val); state.last.swept += s.val; emit('sweep', s.x, s.y, 0, s.val);
   }
   // The first wave of the guided run always pays enough for a first card.
-  if (state.intro && state.wave === 1 && state.last.collected < EASE.light) gain(state, EASE.light - state.last.collected);
+  if (state.intro && state.wave === 1 && state.last.collected < EASE.light) { const gift = EASE.light - state.last.collected; gain(state, gift); state.last.swept += gift; }
 }

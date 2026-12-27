@@ -65,8 +65,8 @@ function fakeStorage(init = {}) {
   return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k), map };
 }
 
-test('saves of v0.16 and v0.17 load: same shop, same units, same light, and the run plays on', () => {
-  for (const [name, version] of [['save-v0.16.json', 10], ['save-v0.17.json', 11]]) loads(name, version);
+test('saves of v0.16, v0.17 and v0.18 load: same shop, same units, same light, and the run plays on', () => {
+  for (const [name, version] of [['save-v0.16.json', 10], ['save-v0.17.json', 11], ['save-v0.18.json', 12]]) loads(name, version);
 });
 function loads(name, version) {
   const raw = file(`tests/fixtures/${name}`), old = JSON.parse(raw);
@@ -74,7 +74,9 @@ function loads(name, version) {
   const s = deserialize(raw);
   assert.equal(s.saveVersion, SAVE_VERSION);
   assert.deepEqual([s.phase, s.wave, s.light, s.kind, s.intro], ['shop', old.wave, old.light, old.kind, !!old.intro]);
-  for (const u of s.units) assert.equal(u.dealt, 0, 'no damage is known from the wave before');
+  if (version < 12) for (const u of s.units) assert.equal(u.dealt, 0, 'no damage is known from the wave before');
+  else assert.deepEqual(s.units.map(u => u.dealt), old.units.map(u => u.dealt));
+  assert.deepEqual([s.last.swept, s.last.boss, s.last.bosses, s.last.down], [0, '', 0, 0], 'a wave from before knows no swept light and no boss');
   assert.deepEqual(s.units.map(u => [u.type, u.tier]), old.units.map(u => [u.type, u.tier]));
   assert.deepEqual(s.items, old.items); assert.deepEqual(s.shop.offers, old.shop.offers);
   assert.deepEqual(s.last.by, old.last.by || {});
@@ -306,13 +308,45 @@ test('all words live in texts.js: every thing has its name, config.js holds none
   for (const f of readdirSync(new URL('../src/', import.meta.url), { recursive: true })) if (f.endsWith('.js') && f !== 'texts.js') assert.ok(!/[äöüÄÖÜß]/.test(file(`src/${f}`)), `src/${f} holds German text`);
 });
 
+test('lines of a running wave are short enough for their room in the band of the numbers (two lines at the smallest size)', () => {
+  const T = TEXT.tips, G = TEXT.guide, names = Object.keys(CONFIG.units).map(t => TEXT.units[t].name);
+  const lines = [T.refill, T.safe, T.hit, T.fade, G.stop, G.cross, G.dodge, G.light, G.lightAgain, G.clock, G.life,
+    ...Object.keys(CONFIG.enemies).filter(t => !CONFIG.enemies[t].boss).map(t => T.foe(TEXT.enemies[t].name, TEXT.enemies[t].tip)),
+    ...Object.keys(CONFIG.enemies).filter(t => CONFIG.enemies[t].boss).map(t => T.boss(TEXT.enemies[t].name)), ...names.map(n => G.unit(n))];
+  for (const l of lines) { assert.equal(typeof l, 'string'); assert.ok(l.length <= 72, `${l.length} signs: ${l}`); }
+  for (const t of Object.keys(CONFIG.enemies).filter(t => CONFIG.enemies[t].boss)) assert.ok(/Halte durch/.test(T.boss(TEXT.enemies[t].name)) && /Besiegst du ihn/.test(T.boss(TEXT.enemies[t].name)), 'a boss wave says what counts');
+  assert.ok(T.fade.includes(String(CONFIG.economy.fade)) && /Wellenende/.test(T.fade), 'light runs out, and what lies at the end is yours: said once');
+});
+
+test('what the shop says about the wave before: swept light, the boss – and armour says what it does to a hit, also below zero', () => {
+  assert.equal(TEXT.swept(9), 'davon Restlicht +9');
+  assert.ok(TEXT.bossDown('Rammbock', CONFIG.enemies.ram.light).includes(`${CONFIG.enemies.ram.light} Licht`)); assert.ok(TEXT.bossLeft('Rammbock').includes('nicht besiegt'));
+  assert.ok(TEXT.bossRule('Rammbock', 30).includes('30 Licht') && TEXT.bossRule('Rammbock', 30).includes('endet die Welle sofort'));
+  assert.equal(TEXT.armorHit(-1), 'Treffer +1'); assert.equal(TEXT.armorHit(3), 'Treffer −3');
+  // The sim does what the card says: one armour less than none makes every hit one dearer.
+  const hit = (items) => { const s = shop(); s.items = items; recalc(s); beginWave(s); hitCore(s, 20, 'runner', 0, 0); return s.last.damage; };
+  assert.equal(hit(['rush']) - hit([]), 1); assert.equal(hit([]) - hit(['lead']), 3);
+  assert.ok(file('src/ui.js').includes('TEXT.armorHit(v)') && file('src/ui.js').includes('TEXT.swept(last.swept)') && file('src/ui.js').includes('TEXT.bossLeft('));
+  assert.ok(TEXT.ask.intro.sub.includes('verloren') && TEXT.ends, 'the menu says which buttons end the run, and the question says it again');
+});
+
+test('the picture: light lies still and shrinks before it goes out, a big light shows its number, bolts are dots with a tail, no bar of a boss lies on the field', () => {
+  const r = file('src/render.js');
+  assert.ok(!/bossBar/.test(r) && !('bossBar' in CONFIG.look), 'the life of a boss is the arc around it');
+  assert.ok(/s\.val >= LOOK\.worth/.test(r) && CONFIG.look.worth <= CONFIG.enemies.brute.light, 'a Brocken, an Elite and a boss drop light that shows its number');
+  assert.ok(/BOLT_TAIL/.test(r) && !/sprites\.bolt[^\n]*Math\.sin/.test(r), 'a bolt is a steady dot with a tail');
+  assert.ok(!/shards[\s\S]{0,400}Math\.sin\(time/.test(r.slice(r.indexOf('Light lies still'), r.indexOf('drawUnits(state, fx, alpha, time)'))), 'light does not pulse');
+  assert.ok(/CONFIG\.field\.top/.test(r));
+});
+
 test('"So spielst du": at most five cards (goal, steering, light and shop, dangers, three tips), short lines, numbers from config.js', () => {
   assert.deepEqual(TEXT.cards.map(c => c.id), ['goal', 'move', 'shop', 'danger', 'tips']);
   for (const c of TEXT.cards) { assert.ok(c.lines.length <= 3); for (const l of c.lines) assert.ok(l.split(' ').length <= 14, l); }
   assert.equal(TEXT.cards[4].lines.length, 3);
   assert.ok(TEXT.cards[0].lines[0].includes(String(CONFIG.waves)) && TEXT.cards[0].lines[0].includes('20 bis 60'));
   assert.ok(TEXT.cards[0].lines[1].includes('10 und 20'));
-  assert.ok(TEXT.cards[2].lines[0].includes(String(CONFIG.economy.fade)));
+  assert.ok(TEXT.cards[2].lines[1].includes(String(CONFIG.economy.fade)));
+  assert.ok(TEXT.cards[1].lines[2].includes('allein'), 'units fight alone: the card of the steering says so');
   assert.ok(TEXT.cards[3].lines[1].includes('0,7'));
 });
 

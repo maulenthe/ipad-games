@@ -44,7 +44,7 @@ const shop = async (page, offers, offer, { light = 34, unit = -1 } = {}) => {
     s.wave = 5; s.light = light; s.items = ['force', 'heart'];
     for (const t of ['runner', 'orbiter', 'gunner']) addUnit(s, t);
     recalc(s); toShop(s);
-    s.last = { wave: 4, collected: 27, interest: 3, damage: 12, by: {} };
+    s.last = { wave: 4, collected: 27, interest: 3, damage: 12, by: {}, swept: 6, boss: '', bosses: 0, down: 0 };
     [214.2, 131, 57.6].forEach((d, i) => { s.units[i].dealt = d; }); // what each unit did in the wave before
     s.shop.offers = offers.map(([kind, type, price]) => ({ kind, type, price: price || priceOf(s, type), sold: false }));
     g.ui.setMode('shop'); g.view.offer = offer; g.view.selected = unit >= 0 ? s.units[unit].id : null; g.showShop(true);
@@ -58,6 +58,9 @@ const intro = async (page, upTo) => {
   await page.waitForTimeout(900);
   if (upTo === 'goal') return;
   await page.locator('.coach .ok').tap(); // the goal waits for its yes
+  await page.waitForTimeout(700);
+  if (upTo === 'mate') return;
+  await page.locator('.coach .ok').tap(); // and so does the own unit
   await page.waitForTimeout(2300);
   if (upTo === 'move') return;
   const cdp = await page.context().newCDPSession(page);
@@ -125,6 +128,7 @@ export default {
 
   // ---- The guided first run, step by step
   introGoal: (page) => intro(page, 'goal'),
+  introMate: (page) => intro(page, 'mate'),
   introMove: (page) => intro(page, 'move'),
   introMoveBold: async (page) => { await intro(page, 'move'); await page.waitForTimeout(7600); },
   introStop: (page) => intro(page, 'stop'),
@@ -134,11 +138,32 @@ export default {
   introClock: (page) => intro(page, 'clock'),
   introPick: (page) => intro(page, 'pick'),
   introBuy: async (page) => { await intro(page, 'pick'); await page.waitForTimeout(700); await page.locator('.card:not(.poor)').first().tap(); await page.waitForTimeout(500); },
+  introStar: (page) => intro(page, 'star'),
   introGo: (page) => intro(page, 'go'),
   introCross: (page) => intro(page, 'cross'),
   introLife: (page) => intro(page, 'life'),
   // A new enemy kind is named once.
   tip: async (page) => { await page.evaluate(() => { const g = window.__game; g.meta.guided = true; g.meta.runs = 1; g.act('new'); g.state.phase = 'shop'; g.state.wave = 3; g.view.inShop = true; g.act('start'); }); await page.waitForTimeout(1900); },
+
+  // A boss wave says what counts (every time), in the band of the numbers.
+  bossTip: async (page) => { await known(page); await page.evaluate(() => { const g = window.__game; g.act('new'); g.state.phase = 'shop'; g.state.wave = 10; g.view.inShop = true; g.act('start'); }); await page.waitForTimeout(2600); },
+  // The shop after a boss wave: beaten (its light) or not – and the light that was swept up at the end.
+  bossShop: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game, s = g.state; s.wave = 11; s.last = { wave: 10, collected: 58, interest: 4, damage: 30, by: {}, swept: 37, boss: 'ram', bosses: 1, down: 1 }; g.showShop(false); }); await page.waitForTimeout(300); },
+  bossLeft: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game, s = g.state; s.wave = 11; s.last = { wave: 10, collected: 21, interest: 2, damage: 61, by: {}, swept: 4, boss: 'ram', bosses: 1, down: 0 }; g.showShop(false); }); await page.waitForTimeout(300); },
+  // Before a boss wave: the button says "Boss", the list says what counts.
+  bossFoes: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game; g.state.wave = 10; g.showShop(false); }); await page.locator('.next').tap(); await page.waitForTimeout(400); },
+  // A hit on the core shows what it cost; a big light shows what it is worth; light that runs out shrinks.
+  hit: async (page) => {
+    await play(page, 6, 9, EARLY);
+    await page.evaluate(async () => {
+      const { hitCore } = await import('./src/sim/core.js');
+      const g = window.__game, s = g.state, me = s.rt.me;
+      [[4, 0], [1, 380], [1, 460], [12, 0]].forEach(([val, age], i) => Object.assign(s.rt.shards[40 + i], { alive: true, x: me.x - 190 + i * 110, y: me.y + 150, px: me.x - 190 + i * 110, py: me.y + 150, val, born: s.rt.waveTick - age, pull: 0 }));
+      s.rt.shardTop = Math.max(s.rt.shardTop, 44); me.safe = 0; hitCore(s, 22, 'brute', me.x + 30, me.y);
+    });
+    await page.waitForTimeout(330);
+  },
+  menuShop: async (page) => { await shop(page, OFFERS, -1); await page.locator('.menu-btn').tap(); await page.waitForTimeout(500); if (!(await page.locator('.menu-sheet').count())) throw new Error('the menu must open in the shop'); },
 
   // ---- A run: early, middle, late, bosses
   wave3: async (page) => { await play(page, 3, 12, EARLY); await page.waitForTimeout(350); },

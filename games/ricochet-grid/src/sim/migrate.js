@@ -10,6 +10,8 @@ const STEPS = {
   10: (s) => ({ ...s, intro: false, last: s.last ? { ...s.last, by: {} } : null }),
   // v12 (v0.18): every unit remembers the damage it did in the last wave (`dealt`).
   11: (s) => ({ ...s, units: Array.isArray(s.units) ? s.units.map(u => ({ ...u, dealt: 0 })) : s.units }),
+  // v13 (v0.19): the last wave remembers the light that was swept up at its end and what became of its boss.
+  12: (s) => ({ ...s, last: s.last ? { ...s.last, swept: 0, boss: '', bosses: 0, down: 0 } : null }),
 };
 
 /** The save in today's shape, or null when it is a run of the old game. */
