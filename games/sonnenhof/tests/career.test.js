@@ -188,3 +188,21 @@ test('seeded 2,000-action replay is deterministic, bounded and serializable',()=
   }
   assert.deepEqual(play(),play())
 })
+
+test('village request rewards an actual harvest once and expires at season end',async()=>{
+  const {requestFor,takeRequest}=await import('../src/requests.js')
+  const s=start()
+  assert.equal(requestFor(s).crop,0)
+  assert.ok(takeRequest(s))
+  assert.ok(!takeRequest(s))
+  assert.ok(order(s,0,{steps:[0,1,4]}))
+  run(s,40)
+  assert.equal(s.request,null)
+  assert.equal(s.requestDone,0)
+  assert.equal(s.journal.filter(x=>x.reason.startsWith('Dorfauftrag')).length,1)
+  assert.ok(!takeRequest(s))
+  run(s,185)
+  assert.ok(takeRequest(s))
+  run(s,225)
+  assert.equal(s.request,null)
+})

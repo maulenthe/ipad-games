@@ -1,3 +1,4 @@
+import {requestFor,takeRequest,requestDescription} from './requests.js'
 import {fleet,crops,tasks,gear,kits,unlock,plots,landPrice,modes,seasons,goods,values,recipes,plants,upgrades} from './catalog.js'
 import {hp,book,price,upkeep,freeSpace,busy,build,upgradePrice,tunePrice,acquire,tune,giveBack,loan,processBatch,sell,offer,accept,deliver,milestones,awards} from './economy.js'
 import {start,migrate,valid,tick,members,area,joinable,join,split,purchase,rotation,estimate,ready,recommend,maxKit,quote,order,cancel,neighborJob} from './sim.js'
@@ -127,7 +128,8 @@ function fieldPanel(s){
   const plant=opts.crop
   const extra=steps.filter(t=>t===2||t===3).length*2
   const amount=estimate(s,i,plant,f.bonus+extra)
-  let ui=info
+  const req=s.request||requestFor(s)
+  let ui=info+card('Post vom Dorf', '<p><b>'+req.person+'</b> · '+req.title+'</p><p>'+req.text+'</p>'+small(requestDescription(req)+' · bis Ende Woche '+req.ends)+(s.request?'<progress max="'+req.goal+'" value="'+req.progress+'"></progress>'+small(req.progress+' / '+req.goal+' t geerntet'):s.requestDone===req.id?small('✓ Auftrag erfüllt. Ein neuer Auftrag erscheint in Woche '+(req.ends+1)+'.'):primary('Auftrag annehmen','request')))
   if(!s.done&&f.stage===0)ui+=hint('Erste Ernte · Starte die Arbeitsfolge für Weizen. Nach dem Wachstum fährt der Mietdrescher von selbst los.')
   if(f.stage<2){
     ui+=select('Saatgut','crop',crops.map((c,k)=>[k,c+(unlock[k]>s.done?' · ab Ernte '+unlock[k]:' · '+money(price(s,k))+'/t'),unlock[k]>s.done]),plant)
@@ -333,6 +335,17 @@ function render(){
   const rotor=$('#yard .turn')
   if(rotor)rotor.style.animationPlayState=speed&&!modal.open?'running':'paused'
   syncMap()
+  const f=s.fields[selected]
+  const {m,opts,steps}=settings()
+  let quick=''
+  if(f.area&&f.root===selected&&!f.plan.length&&m) {
+    const cost=steps.reduce((n,t)=>n+quote(s,selected,m.id,t,opts.kit,opts.crop,opts.store).cost,0)
+    quick=button((f.stage===4?'Stroh pressen':'▶ '+(steps.length>1?'Feld bestellen':tasks[steps[0]]))+' · '+money(Math.max(0,cost-Math.min(s.fuel,steps.reduce((n,t)=>n+quote(s,selected,m.id,t,opts.kit,opts.crop,opts.store).diesel,0)))),'run',cost-Math.min(s.fuel,cost)>s.cash,'primary')
+  } else if(!f.area)quick=button('＋ Feld kaufen · '+money(landPrice[selected]),'land',s.cash<landPrice[selected],'primary')
+  else if(f.plan.length)quick='<span>🚜 '+tasks[f.plan[0].t]+' · '+(f.plan[0].started?f.plan[0].left+' s':'wartet')+'</span>'
+  const offer=s.request||requestFor(s)
+  const quest=s.request?'Dorfauftrag · '+offer.progress+'/'+offer.goal+' t':'Dorfauftrag · '+(s.requestDone===offer.id?'erfüllt':money(offer.reward)+' Prämie')
+  $('#mapAction').innerHTML=(s.request||s.requestDone===offer.id?'<div class="map-status"><strong>'+plots[selected]+'</strong><small>'+quest+'</small></div>':button('<strong>✉ Post vom Dorf</strong><small>'+money(offer.reward)+' · '+offer.goal+' t '+crops[offer.crop]+'</small>','request',false,'map-request'))+quick
   const panel=(s.cash<500?button(s.aid?'Aushilfe · '+s.aid+' s':'Geld knapp? Zur Bank','book 1'):'')+
     [fieldPanel,garage,construction,production,trading,ledger][tab](s)
   if(panel!==lastPanel) {
@@ -366,6 +379,7 @@ function act(cmd) {
     case 'tab': tab=i;group=0;side.scrollTop=0;break
     case 'group': tab=2;group=i;side.scrollTop=0;break
     case 'book': tab=5;group=i;side.scrollTop=0;break
+    case 'request': return takeRequest(s)
     case 'land': return purchase(s,selected)
     case 'join': return join(s,selected,i)
     case 'split': return split(s,selected)

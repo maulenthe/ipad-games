@@ -25,9 +25,10 @@ export function report(s){
  let gross=Math.round((900+i*120)*(1+.17*(s.price-1))*demand+65*b[3]+(cargo?0:b[4]*95))
  let expense=240+i*45-25*b[5]
  income+=gross;cost+=expense;count++
- details.push([i,Math.round(demand*100),gross-expense])
+ details.push([i,Math.round(demand*100),gross-expense,gross,expense])
  }
  })
+ if(s.eventWeek===s.week && s.eventDelay && count){ count--;miss++;const cancelled=details.pop();income-=cancelled[3];cost-=cancelled[4] }
  let pay=s.staff[0]*110+s.staff[1]*95, upkeep=b.reduce((a,v)=>a+v*45,0),interest=Math.ceil(s.debt*.03)
  return {used,details,income,cost,count,miss,pay,upkeep,interest,net:income-cost-miss*220-pay-upkeep-interest}
 }
@@ -35,7 +36,7 @@ export function tick(s){
  if(s.flight&&!--s.flight){
  let r=report(s)
  s.log.unshift(r);s.log.length=Math.min(6,s.log.length)
- s.cash+=r.net;s.done+=r.count;s.week++;s.rep=Math.max(0,Math.min(100,s.rep+(r.miss?-6*r.miss:2)))
+ s.cash+=r.net;s.done+=r.count;s.rep=Math.max(0,Math.min(100,s.rep+(r.miss?-6*r.miss:2)+(s.eventReputation||0)));s.week++
  return 'Woche abgeschlossen · '+r.net+' €'
  }
  return ''

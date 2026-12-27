@@ -1,3 +1,4 @@
+import {recordHarvest,expireRequest} from './requests.js'
 import {fleet,crops,tasks,after,kits,unlock,upgrades,landPrice} from './catalog.js'
 import {hp,book,price,freeSpace,busy,runBusiness,awards} from './economy.js'
 
@@ -197,6 +198,7 @@ function harvestField(s,i,j) {
   f.clean=f.fed=false
   f.bonus=0
   s.message=n+' t '+crops[crop]+' · '+gain+' € Erlös'+(keep?' · '+keep+' t eingelagert':'')
+  recordHarvest(s,crop,n)
 }
 
 function finish(s,i,j) {
@@ -221,6 +223,7 @@ export function tick(s) {
   s.time++
   s.message=''
   runBusiness(s)
+  expireRequest(s)
   if(s.aid&&!--s.aid) {
     book(s,500,'Aushilfe')
     s.message='Aushilfe · 500 €'
