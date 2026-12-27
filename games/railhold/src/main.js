@@ -94,7 +94,7 @@ addEventListener('resize', () => view.resize());
 function away() {
   if (!ui.sheet && running()) ACT.menu(); else saver.save(state);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) away(); });
+document.addEventListener('visibilitychange', () => { fingers = 0; if (document.hidden) away(); });
 addEventListener('pagehide', away);
 addEventListener('blur', away);
 matchMedia('(orientation: portrait)').addEventListener('change', (e) => { if (e.matches) away(); });
@@ -109,7 +109,7 @@ function update() {
 function coach(dt) {
   if (ui.sheet) return;
   ui.choiceAge = state.phase === 'reward' ? ui.choiceAge + dt : 0;
-  ui.choiceOk = state.phase === 'reward' && (ui.choiceOk || (ui.choiceAge >= CONFIG.choiceWait && fingers === 0));
+  ui.choiceOk = state.phase === 'reward' && (ui.choiceOk || (ui.choiceAge >= CONFIG.choiceWait && (fingers === 0 || ui.choiceAge >= CONFIG.choiceMax)));
   if (ui.sellSure && ((ui.sellT -= dt) <= 0 || ui.sellSure !== hand.picked)) ui.sellSure = null;
   if (ui.news && (ui.newsT -= dt) <= 0) ui.news = '';
   const b = state.stats.breach, r = state.stats.last;

@@ -230,7 +230,11 @@ export function installSmoke(g) {
         check(`special choice ${offer.join(' or ')}`);
         tap('reward', 1);
         if (s.phase !== 'reward') fail('The special choice must not take a tap in the moment it opens');
+        window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 9 })); // a finger that was on its way lies on the picture
         frames(CONFIG.choiceWait + 0.1); tap('reward', 1);
+        if (s.phase !== 'reward') fail('The special choice must wait until no finger lies on the picture');
+        if (offer[0] === 'gold') window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 })); else frames(CONFIG.choiceMax); // it lifts – or it was lost: the choice never locks
+        g.frame(0.05); tap('reward', 1); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 }));
         if (s.phase !== 'play' || !s.valley[offer[1]]) fail('A tap on a card must take that change');
       }
 

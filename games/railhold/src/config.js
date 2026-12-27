@@ -99,7 +99,8 @@ export const CONFIG = {
   // One line when something new shows up, once per player. `time` = seconds on the screen.
   // `news` = seconds for the line after a breach and for the gold of the last attack.
   tips: { time: 8, news: 6, order: ['raid', 'hungry', 'tough', 'up', 'brute', 'roads', 'shell', 'swarm', 'three', 'last'] },
-  choiceWait: 0.7, // seconds the special choice must be on the screen before a tap can take one
+  // The special choice takes a tap once it was on the screen for `choiceWait` seconds with no finger down; after `choiceMax` seconds in any case (a lost finger must never lock it).
+  choiceWait: 0.7, choiceMax: 3,
 
   // Every fifth attack: one of two things that change the valley.
   special: { every: 5, kinds: ['gold', 'marsh', 'clear', 'depot'] },
