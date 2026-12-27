@@ -413,6 +413,7 @@ window.__smoke = async () => {
   const run = (sec) => { for (let i = 0; i < sec * CONFIG.sim.tickRate && !state.over && !state.choice; i++) step(state, 1 / CONFIG.sim.tickRate); frame(); };
   const seen = (el) => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.finger, .hint:not(.show), .hangar:not(.show)');
   const range = document.createRange();
+  const words = (node) => node.textContent.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
   const SEED = 20261226;
   let mode = '';
   /**
@@ -613,6 +614,7 @@ window.__smoke = async () => {
     if (ui.kind !== 'career' || $$('.tag').length !== 1 || !$('.next b').textContent.includes(TEXT.level.network)) fail('After the first win the career must show one building and the next level');
     ui.tick(performance.now() + 5000);
     if ($('.modal.growing')) fail('The growing airport must come to rest');
+    if (words($('.modal')) > 25) fail(`The career holds ${words($('.modal'))} words (at most 25)`);
     check('career: one level');
     // A lost level: the airport, how far the player came, what would have helped; one tap starts again.
     act('play');
@@ -632,6 +634,7 @@ window.__smoke = async () => {
     career = cleanCareer({ learned: true, tips: all, stars: Object.fromEntries(LEVELS.map((l, i) => [l.id, 1 + (i % 3)])) });
     running = false; ui.openCareer();
     if ($$('.tag').length !== LEVELS.length || !$('.next.done')) fail('The finished career must show every level as a building');
+    if (words($('.modal')) > 25) fail(`The finished career holds ${words($('.modal'))} words (at most 25)`);
     check('career: every level');
     ui.openHome();
     if (!$('.home [data-act="career"]')) fail('The title of a player who has flown must lead to the airport');

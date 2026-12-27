@@ -1,0 +1,225 @@
+# Hub Tycoon – Release-Check
+
+Stand 26.12.2026, v0.86.0, Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52005995353 zum Zwischenstand von v0.86.0, 2.390 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+
+**Urteil:** Kein A-Punkt offen. Ein B-Punkt offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
+
+Belege: Tests in `tests/` (`node --test "games/hub-tycoon/tests/*.test.js"`, 61 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen vier Größen durch jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardYard`, `hardMenu`, `hardManual`, `hardLookup`, `hardCareer`, `hardLost`, `hardIntro`). Szenen: `node scripts/shots.mjs hub-tycoon <szene> [--vp 1180x660]`.
+
+## Befunde
+
+Gefunden in v0.85.0 durch Fotos jedes Bildschirms, Lesen des Codes und einen Selbstversuch mit `scripts/play.mjs` (215 Schritte: Einführung, Level 1, Level 2 zweimal, Level 3, alles von Hand bis zum Sieg, dazu App-Neustart mitten in Level 2).
+
+### A – verhindert TestFlight (13 gefunden, 0 offen)
+
+| # | Befund | Status und Beleg |
+|---|---|---|
+| A1 | Die Einführung bestand aus Sätzen in Level 1. Man konnte dabei verlieren, es gab kein Nachhaken, kein Überspringen, und „Hilfe neu zeigen“ startete Level 1 ohne Nachfrage. | behoben: eigener kurzer Flug (`CONFIG.intro`, 60 Reisende), nicht verlierbar, Finger am Objekt, Nachhaken nach 8 s, überspringbar, im Menü neu startbar. `src/guide.js`, `tests/guide.test.js` (7 Tests), Smoke, Szenen `intro1`–`intro9`, `introNudge`, `introEnd` |
+| A2 | Menü: „Neu starten“ ohne Nachfrage, keine Anleitung, keine Version. | behoben: Weiter, Neu starten (fragt), Einführung (fragt), So spielst du, Dein Flughafen, Version. Smoke („The menu lacks …“), Szenen `menu`, `ask` |
+| A3 | Keine Anleitung, kein Nachschlagen. | behoben: „So spielst du“ mit 5 Karten und 5 Listen (11 Zeichen, 16 Städte, 3 Flugzeuge, 2 Ausbauten, 7 Belohnungen), Bilder mit dem Zeichen-Code der Karte. Smoke, `release.test.js` „So spielst du“, Szenen `manual1`–`5`, `lookup*` |
+| A4 | **Zahlen gingen nicht auf.** Die Kasse wurde abgerundet, das Schildchen der Route gerundet: Dieselbe Landung konnte +1 in der Kasse und +2 am Schildchen zeigen. Leere Überführungsflüge kosteten Geld, standen aber auf keinem Schildchen. Das Schildchen hatte keine Einheit. | behoben: Jede Landung bucht einen ganzen Betrag in die Kasse und auf ihre Route (`flightProfit`, `land` in `sim/state.js`). Test „the till and the profit tags add up“; im Selbstversuch viermal nachgerechnet (z. B. 54 + 60 − 76 + 12 + 18 + 12 + 15 = 95) |
+| A5 | „Jet: doppelt so schnell“ war 1,93-mal (270 zu 140). | behoben: 280 (Balance-Änderung unten). Test „preview = result“ |
+| A6 | Endbild: „Vollster Ring: 30 %“ stand bei 3 Sternen, wenn der Ring bei 29,6 % lag (gerundet). Dazu der Satz „Kein Flughafen kam in Gefahr“, obwohl ein Ring lief. | behoben: Prozent wird abgerundet (`percent`), Satz „Kein Ring kam über 30 %.“ Test „end of a level“ (alle Werte von 0 bis 100 % in 0,07-%-Schritten) |
+| A7 | Ein Spielstand, der sich lesen lässt, aber das Spiel bricht, führte über „Neu laden“ wieder in denselben Fehler. | behoben: Prüfung beim Laden (`isSound` in `sim/save-format.js`, 23 kaputte Stände im Test), Backup, sonst neues Spiel; bricht ein Level zweimal, wird es entfernt (`saver.begin`). Test „broken save“, Szenen `broken`, `dropped` |
+| A8 | Die Karriere waren sechs Kärtchen; der Sieg endete ohne Moment (HT-C1, HT-C2). | behoben: `src/career.js`, Abschnitt „Karriere“ unten. Szenen `career0`–`career6`, `careerGrow`, `wonGrow` |
+| A9 | Kein Icon in 1024 × 1024. | behoben: `icon-1024.png`, `-512`, `-180` als RGB ohne Alpha (`scenes.mjs` `icon`, `drawAppIcon`). Test „app icon“ |
+| A10 | Kaufen ohne Wirkung: Der Laden zeigte Name und Preis, der Ausbau „+6 Plätze“ ohne Stand. Unbezahlbare Karten waren auf 45 % Deckkraft gedimmt (Kontrast 2 : 1) und nannten keinen Grund. | behoben: Laden mit Plätzen und Tempo, Ausbau „10 → 16 Plätze“, „Es fehlen 31 Tsd. €“. Smoke, Test „preview = result“, Szenen `yard`, `shopPoor` |
+| A11 | Eine Aktion mit dem Stadt-Schlüssel `toString` ließ die Simulation abstürzen (vom Fuzz-Test gefunden). | behoben: `Object.hasOwn` in `sim/actions.js`. Test „fuzz“ |
+| A12 | Level 4: Athen lag 111–117 px über dem unteren Rand, sein Kreis und sein Name hinter der Leiste mit dem Laden. | behoben: Das Gemälde reicht 64 px weiter nach Süden (`assets/atlas.py`, `CONFIG.map.h` 1088). Test „every level fits“ (jetzt auch 1133 × 744), Szene `l4late` |
+| A13 | Ein Tipp auf eine Kauf-Karte ging verloren, wenn sich im selben Moment ihr Preis oder ihre Farbe änderte: Die Karte wurde neu gebaut. Im Selbstversuch passiert (Level 3, Kasse genau an der Preisgrenze). | behoben: Karten und Ausbau-Schritte bleiben dieselben Knoten (`ui.js`). Smoke („must stay the same nodes“) |
+
+### B – stört (17 gefunden, 1 offen)
+
+| # | Befund | Status und Beleg |
+|---|---|---|
+| B1 | Wartende standen gleichmäßig im Kreis: Zehn zu zählen dauerte mehrere Sekunden. | behoben: Fünfer-Gruppen mit Lücke, Zeichen 8 statt 7,2 px, größere Hallen sind größere Kreise (`seatAngle`, `bandRadius` in `view.js`). Test „travellers stand in groups of five“, Szene `fullHall` (Hallen mit 10, 16 und 22 Plätzen, voll, fast voll und über voll) in allen vier Größen |
+| B2 | „Kein Weg“ war nur an der Farbe erkennbar (dunkelblau). | behoben: hohles Zeichen. Test „colour-blind“ |
+| B3 | Der Dreh-Hinweis nannte „iPad“, das Level lief darunter weiter. | behoben: Zeichen und „Dreh dein Gerät ins Querformat.“, die Uhr steht. Szene `portrait` |
+| B4 | Pause nur bei `visibilitychange`; Anruf oder Kontrollzentrum (`blur`) und `pagehide` hielten nichts an. | behoben: `away()` in `main.js`, das Spiel wartet im Menü. Smoke („Going to the background …“), Test „coming back from the background“ |
+| B5 | Spieltexte lagen in `config.js`, `ui.js`, `main.js`, `sim/actions.js`, `tutorial.js`, `index.html` und `style.css`. | behoben: `src/texts.js`; Aktionen melden Gründe als Code. Test „all words live in texts.js“ |
+| B6 | Kontrast: Nebentext 4,5 : 1 auf Papier und 3,8 : 1 auf getönten Knöpfen, Fahne 4,1 : 1 bei 16 px, rote Zahlen 4,2 : 1, zwei Routenfarben auf Papier 3,0 und 3,2 : 1. | behoben: Nebentext `#586470` (5,4 und 4,6 : 1), Fahne 19 px fett (große Schrift, Regel 3 : 1), rote Zahlen `#b02a1f` (5,8 : 1), Orange `#c56f0c` (3,3 : 1), Ocker `#987527` (3,8 : 1). Test „contrast“ |
+| B7 | Neues kam als ein Satz beim Levelstart, sieben Sekunden lang, ob gelesen oder nicht. | behoben: Tipp am Ding selbst beim ersten Auftreten (Fahne, Kasse, Schildchen, erster Kauf, Jumbo, Ausbau), einmal. `guide.js levelStep`, Test „later levels“, Szenen `moneyTip`, `buyTip`, `rushTip`, `buildTip` |
+| B8 | Nach einer Niederlage stand immer derselbe Rat. | behoben: `sim/advice.js` (kein Weg, freies Flugzeug unten, Geld übrig, zu wenig Flugzeuge). Test „a lost level names …“, Szenen `lost`, `lostNoWay` |
+| B9 | Das Wochenend-Blatt öffnet sich von selbst: Ein Tipp, der der Karte galt, konnte eine Belohnung wählen. | behoben: 350 ms Schutz (`CONFIG.ui.guardMs`). Im Selbstversuch viermal in diese Lage gekommen |
+| B10 | Die Fahne schwebte neben dem Flughafen; bei Namen unter dem Flughafen sah sie aus, als gehöre sie zur Route. | behoben: Mast bis zum Flughafen, 19 px. Szene `rushTip` |
+| B11 | Schildchen lagen auf Stadtnamen. | behoben: `chipSpot` kennt die Breite mit Einheit. Szene `fullHall` |
+| B12 | Der Preis sprang nach dem ersten Kauf von 40 auf 58, ohne ein Wort. | behoben: Tipp „Jedes gekaufte Flugzeug macht das nächste 45 % teurer.“ |
+| B13 | Ohne freies Flugzeug sagte die neue Route nichts, wenn gerade ein Hinweis stand. | behoben: „Kein Flugzeug frei: Zieh eins von einer anderen Route hierher.“ |
+| B14 | Namen unter einem Flughafen konnten hinter dem Laden liegen (Level 5 bei 1180 × 660). | behoben: Die Namenssuche kennt die Breite der Leiste (`fitLevel`). Szene `l5late` |
+| B15 | Der Smoke-Test hing vom Zufall ab (Seed aus der Uhr, „wartet bis zu 60 s“). | behoben: fester Seed 20261226 |
+| B16 | Ruft die Hilfe ein Flugzeug zu einer vollen Route, fehlte es danach dort, wo es herkam: Sie schickte dasselbe Flugzeug hin und her. | behoben: Das letzte Flugzeug einer Route wird nur empfohlen, wenn woanders deutlich mehr Reisende ohne Weg warten (`spare` in `guide.js`) |
+| B17 | **Level 3 bis 6 sind für langsame Spieler hart.** Ein Bot, der nur alle 10 Sekunden handelt, gewinnt 20 bis 39 von 64 Partien (Level 1: 63, Level 2: 55). | **offen.** Grund: Balance nur auf Auftrag. Level 1 ist leicht, die Einführung nicht verlierbar. Mit der Rückmeldung der Tester entscheiden (HT-021) |
+
+### C – Detail (9 gefunden, 5 offen)
+
+| # | Befund | Status |
+|---|---|---|
+| C1 | Toter Code: `tutorial.js`, `rng.randInt`, `route.last`, `city.since`, `CONFIG.sim.speeds`, `levelIndex`, `goalText`, `GAME.title`, die Kärtchen der alten Karriere (`levelPicture`), CSS dazu. | entfernt |
+| C2 | Fehlermeldungen im Code auf Deutsch. | behoben |
+| C3 | Testdatei nur für Version 34, als Umbau im Test. | behoben: `tests/fixtures/save-v0.85.json` (zwei echte Stände von v0.85.0) |
+| C4 | Im Ausbau-Blatt zeigte „Es fehlen …“ einen alten Betrag, solange die Kasse sich bewegte (neu in diesem Paket, vom Smoke-Test gefunden). | behoben |
+| C5 | `assets/look-atlas.png` (2,9 MB) lädt das Spiel nicht. | offen, bewusst: Es ist die Quelle von `atlas.webp` (`atlas.py`). Ohne die Datei würde die Bild-Pipeline sie neu bestellen (kostet). Für die App nicht mit ausliefern |
+| C6 | Vergrößerte Hallen (ab 14 Plätze) zeigen Zeichen mit 13 statt 16 px Breite. | offen, bewusst: Größere Kreise würden in engen Leveln die Nachbarn überdecken (Test „full airports never cover their neighbours“). Die Fünfer-Gruppen bleiben |
+| C7 | Drei Karten im Laden und drei freie Flugzeuge zugleich: Bei 1133 px brechen die Wörter der Karten um, und die Flugzeuge stehen in zwei Reihen. Szene `shopFull --vp 1133x744`. | offen (selten, alles bleibt tippbar) |
+| C8 | Titel und „So spielst du“: Die orange Route des Titel-Flugzeugs schaut unter dem Blatt hervor. | offen |
+| C9 | Im Abendbild (alle Level geschafft) sind auch Fahnen und Bäume abgedunkelt. | offen |
+
+## Jede angezeigte Zahl und ihre Quelle
+
+| Wo | Zahl | Quelle | Test |
+|---|---|---|---|
+| Kopfleiste | „46 von 260 Reisenden“, Balken | `state.delivered` (höchstens das Ziel), `level.goal`; gezählt nur in `land()` | „the till and the profit tags add up“ (Ankünfte = Zähler), „end of a level“ |
+| Kopfleiste | Kasse „62 Tsd. €“ | `state.cash`, immer ganz und nie unter 0 | Fuzz, „the till …“, Smoke |
+| Kopfleiste | Wochentag, 7 Punkte | `state.time`, `state.week`, `weekSeconds(level)` (45 s, Einführung 32 s) | Smoke |
+| Kopfleiste | Tempo „1×“, „2×“ | `rate` in `main.js` | – |
+| Karte | Zeichen am Flughafen | je Eintrag in `city.waiting` ein Zeichen, höchstens `hallOf(state, id)` | „a terminal gives seats …“, „preview = result“ |
+| Karte | rote Zahl „+3“ | `waiting.length − hallOf` (`drawTooMany`) | „preview = result“ (ein Reisender mehr als die Halle startet den Ring) |
+| Karte | roter Ring | `city.ring` 0–1, voll nach `CONFIG.airport.ringSeconds` (22 s) | `network.test.js` „a full hall runs the red ring“ |
+| Karte | „+3“ nach einer Landung | `land`-Ereignis `arrived` | „the till …“ |
+| Karte | Schildchen „+12 Tsd. €“ | `route.profit`: Summe der Buchungen dieser Woche, jede = Betrag in der Kasse. Kein Schildchen vor der ersten Landung der Woche | „the till …“ |
+| Laden | Preis | `planePrice(state, type)`; abgebucht wird genau dieser Betrag | „price shown = price paid“, Smoke |
+| Laden, Karten | „6 Plätze“, „8 Plätze, doppelt so schnell“, „16 Plätze, langes Einsteigen“ | `texts.js` aus `CONFIG.planes` | „preview = result“ (Plätze an Bord, Tempo genau 2-mal, längste Bodenzeit) |
+| Ausbau | „10 → 16 Plätze“ | `hallOf` vorher, `+ CONFIG.build.terminal.hall` | „preview = result“, Smoke |
+| Ausbau | Preis, „Es fehlen 31 Tsd. €“ | `buildPrice(state, what)`, `− state.cash` | „price shown = price paid“, Smoke |
+| Ausbau | „Halbe Zeit am Boden“ | `CONFIG.build.runway.ground` 0,5 in `groundTime` | `build.test.js` |
+| Wochenende | „+4 Plätze in jeder Halle“, „+60 Tsd. €“, „Halbe Zeit am Boden“, „je 6 Plätze“ | `texts.js` aus `CONFIG.perks` | „preview = result“ |
+| Meldung | „Es fehlen 15 Tsd. €.“, „Mehr als 8 Routen gehen nicht“ | Aktion liefert `n`, `texts.js` setzt es ein | „price shown …“, `network.test.js` |
+| Endbild Sieg | Sterne, „Vollster Ring: 41 %“, „unter 30 % … 3 Sterne“ | `starsFor(state.peak)`, `percent(state.peak)` abgerundet, `CONFIG.stars` | „end of a level“ |
+| Endbild Niederlage | „9 von 390 Reisenden“, „9 Reisende hatten keinen Weg nach Wien“, „Du hattest 500 Tsd. € in der Kasse“ | `state.delivered`, `advise(state)` | „a lost level names …“ |
+| Karriere | „5 von 18 Sternen“, Sterne je Level | `careerLevels(career)` | `career.test.js` |
+| Karriere, Menü | „Bringe 390 Reisende ans Ziel.“ | `level.goal` | Smoke |
+| Titel, Menü | Version | `GAME.version` | Smoke, „versions agree“ |
+| Einführung, Tipps, Anleitung, Nachschlagen | 60 Reisende, 10 Plätze, Gruppen zu 5, 22 Sekunden, 45 Sekunden, 5 Sekunden, Level 3 und 5, 30 % und 60 %, Tempo 2×, 1,8 s am Boden, 2,2 Tsd. € je 1.000 km, 45 % und 25 % teurer | `texts.js` aus `CONFIG` | „So spielst du“ |
+
+Format: `num()`, `money()`, `profit()`, `percent()` in `texts.js` (1.250 · 3,5 · −15 · +12 Tsd. € · 29 %), Test „German numbers“. Kein Wert kann NaN, undefined oder −0 zeigen (Fuzz, Test).
+
+**Gefundene Zahlenfehler (alt → neu):** Kasse 45,4 zeigte 45 und Schildchen 1,5 zeigte 2 → beide ganz und gleich · Überführungsflug: Kasse −2, kein Schildchen → Schildchen der Zielroute −2 · Schildchen „+12“ → „+12 Tsd. €“ · montags „0“ an jeder Route → kein Schildchen · „doppelt so schnell“ 1,93-mal → 2-mal · „Vollster Ring: 30 %“ bei 3 Sternen → „29 %“ · „Es fehlen“ im Ausbau mit altem Betrag → aktuell.
+
+## Karriere „Dein Flughafen wächst“ (HT-C1, HT-C2)
+
+Von Codex übernommen (kein Branch vorhanden, `CODEX.md`). Ein Bild im Look „Gemalter Atlas“, gezeichnet im Code (`src/career.js`), ohne neue KI-Bilder: Der Grund ist ein ruhiges Stück des Atlas-Gemäldes, darauf Papier und Tinte wie auf der Karte, die Flugzeuge mit demselben Zeichen-Code.
+
+- Start: Graspiste, Schuppen, Windsack, ein Propeller. Dann je Level: feste Bahn und Halle · Turm · zweite Bahn · Terminal mit Vorfeld und Straße · Flugsteig mit Jet und Jumbo · Lichter am Abend.
+- Sterne schmücken: Schild mit Nummer und Sternen an jedem Teil (antippen = Level noch einmal spielen), ab 2 Sternen eine Fahne, bei 3 Sternen Bäume.
+- Der nächste Teil ist als abgesteckter Bauplatz zu sehen. Das nächste Level ist ein großer Knopf mit einem Satz Ziel.
+- Nach dem ersten Sieg eines Levels baut sich der neue Teil in 1,5 s auf (Tippen überspringt), danach erscheinen Schild und Knopf. Mit „Bewegung reduzieren“ steht er sofort.
+- Abnahme: höchstens 20 Wörter im Bild, Tap-Ziele ab 46 px und 8 px auseinander (Smoke „career: every level“), Bilder bei 0, 3 und 6 Leveln in 1180 × 660.
+
+## Backlog
+
+| Punkt | Status |
+|---|---|
+| HT-C1 Karriere „Dein Flughafen wächst“ | **erledigt** in v0.86.0 (Claude, 26.12.) |
+| HT-C2 Level-Abschluss | **erledigt** in v0.86.0 (Claude, 26.12.) |
+| HT-C3 Level 5 und 6 (Entwurf) | erledigt in v0.85.0; Feinschliff **nach dem Test** |
+| Idee „Beim Ziehen über mehrere Flughäfen gleich mehrere Routen“ | nach dem Test |
+| Idee „Endlos-Modus nach Level 6“ | nach dem Test |
+| neu: HT-021 Härte von Level 2–6 für langsame Spieler | nach dem Test (B17) |
+| neu: HT-022 Gefühl der Gesten am iPad (Trefferflächen 46/34 px, Fingerabstand beim Ziehen) | am Gerät offen |
+
+## Checkliste
+
+### 1. Verstehen und Einführung
+- [x] In 10 Sekunden klar, was das Ziel ist und was zuerst zu tun ist. Beleg: Szenen `intro1` („Die Zeichen sind Reisende: Bringe 60 an ihr Ziel.“, Ring um die Reisenden und um den Zähler), `intro2` (Hand zieht von Berlin nach Paris), Selbstversuch.
+- [x] Tutorial und Anleitung erfüllen die Regeln. Beleg: `guide.test.js` (Reihenfolge Ziel → Zug → Wirkung → Belohnung → Gefahr → verlieren und gewinnen; ein Satz, höchstens 12 Wörter; 8 Sekunden; nicht verlierbar; erster Erfolg nach 12 s), Smoke, `release.test.js` „So spielst du“.
+- [x] Überspringbar, im Menü neu startbar. Beleg: Smoke („Skipping must end the guided flight“), Menü „Einführung“ mit Nachfrage.
+- [x] Jede neue Mechanik wird beim ersten Auftreten erklärt. Beleg: `guide.test.js` „later levels“, Szenen `moneyTip`, `buyTip`, `rushTip`, `buildTip`; Selbstversuch Level 2 und 3.
+- [x] Klappt bei falschem Tippen, Pause, App-Neustart. Beleg: Smoke (Tipp statt Ziehen, Ziehen ins Leere, doppelte Route), `guide.test.js` „nobody can lose“ und „closing the app“, Selbstversuch (Neustart in Level 2: „Weiter: Messezeit“).
+
+### 2. Zahlen stimmen
+- [x] Liste jeder Zahl mit Quelle: oben.
+- [x] Ein Test je Zahlenart: Spalte „Test“.
+- [x] Vorschau = Ergebnis: „preview = result“ (Terminal zweimal, jede Belohnung, jedes Flugzeug).
+- [x] Preis = abgebuchter Betrag: „price shown = price paid“ (15 Flugzeuge, jeder Ausbau), Smoke. Erstattungen gibt es nicht.
+- [x] Endbild stimmt mit der Partie: „end of a level“, „a lost level names …“.
+- [x] Einheit, deutsches Format, nie NaN: „German numbers“, Fuzz.
+
+### 3. Anzeige und Übersicht
+- [x] In allen Größen nichts abgeschnitten oder überlappt: Smoke in vier Größen, 32 Bildschirm-Zustände je Größe, zweimal (auch mit fremder Schrift). Auf der Karte: `career.test.js` „every level fits“ (Flughäfen frei von Leisten und voneinander) und „full airports never cover their neighbours“, Bilder jedes Levels früh und spät.
+- [x] Längster Text und größte Zahl passen: Smoke „the longest values“ (Kasse 98.765, Preise über 1.000, drei Karten, drei freie Flugzeuge).
+- [x] Schrift ab 13 px, Fließtext 18 px, HUD-Zahlen ab 17 px, Karte ab 15 px: Test „type“, Smoke.
+- [x] Kontrast ab 4,5 : 1: Test „contrast“.
+- [x] Farbenblind spielbar: jede Stadt eines Levels hat ihre eigene Form, „kein Weg“ ist hohl, Gewinn trägt + und −, voll und über voll zeigen Kreis, Ring und Zahl. Test „colour-blind“. Die Farbe eines Wartenden nennt zusätzlich seine Route; wer sie nicht unterscheidet, sieht am Ziel-Zeichen, wohin er will.
+- [x] Höchstens 6 Dinge in der Kopfleiste (Ziel, Kasse, Woche, Pause, Tempo, Menü), eine Meldung zur Zeit (`ui.toast`, die Hilfe wartet solange).
+- [x] Jeder Bildschirm hat eine Hauptaktion (Tinten-Knopf): Szenen.
+- [x] Sichere Ränder und Dreh-Hinweis im Code: Test „safe areas“, Szene `portrait`. **Am Gerät offen.**
+
+### 4. Bedienung
+- [x] Tap-Ziele ab 44 px, 8 px Abstand: Smoke je Bildschirm. Auf der Karte: Flughafen 46 px, Flugzeug 34 px, Route 34 px um den Finger (`CONFIG.ui`). Antwort in 100 ms: Der Zustand ändert sich im Tipp. **Am Gerät offen:** gefühlte Verzögerung.
+- [x] Zwei Finger, Doppeltipp, Ziehen über den Rand, Loslassen auf einem Blatt: Smoke (zweiter Finger, abgebrochene Berührung, Ziehen aus dem Bild), `engine/input.js` (nur ein Finger zählt). Im Selbstversuch: Flugzeug über einem Flughafen losgelassen landet auf der nächsten Route.
+- [x] Jeder Kauf zeigt vorher Preis und Wirkung; gesperrte Knöpfe und Fehlversuche nennen den Grund; Neustart, Einführung und Level-Wechsel fragen nach. Smoke. Löschen gibt es nicht.
+- [x] Menü mit Weiter, Neu starten, Einführung, So spielst du, Version. Smoke.
+- [x] Kein Zoom, keine Textauswahl, kein Scrollen: Test „safe areas, upright hint, no zoom …“. **Am Gerät offen:** Doppeltipp-Zoom.
+
+### 5. Stabilität und Spielstand
+- [x] Keine Fehler und Warnungen über eine ganze Partie: Selbstversuch (drei Level, `play.mjs errors` leer), Szene `soak` (acht Level, keine Fehler).
+- [x] Fuzz-Test: 3 × 2.000 zufällige Aktionen. `release.test.js` „fuzz“. Gleicher Seed, gleiche Züge, gleiches Spiel: Test „same seed …“.
+- [x] Schließen an jeder Stelle: gespeichert wird alle 5 s, nach jedem Zug, Kauf und Bau und beim Verlassen. Selbstversuch (Neustart in Level 2), `career.test.js` „new ones survive saving exactly“, `guide.test.js` „closing the app“.
+- [x] Defekter Spielstand: „broken save“, Szenen `broken`, `dropped`.
+- [x] Spielstand von v0.85 liegt bei und lädt: `tests/fixtures/save-v0.85.json`, Test „a save of v0.85 loads“.
+- [x] Hintergrund: Menü, kein Zeitsprung: Smoke, Test „coming back from the background“. Ton gibt es nicht. **Am Gerät offen:** Anruf und Sperre.
+
+### 6. Partie und Balance
+- [x] Ganze Partie bis Sieg: Selbstversuch (Einführung, Level 1, 2, 3 von Hand), Szene `winReal` (ganzes Level nur mit Touch-Ereignissen: Level 1 mit 2 Sternen in 189 s; Level 5 mit Kaufen und Bauen, 1 Stern in 231 s), Bots. Bis Niederlage: Szene `loseReal`, Endbild Szenen `lost`, `lostNoWay`; im Selbstversuch stand Level 2 beim ersten Mal kurz davor (Ring 85 %).
+- [x] Nichtstun verliert, gutes Spiel gewinnt: `balance.test.js`, Messung unten. Keine Wahl ist immer die beste: Mit Ausbau holt derselbe Bot deutlich mehr Sterne (`build.test.js`); die Belohnungen der Einführung sind jetzt eine echte Wahl (Jet gegen zwei Propeller).
+- [x] Niederlage nennt Grund und Rat, Neustart mit einem Tipp: Smoke, Szene `lost`.
+
+### 7. Leistung
+- [x] Schwerste Szene gemessen: siehe Messungen. **Am Gerät offen:** 60 Bilder je Sekunde.
+- [x] 30 Minuten ohne wachsenden Speicher: siehe Messungen.
+- [x] Start bis bedienbar unter 3 Sekunden: siehe Messungen. **Am Gerät offen.**
+
+### 8. Gestaltung und Sprache
+- [x] Ein Look laut `ART.md`: Reste des Reiseplakats gesucht (Farben, Schriften, Texte, Dateien) und keine gefunden; einzige Bilddateien sind `atlas.webp`, `paper.svg`, `ink.svg`, die Icons und die Quelle `look-atlas.png` (C5).
+- [x] Gleiche Dinge heißen und aussehen gleich: Flughafen, Flugzeug, Fahne, Schildchen werden in Karte, Belohnung, Anleitung und Nachschlagen mit demselben Code gezeichnet (`airport.js`, `planes.js`, `pictures.js`); alle Namen aus `texts.js`.
+- [x] Texte kurz, Du-Form: Tests (Einführung höchstens 12 Wörter und ein Satz, Karten höchstens 110 Zeichen je Zeile).
+- [x] Alle Spieltexte an einer Stelle: `src/texts.js`, Test.
+- [x] Wichtige Aktionen haben eine Rückmeldung: neue Route (wird dick und dünn), „+3“ nach der Landung, Schildchen schwillt, wenn es sich ändert, gehobenes Flugzeug folgt dem Finger, „+6 Plätze“ am gebauten Flughafen, Fehlversuch mit Satz.
+- [x] „Bewegung reduzieren“, kein schnelles Blitzen: Test.
+
+### 9. Bereit für die App
+- [x] Läuft im Flugmodus: keine fremde Adresse (`npm run guard`, Test), Schrift vom System.
+- [x] Icon 1024 × 1024 ohne Transparenz: Test.
+- [x] Keine Hinweise auf Browser, Safari, Homescreen: Test (jeder Text, `index.html`, Manifest).
+- [x] Entwickler-Funktionen unsichtbar: `window.__game` und `window.__smoke` sind nur über die Konsole erreichbar.
+
+## Messungen
+
+Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sind Bildzeit und Start anders.
+
+- **Bots, 64 Seeds je Zeile** (`node games/hub-tycoon/tests/measure.mjs`), gewonnen von 64 bei einer Aktion alle 2 / 6 / 10 Sekunden: Level 1 **64 / 63 / 63** · Level 2 61 / 58 / 55 · Level 3 62 / 53 / 28 · Level 4 60 / 47 / 20 · Level 5 64 / 54 / 39 · Level 6 63 / 54 / 29. Wer nach der ersten Route wartet, verliert jedes Level (0 von 64) nach 59–81 s. Sterne des 2-s-Bots (1/2/3): 1/4/59 · 6/38/17 · 16/37/9 · 20/34/6 · 9/38/17 · 12/32/19. Ohne Ausbau: Level 5 58 Siege mit 30/24/4 Sternen, Level 6 63 Siege mit 26/36/1. Ein Sieg dauert 186–235 s Spielzeit.
+- **Einführung:** Wer dem Finger folgt, ist nach 93–97 s fertig (Reaktion 1,5 bis 6 s), erster Reisender am Ziel nach 7 s Spielzeit. Im Selbstversuch 115 s.
+- **Bildzeit**, Level 6 spät, jeder Flughafen mit 18 Wartenden, 11 Flugzeuge: Median 1,9 ms, 95 % unter 2,7 ms (1180 × 820); bei 1366 × 1024 mit doppelter Schärfe Median 0,8 ms, 95 % unter 4,2 ms. Budget für 60 Bilder je Sekunde: 16,7 ms. Szene `perf`.
+- **Speicher über 30 Minuten Spielzeit** (Bot spielt Level um Level durch die echte Schleife): 0 min 1,17 MB · 5 min 1,61 · 10 min 1,79 · 15 min 1,80 · 20 min 1,92 · 25 min 1,96 · 30 min 1,98 MB (nach erzwungener Bereinigung). 80 bis 99 DOM-Knoten. Acht Level beendet. Der Zuwachs sind Zeichen-Bilder, die einmal je Stadtname und Zahl entstehen. Szene `soak`.
+- **Start:** Seite geladen nach 155 ms, Gemälde (369 KB) nach 33 ms (lokaler Server, Szene `start`).
+- **WebKit (CI):** Lauf 52005995353 (Zwischenstand v0.86.0): `hub-tycoon` in allen vier Größen grün, in Chromium und in WebKit, mit Härteprüfung. Kein WebKit-Fehler gefunden. Der Lauf zum letzten Push steht im Bericht an den CEO.
+
+## Balance-Änderungen (alt → neu)
+
+| Was | alt | neu | Warum |
+|---|---|---|---|
+| Jet, Tempo | 270 | 280 (genau doppelt so schnell wie der Propeller) | A5: Die Karte sagt „doppelt so schnell“ |
+| Geld je Landung | Bruchteile von Tausend Euro | ganzer Betrag, einmal gerundet | A4: Kasse und Schildchen gehen auf |
+| Überführungsflug | Kosten in der Kasse, auf keiner Route | Kosten auf der Zielroute | A4 |
+| Einführung | Hilfen in Level 1 | eigener Flug: 60 Reisende, 4 Städte, Ringe halten bei 85 %, Woche 32 s | Tutorial-Regeln |
+| Gemälde | 1024 hoch | 1088 hoch | A12 |
+
+Keine Balance-Schranke wurde gelockert (`balance.test.js`, `build.test.js` unverändert grün).
+
+## Fragen an Mauritz (über den CEO)
+
+1. **Härte:** Level 3 bis 6 verlieren langsame Spieler oft (B17). Vor dem Test leichter machen oder die Rückmeldung abwarten?
+2. **Einheit:** „Tsd. €“ steht an Kasse, Preisen und Schildchen. Kürzer ginge „T€“ oder ein eigenes Zeichen. So lassen?
+3. **`look-atlas.png`** (2,9 MB) bleibt als Quelle im Repo, gehört aber nicht in die App. Einverstanden?
+
+## Am Gerät offen (Sammlung)
+
+Safari am echten iPad (die Schrift Iowan Old Style gibt es nur dort; die Härteprüfung mit fremder Schrift ist grün) · sichere Ränder · Gefühl beim Ziehen von Routen und Flugzeugen, Trefferflächen (HT-022) · 60 Bilder je Sekunde in Level 6 · Startzeit · Anruf, Sperre und App-Wechsel · Doppeltipp-Zoom · Zählt man zehn Wartende am Gerät wirklich in einer Sekunde?
+
+## Fehlende Bilder
+
+Keine bestellt. Alle neue Grafik ist Canvas (Karriere, Anleitung, Icon). Ein Store-Bild und Screenshots für den Store gibt es noch nicht.
+
+## Wunsch an `scripts/` (CEO)
+
+`scripts/shots.mjs` leert den Speicher vor jedem Laden, auch in einem Frame. Eine Szene kann darum den Start mit einem vorbereiteten Speicher nicht zeigen (Level nach zwei Abstürzen entfernt). Der Fall ist im Test belegt; für ein Bild wäre ein Schalter „Speicher behalten“ nötig.

@@ -13,8 +13,7 @@ const U = 11; const OX = 628; const OY = 322; // one ground unit in pixels, and 
 const AX = U * 0.87; const AY = U * 0.42; const AZ = U * 0.86;
 /** Ground (gx to the lower right, gy to the lower left, z up) -> picture. */
 const P = (gx, gy, z = 0) => [OX + (gx - gy) * AX, OY + (gx + gy) * AY - z * AZ];
-const PAINT = { asphalt: '#7d8990', apron: '#cfd2c2', grass: '#a8c67e', mown: '#c9dc9e', field: 'rgba(248,241,223,0.22)', tree: '#6f9c6c', leaf: '#9cbf7e',
-  roof: '#b9c9c6', wood: '#dcbc82', tile: '#b17b4f', glass: '#5fa9a1', dusk: 'rgba(36,46,96,0.36)', lamp: '#ffe7a0', door: '#586470' };
+const PAINT = THEME.airfield;
 
 /** Where the tag of a level stands (ground and height), in level order. The seventh spot does not exist: the grass strip is the start. */
 const TAGS = [[-19, -11, 12], [12.5, -25.5, 18.4], [24.5, 13, 2], [2, -21, 8.4], [-2.4, -5.4, 0], [31, 0, 2]];
@@ -40,7 +39,7 @@ function onRightWall(ctx, gx, gy) { const [x, y] = P(gx, gy); ctx.save(); ctx.tr
 
 function shadow(ctx, x0, y0, x1, y1, h) {
   onGround(ctx);
-  ctx.fillStyle = 'rgba(23,56,68,0.2)';
+  ctx.fillStyle = PAINT.shade;
   ctx.beginPath(); ctx.roundRect(x0 + 0.3, y0 + 0.3, x1 - x0 + h * 0.75, y1 - y0 + h * 0.12, 0.5); ctx.fill();
   ctx.restore();
 }
@@ -55,7 +54,7 @@ function box(ctx, x0, y0, x1, y1, h, top = C.paper, left = C.paper, right = C.pa
 
 function tree(ctx, gx, gy, r = 1) {
   const [x, y] = P(gx, gy);
-  ctx.fillStyle = 'rgba(23,56,68,0.18)';
+  ctx.fillStyle = PAINT.shade;
   ctx.beginPath(); ctx.ellipse(x + 7 * r, y + 3 * r, 11 * r, 5 * r, 0.3, 0, TAU); ctx.fill();
   ctx.fillStyle = PAINT.tree; ctx.beginPath(); ctx.arc(x, y - 9 * r, 10.5 * r, 0, TAU); ctx.fill();
   ctx.fillStyle = PAINT.leaf; ctx.beginPath(); ctx.arc(x - 3 * r, y - 12 * r, 5.5 * r, 0, TAU); ctx.fill();
@@ -81,14 +80,14 @@ function runway(ctx, x0, y0, x1, y1, share, grass) {
   const along = x1 - x0 > y1 - y0;
   const X1 = along ? x0 + (x1 - x0) * share : x1; const Y1 = along ? y1 : y0 + (y1 - y0) * share;
   if (grass) {
-    ctx.fillStyle = 'rgba(248,241,223,0.55)'; ctx.beginPath(); ctx.roundRect(x0 - 0.4, y0 - 0.4, X1 - x0 + 0.8, Y1 - y0 + 0.8, 1.4); ctx.fill();
+    ctx.fillStyle = PAINT.rim; ctx.beginPath(); ctx.roundRect(x0 - 0.4, y0 - 0.4, X1 - x0 + 0.8, Y1 - y0 + 0.8, 1.4); ctx.fill();
     ctx.fillStyle = PAINT.grass; ctx.beginPath(); ctx.roundRect(x0, y0, X1 - x0, Y1 - y0, 1.2); ctx.fill();
     ctx.fillStyle = PAINT.mown;
     for (let x = x0 + 2; x < X1 - 3; x += 6) ctx.fillRect(x, y0 + 0.5, 3, Y1 - y0 - 1);
     ctx.fillStyle = C.paper;
     for (const [x, y] of [[x0 + 0.6, y0 + 0.4], [x0 + 0.6, Y1 - 1.2], [X1 - 2.2, y0 + 0.4], [X1 - 2.2, Y1 - 1.2]]) ctx.fillRect(x, y, 1.6, 0.8);
   } else {
-    ctx.fillStyle = 'rgba(23,56,68,0.16)'; ctx.beginPath(); ctx.roundRect(x0 + 0.3, y0 + 0.5, X1 - x0, Y1 - y0, 0.8); ctx.fill();
+    ctx.fillStyle = PAINT.shade; ctx.beginPath(); ctx.roundRect(x0 + 0.3, y0 + 0.5, X1 - x0, Y1 - y0, 0.8); ctx.fill();
     ctx.fillStyle = C.paper; ctx.beginPath(); ctx.roundRect(x0 - 0.35, y0 - 0.35, X1 - x0 + 0.7, Y1 - y0 + 0.7, 1); ctx.fill();
     ctx.fillStyle = PAINT.asphalt; ctx.beginPath(); ctx.roundRect(x0, y0, X1 - x0, Y1 - y0, 0.7); ctx.fill();
     ctx.strokeStyle = C.paper; ctx.lineWidth = 0.34; ctx.lineCap = 'butt'; ctx.setLineDash([2.2, 1.8]);
@@ -124,7 +123,7 @@ const PARTS = [
     plot: null,
     ground(ctx, g, has) { if (!has[1]) runway(ctx, -34, -2.6, 34, 2.6, 1, true); },
     draw(ctx) {
-      box(ctx, -31, -10.5, -27, -7.5, 2.6, PAINT.tile, PAINT.wood, '#c9a66b');
+      box(ctx, -31, -10.5, -27, -7.5, 2.6, PAINT.tile, PAINT.wood, PAINT.woodShade);
       onLeftWall(ctx, -31, -7.5); ctx.fillStyle = PAINT.door; ctx.fillRect(1.3, 0, 1.4, 1.9); ctx.restore();
       const [x, y] = P(-12, 8);
       ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
@@ -159,7 +158,7 @@ const PARTS = [
       if (g < 0.7) return;
       const k = ease((g - 0.7) / 0.3); const z = 10.5 * g;
       poly(ctx, [P(14.9, -23.1, z), P(14.9, -27.9, z), P(14.9, -27.9, z + 2.6 * k), P(14.9, -23.1, z + 2.6 * k)], PAINT.glass);
-      poly(ctx, [P(10.1, -23.1, z), P(14.9, -23.1, z), P(14.9, -23.1, z + 2.6 * k), P(10.1, -23.1, z + 2.6 * k)], '#8fc4bb');
+      poly(ctx, [P(10.1, -23.1, z), P(14.9, -23.1, z), P(14.9, -23.1, z + 2.6 * k), P(10.1, -23.1, z + 2.6 * k)], PAINT.glassLit);
       poly(ctx, [P(9.7, -28.3, z + 2.6 * k), P(15.3, -28.3, z + 2.6 * k), P(15.3, -22.7, z + 2.6 * k), P(9.7, -22.7, z + 2.6 * k)], C.paper);
       const [x, y] = P(12.5, -25.5, z + 2.6 * k);
       ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 15 * k); ctx.stroke();
@@ -229,7 +228,7 @@ function lights(ctx, all, g, has) {
   onLeftWall(ctx, -6, -18); ctx.fillStyle = PAINT.lamp; ctx.fillRect(0.7, 0.5, 14.6, 1.9); ctx.fillStyle = C.ink; for (let x = 2.5; x < 15; x += 1.83) ctx.fillRect(x, 0.5, 0.22, 1.9); ctx.restore();
   onLeftWall(ctx, -24, -7); ctx.fillStyle = PAINT.lamp; ctx.beginPath(); ctx.roundRect(1.6, 0, 6.8, 4.4, [0.8, 0.8, 0, 0]); ctx.fill(); ctx.restore();
   poly(ctx, [P(10.1, -23.1, 10.5), P(14.9, -23.1, 10.5), P(14.9, -23.1, 13.1), P(10.1, -23.1, 13.1)], PAINT.lamp);
-  poly(ctx, [P(14.9, -23.1, 10.5), P(14.9, -27.9, 10.5), P(14.9, -27.9, 13.1), P(14.9, -23.1, 13.1)], '#f2cf7a');
+  poly(ctx, [P(14.9, -23.1, 10.5), P(14.9, -27.9, 10.5), P(14.9, -27.9, 13.1), P(14.9, -23.1, 13.1)], PAINT.lampShade);
   lamp(ctx, 12.5, -25.5, 14.6, 3.2);
   lamp(ctx, -29, -7.5, 1.4, 1.6);
 }

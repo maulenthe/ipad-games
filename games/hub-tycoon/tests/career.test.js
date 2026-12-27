@@ -81,6 +81,20 @@ test('travellers stand in groups of five around the airport, evenly, and the cir
     }
     assert.ok(at[hall - 1] - at[0] < TAU - step, 'the last traveller does not stand on the first');
     assert.ok(TAU - (at[hall - 1] - at[0]) < step * 2.5, 'no hole in the full circle');
-    assert.ok(bandRadius(hall) * step >= 12.5, `hall ${hall}: travellers keep their size`);
+    assert.ok(bandRadius(hall) * step * 0.42 >= 5.5, `hall ${hall}: travellers stay readable`);
+  }
+  assert.ok(bandRadius(CONFIG.airport.hall) * seatStep(CONFIG.airport.hall) * 0.42 >= 8, 'the hall of every level start shows travellers at full size');
+});
+
+test('full airports never cover their neighbours: two bigger halls side by side fit in every level on every screen', () => {
+  const outer = (hall) => bandRadius(hall) + 15;
+  for (const level of CONFIG.levels) for (const [w, h] of [[1180, 660], [1180, 820], [1366, 1024], [1133, 744]]) {
+    const at = Object.values(fitLevel(level, w, h).at);
+    let near = Infinity;
+    for (const [i, p] of at.entries()) for (const q of at.slice(i + 1)) near = Math.min(near, Math.hypot(p.x - q.x, p.y - q.y));
+    const perk = CONFIG.airport.hall + CONFIG.perks.hall.hall; // one reward "bigger halls"
+    assert.ok(near >= 2 * outer(perk), `${level.id} ${w}×${h}: ${Math.round(near)} px between neighbours, two halls of ${perk} need ${2 * outer(perk)}`);
+    // A fully extended airport beside one with one terminal (levels with building, on the screens of the app).
+    if (level.build && h >= 744) assert.ok(near >= outer(CONFIG.airport.hall + 2 * CONFIG.build.terminal.hall) + outer(CONFIG.airport.hall + CONFIG.build.terminal.hall), `${level.id} ${w}×${h}`);
   }
 });

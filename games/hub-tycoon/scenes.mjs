@@ -115,8 +115,8 @@ const scenes = {
     await page.evaluate(() => {
       const s = window.__game.state; const ids = Object.keys(s.cities);
       const fill = (id, n) => { s.cities[id].waiting = Array.from({ length: n }, (_, i) => ids.filter((c) => c !== id)[i % (ids.length - 1)]); s.cities[id].ring = 0; };
-      s.cities.ROM.terminal = 2; s.cities.PAR.terminal = 1;
-      fill('ZRH', 10); fill('BCN', 9); fill('PAR', 16); fill('ROM', 21); fill('VIE', 7);
+      s.cities.ROM.terminal = 2; s.cities.VIE.terminal = 1;
+      fill('ZRH', 10); fill('BCN', 9); fill('PAR', 10); fill('ROM', 21); fill('VIE', 16);
       if (s.cities.LIS) { fill('LIS', 13); s.cities.LIS.ring = 0.86; }
     });
     await wait(page, 500);

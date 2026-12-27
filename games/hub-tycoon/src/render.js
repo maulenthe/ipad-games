@@ -8,7 +8,7 @@ import { TEXT, profit } from './texts.js';
 import { paint, whenPainted } from './painting.js';
 import { drawAirport, drawTooMany } from './airport.js';
 import { drawPlane, place, sprite } from './planes.js';
-import { bandRadius, bandStart, chipSpot, fitLevel, onArc, planeOnScreen, traceArc } from './view.js';
+import { bandRadius, bandStart, chipSpot, fitLevel, planeOnScreen, traceArc } from './view.js';
 
 const C = THEME.color;
 const S = THEME.size;

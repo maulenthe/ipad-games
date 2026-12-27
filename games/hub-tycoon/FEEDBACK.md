@@ -15,6 +15,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **Testreif für TestFlight.** Jeder versteht das Spiel ohne Hilfe, spielt eine ganze Partie ohne Fehler, jede Zahl stimmt. Dazu HT-C1 und HT-C2 von Codex übernehmen. → erledigt in v0.86.0 (`RELEASE.md`: kein A-Punkt offen, B17 offen mit Grund; die Gegenprobe steht aus)
+
 - [x] [NORMAL] (HT-Reserve, 2026-12-25) **Level 5 und 6 mit Flughafenbau.** → erledigt in v0.85.0. (Teil 4 von „Gemalter Atlas“: Der ausgebaute Flughafen ist auf der Karte sichtbar größer.) Neue Idee ab Level 5: Flughafen antippen und ausbauen (Terminal = mehr Warteplätze nur hier, zweite Bahn = kürzere Bodenzeit nur hier). Geld kommt aus der Kasse wie in Level 3–4. Zwei Einträge in `CONFIG.levels`, Bot-Tests wie `tests/balance.test.js`. Entwurf der Städte: Codex HT-C3.
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.84.0 „Gemalter Atlas“ – EIN Paket.** → Teil 1–3 erledigt in v0.84.0, Teil 4 in v0.85.0. Das Spiel soll aussehen wie der Entwurf, nicht nur ähnlich.
   1. **Karte:** `assets/look-atlas.png` als Grund (beruhigt wie im Entwurf, als WebP im Repo), Städte an den richtigen Stellen, Kartenausschnitt je Level. Wolkenschatten ziehen langsam.

@@ -260,6 +260,7 @@ export function createUI(root, on) {
     if (!career?.grow) return;
     e?.stopPropagation(); // the tap that skips the moment does nothing else
     career.grow = null;
+    career.note.textContent = ''; // said while it rose
     modal.classList.remove('growing');
     paintCareer();
   }

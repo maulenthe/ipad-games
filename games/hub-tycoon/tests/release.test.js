@@ -61,6 +61,11 @@ test('fuzz: 2,000 random actions on random targets never break a level (no error
   }
 });
 
+test('same seed and same moves give the same game, to the last value', () => {
+  for (const level of ['scenario', 'europe']) assert.equal(serialize(play(level, 5, activeMove).state), serialize(play(level, 5, activeMove).state));
+  assert.notEqual(serialize(play('scenario', 5, activeMove).state), serialize(play('scenario', 6, activeMove).state));
+});
+
 test('a save of v0.85 loads: same level, same routes, aircraft and travellers, whole money, and the level plays on to its end', () => {
   const old = JSON.parse(file('tests/fixtures/save-v0.85.json'));
   assert.equal(old.version, '0.85.0');

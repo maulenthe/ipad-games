@@ -15,8 +15,8 @@ const GATE = REACH + 13; // aircraft on the ground stand outside of it
 const CHIP = 50; // half the width of a profit tag
 const tmp = { x: 0, y: 0, angle: 0 };
 
-/** Radius on which the travellers stand: a bigger hall is a bigger circle, so every traveller keeps their size. */
-export const bandRadius = (hall) => Math.min(70, Math.max(S.band, 5 + hall * 3.1));
+/** Radius on which the travellers stand: a bigger hall is a bigger circle – as big as the neighbours of the tightest level allow. */
+export const bandRadius = (hall) => Math.min(64, Math.max(S.band, hall * 2.85));
 
 /** Part of the painting that shows every airport of the level in the free part of the screen. */
 export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom, side: U.hudSide }) {

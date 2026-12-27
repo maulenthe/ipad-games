@@ -2,27 +2,36 @@
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-26, HT-Reserve, v0.85.0)
+## Übergabenotiz (2026-12-26, HT-Reserve, v0.86.0)
 
-- **Look „Gemalter Atlas“** (`ART.md`): Gemälde in eigenem Canvas (`src/painting.js`), einmal je Level gemalt. Neue Stadt = Eintrag in `CONFIG.cities` mit `at` (Punkt auf `atlas.webp`, halbe Größe).
-- **`src/view.js`** legt je Level Ausschnitt, Seite der Namen und Kurven der Routen fest. Entfernungen kommen weiter aus lon/lat.
-- **`src/airport.js`** zeichnet einen Flughafen für Karte und Belohnung; Kreisgröße folgt der Hallengröße (`bandRadius`).
-- **Karriere für Codex:** `careerLevels(career)` in `src/sim/levels.js` liefert `{ levels: [{ id, title, goal, stars, done, open }], next }`. Einbau in `openCareer()` (`src/ui.js`), Start über `on.start(id)`. Papierkarten: `assets/paper.svg`.
-- **Prüfen:** `node scripts/shots.mjs hub-tycoon --vp 1180x660 touch lose win` spielt mit echten Touch-Ereignissen (`win` braucht 2–4 Minuten).
-- **Ausbau** (Level 5–6): Aktion `build`, Werte in `CONFIG.build`, Halle je Flughafen über `hallOf(state, id)`. Messen: `node games/hub-tycoon/tests/measure.mjs 24`.
-- SAVE_VERSION 35 (v34 läuft weiter, Test).
+- **Release-Check:** `RELEASE.md` führt Befunde, jede Zahl mit Quelle, Checkliste und Messungen. Offen: Gegenprobe mit fremden Testern, B17 (Härte für langsame Spieler), was nur am Gerät geht.
+- **Texte:** nur in `src/texts.js`, Zahlen darin aus `CONFIG`. Aktionen melden Gründe als Code (`TEXT.no`).
+- **Hilfe:** `src/guide.js` (rein, ohne Text): `introStep` für die Einführung (`CONFIG.intro`, `CONFIG.guide`), `levelStep` für Tipps in den Leveln (`CONFIG.tips`, einmal je Spieler in `career.tips`). `main.js guide()` hält Uhr, Nachhaken und Markierung.
+- **Karriere:** `src/career.js` zeichnet den Flughafen; ein Teil je Level in `PARTS`, Schilder in `TAGS`. `ui.openCareer(grown)` lässt den neuen Teil wachsen.
+- **Geld:** ganze Tausender; jede Landung bucht denselben Betrag in Kasse und Route (`flightProfit`, `land`).
+- **Prüfen:** `node scripts/shots.mjs hub-tycoon check --vp 1180x660` (der Smoke-Ablauf in einer Größe), Szenen für jeden Bildschirm in `scenes.mjs`, Messen: `perf`, `soak`, `tests/measure.mjs`.
+- **Gemälde:** `assets/atlas.py` baut `atlas.webp` (jetzt 64 px mehr Süden, `CONFIG.map.h` 1088).
+- SAVE_VERSION 36 (v34 und v35 laufen weiter; Testdatei `tests/fixtures/save-v0.85.json`).
 
 ## Jetzt
 
-### HT-C1 Karriere „Dein Flughafen wächst“ (Codex, siehe `CODEX.md`)
+### Gegenprobe (`docs/RELEASE_CHECK.md`): zwei fremde Tester, danach Befunde beheben
+
+### HT-021 Härte von Level 2 bis 6 für langsame Spieler (nach dem Test, `RELEASE.md` B17)
+
+### HT-022 Gesten am iPad prüfen (am Gerät offen)
 
 ## Ideen
 
 - Beim Ziehen über mehrere Flughäfen gleich mehrere Routen anlegen.
 - Endlos-Modus nach Level 6: Wie lange hältst du durch?
+- Die Hallen-Belohnung als zweiter Ring statt kleinerer Zeichen, wenn eine Halle über 25 Plätze hat.
+- Wochenbilanz auf dem Wochenend-Blatt: „Diese Woche: +57 Tsd. €“ als Summe der Schildchen.
+- Store-Bild und Screenshots aus den Szenen `career6`, `l4late`, `intro2`.
 
 ## Erledigt
 
+- **v0.86.0 – Dein Flughafen wächst (Release-Check):** Einführung als eigener, nicht verlierbarer Flug mit Finger und Nachhaken; Karriere als wachsender Flughafen (HT-C1, HT-C2); „So spielst du“ mit Nachschlagen; Menü; ganze Beträge; Fünfer-Gruppen; Tipps beim ersten Auftreten; `RELEASE.md`.
 - **v0.73.0 – Der Weg zum nächsten Ring:** Flughafenfenster mit Block „Stadt“: Ringbild, Balken zum nächsten Ring, beste neue Route mit Preis und Fluggästen pro Tag als Knopf; Ringe auf der Karte kräftiger.
 - **v0.72.0 – Deine Städte wachsen:** Bis zu 4 Ringe um die Stadtfläche nach geflogenen Fluggästen pro Tag; Flughafenfenster nennt Zahl und nächsten Ring.
 - **v0.71.0 – Städte mit Gewicht:** Weiche Stadtfläche (56/80/110 px nach Stadtgröße) mit 4–8 Häuserblöcken unter jeder Stadt; neue Stadt blendet in 300 ms ein.
