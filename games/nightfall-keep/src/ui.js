@@ -1,18 +1,18 @@
 // DOM HUD: head bar, build bar, sheets, the morning's question, the introduction's card and finger. Every word comes from texts.js.
 import { THEME } from './theme.js';
-import { buildingSpriteName, drawBuildingSprite, keepSpriteName, spriteReady, drawSprite, loadSprite, towerSpriteName } from './sprites.js';
+import { buildingSpriteName, drawBuildingSprite, enemySpriteName, keepSpriteName, spriteReady, drawSprite, loadSprite, towerSpriteName } from './sprites.js';
 import { archerBow } from './drawing.js';
 import { CONFIG } from './config.js';
 import { TEXT, buildingName } from './texts.js';
 import { icon } from './icons.js';
 import { lastNight } from './sim/campaign.js';
-import { slotLinks, synergyBonus } from './sim/synergies.js';
+import { bonusParts, slotLinks } from './sim/synergies.js';
 import { siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, castleRange, councilFocus } from './sim/council.js';
 import { closedReason, keepStage, nextStage, unlockStage, upgradeClosed } from './sim/keep.js';
 import { byThreat, sideName } from './sim/morning-choice.js';
-import { bossNight } from './sim/waves.js';
-import { freeSquads } from './sim/troops.js';
+import { bossPlan } from './sim/boss-plan.js';
+import { freeSquads, squadStatus } from './sim/troops.js';
 import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 import { councilPanel } from './ui-council.js';
@@ -41,26 +41,43 @@ export function createUI(root, handlers) {
   // --- Head bar: gold, night, life of the keep; at night pause and speed; the menu -------------------
   const goldText = el('b', {}); const nightText = el('b', {}); const keepText = el('b', {});
   const keepMeter = el('i', { class: 'keep-meter' });
+  // The way to the goal: one pip per stage of the keep, the reached ones filled.
+  const keepPips = el('span', { class: 'keep-stage' }, ...CONFIG.castle.stages.map(() => el('i')));
   const nightBtn = el('button', { class: 'res', onclick: () => handlers.onNightReport(), 'aria-label': TEXT.hud.lastReport }, icon('moon'), nightText);
   const resPill = el('div', { class: 'pill resources', id: 'hud-resources' },
     el('span', { class: 'res', 'aria-label': TEXT.hud.gold }, icon('coin'), goldText), nightBtn,
-    el('button', { class: 'res keep-res', onclick: () => handlers.onShowKeep(), 'aria-label': TEXT.hud.keep }, icon('keep'), keepText, el('span', { class: 'keep-track' }, keepMeter)));
+    el('button', { class: 'res keep-res', onclick: () => handlers.onShowKeep(), 'aria-label': TEXT.hud.keep }, icon('keep'), keepText, el('span', { class: 'keep-bars' }, el('span', { class: 'keep-track' }, keepMeter), keepPips)));
   const pauseBtn = el('button', { class: 'btn speed', 'data-speed': '0', 'aria-label': TEXT.hud.pauseOn, onclick: () => handlers.onPause() }, icon('pause'));
   const speedBtn = el('button', { class: 'btn speed', 'data-speed': 'next', 'aria-label': TEXT.hud.speedLabel, onclick: () => handlers.onSpeedNext() }, '');
   const speeds = el('div', { class: 'speeds hidden' }, pauseBtn, speedBtn);
   const choice = el('section', { class: 'choice hidden', 'aria-live': 'polite' });
   const guideBox = el('aside', { class: 'guide hidden', 'aria-live': 'polite' });
-  const bar = el('div', { class: 'hud-bar' }, resPill, choice, guideBox,
+  // The boss while he lives: his life as a wide bar at the top (a tap on him is not needed to see how the fight stands).
+  const bossMeter = el('i'); const bossName = el('b'); const bossLife = el('span'); const bossFace = el('img', { alt: '' });
+  const bossBar = el('div', { class: 'boss-bar hidden', role: 'status' }, bossFace, el('div', {}, el('p', {}, bossName, bossLife), el('span', { class: 'boss-track' }, bossMeter)));
+  const bar = el('div', { class: 'hud-bar' }, resPill, choice, guideBox, bossBar,
     el('div', { class: 'hud-right' }, speeds, el('button', { class: 'btn menu-open', 'aria-label': TEXT.menu, onclick: () => handlers.onMenu() }, icon('menu'))));
   root.append(bar);
   let hudBottom = resPill.getBoundingClientRect().bottom;
-  const measureHud = () => { hudBottom = Math.max(resPill.getBoundingClientRect().bottom, choice.getBoundingClientRect().bottom, guideBox.getBoundingClientRect().bottom); };
+  const measureHud = () => { hudBottom = Math.max(resPill.getBoundingClientRect().bottom, choice.getBoundingClientRect().bottom, guideBox.getBoundingClientRect().bottom, bossBar.getBoundingClientRect().bottom); };
   new ResizeObserver(measureHud).observe(bar);
 
   // --- One message at a time: a toast for an answer, a tip the first time something appears -------------
   const toast = el('div', { class: 'toast', role: 'status' });
   root.append(toast);
   let toastTimer = 0;
+  let toastSpot = 0; // 0 = above the build bar, 1 = under the head bar, 2 = the middle
+  /** A message never lies on an attack sign: it takes the first of its three places that is free (`signs` = flat screen rects). */
+  function placeToast(signs) {
+    if (!toast.classList.contains('show')) return;
+    const w = toast.offsetWidth, h = toast.offsetHeight, W = root.clientWidth, H = root.clientHeight;
+    const left = (W - w) / 2, tops = [H - THEME.toastBottom - h, hudBottom + 12, (H - h) / 2];
+    const free = (top) => { for (let k = 0; k < signs.length; k += 4) if (signs[k] < left + w + 8 && signs[k + 2] > left - 8 && signs[k + 1] < top + h + 8 && signs[k + 3] > top - 8) return false; return true; };
+    const spot = Math.max(0, tops.findIndex(free));
+    if (spot === toastSpot) return;
+    toastSpot = spot;
+    toast.style.bottom = spot ? 'auto' : ''; toast.style.top = spot ? tops[spot] + 'px' : '';
+  }
   function showToast(text, ms = 2200, tip = false) {
     toast.textContent = text;
     toast.classList.toggle('tip', tip);
@@ -129,7 +146,8 @@ export function createUI(root, handlers) {
   let choiceKey = '';
   /** `c` = morningChoice(state) or null (hidden). */
   function setChoice(state, c) {
-    const key = c ? JSON.stringify([c, state.gold, state.night]) : '';
+    const plan = c && bossPlan(state);
+    const key = c ? JSON.stringify([c, plan, state.gold, state.night]) : '';
     if (key === choiceKey) return;
     choiceKey = key;
     choice.classList.toggle('hidden', !c);
@@ -140,20 +158,26 @@ export function createUI(root, handlers) {
     for (const { counts } of c.sides) for (const type in counts) totals[type] = (totals[type] ?? 0) + counts[type];
     const kinds = byThreat(totals).map(([type, n]) => (CONFIG.enemies[type].boss ? TEXT.boss : TEXT.count(type, n)));
     const special = wave.boss ? TEXT.enemies[wave.boss].name : wave.special ? TEXT.enemies[wave.special].night : null;
-    const { secure, grow, both, weak } = c;
-    const boss = bossNight(state.campaign, state.night);
-    const question = !grow ? secure ? C.secureOnly : C.done : !secure ? C.growOnly : both ? C.both : C.ask;
+    const { secure, grow, afford, weak } = c;
+    const question = !grow ? secure ? C.secureOnly : C.done : !secure ? C.growOnly : C[afford];
     const level = weak.protection >= CONFIG.threat.safe ? 'good' : weak.protection >= 0.4 ? 'fair' : 'bad';
     const meter = el('i', { class: 'guard-meter ' + level, 'aria-label': C.guard(weak.protection) }, el('i', { style: `transform:scaleX(${Math.max(0.04, Math.min(1, weak.protection)).toFixed(2)})` }));
+    // From a few mornings before the boss: what his armour asks for and what is still missing.
+    const B = TEXT.bossPlan;
+    const missing = plan?.warn && plan.stage < plan.stageNeed;
+    const bossRow = !plan?.warn ? [] : [el(missing ? 'button' : 'p', { class: 'choice-boss' + (missing || !plan.strong ? ' open' : ''), ...(missing && { onclick: () => handlers.onShowKeep() }) },
+      el('img', { alt: '', src: spriteUrl(enemySpriteName(plan.boss)) }),
+      el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights)),
+      el('span', {}, missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageNeed - plan.stage, plan.stageCost) : B.towers(plan.strong)))];
     choice.replaceChildren(
-      el('div', { class: 'choice-text' }, el('strong', {}, C.headline(special, c.sides.map(s => s.name), kinds)),
-        el('span', {}, question + (boss - state.night <= 2 && boss > state.night ? C.bossIn(boss - state.night) : ''))),
+      el('div', { class: 'choice-text' }, el('strong', {}, C.headline(special, c.sides.map(s => s.name), kinds)), el('span', {}, question)),
       el('button', { class: 'btn choice-secure' + (secure ? '' : ' done'), onclick: () => handlers.onSecure(weak.pathId) },
         icon(secure ? 'shield' : 'check'), el('span', { class: 'choice-label' }, el('b', {}, secure ? C.secure(weak.name) : C.holds(weak.name)), meter,
-          el('small', {}, secure ? C.need(weak.wall, weak.towers, weak.cost) : C.enough))),
+          el('small', {}, secure ? C.need(weak) : C.enough))),
       ...(grow ? [el('button', { class: 'btn choice-grow' + (state.gold < grow.cost ? ' poor' : ''), onclick: () => handlers.onShowKeep() },
         el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) }), el('span', { class: 'choice-label' }, el('b', {}, grow.name),
-          el('small', {}, C.grows(grow.unlock.name)), el('small', {}, TEXT.gold(grow.cost))))] : []));
+          el('small', {}, C.grows(grow.unlock.name, grow.stage + 1, CONFIG.castle.stages.length)), el('small', {}, TEXT.gold(grow.cost))))] : []),
+      ...bossRow);
   }
 
   function showNightReport(report, opts) {
@@ -325,14 +349,13 @@ export function createUI(root, handlers) {
     const S = TEXT.sheet;
     const ring = isRingWall(slot);
     const { settler } = CONFIG.buildings[b.type];
-    const name = ring ? TEXT.ringWall.name : b.type === 'palisade' ? TEXT.walls[b.level - 1] : buildingName(b.type, b.level, b.path);
+    const name = ring ? TEXT.ringWall.name : buildingName(b.type, b.level, b.path); // a wall is always "Mauer": one name per thing
     const desc = ring ? TEXT.ringWall.desc : (b.level > 1 && TEXT.upgrades[b.type]?.[b.path]?.desc) || TEXT.buildings[b.type].desc;
     const body = [];
-    const rule = CONFIG.synergies.bonuses[b.type];
-    const bonus = rule && !b.ruined && synergyBonus(state, slot, rule.effect);
     const helps = settler || b.type === 'barracks' ? slotLinks(state, slot).filter(l => l.beneficiary !== b.type) : [];
     body.push(el('p', {}, desc), ...(b.ruined || settler ? [] : [chips(state, b.type, b.level, b.path)]),
-      ...(bonus ? [el('p', { class: 'opt-stat ground-on' }, S.byPlace(TEXT.synergy({ ...rule, amount: bonus })))] : []),
+      ...(b.type === 'palisade' && !ring ? [el('p', { class: 'opt-stat' }, S.wallMade(TEXT.walls[b.level - 1]))] : []),
+      ...bonusParts(state, slot).map(part => el('p', { class: 'opt-stat ground-on' }, S.bonus(part))),
       ...(helps.length ? [el('p', { class: 'opt-stat ground-on' }, S.beside(TEXT.buildings[helps[0].beneficiary].name, TEXT.synergy(helps[0].rule)))] : []));
     if (b.ruined && !settler) {
       const cost = rebuildCostOf(state, b.type, b.level, b.path);
@@ -376,7 +399,8 @@ export function createUI(root, handlers) {
       onclick: () => (closed ? showToast(closed + '.') : handlers.onUpgrade(slot.id, option.path)) },
     buildingIcon(b.type, option.def, option.path),
     el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, buildingName(b.type, option.level, option.path)), el('span', { class: 'opt-stat' }, upgradeGain(state, b.type, b, option)),
-      ...(b.level === 1 ? [el('span', { class: 'opt-stat' }, TEXT.upgrades[b.type][option.path].desc)] : [])),
+      ...(b.level === 1 ? [el('span', { class: 'opt-stat' }, TEXT.upgrades[b.type][option.path].desc)] : []),
+      ...(option.def.range && option.def.damage >= 2 * (bossPlan(state)?.armor ?? Infinity) ? [el('span', { class: 'opt-stat ground-on' }, TEXT.sheet.woundsBoss)] : [])),
     closed ? el('span', { class: 'opt-cost' }, icon('lock'), closed) : price(fmt(cost), 'opt-cost'));
   }
 
@@ -480,6 +504,7 @@ export function createUI(root, handlers) {
     coverRects: () => [choice, guideBox, sheet, wallConfirm].filter(e => !e.classList.contains('hidden')).map(e => e.getBoundingClientRect()).filter(r => r.width > 0),
     clearToast() { clearTimeout(toastTimer); toast.classList.remove('show'); },
     showToast,
+    placeToast,
     showTip: (text) => showToast(text, CONFIG.guide.tipSeconds * 1000, true),
     closeModal,
     openSlot,
@@ -509,13 +534,16 @@ export function createUI(root, handlers) {
       const night = state.phase === 'night';
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
       const hp = Math.max(0, Math.ceil(state.castle.hp));
-      const free = night ? freeSquads(state).length : 0;
       const squads = night && state.troops.length > 0;
+      const free = squads ? TEXT.hud.squads(squadStatus(state)) : '';
       const placing = Boolean(view.placing);
+      let boss = null;
+      if (night) for (const e of state.enemies) if (CONFIG.enemies[e.type].boss) { boss = e; break; }
+      const bossHp = boss ? Math.max(0, Math.ceil(boss.hp)) : -1;
       const open = !sheet.classList.contains('hidden'); // a sheet stands where the council button is
       buildBar.classList.toggle('hidden', !day || placing);
       if (day && !placing) setBuildBar(state, view.picked, view.only);
-      const key = [state.gold, state.phase, state.night, hp, state.castle.maxHp, state.council.points, left, view.approach, view.guided, view.mayStart, placing, open, free, squads, view.bare, Boolean(state.report)].join('|');
+      const key = [state.gold, state.phase, state.night, hp, state.castle.maxHp, state.castle.stage, state.council.points, left, bossHp, view.approach, view.guided, view.mayStart, placing, open, free, squads, view.bare, Boolean(state.report)].join('|');
       if (key === lastHud) return;
       lastHud = key;
       goldText.textContent = fmt(Math.floor(state.gold));
@@ -524,7 +552,16 @@ export function createUI(root, handlers) {
       keepText.textContent = fmt(hp);
       keepMeter.style.transform = `scaleX(${(hp / state.castle.maxHp).toFixed(3)})`;
       keepMeter.classList.toggle('low', hp < state.castle.maxHp * 0.35);
+      [...keepPips.children].forEach((pip, i) => pip.classList.toggle('on', i <= state.castle.stage));
+      keepPips.parentNode.parentNode.setAttribute('aria-label', TEXT.hud.keepStage(state.castle.stage + 1, CONFIG.castle.stages.length));
       speeds.classList.toggle('hidden', !night);
+      bossBar.classList.toggle('hidden', !boss || Boolean(view.guided));
+      if (boss) {
+        if (bossBar.dataset.type !== boss.type) { bossBar.dataset.type = boss.type; bossFace.src = spriteUrl(enemySpriteName(boss.type)); }
+        bossName.textContent = TEXT.enemies[boss.type].name;
+        bossLife.textContent = TEXT.hud.life(bossHp, boss.maxHp);
+        bossMeter.style.transform = `scaleX(${(bossHp / boss.maxHp).toFixed(3)})`;
+      }
       speedBtn.classList.toggle('hidden', Boolean(view.guided)); // the first night is short: one button less beside the card
       const points = state.council.points;
       councilBtn.classList.toggle('hidden', !day || placing || view.guided || open);
@@ -532,7 +569,7 @@ export function createUI(root, handlers) {
       councilBtn.classList.toggle('has-points', points > 0);
       councilBtn.lastChild.textContent = TEXT.council.button(points);
       squadHint.classList.toggle('hidden', !squads);
-      squadHint.lastChild.textContent = free ? TEXT.hud.squadsFree(free) : TEXT.hud.squadsBusy;
+      squadHint.lastChild.textContent = free;
       mainBtn.classList.toggle('hidden', day && (placing || open));
       mainBtn.classList.toggle('wait', day && !view.mayStart);
       if (night) mainBtn.replaceChildren(el('span', {}, TEXT.hud.skipNight), el('small', {}, TEXT.hud.left(left)));

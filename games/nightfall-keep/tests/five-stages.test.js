@@ -153,7 +153,7 @@ test('the morning question: names the side, what secures it and its price; the w
   assert.ok(['Osten', 'Westen'].includes(c.weak.name));
   assert.ok(c.weak.wall && c.weak.towers >= 1 && c.secure > 0);
   assert.equal(c.grow.name, TEXT.stages[1]);
-  assert.equal(c.both, false);
+  assert.equal(c.afford, 'one');
   assert.ok(state.gold < c.secure + c.grow.cost, 'the first morning is a real choice');
   assert.deepEqual(unguardedRoads(state), [{ pathId: c.weak.pathId, walled: false }]);
   wallAcross(state, c.weak.pathId);
@@ -271,7 +271,7 @@ const games = (map, bot, seeds = SEEDS) => seeds.map((seed) => {
   let low = 1; let end = 1; let open = 0; let both = 0;
   while (state.phase === 'day') {
     const c = morningChoice(state);
-    if (c.secure > 0 && c.grow) { open++; if (c.both) both++; }
+    if (c.secure > 0 && c.grow) { open++; if (c.afford === 'both') both++; }
     bot.day?.(state);
     runNight(state, s => { end = s.castle.hp / s.castle.maxHp; low = Math.min(low, end); });
   }

@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { THEME, alpha } from './theme.js';
 import { buildRadius, hillGap, siteRule } from './sim/terrain.js';
 import { drawWallLine } from './render-walls.js';
+import { anchorEdge } from './sim/detour.js';
 import { hillOutline } from './landscape.js';
 import { TEXT } from './texts.js';
 
@@ -50,6 +51,19 @@ export function createPreviewPainter(ctx, { drawBadge }) {
       const text = '● ' + TEXT.synergy(rule);
       drawBadge(partner.x, partner.y - CONFIG.map.slotRadius * 2.2, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
     }
+  }
+
+  /** The wall tool: green dots along forest, rock and water inside the village ground. There a wall ends tight; a hill has none. */
+  let anchorKey = null, anchorPath = null;
+  function drawAnchors(terrain, radius, z) {
+    if (anchorKey !== terrain || anchorPath.radius !== radius) {
+      anchorKey = terrain;
+      anchorPath = new Path2D(); anchorPath.radius = radius;
+      const pts = anchorEdge(terrain, radius);
+      for (let i = 0; i < pts.length; i += 2) { anchorPath.moveTo(pts[i] + 4.5, pts[i + 1]); anchorPath.arc(pts[i], pts[i + 1], 4.5, 0, TAU); }
+    }
+    ctx.strokeStyle = A.pairRim; ctx.lineWidth = 2.5 / z; ctx.stroke(anchorPath);
+    ctx.fillStyle = A.pair; ctx.fill(anchorPath);
   }
 
   /** Road-barrier preview: the seven stakes of a palisade across the road, with a dark rim. */
@@ -170,5 +184,5 @@ export function createPreviewPainter(ctx, { drawBadge }) {
     ctx.restore();
   }
 
-  return { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost, drawWallDraft, drawHoldRing };
+  return { drawGroundChoices, drawPairSpots, drawAnchors, drawRingPlan, drawWallGhost, drawWallLineGhost, drawWallDraft, drawHoldRing };
 }

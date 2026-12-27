@@ -196,6 +196,8 @@ export async function run(G) {
     if (price !== TEXT.sheet.confirm(before - gold())) fail(at('confirmWall'), `the wall cost ${before - gold()}, ✓ said "${price}"`);
     await step('lose');
     await click('.guide-next', at('lose'));
+    await step('plan');
+    await click('.guide-next', at('plan'));
     await step('startNight2');
     await click('.main-action', at('startNight2'));
     await frame();

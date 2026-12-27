@@ -4,7 +4,8 @@ import { inspectSite } from './placement.js';
 import { buildCostOf } from './rules.js';
 import { buildPaths, pointOnPath } from './map.js';
 import { buildRadius, farReason, terrainOf } from './terrain.js';
-import { distToSegment } from './detour.js';
+import { blockedAt, detourCorner, distToSegment, walkersAround, wallSegments } from './detour.js';
+import { isRoadBarrier } from './rules.js';
 import { TEXT } from '../texts.js';
 import { bestRun, crossing, doubles, joinPoint, wetAt } from './wall-shape.js';
 
@@ -121,6 +122,69 @@ export function suggestWallLine(state, pathId, front = CONFIG.placement.frontDis
       { x: p.x + p.uy * suggestHalf, y: p.y - p.ux * suggestHalf });
     if (!plan.reason) return plan;
     if (!best || best.roadBlocked) best = plan;
+  }
+  return best;
+}
+
+/** Would tonight's attackers walk around this planned wall? */
+const leaks = (state, plan) => plan.detours.some(({ pathId, detour }) => walkersAround(state, pathId, detour).length > 0);
+
+/** The wall „sichern“ lays across a road: the suggested line, longer at either end when tonight's attackers would walk around it
+ * (so the game never builds a wall it then marks as open). The shortest tight line wins; without one, the suggested line. */
+export function secureWallLine(state, pathId, front = CONFIG.placement.frontDistance) {
+  const base = suggestWallLine(state, pathId, front);
+  if (base.reason || !leaks(state, base)) return base;
+  const { suggestHalf, secureMore, maxLength } = CONFIG.placement.wallLine;
+  const road = state.paths[pathId];
+  const p = pointOnPath(road, road.length - front);
+  const reach = [0, ...secureMore];
+  const pairs = reach.flatMap(a => reach.map(b => [a, b])).filter(([a, b]) => a + b > 0 && 2 * suggestHalf + a + b <= maxLength).sort((x, y) => x[0] + x[1] - y[0] - y[1]);
+  for (const [a, b] of pairs) {
+    const plan = planWallLine(state, { x: p.x - p.uy * (suggestHalf + a), y: p.y + p.ux * (suggestHalf + a) },
+      { x: p.x + p.uy * (suggestHalf + b), y: p.y - p.ux * (suggestHalf + b) });
+    if (!plan.reason && !leaks(state, plan)) return plan;
+  }
+  return base;
+}
+
+/** The wall on this road that tonight's attackers walk around, with the open end they pass: { slot, end, other, corner } or null. */
+export function openEnd(state, pathId) {
+  const wall = state.paths[pathId].walls.find(w => isRoadBarrier(state.slots[w.slot].building) && walkersAround(state, pathId, w.detour).length);
+  if (!wall) return null;
+  const slot = state.slots[wall.slot];
+  const h = CONFIG.walls.postHalf;
+  const line = slot.wallLine ?? { start: { x: slot.x - slot.uy * h, y: slot.y + slot.ux * h }, end: { x: slot.x + slot.uy * h, y: slot.y - slot.ux * h } };
+  const corner = detourCorner(slot, wall.detour);
+  const far = (q) => Math.hypot(q.x - corner.x, q.y - corner.y);
+  const [end, other] = far(line.start) < far(line.end) ? [line.start, line.end] : [line.end, line.start];
+  return { slot: wall.slot, end, other, corner };
+}
+
+/** A ring wall that closes the open end of the wall on this road: from that end straight on, or bent, to the next forest, rock, water,
+ * wall or building. The cheapest one after which nobody passes this end tonight (plan as planWallLine), or null. */
+export function closeLeak(state, pathId) {
+  const open = openEnd(state, pathId);
+  if (!open) return null;
+  const { end, other, corner } = open;
+  const { minLength, maxLength, closeBends, closeInto } = CONFIG.placement.wallLine;
+  const terrain = terrainOf(state);
+  const segments = wallSegments(state.slots);
+  const dir = Math.atan2(end.y - other.y, end.x - other.x);
+  const rich = { ...state, gold: Infinity };
+  let best = null;
+  for (const bend of closeBends) {
+    const ux = Math.cos(dir + bend), uy = Math.sin(dir + bend);
+    // Past whatever stands at the wall's own end (its corner tower), then on to the next obstacle.
+    const blocked = (length) => blockedAt(terrain, segments, end.x + ux * length, end.y + uy * length);
+    let length = minLength;
+    while (length <= CONFIG.walls.buildingBlock * 2 && blocked(length)) length += CONFIG.walls.cell / 2;
+    while (length <= maxLength && !blocked(length)) length += CONFIG.walls.cell / 2;
+    if (length > maxLength) continue;
+    const plan = planWallLine(rich, end, { x: end.x + ux * (length + closeInto), y: end.y + uy * (length + closeInto) });
+    if (plan.reason || !plan.ring) continue;
+    const after = plan.closes.find(c => c.slot === open.slot)?.detour;
+    const passes = after && walkersAround(state, pathId, after).length > 0 && Math.hypot(detourCorner(state.slots[open.slot], after).x - corner.x, detourCorner(state.slots[open.slot], after).y - corner.y) < CONFIG.walls.cell * 3;
+    if (!passes && (!best || plan.cost < best.cost)) best = plan;
   }
   return best;
 }

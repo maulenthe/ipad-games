@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.156.0',
+  version: '0.157.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -33,6 +33,8 @@ export const CONFIG = {
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
     wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160, // a drawn wall costs one palisade per this length
       suggestHalf: 100, suggestSteps: [0, 40, -40, 80], // the lesson's ghost wall: half length, road shifts tried in order
+      secureMore: [40, 80], // „sichern“ makes its wall this much longer at an end when attackers would walk around it
+      closeBends: [0, 0.45, -0.45, 0.9, -0.9], closeInto: 10, // closing an open wall end: straight on first, then bent (radians); this far into the obstacle
       markOut: 170, markSeconds: 6, // lesson and warning mark the road this far beyond the wall, this long
       towerBehind: 45, towerSide: 70, // „sichern“ offers a tower this far behind the wall, this far beside the road
       snap: 30, // a wall end this close to another wall's end joins it (rings close without a gap)
@@ -304,6 +306,7 @@ export const CONFIG = {
     slotRadius: 26, // drawn radius
     arriveEpsilon: 0.5, // px: a raider this close to its stop point has arrived (float safety)
     tapRadius: 40, // touch tolerance, world units
+    tapTall: [26, 58], // a tap counts this far up from a building's foot: houses, towers
     // NK-182: a forest is no circle – its edge runs in bays and tongues. Reach at angle a = r × (1 − depth × (1 − w) / 2),
     // w = Σ weight × sin(k × a + phase) (weights sum to 1, phases from the forest's position). Shrinks only: never more forest than the circle.
     forestLobes: { depth: 0.3, waves: [[2, 0.5], [3, 0.32], [5, 0.18]] },
@@ -348,6 +351,7 @@ export const CONFIG = {
     threatReach: 190, // a wall section is threatened once an enemy is this close to it
     threatPull: 14, farTap: 0.05, // a tap: a threatened section is this much nearer; along a ring wall the nearer gate wins
     guardReach: 100, // a soldier this close to his post mans the wall (he steps out to fight)
+    keepPost: 34, keepAlarm: 110, // squads sent to the keep stand this far outside it; enemies this close to the keep raise the alarm
     retreatBelow: 0.3, // wounded troops (share of LP) walk back to their barracks
     restHeal: 6, // LP per second a wounded troop regains at its standing barracks
     returnAbove: 0.7, // rested troops (share of LP) go back to their post
@@ -517,6 +521,7 @@ export const CONFIG = {
     hpFrom: 6, hpPerNight: 0.06, // enemy LP grow this much per night from here
     // Endlos: a boss every twelfth night; after the first one each night adds this many raiders and this much LP.
     endlessBossEvery: 12, endlessGrow: 5, endlessHp: 0.12, reportNights: 6,
+    bossWarn: 4, // from this many mornings before the boss night the morning card says what his armour asks for and what is missing
     // Gesellschafter 20.12.: whoever reaches the keep hits it this much harder. A wall that holds the enemy in the towers' range now decides
     // the night; a village without walls pays for it (bot test "the wall mistake").
     keepDamage: 1.3,

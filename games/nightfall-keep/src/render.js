@@ -245,9 +245,10 @@ export function createRenderer(canvas) {
     if (hit?.lanes !== lanes) { hit = { lanes, doors: wallPosterns(line, lanes, gates) }; posterns.set(line, hit); }
     return hit.doors;
   }
-  const { beginSigns, strokeDetour, drawDetours, drawAttackSigns, drawMark, drawBadge } = createSignPainter(ctx);
+  const { beginSigns, strokeDetour, drawDetours, drawAttackSigns, drawMark, drawBadge, attackBoxes } = createSignPainter(ctx);
+  const signBoxes = []; // the attack signs of the last frame in screen px, flat [x0, y0, x1, y1, …]
   const { drawEnemies, drawProjectiles, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
-  const { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost, drawWallDraft, drawHoldRing } = createPreviewPainter(ctx, { drawBadge });
+  const { drawGroundChoices, drawPairSpots, drawAnchors, drawRingPlan, drawWallGhost, drawWallLineGhost, drawWallDraft, drawHoldRing } = createPreviewPainter(ctx, { drawBadge });
   /** NK-113: warm light falls from the keep and every lit building onto the ground around its foot. Houses light up when their people are home. */
   function drawLights(state, now) {
     if (blend < 0.05) return;
@@ -448,7 +449,9 @@ export function createRenderer(canvas) {
       const y = slot.y - Q.lift - (Math.abs(slot.ux) > THEME.wall.sideGate ? 24 : 0);
       if (!threatened) { drawBadge(slot.x, y, String(n), z, Q.ink, Q.badge); continue; }
       const frac = slot.building.hp / slot.building.maxHp;
-      drawBadge(slot.x, y, TEXT.signs.squad(n, soldiers, frac), z, Q.ink, n ? Q.badge : THEME.ui.danger);
+      // Without a squad in the village the sign has nothing to ask for: it only shows a damaged wall.
+      const label = TEXT.signs.squad(n, soldiers, frac, state.troops.length > 0);
+      if (label) drawBadge(slot.x, y, label, z, Q.ink, n || !state.troops.length ? Q.badge : THEME.ui.danger);
     }
     ctx.setLineDash([10 / z, 9 / z]); ctx.lineDashOffset = -now * 40 / z;
     ctx.strokeStyle = alpha(Q.route, 0.9); ctx.lineWidth = 3.5 / z;
@@ -477,7 +480,7 @@ export function createRenderer(canvas) {
     const lift = CONFIG.map.slotRadius * 2.2;
     for (const { partner, beneficiary, rule } of links) {
       // The own bonus sits above the building, one row over the ground bonus (✓ and ✕ stand below); a given bonus above the partner.
-      if (beneficiary === type) drawBadge(x, y - lift - 34, TEXT.synergy(rule), z, THEME.ui.text, THEME.ui.panel);
+      if (beneficiary === type) drawBadge(x, y - lift - 34, TEXT.sheet.bonus({ source: 'pair', partner: partner.building.type, ...rule }), z, THEME.ui.text, THEME.ui.panel);
       else drawBadge(partner.x, partner.y - lift, TEXT.synergy(rule), z, THEME.ui.text, THEME.ui.panel);
     }
   }
@@ -977,17 +980,28 @@ export function createRenderer(canvas) {
     drawVillageAir(ctx, state, view.calm ? 0 : now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
     const closes = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
-    drawDetours(state, z, new Set(closes.filter(g => g.detour).map(g => g.slot)));
+    drawDetours(state, z, new Set(closes.filter(g => g.detour).map(g => g.slot)), view.safeSides);
     // QA 15.12.: in the fortress plan the dashed ring already shows what stays open – one gap sign, not two.
     const gaps = view.placement?.fortress ? [] : closes;
     // In the introduction only the marked spot counts: the other ground bonuses stay quiet.
     if (view.placement && !view.guided) drawGroundChoices(state, terrain, view.placement, z, still, view.sheetEdge ?? Infinity);
     if (view.placement) drawPairSpots(view.placement, z, still, view.sheetEdge ?? Infinity);
+    if (view.placement?.type === 'palisade' && view.placement.slotId === null) drawAnchors(terrain, buildRadius(state), z);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {
       const at = blocked ?? view.placement.preview;
       drawFootprint(ctx, terrain, buildRadius(state), at.x, at.y, !blocked, z);
+      // "Zu nah am nächsten Turm": the ground each tower in the way keeps free shows as a red ring.
+      if (blocked?.reason === TEXT.no.towerSpacing) {
+        ctx.save();
+        ctx.setLineDash([10 / z, 8 / z]); ctx.strokeStyle = THEME.ui.danger; ctx.lineWidth = 3 / z; ctx.fillStyle = alpha(THEME.ui.danger, 0.12);
+        for (const s of state.slots) {
+          if (!isTower(s.building) || Math.hypot(s.x - at.x, s.y - at.y) >= CONFIG.placement.towerSpacing) continue;
+          ctx.beginPath(); ctx.arc(s.x, s.y, CONFIG.placement.towerSpacing, 0, TAU); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
     }
     if (view.placement?.draft) drawWallDraft(view.placement.draft, cam, z, blend, now, keepStage(state));
     else if (view.placement?.wallLine) {
@@ -1053,6 +1067,8 @@ export function createRenderer(canvas) {
       if (detour) drawMark(detourCorner(state.slots[slot], detour), now, z, '⚠ ' + TEXT.signs.ringOpen, THEME.ui.accentText, true);
     }
     drawAttackSigns(state, z, hudEdge, view.attackEdges, view.placement?.type === 'palisade' ? THEME.attackSide.edge.clearWall : 0);
+    signBoxes.length = 0;
+    for (let k = 0; k < attackBoxes.length; k += 2) signBoxes.push((attackBoxes[k] - cam.x) * z + cam.viewW / 2, (attackBoxes[k + 1] - cam.y) * z + cam.viewH / 2);
     primed = true;
   }
 
@@ -1066,5 +1082,5 @@ export function createRenderer(canvas) {
     generation++;
   }
 
-  return { resize, draw, reset };
+  return { resize, draw, reset, signBoxes };
 }

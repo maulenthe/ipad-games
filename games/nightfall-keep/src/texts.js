@@ -57,8 +57,8 @@ export const TEXT = {
       guild: { name: 'Gilde', desc: `Jeder Ausbau im Dorf kostet ${pct(1 - U.house.guild[0].upgradeFactor)} weniger.` },
     },
     archer: {
-      longbow: { name: 'Langbogen', desc: 'Schießt viel weiter.' },
-      ballista: { name: 'Ballista', desc: 'Der Bolzen trifft auch Gegner hinter dem Ziel.' },
+      longbow: { name: 'Langbogen', desc: 'Schießt viel weiter: Er erreicht Gegner früher, auch Flieger.' },
+      ballista: { name: 'Ballista', desc: 'Der Bolzen trifft auch Gegner hinter dem Ziel: stark gegen dichte Gruppen.' },
     },
     mage: {
       fire: { name: 'Feuer', desc: 'Getroffene Gegner brennen weiter.' },
@@ -75,7 +75,7 @@ export const TEXT = {
   stageStart: 'Haus, Turm, Mauer',
   unlocks: {
     barracks: { name: 'Kaserne', desc: 'Schicke Trupps an deine Mauern.' },
-    stone: { name: 'Steinmauern', desc: `Alle Mauern werden aus Stein und halten ${num(Math.round(K.walls[2].hp / K.walls[1].hp * 10) / 10)}-mal so viel aus.` },
+    stone: { name: 'Mauern aus Stein', desc: `Alle Mauern werden aus Stein und halten ${num(Math.round(K.walls[2].hp / K.walls[1].hp * 10) / 10)}-mal so viel aus.` },
     mage: { name: 'Magierturm', desc: 'Trifft ganze Gruppen auf einmal.' },
     master: { name: 'Meisterstufe', desc: 'Gebäude bis Stufe 3. Ihre Treffer sind stark genug für die Rüstung des Endgegners.' },
   },
@@ -99,6 +99,7 @@ export const TEXT = {
     name: 'Kronrat', point: 'Kronpunkt', points: (n) => many(n, '1 Kronpunkt', 'Kronpunkte'),
     free: (n) => (n > 0 ? many(n, '1 Kronpunkt', 'Kronpunkte') + ' frei' : 'Kein Kronpunkt frei'),
     button: (n) => (n > 0 ? 'Kronrat · ' + num(n) : 'Kronrat'),
+    source: (night, boss) => `Jede Nacht bringt ${many(night, '1 Kronpunkt', 'Kronpunkte')}, ein Endgegner ${num(boss)}.`,
     decide: (cost) => 'Beschließen · ' + many(cost, '1 Kronpunkt', 'Kronpunkte'),
     decided: (name) => name + ' beschlossen',
     status: { bought: 'Beschlossen', open: 'Jetzt wählbar', poor: 'Zu wenig Kronpunkte', locked: 'Gesperrt' },
@@ -167,6 +168,7 @@ export const TEXT = {
     noSquad: 'Du hast noch keinen Trupp. Baue eine Kaserne.',
     squadBusy: 'Alle Trupps kämpfen gerade.',
     squadThere: 'Hier steht schon ein Trupp. Kein weiterer ist frei.',
+    squadsAtKeep: 'Deine Trupps stehen schon an der Burg.',
     corners: (n) => `Eine Mauer hat höchstens ${num(n)} Ecken.`,
     // Building sites.
     court: 'Hier wächst die Burg.',
@@ -207,13 +209,19 @@ export const TEXT = {
   ground: { hill: 'Hügel', range: 'Reichweite', forestEdge: 'am Waldrand', rocks: 'an den Felsen', ore: 'an einer Goldader' },
   // --- Head bar and the buttons below ---------------------------------------------------------------
   hud: {
-    gold: 'Gold', keep: 'Leben der Burg', night: 'Nacht',
+    gold: 'Gold', keep: 'Leben der Burg', night: 'Nacht', keepStage: (n, all) => `Leben der Burg. Stufe ${num(n)} von ${num(all)}.`,
     nightOf: (n, all) => (all ? `Nacht ${num(n)} von ${num(all)}` : `Nacht ${num(n)}`),
-    startNight: (n) => `Nacht ${num(n)} starten`, skipNight: 'Nacht überspringen', showResult: 'Ergebnis zeigen',
+    startNight: (n) => `Nacht ${num(n)} starten`, skipNight: 'Nacht vorspulen', showResult: 'Ergebnis zeigen',
     left: (n) => (n === 1 ? 'Noch 1 Gegner' : `Noch ${num(n)} Gegner`),
+    life: (hp, max) => `${num(hp)} von ${num(max)} Leben`,
     bare: (sides) => list(sides) + ': kein Turm',
     pauseOn: 'Pause', pauseOff: 'Weiter', speed: (n) => num(n) + '×', speedLabel: 'Tempo',
-    squadsFree: (n) => (n === 1 ? '1 Trupp frei' : `${num(n)} Trupps frei`) + ' · Tippe auf eine Mauer', squadsBusy: 'Alle Trupps kämpfen',
+    // What the squads do right now and what a tap can change. "Frei" only means: without a post.
+    squads: ({ idle, atKeep, movable, alarm }) => (alarm && movable > atKeep ? 'Gegner an der Burg · Tippe auf die Burg'
+      : alarm && atKeep ? 'Deine Trupps verteidigen die Burg'
+      : idle ? many(idle, '1 Trupp frei', 'Trupps frei') + ' · Tippe auf eine Mauer'
+      : atKeep ? many(atKeep, '1 Trupp', 'Trupps') + ' an der Burg · Tippe auf eine Mauer'
+      : movable ? 'Alle Trupps stehen an Mauern · Tippe auf eine andere Mauer' : 'Alle Trupps kämpfen'),
     offscreen: (side, n) => `${side} · ${num(n)} Gegner`,
     lockedAt: (stage) => 'Stufe ' + num(stage),
     squadsFull: (n) => `${num(n)} von ${num(n)}`,
@@ -226,28 +234,44 @@ export const TEXT = {
   choice: {
     // One side: who comes and how many. Two sides: only who and from where (the red signs on the map count them).
     headline: (special, sides, kinds) => `${special ?? 'Heute Nacht'} aus ${list(sides)}` + (sides.length === 1 ? ': ' + list(kinds) : ''),
-    ask: 'Sichern oder ausbauen? Dein Gold reicht nur für eines.',
+    // The question fits the purse: both, one of the two, or neither in full.
+    one: 'Sichern oder ausbauen? Dein Gold reicht nur für eines.',
     both: 'Heute reicht dein Gold für beides.',
+    none: 'Dein Gold reicht für keines ganz. Sichere, so weit es geht.',
     growOnly: 'Diese Seite hält. Heute ist Zeit für den Ausbau.',
     secureOnly: 'Deine Burg ist fertig. Alles Gold geht in die Verteidigung.',
     done: 'Alles ist gesichert.',
-    bossIn: (n) => (n === 1 ? ' Der Endgegner kommt morgen Nacht.' : ` Der Endgegner kommt in ${num(n)} Nächten.`),
     secure: (side) => side + ' sichern', holds: (side) => side + ' hält', enough: 'Schutz reicht',
-    need: (wall, towers, cost) => [wall ? 'Mauer' : '', towers ? (towers === 1 ? '1 Turm' : num(towers) + ' Türme') : ''].filter(Boolean).join(' + ') + ' · ' + gold(cost),
+    // What „sichern“ still takes, in the order of the taps: the wall, the stage that opens level 3, towers to level 3, new towers.
+    need: ({ wall, close, stage, upgrades, towers, armoured, cost }) => [wall ? 'Mauer' : close ? 'Mauer schließen' : '', stage != null ? TEXT.stages[stage] : '',
+      upgrades ? many(upgrades, '1 Turm', 'Türme') + ' auf Stufe 3' : '',
+      towers ? (armoured ? many(towers, '1 neuer Turm', 'neue Türme') : many(towers, '1 Turm', 'Türme')) : ''].filter(Boolean).join(' + ') + ' · ' + gold(cost),
     guard: (share) => 'Schutz ' + pct(share),
-    grows: (name) => 'Neu: ' + name,
+    grows: (name, stage, all) => `Stufe ${num(stage)} von ${num(all)} · Neu: ${name}`,
+  },
+  // The way to the last night, said every morning from a few nights before it.
+  bossPlan: {
+    when: (name, nights) => (nights === 0 ? `${name} heute Nacht` : nights === 1 ? `${name} morgen Nacht` : `${name} in ${num(nights)} Nächten`),
+    stage: (stage, steps, cost) => `Nur Türme auf Stufe 3 verwunden ihn. Dafür fehlt die ${stage}: noch ${many(steps, 'eine Stufe', 'Stufen')}, ${gold(cost)}.`,
+    towers: (n) => 'Nur Türme auf Stufe 3 verwunden ihn. Du hast ' + (n === 0 ? 'noch keinen.' : num(n) + '.'),
   },
   // What the map says (canvas signs).
   draw: { end: 'Mauerende', gate: 'Tor', straight: 'gerade', label: (cost, snap) => gold(cost) + (snap ? ' · ' + snap : '') },
-  synergy: ({ effect, amount }) => (effect === 'income' ? `+${gold(amount)} am Morgen` : effect === 'range' ? `+${num(amount)} Reichweite` : `−${pct(amount)} Schaden`),
+  synergy: ({ effect, amount }) => (effect === 'income' ? `+${gold(amount)} am Morgen` : effect === 'range' ? `+${num(amount)} Reichweite` : `Mauer nimmt ${pct(amount)} weniger Schaden`),
   signs: {
-    herd: 'Die Schafe ziehen weg', ringOpen: 'Hier ist der Ring noch offen', detour: 'Umweg', trail: 'Hier liefen sie um deine Mauer',
+    herd: 'Die Schafe ziehen weg', ringOpen: 'Hier ist der Ring noch offen', trail: 'Hier liefen sie um deine Mauer',
     gap: 'Lücke im Ring', from: (side) => 'Von hier: ' + side,
-    squad: (n, here, wall) => (n ? (here ? (n === 1 ? '1 Soldat' : num(n) + ' Soldaten') : num(n) + ' unterwegs') : 'Unbesetzt') + (wall < 1 ? ' · Mauer ' + pct(wall) : ''),
+    openEnd: 'Hier gehen sie herum',
+    // A wall tonight's attackers walk around: red while the side is open, calm once its towers are enough.
+    around: (names, safe) => (safe ? `${list(names)} gehen herum · Türme reichen` : `Offen: ${list(names)} gehen herum`),
+    // A threatened wall: who holds it and how much of it stands. Without any squad in the village the sign only speaks of the wall.
+    squad: (n, here, wall, squads) => [n ? (here ? (n === 1 ? '1 Soldat' : num(n) + ' Soldaten') : num(n) + ' unterwegs') : squads ? 'Kein Trupp hier' : '',
+      wall < 1 ? 'Mauer ' + pct(wall) : ''].filter(Boolean).join(' · '),
   },
   toast: {
     wallBuilt: (cost) => 'Mauer gebaut · −' + gold(cost), demolished: (refund) => 'Abgerissen · +' + gold(refund),
     level: (n) => `Stufe ${num(n)} erreicht`, squadSent: 'Trupp ist unterwegs',
+    keepGuard: (n) => many(n, 'Ein Trupp läuft', 'Trupps laufen') + ' zur Burg',
     ringClosed: (gates) => `Der Ring ist geschlossen. Wachen schießen von ${many(gates, 'einem Tor', 'Toren')}.`,
     overGap: 'Zieh eine Mauer über die Lücke.',
     keepGrown: (stage, unlock) => `${stage} steht. Neu: ${unlock}`,
@@ -264,11 +288,15 @@ export const TEXT = {
     title: (name, level) => (level ? `${name} · Stufe ${num(level)}` : name), ruin: (name) => name + ' · Ruine', move: (name) => name + ' versetzen',
     chips: { income: 'Gold am Morgen', damage: 'Schaden', range: 'Reichweite', soldiers: 'Soldaten', life: 'Leben', keepLife: 'Leben der Burg', arrow: 'Schaden je Pfeil' },
     gain: (label, before, after) => `${label} ${num(before)} → ${num(after)}`,
-    byPlace: (text) => text + ' durch die Lage', beside: (name, text) => `${name} daneben: ${text}`, forOther: (name, text) => `${name}: ${text}`,
+    // One line per source of a bonus (sim/synergies.js bonusParts): the ground, then the neighbour.
+    bonus: (part) => (part.source === 'ground' ? `${part.label}: ${TEXT.plus(part.amount, part.unit)}` : `${TEXT.buildings[part.partner].name} daneben: ${TEXT.synergy(part)}`),
+    beside: (name, text) => `${name} daneben: ${text}`, forOther: (name, text) => `${name}: ${text}`,
     rebuild: (cost) => 'Wieder aufbauen · ' + gold(cost),
+    woundsBoss: 'Verwundet den Endgegner trotz Rüstung.',
+    wallMade: (kind) => `Heute: ${kind}. Mauern wachsen mit der Burg.`,
     sendSquad: 'Trupp schicken', relocate: 'Versetzen', demolish: 'Abreißen',
     moveCost: (cost) => 'Versetzen · ' + gold(cost),
-    placeWall: 'Zieh mit dem Finger quer über die rote Straße. Kurz anhalten setzt eine Ecke.',
+    placeWall: 'Zieh quer über die rote Straße, von Grün zu Grün: An Wald, Fels und Wasser schließt die Mauer dicht an. Kurz anhalten setzt eine Ecke.',
     placeTower: (range) => `Tippe auf eine freie Stelle. Auf einem Hügel schießt er ${num(range)} weiter.`,
     place: (desc) => desc + ' Tippe auf eine freie Stelle.',
     okWall: 'Der Haken baut die Mauer. Zieh neu, um sie zu ändern.', ok: 'Der Haken baut. Tippe woanders hin, um den Platz zu ändern.',
@@ -281,7 +309,7 @@ export const TEXT = {
     // Ways around a wall.
     noWay: (side) => (side ? side + ': ' : '') + 'Kein Weg herum. Gegner müssen die Mauer brechen.',
     longEnough: (side) => (side ? side + ': ' : '') + 'Lang genug. Kein Gegner geht herum.',
-    walkAround: (side, names) => (side ? side + ': ' : '') + `${list(names)} gehen herum. Zieh die Mauer bis an Wald, Fels oder Wasser.`,
+    walkAround: (side, names) => (side ? side + ': ' : '') + `${list(names)} gehen am offenen Ende herum (roter Pfeil). Zieh bis an Wald, Fels oder Wasser. Ein Hügel hält niemanden auf.`,
     otherEnd: (side) => `${side}: Der Weg führt am anderen Ende herum. Schließe auch dieses Ende.`,
     otherEndRing: (side) => `${side}: Der Weg führt am anderen Ende herum. Zieh die Ringmauer an die markierte Lücke.`,
     closed: (side) => `${side}: Kein Weg mehr um die Mauer. Gegner müssen sie brechen.`,
@@ -326,7 +354,7 @@ export const TEXT = {
     },
     advice: {
       flyers: 'Rat: Mauern halten Flieger nicht auf. Baue Bogentürme an diese Seite.',
-      boss: 'Rat: Baue deine Türme bis Stufe 3 aus. Nur starke Treffer durchdringen die Rüstung.',
+      boss: 'Rat: Baue die Burg früh zur Festung aus und danach deine Türme bis Stufe 3. Nur sie verwunden den Endgegner.',
       breach: 'Rat: Stelle mehr Türme hinter die Mauer und schicke einen Trupp hin.',
       open: 'Rat: Zieh am Morgen eine Mauer über die rote Straße und stelle Türme dahinter.',
       weak: 'Rat: Stelle mehr Türme an die rote Seite, bevor du die Burg ausbaust.',
@@ -366,6 +394,8 @@ export const TEXT = {
       drawWall: 'Zieh mit dem Finger quer über die rote Straße.',
       confirmWall: 'Der Haken baut die Mauer.',
       lose: 'Fällt das Leben deiner Burg auf null, hast du verloren.',
+      // The way to the last night, said before the first free morning: the pips under the life bar count the stages.
+      get plan() { return `Bis Nacht ${word(nights)} brauchst du die ${TEXT.stages.at(-1)}: Dann kommt der ${TEXT.enemies[C.campaigns[C.guide.map].boss].name}.`; },
       startNight2: 'Starte die zweite Nacht.',
     },
     wrong: { build: 'Tippe erst auf das markierte Feld.', spot: 'Tippe auf den Kreis.', night: 'Baue erst, was die Einführung zeigt.' },
@@ -379,7 +409,6 @@ export const TEXT = {
     special: 'Jede dritte Nacht ist besonders. Tippe nachts auf einen Gegner: Du siehst, was gegen ihn hilft.',
     squad: 'Du hast einen Trupp. Tippe nachts auf eine Mauer: Er läuft hin.',
     twoSides: 'Heute kommen sie von zwei Seiten.',
-    boss: 'Heute kommt der Endgegner. Nur starke Treffer durchdringen seine Rüstung.',
     ruin: 'Ein Gebäude ist zerstört. Tippe auf die Ruine: Der Wiederaufbau ist billig.',
     upgrade: 'Tippe auf ein Gebäude: Du kannst es ausbauen.',
     newRoad: 'Eine neue Straße ist offen. Sieh dir an, woher sie kommen.',

@@ -46,7 +46,22 @@ button.res:disabled { opacity: 1; }
 .keep-track { width: 56px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); }
 .keep-meter { display: block; height: 100%; background: var(--safe); transform-origin: left; transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1); }
 .keep-meter.low { background: var(--danger); }
+/* Five pips under the life bar: the stages of the keep, the reached ones filled (the way to the Festung). */
+.keep-bars { display: flex; flex-direction: column; gap: 4px; }
+.keep-stage { display: flex; gap: 4px; }
+.keep-stage i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.keep-stage i.on { background: var(--accent-text); }
 .hud-right { display: flex; gap: 8px; margin-left: auto; }
+/* The boss's life while he is on the field: wide, at the top, between gold and pace. */
+.boss-bar { flex: 1 1 auto; min-width: 0; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 4px 16px 4px 8px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--danger); border-radius: var(--r-button); box-shadow: 0 2px 8px var(--shadow); }
+.boss-bar img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+.boss-bar > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.boss-bar p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font-size: calc(15px * var(--ts)); white-space: nowrap; }
+.boss-bar b { font-size: calc(17px * var(--ts)); font-weight: 700; }
+.boss-bar p span { font-variant-numeric: tabular-nums; color: var(--muted); }
+.boss-track { height: 12px; border-radius: 6px; overflow: hidden; background: var(--line); }
+.boss-track i { display: block; height: 100%; background: var(--danger); transform-origin: left; transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1); }
 .speeds { display: flex; gap: 8px; }
 .menu-open { padding: 0; }
 
@@ -56,6 +71,14 @@ button.res:disabled { opacity: 1; }
   background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--danger); border-radius: var(--r-button);
   box-shadow: 0 2px 8px var(--shadow); animation: fade-in .2s ease-out;
 }
+.choice { flex-wrap: wrap; }
+/* The boss ahead: one line under the question, red while something is missing. */
+.choice-boss { flex: 1 0 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 8px; border: 0; border-top: 1px solid var(--line);
+  background: none; color: var(--text); font: 400 calc(15px * var(--ts)) var(--font); line-height: 1.25; text-align: left; }
+.choice-boss img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.choice-boss b { flex: none; font-weight: 700; }
+.choice-boss.open b { color: var(--danger); }
+.choice-boss span { min-width: 0; color: var(--muted); }
 .choice-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 8px; line-height: 1.25; }
 .choice-text strong { font-size: calc(17px * var(--ts)); font-weight: 700; }
 .choice-text span { font-size: calc(15px * var(--ts)); color: var(--muted); }
@@ -151,6 +174,7 @@ button.res:disabled { opacity: 1; }
 .council-panel { width: min(900px, 100%); padding: 14px 20px 16px; }
 .council-points { display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: var(--line); color: var(--text); font-weight: 700; font-size: calc(15px * var(--ts)); }
 .council-points.has-points { background: var(--accent); color: var(--text); }
+.council-source { flex: 1; min-width: 0; font-size: calc(15px * var(--ts)); color: var(--muted); line-height: 1.25; }
 .council-icon {
   display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
   background: var(--field); border: 1px solid var(--line);

@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { buildCostOf } from './rules.js';
+import { spendablePoints } from './council.js';
 import { lastNight } from './waves.js';
 
 export { lastNight };
@@ -35,5 +36,5 @@ export function defeatCause(state) {
   const boss = Boolean(CONFIG.enemies[r.enemy]?.boss);
   const cause = r.defence === 'overflown' ? 'flyers' : boss ? 'boss' : r.breach ? 'breach' : r.defence === 'open' ? 'open' : 'weak';
   const tower = buildCostOf(state, 'archer');
-  return { cause, side: r.side ?? null, enemy: r.enemy ?? null, gold: Math.floor(state.gold), towers: Math.floor(state.gold / tower), points: state.council.points };
+  return { cause, side: r.side ?? null, enemy: r.enemy ?? null, gold: Math.floor(state.gold), towers: Math.floor(state.gold / tower), points: spendablePoints(state) };
 }

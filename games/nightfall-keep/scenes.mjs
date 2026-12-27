@@ -86,7 +86,7 @@ const intro = async (page, until) => {
   for (let guard = 0; guard < 40; guard++) {
     const s = await step();
     if (!s || s === until) return;
-    if (['goal', 'danger', 'lose'].includes(s)) await page.tap('.guide-next');
+    if (['goal', 'danger', 'lose', 'plan'].includes(s)) await page.tap('.guide-next');
     else if (s.startsWith('pick')) await page.tap(`[data-build="${{ Tower: 'archer', House: 'house', Wall: 'palisade' }[s.slice(4)]}"]`);
     else if (s.startsWith('place')) await page.touchscreen.tap(...await ring());
     else if (s === 'drawWall') {
@@ -146,7 +146,8 @@ export default {
   intro9: async (page) => { await intro(page, 'drawWall'); await page.waitForTimeout(1900); },
   intro10: async (page) => { await intro(page, 'confirmWall'); await settle(page); },
   intro11: async (page) => { await intro(page, 'lose'); await settle(page); },
-  intro12: async (page) => { await intro(page, 'startNight2'); await settle(page); },
+  intro12: async (page) => { await intro(page, 'plan'); await settle(page); },
+  intro13: async (page) => { await intro(page, 'startNight2'); await settle(page); },
   // Eight seconds without the right tap: the step shows again, larger; eight more and the game picks the tower itself.
   introNudge: async (page) => { await intro(page, 'pickTower'); await page.waitForTimeout(9000); },
   introHelp: async (page) => { await intro(page, 'pickTower'); await page.waitForTimeout(17500); },

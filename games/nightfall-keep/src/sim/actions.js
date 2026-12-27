@@ -9,7 +9,7 @@ import { buildPaths } from './map.js';
 import { isOpen, buildRadius, terrainOf } from './terrain.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, upgradeOptions, wallLevel } from './rules.js';
 import { councilReason } from './council.js';
-import { barracksSlots, onBarracksBuilt, postSquad, refreshTroopHp, sectionOf, squadFor } from './troops.js';
+import { barracksSlots, freeSquads, guardKeep, onBarracksBuilt, postSquad, refreshTroopHp, sectionOf, squadFor } from './troops.js';
 import { finishBattle } from './state.js';
 import { closedReason, nextStage, settlerSite, upgradeClosed } from './keep.js';
 import { TEXT } from '../texts.js';
@@ -224,6 +224,14 @@ export function applyAction(state, action) {
       if (reason) return fail(reason);
       postSquad(state, squad, section);
       return { ok: true, squad: squad.id, section };
+    }
+    case 'defendKeep': {
+      // Every free squad runs to the keep (when the walls have fallen or the enemy flew over them).
+      if (state.phase !== 'day' && state.phase !== 'night') return fail(TEXT.no.action);
+      if (!barracksSlots(state).length) return fail(TEXT.no.noSquad);
+      const squads = guardKeep(state);
+      if (!squads) return fail(freeSquads(state).length ? TEXT.no.squadsAtKeep : TEXT.no.squadBusy);
+      return { ok: true, squads };
     }
     case 'startNight': {
       if (state.phase !== 'day') return fail(TEXT.no.nightRuns);

@@ -65,3 +65,14 @@ export function councilFocus(state) {
   const ids = CONFIG.council.branches.flatMap(b => b.nodes);
   return ids.find(id => councilStatus(state, id) === 'open') ?? ids.find(id => councilStatus(state, id) === 'poor') ?? ids[0];
 }
+
+/** The decree the council shows after `bought` was decided: another one to decide right now, else the one just decided (the card
+ * never jumps to something the player cannot pay). */
+export function councilAfter(state, bought) {
+  return CONFIG.council.branches.flatMap(b => b.nodes).find(id => councilStatus(state, id) === 'open') ?? bought;
+}
+
+/** Crown points the player could still have spent (0 when nothing was in reach). */
+export function spendablePoints(state) {
+  return CONFIG.council.branches.some(b => b.nodes.some(id => councilStatus(state, id) === 'open')) ? state.council.points : 0;
+}

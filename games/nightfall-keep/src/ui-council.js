@@ -59,6 +59,7 @@ export function councilPanel({ el }, { state, selected, onSelect, onBuy, onClose
     el('header', { class: 'panel-head' },
       el('h2', {}, T.name),
       el('span', { class: 'council-points' + (free > 0 ? ' has-points' : '') }, icon('crown'), T.free(free)),
+      el('span', { class: 'council-source' }, T.source(CONFIG.council.pointsPerNight, CONFIG.council.pointsPerBoss)),
       el('button', { class: 'btn icon-btn', 'aria-label': TEXT.close, onclick: onClose }, icon('close'))),
     el('div', { class: 'council-tree' }, ...rows),
     card);

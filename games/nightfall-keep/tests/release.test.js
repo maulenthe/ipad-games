@@ -285,7 +285,8 @@ test('all words live in texts.js: every thing has its name, config.js holds none
   // Every string (functions are called with plain arguments) is whole.
   const walk = (o, path) => {
     if (typeof o === 'function') {
-      const tries = [[3, 20, 5, 2], ['wolf', 3], [{ effect: 'income', amount: 3 }], ['Osten', ['Wölfe', 'Oger']], ['Turm', 'build', 2, false], [null, ['Osten', 'Westen'], ['6 Wölfe']]];
+      const tries = [[3, 20, 5, 2], ['wolf', 3], [{ effect: 'income', amount: 3 }], ['Osten', ['Wölfe', 'Oger']], ['Turm', 'build', 2, false], [null, ['Osten', 'Westen'], ['6 Wölfe']],
+        [{ source: 'pair', partner: 'palisade', effect: 'range', amount: 35, wall: true, towers: 2, cost: 50, idle: 1, movable: 1 }]];
       const fn = o; o = undefined;
       for (const args of tries) { try { const out = fn(...args); if (out !== undefined && !/undefined|NaN/.test(JSON.stringify(out))) { o = out; break; } } catch { /* other arguments */ } }
       assert.ok(o !== undefined, `${path} gives no text`);

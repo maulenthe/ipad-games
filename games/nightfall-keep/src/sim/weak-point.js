@@ -1,6 +1,8 @@
 // How strong tonight's attack is against the defence on its road: camp smoke, the morning's protection bar, the open-road warning.
 import { CONFIG } from '../config.js';
-import { buildingDef, isRoadBarrier } from './rules.js';
+import { buildingDef, isRoadBarrier, upgradeOptions } from './rules.js';
+import { hasUnlock } from './keep.js';
+import { goesAround } from './detour.js';
 import { castleArrowDamage } from './council.js';
 import { synergyBonus } from './synergies.js';
 import { pointOnPath } from './map.js';
@@ -31,7 +33,7 @@ function towersOn(state, path) {
     if (!def.range) continue;
     const r2 = (def.range + synergyBonus(state, s, 'range')) ** 2;
     const cover = pts.filter(({ x, y }) => (x - s.x) ** 2 + (y - s.y) ** 2 <= r2).length / pts.length;
-    if (cover) out.push({ def, cover });
+    if (cover) out.push({ def, cover, slot: s });
   }
   return out;
 }
@@ -72,24 +74,73 @@ function killTime(state, counts, towers, squads) {
   return need;
 }
 
-/** How well a side is protected tonight, 0..1: how long the enemy stays in reach, against the time towers and squads need to kill him.
- * Also what is missing: { protection, wall: true when the road has none, towers: how many more archer towers it takes (at most `maxTowers`) }. */
-export function sideDefence(state, { pathId, counts }) {
+/** Kinds of this attack that walk around every wall on their road tonight: the wall does not hold them. */
+function walkers(state, path, counts) {
+  const walls = path.walls.filter(({ slot }) => isRoadBarrier(state.slots[slot].building));
+  return Object.keys(counts).filter(type => walls.length && walls.every(wall => goesAround(wall, CONFIG.enemies[type])));
+}
+
+/** Seconds a kind stays under fire: at a wall longer than on an open road. An armoured boss walks slowly and then stands at the keep
+ * until it falls: the towers have that long. */
+function underFire(state, type, held, late) {
+  const e = CONFIG.enemies[type];
+  const road = (held ? W.wallSeconds : W.seconds) + late;
+  if (!e.armor) return road;
+  return road * CONFIG.enemies.raider.speed / e.speed + state.castle.maxHp / (e.damage * CONFIG.nights.keepDamage / e.interval);
+}
+
+/** What one building costs from its level to level 3 along `path` (today's prices). */
+function costToTop(state, building, path) {
+  let cost = 0;
+  const b = { ...building, path: building.path ?? path };
+  while (b.level < 3) { cost += upgradeOptions(state, b)[0].cost; b.level++; }
+  return cost;
+}
+
+/** How well a side is protected tonight, 0..1: how long the enemy stays under fire, against the time towers and squads need to kill him.
+ * Also what is missing: { protection, wall: the road has none, leak: kinds that walk around its wall, towers: how many more archer towers
+ * it takes (at most `maxTowers`), cost: their gold }. Against armour only strong hits count: then `upgrades` towers on this road go to
+ * level 3 first (`slot`: the first of them, `stage`: the keep stage that has to stand before), and new towers are counted at level 3.
+ * `tight` = false: the wall's open end cannot be closed today, the towers have to make up for it. */
+export function sideDefence(state, { pathId, counts }, tight = true) {
   const path = state.paths[pathId];
   const towers = towersOn(state, path);
   const squads = state.troops.length * W.squads[state.wave.attacks.length > 1 ? 1 : 0]; // soldiers fall, and they cannot be everywhere
   const walled = wallOn(state, path);
-  const last = state.wave.queue.findLast(q => q.pathId === pathId)?.t ?? 0;
-  const hold = W.wallSeconds + last * W.spawnShare;
-  const protection = Math.min(1, (walled ? hold : W.seconds + last * W.spawnShare) / killTime(state, counts, towers, squads));
-  let more = 0;
-  if (protection < W.safe) {
-    while (more < W.maxTowers && hold / killTime(state, counts, towers, squads) < W.safe) {
-      towers.push({ def: CONFIG.buildings.archer, cover: W.towerCover });
-      more++;
+  const leak = walled ? walkers(state, path, counts) : [];
+  const late = (state.wave.queue.findLast(q => q.pathId === pathId)?.t ?? 0) * W.spawnShare;
+  // Share of the time under fire that the defence needs, summed over the kinds (1 = just enough).
+  const load = (wall, around) => {
+    let sum = 0;
+    for (const type in counts) sum += killTime(state, { [type]: counts[type] }, towers, squads) / underFire(state, type, wall && !around.includes(type), late);
+    return sum;
+  };
+  const protection = Math.min(1, 1 / load(walled, leak));
+  const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, slot: null, cost: 0, stage: null };
+  if (protection >= W.safe) return need;
+  const open = () => 1 / load(true, tight ? [] : leak) < W.safe; // the plan counts on a wall across the road, closed where it can be
+  const armoured = Object.keys(counts).some(type => CONFIG.enemies[type].armor);
+  let fresh = CONFIG.buildings.archer; let price = CONFIG.buildings.archer.cost;
+  if (armoured) {
+    if (!hasUnlock(state, 'master')) need.stage = CONFIG.castle.stages.findIndex(s => s.unlock === 'master');
+    const master = { ...state, castle: { ...state.castle, stage: CONFIG.castle.stages.length - 1 } };
+    for (const tower of towers.filter(t => t.slot.building.level < 3).sort((a, b) => b.cover - a.cover)) {
+      if (!open()) break;
+      const b = tower.slot.building;
+      const top = b.path ?? Object.keys(CONFIG.upgrades[b.type])[0];
+      tower.def = buildingDef(b.type, 3, top);
+      need.upgrades++; need.cost += costToTop(master, b, top);
+      need.slot ??= tower.slot.id;
     }
+    const top = Object.keys(CONFIG.upgrades.archer)[0];
+    fresh = buildingDef('archer', 3, top);
+    price += costToTop(master, { type: 'archer', level: 1 }, top);
   }
-  return { protection, wall: !walled, towers: more };
+  while (need.towers < W.maxTowers && open()) {
+    towers.push({ def: fresh, cover: W.towerCover });
+    need.towers++; need.cost += price;
+  }
+  return need;
 }
 
 /** Attacked roads that no tower reaches: [{ pathId, walled }]. */

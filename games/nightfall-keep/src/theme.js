@@ -2,6 +2,7 @@
 // "Ein Märchenreich in Pastell": soft day palette, deep blue night, warm light.
 
 export const THEME = {
+  toastBottom: 128, // px: a message stands this far above the bottom edge (style.css .toast)
   // World palette per time of day; the renderer blends between them.
   day: {
     bg: '#cfd6d0',
@@ -46,6 +47,7 @@ export const THEME = {
     fire: '#ff9e5a',
     preview: '#e0645a',
     previewText: '#fff4ef',
+    calm: '#56657a', // a way around a wall on a side that is secured anyway
     shieldPreview: '#494a75',
     arrowShaft: '#fffaf0',
     flash: '#ffffff',

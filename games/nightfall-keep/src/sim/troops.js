@@ -125,6 +125,48 @@ export function freeSquads(state) {
   });
 }
 
+/** The keep as a post (a tap on the keep at night): squads sent there stand in front of it, towards the enemy. */
+export const KEEP_POST = -1;
+
+/** Enemies stand at the keep: the walls no longer matter. */
+export function keepThreatened(state) {
+  const r = CONFIG.map.castle.radius + T.keepAlarm;
+  return state.enemies.some((e) => e.x * e.x + e.y * e.y <= r * r);
+}
+
+/** Every free squad that is not there yet runs to the keep and stands between it and the nearest enemy (without one: tonight's main
+ * road). Returns how many squads went. */
+export function guardKeep(state) {
+  const squads = freeSquads(state).filter((s) => s.post !== KEEP_POST);
+  if (!squads.length) return 0;
+  let foe = null, best = Infinity;
+  for (const e of state.enemies) { const d = e.x * e.x + e.y * e.y; if (d < best) { best = d; foe = e; } }
+  if (!foe) { const path = state.paths[state.wave.attacks[0].pathId]; foe = pointOnPath(path, path.length - T.threatReach, tmp); }
+  const face = Math.atan2(foe.y, foe.x);
+  const r = CONFIG.map.castle.radius + T.keepPost;
+  const there = state.slots.filter((s) => s.post === KEEP_POST).length;
+  squads.forEach((home, i) => {
+    home.post = KEEP_POST;
+    const row = there + i;
+    let k = 0;
+    for (const t of state.troops) {
+      if (t.home !== home.id) continue;
+      const a = face + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * T.spread / r;
+      t.postX = Math.cos(a) * (r + row * T.spread); t.postY = Math.sin(a) * (r + row * T.spread);
+      t.target = null;
+      k++;
+    }
+  });
+  return squads.length;
+}
+
+/** What the night's hint says about the squads: { idle: without a post, atKeep, movable: all the player can send, alarm: enemies at the keep }. */
+export function squadStatus(state) {
+  const free = freeSquads(state);
+  return { idle: free.filter((s) => s.post == null).length, atKeep: free.filter((s) => s.post === KEEP_POST).length, movable: free.length,
+    alarm: keepThreatened(state) };
+}
+
 /** The nearest free squad for a wall section, squads without a post first; { squad } or { reason }. */
 export function squadFor(state, section) {
   const slot = state.slots[section];

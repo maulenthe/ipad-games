@@ -7,11 +7,11 @@ import { suggestWallLine } from './sim/wall-line.js';
 import { buildCostOf, upgradeOptions } from './sim/rules.js';
 import { nextStage } from './sim/keep.js';
 
-// Goal → first act → what it does → buying and why → danger → how to lose.
+// Goal → first act → what it does → buying and why → danger → how to lose → what the last night asks for.
 export const STEPS = ['goal', 'pickTower', 'placeTower', 'confirmTower', 'startNight', 'watch', 'pickHouse', 'placeHouse', 'confirmHouse',
-  'danger', 'pickWall', 'drawWall', 'confirmWall', 'lose', 'startNight2'];
+  'danger', 'pickWall', 'drawWall', 'confirmWall', 'lose', 'plan', 'startNight2'];
 /** Steps that only say something: "Weiter" goes on. */
-export const TALK = ['goal', 'danger', 'lose'];
+export const TALK = ['goal', 'danger', 'lose', 'plan'];
 const BUILDS = { Tower: 'archer', House: 'house', Wall: 'palisade' };
 
 /** The building a step is about, or null. */
@@ -23,7 +23,7 @@ const attacked = (state) => state.paths[state.wave.attacks[0].pathId];
 
 /**
  * The step of the introduction right now, or null when it is over.
- * `seen` = the read talk steps { goal, danger, lose }; `view` = { placing: building type or null, preview: something waits for ✓ }.
+ * `seen` = the read talk steps { goal, danger, lose, plan }; `view` = { placing: building type or null, preview: something waits for ✓ }.
  * A thing the player cannot pay is never asked for.
  */
 export function guideStep(state, seen, view = {}) {
@@ -41,7 +41,7 @@ export function guideStep(state, seen, view = {}) {
   return build('house', 'House', built(state, 'house'))
     ?? (!seen.danger ? 'danger' : null)
     ?? build('palisade', 'Wall', attacked(state).walls.length > 0)
-    ?? (!seen.lose ? 'lose' : 'startNight2');
+    ?? (!seen.lose ? 'lose' : !seen.plan ? 'plan' : 'startNight2');
 }
 
 /** What the step's purchase costs: a building, or the wall the introduction suggests. */
@@ -102,7 +102,7 @@ export function guideMark(state, step) {
   switch (step) {
     case 'goal': return { at: { x: 0, y: CONFIG.guide.keepMark }, ring: true };
     case 'danger': { const p = attackEntrance(attacked(state)); return { at: { x: p.x, y: p.y }, ring: true }; }
-    case 'lose': return { ui: '.keep-res' };
+    case 'lose': case 'plan': return { ui: '.keep-res' };
     case 'pickTower': case 'pickHouse': case 'pickWall': return { ui: `[data-build="${stepBuilding(step)}"]` };
     case 'placeTower': case 'placeHouse': { const at = buildTarget(state, stepBuilding(step)); return at ? { at: { x: at.x, y: at.y }, ring: true } : null; }
     case 'drawWall': { const wall = guideWall(state); return wall ? { from: wall.start, to: wall.end } : null; }
@@ -130,7 +130,6 @@ export function firstTip(meta, id) {
 
 /** Hints after the introduction, the most urgent first: what only counts today, then what makes the village stronger. */
 const TIPS = {
-  boss: (s) => Boolean(s.wave.boss),
   twoSides: (s) => s.wave.attacks.length > 1,
   special: (s) => Boolean(s.wave.special),
   newRoad: (s) => s.night > 1 && s.paths.some(p => p.opens === s.night),

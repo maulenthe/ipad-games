@@ -44,6 +44,34 @@ export function blockedAt(terrain, segments, x, y) {
   return Math.hypot(x, y) < CONFIG.map.castle.radius;
 }
 
+/** Where a wall can end tight: points along the edge of forest, rock, water and mountain inside `radius` of the keep, one grid cell
+ * apart (flat [x, y, x, y, …]). A hill is none: everybody walks over it. */
+export function anchorEdge(terrain, radius) {
+  const solid = (x, y) => {
+    for (const road of terrain.roads) if (distToPolyline(road.pts, x, y) < W.roadHalf) return false;
+    if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return true;
+    if (inForest(terrain.forests, x, y) || inRocks(terrain.rocks, x, y) || inPools(terrain.pools, x, y)) return true;
+    for (const [cx, cy, r] of terrain.mountains ?? []) if (Math.hypot(x - cx, y - cy) < r) return true;
+    return false;
+  };
+  const out = [];
+  const c = W.cell, n = Math.ceil(radius / c);
+  for (let j = -n; j <= n; j++) {
+    for (let i = -n; i <= n; i++) {
+      const x = i * c, y = j * c;
+      if (x * x + y * y > radius * radius || !solid(x, y)) continue;
+      for (const [dx, dy] of [[c, 0], [-c, 0], [0, c], [0, -c]]) {
+        if (solid(x + dx, y + dy)) continue;
+        // The point on the edge itself, between this cell and its free neighbour.
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 5; k++) { const mid = (lo + hi) / 2; if (solid(x + dx * mid, y + dy * mid)) lo = mid; else hi = mid; }
+        out.push(x + dx * lo, y + dy * lo);
+      }
+    }
+  }
+  return out;
+}
+
 function clearLine(terrain, segments, a, b) {
   const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (W.cell / 3));
   for (let i = 1; i < n; i++) {

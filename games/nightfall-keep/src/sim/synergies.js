@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { terrainBonus } from './terrain.js';
+import { siteBonus, terrainBonus, terrainOf } from './terrain.js';
 import { inspectSite } from './placement.js';
 
 const { distance, bonuses, dotStep } = CONFIG.synergies;
@@ -25,6 +25,20 @@ export function synergyBonus(state, slot, effect) {
   const rule = bonuses[slot.building?.type];
   if (rule?.effect !== effect) return ground;
   return ground + (nearest(state, slot, rule.neighbor, slot.id) ? rule.amount : 0);
+}
+
+/** The bonus of a standing building by its sources, the ground first: [{ source: 'ground', label, unit, effect, amount } |
+ * { source: 'pair', partner: building type, effect, amount }]. Per effect their sum is synergyBonus: sheet and map both read this list. */
+export function bonusParts(state, slot) {
+  const type = slot.building?.type;
+  if (!type || slot.building.ruined) return [];
+  const parts = [];
+  const ground = siteBonus(terrainOf(state), type, slot.x, slot.y);
+  if (ground?.active) parts.push({ source: 'ground', label: ground.label, unit: ground.unit, effect: ground.effect, amount: ground.amount });
+  const rule = bonuses[type];
+  const partner = rule && nearest(state, slot, rule.neighbor, slot.id);
+  if (partner) parts.push({ source: 'pair', partner: partner.building.type, effect: rule.effect, amount: rule.amount });
+  return parts;
 }
 
 export function placementLinks(state, type, point, ignored = null) {

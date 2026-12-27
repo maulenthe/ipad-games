@@ -136,3 +136,18 @@ function gateSite(state, x, y, ignoreId) {
     && Math.hypot(point.x - s.x, point.y - s.y) < P.spacing)) return { reason: TEXT.no.spacing };
   return { site: { ...point, kind: 'wall' } };
 }
+
+/** The building a tap at (x, y) means, or null. A building stands up from its foot: the tap counts along its height (a tower is
+ * taller). A house or tower in reach wins over a wall behind it, so a tower on a wall's end is never taken for the wall. */
+export function slotAtPoint(state, x, y, reach = CONFIG.map.tapRadius) {
+  let best = null, bestD = reach, wall = null, wallD = reach;
+  for (const s of state.slots) {
+    if (!s.building) continue;
+    if (s.kind === 'wall') { const d = Math.hypot(s.x - x, s.y - y); if (d <= wallD) { wall = s; wallD = d; } continue; }
+    const tall = CONFIG.map.tapTall[isTower(s.building) ? 1 : 0];
+    const up = Math.max(0, Math.min(tall, s.y - y)); // the nearest point on the line from its foot upwards
+    const d = Math.hypot(s.x - x, s.y - up - y);
+    if (d <= bestD) { best = s; bestD = d; }
+  }
+  return best ?? wall;
+}
