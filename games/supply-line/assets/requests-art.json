@@ -51,5 +51,148 @@
    "ref-messingkueste.png"
   ],
   "prompt": "Override for this image only: repaint the attached reference picture as a finished, beautiful game board. The reference is a plain placeholder map of a strategy game seen strictly from above. Keep the layout exactly: the brown enemy road must follow the same path with the same bends at the same positions, the blue water with its two landing stages on the right stays where it is, the fields, forests, rock piles and small farmhouses stay at their positions. Remove every icon, round black marker, label, heart, arrow and text. Paint it as a lovingly hand-built model railway landscape photographed from directly above in warm late-afternoon light: fields with visible furrows and hedgerows, round tree crowns with soft shadows, a loam track with wheel ruts and grass verges, water with a soft shoreline, reeds and gentle depth, small roofs with a light top-left edge, a dark wooden board frame with brass corner fittings. Rich but calm colours, clear shapes, soft shadows towards the lower right, slight hand-painted gouache texture, nothing glossy, no people, no text. One fully opaque image filling the whole canvas."
+ },
+ {
+  "name": "land-meadow",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: short model-railway meadow grass, soft olive green with subtle patches of lighter green and a little dry ochre, fine static-grass fibres, calm and low contrast.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-crop",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: ploughed and harvested field, warm straw-beige, straight parallel furrows running exactly vertical from top edge to bottom edge, exactly 16 evenly spaced furrows, soft shadow in each furrow.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-road",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: packed dark brown clay earth of a country road, tiny pebbles and fine cracks, no tracks, no direction, low contrast.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-water",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: calm deep teal-blue sea water painted with soft broad brush strokes and very gentle small ripples, low contrast, no foam, no shore.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-trees",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching: round broadleaf tree crowns of a model railway (foliage foam balls, almost no trunk visible). Each crown differs a little: one round, one slightly wider, one of three merged lumps, one smaller and lighter. Colour: rich dark to mid olive green with sunlit yellow-green tips at the upper left.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-hedge",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. One single long straight clipped hedge of model-railway foliage, exactly horizontal, seven times as long as it is thick, centred, spanning 90 percent of the picture width, both ends rounded, dark olive green with sunlit tips on the upper side.",
+  "provider": "gemini",
+  "aspect": "16:9",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-rocks",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching: top left a low heap of light grey rough stone with small orange copper-ore pieces, top right a low heap of shiny black coal lumps, bottom left one big rough grey boulder with two small stones beside it, bottom right a flat low group of light grey rocks.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-farm",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching, all seen from high above with the roof dominating: top left a small farmhouse with a red-brown tiled gable roof and white plaster walls and a chimney, top right a small wooden shed with a grey plank roof, bottom left one short straight horizontal wooden rail fence, bottom right a small open wooden cart loaded with hay.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-heath",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: dry mountain heath: short grey-green and ochre grass with fine grey gravel between, low contrast, no big stones.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-pines",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching: conifer trees of a model railway, seen from high above so the crown looks like a layered star-shaped cone with its tip in the middle: top left a dark green spruce, top right a slimmer blue-green fir, bottom left a dark green spruce with thick white snow on its branches, bottom right a slimmer fir with thick white snow on its branches.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-snow",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: smooth settled snow, soft white with very subtle cool blue-grey wind ripples, matte, very low contrast.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-wood",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: one polished dark walnut wood board, the grain running exactly horizontal from the left edge to the right edge, fine even grain, no knots, no plank seams, satin varnish.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
+ },
+ {
+  "name": "land-corner",
+  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. One single flat ornamental brass corner bracket of a wooden picture frame, for the TOP LEFT corner: an L shape whose outer edges run along the top and the left of the picture, the inner side a stepped curved ornament, two round screws, worn antique brass, seen exactly from straight above.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "probe-messingkueste-gemalt.png"
+  ]
  }
 ]
