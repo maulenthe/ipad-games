@@ -26,8 +26,9 @@ export function createUi(root, act, view) {
   const bar = el('div', 'bar'), when = el('b', 'when'), clock = el('span', 'clock'), way = el('div', 'way'), marker = el('div', 'marker');
   const stops = Array.from({ length: CONFIG.waves.count }, (_, i) => { const d = el('i'); if ((i + 1) % CONFIG.special.every === 0 && i + 1 < CONFIG.waves.count) d.className = 'fork'; way.append(d); return d; });
   marker.append(picture(34, 24, (g) => engine(g, 17, 11, 0, 'bolt', 0.95)));
-  way.append(marker); bar.append(when, clock, way);
-  const ctl = el('div', 'ctl'), speed = button('speed', '', 'round'), menu = button('menu', '', 'round');
+  const life = el('span', 'life'), lifeN = el('b'); life.append(picture(40, 24, (g) => icon(g, 'life', 20, 12, 0.82)), lifeN); life.setAttribute('aria-label', TEXT.foeLife);
+  way.append(marker); bar.append(when, clock, life, way);
+  const ctl = el('div', 'ctl'), speed = button('speed', '', 'pill'), menu = button('menu', '', 'round');
   speed.setAttribute('aria-label', TEXT.speed); menu.setAttribute('aria-label', TEXT.pause); menu.dataset.icon = 'pause';
   ctl.append(speed, menu);
 
@@ -46,13 +47,15 @@ export function createUi(root, act, view) {
     slots[k] = { b, n, art }; tray.append(b);
   }
 
-  // A tapped line, a tapped tower.
+  // While something hangs on the finger the bar is the place to give it up.
+  const drop = el('div', 'drop', TEXT.cancelHere);
+  // A tapped line. A tapped tower: its sheet lies where the bar is, so it hides nothing of the valley. Upgrade left, sell far right, each at its fixed place.
   const cut = button('cut', TEXT.remove, 'cut');
-  const tools = el('div', 'tools'), name = el('h3'), vals = el('p'), row = el('div', 'row'), up = button('up'), sell = button('sell'), upCost = el('b'), sellGain = el('b'), lack = el('p', 'lack');
-  up.append(TEXT.up, coin(), upCost); sell.append(TEXT.sell, coin(), sellGain); row.append(up, sell); tools.append(name, vals, row, lack);
+  const tools = el('div', 'tools'), name = el('h3'), vals = el('p'), note = el('p', 'note'), lack = el('p', 'lack'), up = button('up', undefined, 'act'), sell = button('sell', undefined, 'act'), shutBtn = button('closeTower', TEXT.close, 'text'), upText = el('span'), upCost = el('b'), upCoin = coin(), sellText = el('span'), sellGain = el('b'), about = el('div', 'about');
+  up.append(upText, upCoin, upCost); sell.append(sellText, coin(), sellGain); about.append(name, vals, note, lack); tools.append(about, up, sell, shutBtn);
 
   const sheet = el('div', 'sheet');
-  root.append(bar, ctl, say, tray, cut, tools, sheet);
+  root.append(bar, ctl, say, tray, drop, cut, tools, sheet);
   const manual = createManual(sheet, view, button);
 
   root.addEventListener('click', (e) => {
@@ -116,6 +119,8 @@ export function createUi(root, act, view) {
     },
     /** The short answer has been read. */
     hush() { toast = ''; clearTimeout(toastTimer); },
+    /** Is this point of the screen on the bar (where a carried thing is given up)? */
+    onBar(x, y) { const r = drop.getBoundingClientRect(); return y >= r.top - 6 && x >= r.left - 6 && x <= r.right + 6; },
     update(s, ui, hand, guide) {
       const v = view.view;
       if (!v.slotX) { const b = slots.bolt.b.getBoundingClientRect(); v.slotX = b.x + b.width / 2; } // where the guiding finger starts
@@ -127,11 +132,12 @@ export function createUi(root, act, view) {
       set('choice', s.phase === 'reward', (x) => root.classList.toggle('choice', x)); // the two cards lie where the bar is
 
       // The speaking line: reason > step of the intro > special choice > tip.
-      const step = guide.step, line = !live ? '' : toast || (step ? TEXT.guide[step] : s.phase === 'reward' ? TEXT.reward : guide.tip ? TEXT.tips[guide.tip] : '');
+      const step = guide.step, line = !live ? '' : toast || (step ? TEXT.guide[step] : s.phase === 'reward' ? TEXT.reward : ui.news || (guide.tip ? TEXT.tips[guide.tip] : ''));
       set('say', line, (x) => { if (x) words.textContent = x; say.classList.toggle('on', !!x); root.classList.toggle('speaks', !!x); });
       set('sayKind', toast ? 'why' : guide.bold ? 'bold' : '', (x) => { say.dataset.kind = x; });
       set('skip', live && !toast && !!step, (x) => { skip.hidden = !x; });
-      set('mark', live && step === 'gold' ? 'purse' : '', (x) => purse.classList.toggle('mark', x === 'purse'));
+      set('mark', !live ? '' : step === 'gold' || step === 'loot' ? 'purse' : !step && !ui.news && guide.tip === 'tough' ? 'life' : '', (x) => { purse.classList.toggle('mark', x === 'purse'); life.classList.toggle('mark', x === 'life'); root.classList.toggle('lifted', x === 'life'); });
+      set('life', s.plan ? Math.round(CONFIG.enemies.runner.hp * s.plan.hp) : 0, (x) => { lifeN.textContent = num(x); life.hidden = !x; });
 
       const last = s.wave >= CONFIG.waves.count;
       set('when', last ? 0 : s.wave + 1, (x) => { when.textContent = x ? TEXT.attack(x) : TEXT.lastAttack; });
@@ -142,9 +148,9 @@ export function createUi(root, act, view) {
       const W = CONFIG.waves, span = s.wave === 0 ? s.t / W.first - 1 : s.wave - (s.waveAt - s.t) / W.every;
       set('way', Math.round(Math.max(-0.7, Math.min(W.count - 1, span)) * 40) / 40, (x) => { marker.style.transform = `translateX(${x * 20}px)`; });
 
-      set('gold', Math.floor(s.gold), (x) => { gold.textContent = num(x); if (x > shownGold + 2) { purse.classList.remove('bump'); void purse.offsetWidth; purse.classList.add('bump'); } shownGold = x; });
+      set('gold', Math.floor(s.gold), (x) => { gold.textContent = num(x); if (x > shownGold) { purse.classList.remove('bump'); void purse.offsetWidth; purse.classList.add('bump'); } shownGold = x; });
       for (const k in slots) {
-        const shut = k === 'shell' && !s.depots.some((d) => d.ware === 'shell'), spare = k === 'line' ? s.freeLines : s.tray[k] || 0, cost = price(s, k);
+        const shut = (k === 'shell' && !s.depots.some((d) => d.ware === 'shell')) || (s.guide && (k === 'train' || k === 'wagon')), spare = k === 'line' ? s.freeLines : s.tray[k] || 0, cost = price(s, k);
         set(k, shut ? -1 : spare ? 1e6 + spare : cost, () => { slots[k].n.textContent = shut ? '' : spare ? TEXT.free(spare) : num(cost); slots[k].b.classList.toggle('spare', spare > 0); slots[k].b.hidden = shut; });
         set(`${k}?`, !shut && s.gold >= cost, (x) => slots[k].b.classList.toggle('none', !x));
       }
@@ -156,19 +162,15 @@ export function createUi(root, act, view) {
       if (l) { hand.handle(l, cutAt); set('cutAt', `${Math.round(Math.max(96, Math.min(v.w - 96, v.ox + cutAt.x * v.k)))}px, ${Math.round(Math.max(64, Math.min(v.h - 130, v.oy + cutAt.y * v.k + 22)))}px`, (x) => { cut.style.transform = `translate(${x}) translateX(-50%)`; }); }
 
       const t = live && hand.picked && s.phase === 'play' ? station(s, hand.picked) : null;
-      set('tools', t ? t.id : 0, (x) => { tools.classList.toggle('on', !!x); seen.delete('sheet'); });
-      if (t) {
-        set('sheet', t.level * 1e7 + Math.floor(s.gold) + (t.ware === 'shell' ? 0.5 : 0), () => { // the words change only with level and gold
-          const info = towerSheet(s, t);
-          name.textContent = info.title; vals.textContent = info.vals.join(' · ');
-          upCost.textContent = num(info.up); up.hidden = !info.up; up.classList.toggle('none', info.lack > 0);
-          lack.textContent = !info.up ? TEXT.full : info.lack ? TEXT.noGold(info.lack) : ''; lack.hidden = !lack.textContent;
-          sellGain.textContent = TEXT.plus(info.sell);
-        });
-        const h = tools.offsetHeight || 150, w = tools.offsetWidth || 320;
-        const below = v.oy + (t.y + 52) * v.k + h < v.h - 76, y = below ? v.oy + (t.y + 52) * v.k : v.oy + (t.y - 70) * v.k - h;
-        set('toolsAt', `${Math.round(Math.max(8, Math.min(v.w - w - 8, v.ox + t.x * v.k - w / 2)))}px, ${Math.round(Math.max(60, y))}px`, (x) => { tools.style.transform = `translate(${x})`; });
-      }
+      set('tools', t ? t.id : 0, (x) => { tools.classList.toggle('on', !!x); root.classList.toggle('sheeted', !!x); seen.delete('sheet'); });
+      if (t) set('sheet', t.level * 1e7 + Math.floor(s.gold) * 4 + (t.ware === 'shell' ? 2 : 0) + (ui.sellSure === t.id ? 1 : 0), () => { // the words change only with level, gold and the question
+        const info = towerSheet(s, t), sure = ui.sellSure === t.id;
+        name.textContent = info.title; vals.textContent = info.vals.join(' · ');
+        note.textContent = info.place; note.hidden = !info.place; lack.textContent = info.lack ? TEXT.noGold(info.lack) : ''; lack.hidden = !info.lack;
+        upText.textContent = info.up ? TEXT.up : TEXT.full; upCost.textContent = info.up ? num(info.up) : ''; upCoin.hidden = !info.up; up.disabled = !info.up; up.classList.toggle('none', info.lack > 0);
+        sellText.textContent = sure ? TEXT.sellSure : TEXT.sell; sellGain.textContent = TEXT.plus(info.sell); sell.classList.toggle('sure', sure);
+      });
+      set('drop', live && hand.dragging(), (x) => { drop.classList.toggle('on', x); root.classList.toggle('carrying', x); });
     },
   };
 }

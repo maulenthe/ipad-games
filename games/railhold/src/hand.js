@@ -2,19 +2,21 @@
 // While the finger is down the preview IS the line; the sim only hears about it on release.
 import { CONFIG } from './config.js';
 import { applyAction } from './sim/actions.js';
-import { lineWare, price, station, yieldOf } from './sim/state.js';
+import { lineWare, price, priceNext, station, yardTaken, yieldOf } from './sim/state.js';
 import { magnet } from './sim/ground.js';
 import { buildPath, nearest, sample } from './sim/route.js';
 import { TEXT } from './text.js';
 
-const SNAP = 44, LEAVE = 60, BACK = 26, HANDLE = 56, LIFT = 52;
+const SNAP = 44, LEAVE = 60, BACK = 26, HANDLE = 56;
+/** A tower in the hand stands this far above the finger, so the finger never hides it. */
+export const LIFT = 52;
 const out = { d: 0, gap: 0 }, P = { x: 0, y: 0, a: 0 };
 
 export function createHand({ get, fx, changed, hint }) {
   const h = {
     mode: null, // new/end: pulls the tip · mid: bends a leg · back: started at a lonely tower · token: carries a train or wagon · site: carries a tower
     line: 0, ware: null, stops: [], leg: 0, x: 0, y: 0, // finger, world px
-    snapped: null, joined: null, token: null, armed: null, target: null, selected: 0, picked: null,
+    snapped: null, joined: null, token: null, armed: null, target: null, selected: 0, picked: null, refused: null, // refused = a yard under the finger that hangs on another line
     info: null, spot: null, // info = what the line would bring (before, after) · spot = what the tower would be here
     tip: { x: 0, y: 0, ox: 0, oy: 0, vx: 0, vy: 0 }, // where the loose end is drawn: finger or station plus a spring
     loose: null, // retracting end after release
@@ -24,11 +26,13 @@ export function createHand({ get, fx, changed, hint }) {
   const st = (id) => station(get(), id);
   const dist = (a) => Math.hypot(a.x - h.x, a.y - h.y);
   const lineOf = (id) => get().lines.find((l) => l.id === id);
-  /** Place of the round handle beyond the end of a line. */
+  /** A place just beyond the end of a line (the button of a tapped line sits there). */
   h.handle = (l, to) => { sample(l._path, l._path.len + HANDLE, to); return to; };
   h.active = () => h.mode !== null;
+  /** Something hangs on the finger and has left its place: letting go on the bar gives it up. */
+  h.dragging = () => h.mode !== null && moved;
   /** Can this stop join the line in the hand? A line that began at a yard takes the first ware it meets. */
-  const fits = (t) => t.id[0] === 'y' || t.ware === h.ware || wild;
+  const fits = (t) => (t.id[0] === 'y' ? h.stops.includes(t.id) || !yardTaken(get(), t.id, h.line) : t.ware === h.ware || wild);
 
   function retarget() { // the tip changes its owner (finger <-> station): keep its place, let the spring close the gap
     const t = h.tip, s = h.snapped ? st(h.snapped) : h, nx = s.x, ny = s.y;
@@ -48,12 +52,11 @@ export function createHand({ get, fx, changed, hint }) {
 
   h.down = (x, y) => {
     const s = get();
-    h.x = startX = x; h.y = startY = y; moved = false; block = null; h.joined = null; h.snapped = null; h.loose = null; h.info = null; h.spot = null; before = ''; old = null; wild = false; tapped = null; h.picked = null; last = h.selected; h.selected = 0;
+    h.x = startX = x; h.y = startY = y; moved = false; block = null; h.joined = null; h.snapped = null; h.loose = null; h.info = null; h.spot = null; h.refused = null; before = ''; old = null; wild = false; tapped = null; h.picked = null; last = h.selected; h.selected = 0;
     const t = h.tip; t.ox = t.oy = t.vx = t.vy = 0; t.x = x; t.y = y;
     if (h.armed) { carry(h.armed); h.armed = null; if (h.mode === 'site') look(); else aim(); return; }
-    // 1. handle of a line end, 2. station, 3. a leg of a line.
-    let grab = null, gap = 30;
-    for (const l of s.lines) { h.handle(l, P); const g = Math.hypot(P.x - x, P.y - y); if (g < gap) { gap = g; grab = l; } }
+    // 1. a station (the last stop of a line pulls its end on), 2. a leg of a line.
+    let grab = null;
     const at = find(x, y, 42);
     tapped = at?.id ?? null;
     if (!grab && at && at.id[0] !== 'd') grab = [...s.lines].reverse().find((l) => l.stops.at(-1) === at.id) || null;
@@ -104,6 +107,8 @@ export function createHand({ get, fx, changed, hint }) {
 
   function touch() {
     if (h.mode === 'token') { aim(); return; }
+    const under = find(h.x, h.y, SNAP);
+    h.refused = under && under.id[0] === 'y' && !fits(under) ? under.id : null;
     if (h.snapped && dist(st(h.snapped)) > LEAVE) { if (h.joined && h.mode === 'back') h.joined = null; snap(null); }
     if (block && dist(st(block)) > LEAVE) block = null;
     const at = find(h.x, h.y, SNAP, fits);
@@ -143,7 +148,7 @@ export function createHand({ get, fx, changed, hint }) {
     const stops = h.mode === 'back' ? (h.joined ? joinedStops() : []) : h.stops;
     if (stops.length < 2) { h.info = null; return; }
     const l = h.line && lineOf(h.line), p = buildPath(stops.map((id) => station(s, id)));
-    h.info = { from: l ? old || bring(l) : null, to: yieldOf(s, stops, p.len, l ? l.trains.length : 1, l ? l.trains.reduce((a, t) => a + t.wagons, 0) : 0), cost: l ? 0 : price(s, 'line') };
+    h.info = { from: l ? old || bring(l) : null, to: yieldOf(s, stops, p.len, l ? l.trains.length : 1, l ? l.trains.reduce((a, t) => a + t.wagons, 0) : 0), what: 'line', cost: l ? 0 : price(s, 'line'), next: priceNext(s, 'line'), halts: [l ? l.stops.length - 1 : 0, stops.length - 1] };
   }
   const joinedStops = () => {
     const chain = [...h.stops].reverse(), l = h.line && lineOf(h.line);
@@ -157,7 +162,7 @@ export function createHand({ get, fx, changed, hint }) {
     const l = h.target && lineOf(h.target);
     if (!l) return;
     const n = l.trains.length;
-    h.info = { from: bring(l), to: h.token === 'train' ? bring(l, n + 1) : bring(l, n, 1), cost: 0 };
+    h.info = { from: bring(l), to: h.token === 'train' ? bring(l, n + 1) : bring(l, n, 1), what: h.token, cost: price(s, h.token), next: priceNext(s, h.token) };
   }
 
   /** site: the tower stands above the finger, so the hand never hides it. Hill tops and free ground nearby pull it in. */
@@ -168,15 +173,17 @@ export function createHand({ get, fx, changed, hint }) {
     h.caught = caught; t.x = spot.x; t.y = spot.y; h.spot = spot;
   }
 
-  function carry(kind) { h.token = kind; h.mode = CONFIG.wares[kind] ? 'site' : 'token'; h.snapped = null; h.selected = 0; h.caught = false; }
+  function carry(kind) { h.token = kind; h.mode = CONFIG.wares[kind] ? 'site' : 'token'; h.line = 0; h.snapped = null; h.selected = 0; h.caught = false; }
   /** Something is lifted from the bar. */
   h.lift = (kind, x, y) => { h.armed = null; h.down(x, y); carry(kind); h.tip.x = x; h.tip.y = y; };
 
-  h.up = () => {
+  /** The finger lifts. `giveUp` = it lifts over the bar: whatever hung on it goes back, nothing is built or changed. */
+  h.up = (giveUp = false) => {
     const s = get(), mode = h.mode;
     if (!mode) return;
     const ok = (a) => { const r = applyAction(s, a); if (r) changed(); return r; };
-    h.mode = null; h.info = null;
+    h.mode = null; h.info = null; h.refused = null;
+    if (giveUp && moved) { if (mode === 'site' && h.spot) fx.back(h.token, h.spot.x, h.spot.y); if (mode !== 'site' && mode !== 'token') letGo(mode, true); h.token = null; h.spot = null; h.target = null; h.snapped = null; h.selected = 0; return; }
     if (mode === 'site') {
       const { token: ware, spot } = h; h.token = null; h.spot = null;
       if (!moved && startY > CONFIG.world.h - 70) { h.armed = ware; return; } // a tap on the bar arms it, the next tap sets it
@@ -208,7 +215,7 @@ export function createHand({ get, fx, changed, hint }) {
     h.loose = { x: a.x, y: a.y, ware: h.ware, stops: done || h.line ? null : [...h.stops] };
     h.tip.ox += h.tip.x - a.x; h.tip.oy += h.tip.y - a.y; h.tip.x = a.x; h.tip.y = a.y;
   }
-  h.cancel = () => { h.mode = null; h.token = null; h.target = null; h.info = null; h.spot = null; h.snapped = null; };
+  h.cancel = () => { h.mode = null; h.token = null; h.target = null; h.info = null; h.spot = null; h.snapped = null; h.refused = null; };
 
   /** Spring of the tip: stiff, with one small overshoot. */
   h.tick = (dt) => {

@@ -1,6 +1,6 @@
 // All numbers of Railhold. World units = CSS px at 1180 x 660 (iPad Safari with tab bar).
 export const CONFIG = {
-  version: '0.3.0',
+  version: '0.4.0',
   slug: 'railhold',
   tickRate: 30,
   world: { w: 1180, h: 660 },
@@ -41,7 +41,8 @@ export const CONFIG = {
     { x: 604, y: 172, rx: 74, ry: 50, mid: true, art: true }, { x: 604, y: 470, rx: 74, ry: 48, mid: true, art: true },
     { x: 1096, y: 250, rx: 56, ry: 40, art: true }, { x: 160, y: 232, rx: 52, ry: 38, art: true },
   ],
-  site: { road: 34, tower: 62, depot: 76, yard: 74, gate: 98, x0: 44, x1: 1136, y0: 78, y1: 582, magnet: 34 },
+  // `join` = a tower set this close to a track of its ware hangs on that line at once.
+  site: { road: 34, tower: 62, depot: 76, yard: 74, gate: 98, x0: 44, x1: 1136, y0: 78, y1: 582, magnet: 34, join: 34 },
 
   // Yards: `every` s per sack, `value` gold per sack. The richest lie next to a road.
   yards: {
@@ -77,7 +78,8 @@ export const CONFIG = {
     brute: { hp: 60, speed: 22, hurt: 3, r: 17, armor: 2, bite: 7, gold: 5 },
   },
   maxEnemies: 200,
-  arrowAt: 150, // px along a road where the sign of the next attack stands (clear of head and bar on every screen)
+  // The mark of the next attack: `arrowAt` px along the road (clear of head and bar on every screen), `markOff` px beside it, so enemies do not walk over its number.
+  arrowAt: 150, markOff: 38,
 
   waves: { first: 42, every: 54, count: 20, scouts: 3, hpGrow: 0.12, hpLate: 0.04, startCount: 3, countGrow: 1, main: 0.6, side: 0.38, pay: 60 },
   // The first game: an intro by doing. `mark` = what the finger or the ring points at, `time` = seconds for a step
@@ -85,15 +87,19 @@ export const CONFIG = {
   guide: {
     nudge: 8, // seconds without the asked move: the step shows itself again, bolder
     gate: 12, // the gate cannot fall below this while the intro runs
+    gold: 30, // more gold at the start of the first game: the second tower is in reach with the first sacks from the mill
     ease: { hp: 0.8, until: 8 }, // enemies of the first attacks are weaker in the first game
     steps: [
       { id: 'goal', mark: 'gate', time: 5 }, { id: 'tower', mark: 'slot' }, { id: 'line', mark: 'depot' }, { id: 'fire', mark: 'tower' },
+      { id: 'loot', mark: 'purse', time: 4 }, { id: 'foe', mark: 'mark', time: 6 },
       { id: 'mill', mark: 'yard' }, { id: 'gold', mark: 'purse' }, { id: 'buy', mark: 'slot' }, { id: 'link', mark: 'end' },
-      { id: 'foe', mark: 'arrow', time: 7 }, { id: 'raid', mark: 'mine', time: 7 }, { id: 'end', mark: 'gate', time: 8 },
+      { id: 'raid', mark: 'mine', time: 6 }, { id: 'end', mark: 'gate', time: 7 },
     ],
   },
   // One line when something new shows up, once per player. `time` = seconds on the screen.
-  tips: { time: 8, order: ['raid', 'hungry', 'up', 'brute', 'shell', 'swarm'] },
+  // `news` = seconds for the line after a breach and for the gold of the last attack.
+  tips: { time: 8, news: 6, order: ['raid', 'hungry', 'tough', 'up', 'brute', 'roads', 'shell', 'swarm', 'three', 'last'] },
+  choiceWait: 0.7, // seconds the special choice must be on the screen before a tap can take one
 
   // Every fifth attack: one of two things that change the valley.
   special: { every: 5, kinds: ['gold', 'marsh', 'clear', 'depot'] },

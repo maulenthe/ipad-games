@@ -31,8 +31,8 @@ const SHOTS = {
     return { s, hand(q) { const d = s.depots[0]; q.down(d.x, d.y); q.move(d.x - 20, d.y - 110); q.move(h.x + 16, h.y + 30); } };
   } },
   gold: { x: 345, y: 232, span: 470, make() {
-    const s = started(), l = s.lines[0], at = { x: 0, y: 0, a: 0 }, mill = station(s, 'ymill');
-    return { s, hand(q) { q.handle(l, at); q.down(at.x, at.y); q.move(at.x - 60, at.y + 90); q.move(mill.x + 18, mill.y - 8); } };
+    const s = started(), at = s.towers[0], mill = station(s, 'ymill');
+    return { s, hand(q) { q.down(at.x, at.y); q.move(at.x - 70, at.y + 100); q.move(mill.x + 18, mill.y - 8); } };
   } },
   danger: { x: 935, y: 208, span: 470, make() {
     const s = started(), mine = station(s, 'ymine');
@@ -91,7 +91,9 @@ export function createManual(sheet, view, button) {
       if (c.list) { const ol = el('ol'); for (const t of c.list) ol.append(el('li', '', t)); copy.append(ol); }
       body.append(pic, copy);
       const dots = el('div', 'dots'); cards.forEach((_, i) => dots.append(el('i', i === page ? 'on' : '')));
-      foot.append(button('manualLook', TEXT.lookup, 'text'), dots, button('manualNext', page < cards.length - 1 ? TEXT.next : TEXT.lookup, 'main'));
+      const last = page === cards.length - 1, look = button('manualLook', TEXT.lookup, 'text');
+      if (last) look.style.visibility = 'hidden'; // the main button leads there: one way, one name
+      foot.append(look, dots, button('manualNext', last ? TEXT.lookup : TEXT.next, 'main'));
     } else {
       const tabs = el('nav', 'tabs');
       for (const k in TEXT.tabs) { const b = button('manualTab', TEXT.tabs[k], k === tab ? 'tab on' : 'tab', k); tabs.append(b); }

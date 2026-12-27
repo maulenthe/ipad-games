@@ -2,7 +2,7 @@
 
 ## Jetzt
 
-**Übergabenotiz (v0.3.0, 27.12.):** Release-Check durch, Befunde und Belege in `RELEASE.md`. Offen ist die Gegenprobe mit fremden Testern.
+**Übergabenotiz (v0.4.0, 27.12.):** Gegenprobe 1 nicht bestanden, alle 15 Befunde behoben (`RELEASE.md`, Abschnitt „Gegenprobe 1“). Offen ist Gegenprobe 2. Neu: Ein Ertragsort hängt an einer Linie (`yardTaken`), `news` in `main.js` (Durchbruch, Gold des Angriffs), Abbrechen über der Leiste (`hand.up(giveUp)`), kein Griff am Linienende mehr.
 - `src/guide.js` = Einführung und Hinweise (Schritte in `CONFIG.guide.steps`, Sätze in `src/text.js`). Der Schritt folgt aus dem Spielzustand, deshalb übersteht er einen App-Neustart.
 - `src/check.js` = `window.__smoke`: spielt jeden Bildschirm durch und misst ihn, zweimal (zweiter Lauf mit fremder Schrift und 110 % Text). Neue Bildschirme dort eintragen.
 - `src/show.js` = Zahlen als Text (`lineRows`, `towerSheet`); `yieldOf` in `state.js` rechnet wie `arrive` in `step.js`. Wer `arrive` ändert, ändert `yieldOf` mit (Test „what a line promises …“).
@@ -22,6 +22,7 @@
 - Der Bot stellt Türme an die geflutete Stelle, damit „Weg fluten“ messbar wird.
 
 ## Erledigt
+- RH-008 v0.4 Befunde der Gegenprobe 1 → v0.4.0
 - RH-007 v0.3 Testreif für TestFlight → v0.3.0 (`RELEASE.md`)
 - Gleise über Wald: Schneise → v0.3.0
 - RH-004 v0.2 Dein Tal → v0.2.0

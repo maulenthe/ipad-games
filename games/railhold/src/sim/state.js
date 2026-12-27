@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { buildPath } from './route.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** `guide` = the first game: the intro runs (the gate cannot fall while it does) and the first attacks are weaker. */
 export function newGame(seed = 1, guide = false) {
@@ -11,12 +11,13 @@ export function newGame(seed = 1, guide = false) {
     saveVersion: SAVE_VERSION, seed, rng: seedRng(seed), nextId: 1,
     t: 0, phase: 'intro', // intro (waits for tower and line) | play | reward | won | lost
     guide, easy: guide,
-    gate: CONFIG.gate.hp, gold: CONFIG.start.gold,
+    gate: CONFIG.gate.hp, gold: CONFIG.start.gold + (guide ? CONFIG.guide.gold : 0),
     depots: [], towers: [], yards: [], lines: [], enemies: [], shells: [], spawns: [],
     freeLines: CONFIG.line.start, tray: { train: 0, wagon: 0 }, bought: { line: 0, train: 0, wagon: 0 },
     wave: 0, waveAt: CONFIG.waves.first, plan: null, // plan = the next attack, known before it comes
     valley: { gold: false, marsh: false, clear: false, depot: false }, offer: null, chosen: 0,
-    stats: { kills: 0, leak: {}, routes: 0, earned: 0, raids: 0, broken: 0 },
+    // round = gold of this attack so far · last = where the gold of the attack before came from · now = life lost per road in this attack · breach = the last breakthrough
+    stats: { kills: 0, leak: {}, routes: 0, earned: 0, raids: 0, broken: 0, round: { foes: 0, trains: 0 }, last: null, now: {}, breach: null },
   };
   openDepot(s, 'd0');
   for (const k in CONFIG.yards) if (CONFIG.yards[k].open) openYard(s, k);
@@ -71,6 +72,16 @@ export function price(s, kind) {
   if (kind === 'train' || kind === 'wagon') return s.tray[kind] > 0 ? 0 : CONFIG[kind].price + CONFIG[kind].grow * s.bought[kind];
   return Infinity;
 }
+/** Price of the next one after buying one now: every purchase makes the next one dearer. */
+export function priceNext(s, kind) {
+  const T = CONFIG.towers;
+  if (kind === 'bolt' || kind === 'shell') return T[kind].price + T.grow * (s.towers.length + 1);
+  const spare = kind === 'line' ? s.freeLines : s.tray[kind];
+  if (spare > 1) return 0;
+  return CONFIG[kind].price + CONFIG[kind].grow * (s.bought[kind] + (spare ? 0 : 1));
+}
+/** Is this yard a stop of a line (other than `self`)? A yard hangs on one line only, so every line knows what it brings. */
+export const yardTaken = (s, id, self = 0) => s.lines.some((l) => l.id !== self && l.stops.includes(id));
 export const upPrice = (t) => CONFIG.towers.up.price[t.level - 1] ?? Infinity;
 export const sellPrice = (t) => Math.round(t.paid * CONFIG.towers.refund);
 

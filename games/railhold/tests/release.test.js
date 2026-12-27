@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { TEXT, clock, num, pct } from '../src/text.js';
-import { lineRows, towerSheet } from '../src/show.js';
-import { SAVE_VERSION, damageOf, newGame, price, rangeOf, rateOf, sellPrice, station, stockMax, upPrice, yieldOf } from '../src/sim/state.js';
-import { judge } from '../src/sim/ground.js';
+import { lineRows, siteRows, towerSheet } from '../src/show.js';
+import { SAVE_VERSION, damageOf, newGame, price, priceNext, rangeOf, rateOf, sellPrice, station, stockMax, upPrice, yieldOf } from '../src/sim/state.js';
+import { blocked, judge } from '../src/sim/ground.js';
 import { applyAction as act } from '../src/sim/actions.js';
 import { enemyAt, step, speedOf } from '../src/sim/step.js';
-import { groupSize, planWave, startWave } from '../src/sim/waves.js';
+import { groupSize, planWave, startWave, toughness } from '../src/sim/waves.js';
 import { deserialize, serialize } from '../src/sim/migrate.js';
 import { createSaver } from '../src/engine/save.js';
 import { createLoop } from '../src/engine/loop.js';
@@ -52,7 +52,7 @@ test('Label above the finger: what a line promises per minute is what its trains
     let given = 0;
     const hungry = (q) => { for (const t of q.towers) t.stock = 0; for (const e of q._ev) if (e.k === 'give') given += e.b; };
     run(s, 60, hungry); given = 0; const from = s.stats.earned; run(s, 300, hungry);
-    const say = yieldOf(s, l.stops, l._path.len, trains, wagons), rows = lineRows({ from: null, to: say, cost: 0 }, 'bolt');
+    const say = yieldOf(s, l.stops, l._path.len, trains, wagons), rows = lineRows({ from: null, to: say, what: 'line', cost: 0, next: 0 }, 'bolt');
     const goods = ids.length ? given / 5 / ids.length : 0, gold = (s.stats.earned - from) / 5;
     for (const [label, shown, real] of [[TEXT.perTower('bolt'), say.goods, goods], [TEXT.gold, say.gold, gold]]) {
       assert.ok(Math.abs(real - shown) <= shown * 0.07 + 0.5, `${name}: ${label} promised ${shown.toFixed(1)}, real ${real.toFixed(1)}`);
@@ -67,13 +67,15 @@ test('Label above the finger: before → after, worse in red, better in green, t
   act(s, { type: 'line', stops: ['d0', ids[0]] });
   const l = s.lines[0], a = yieldOf(s, l.stops, l._path.len), stops = ['d0', ids[0], 'ymill'];
   act(s, { type: 'route', line: l.id, stops });
-  const b = yieldOf(s, stops, l._path.len), rows = lineRows({ from: a, to: b, cost: 0 }, 'bolt');
-  assert.equal(rows[0][2], `${Math.round(a.goods)} → ${Math.round(b.goods)}/min`); assert.equal(rows[1][2], `0 → ${Math.round(b.gold)}/min`);
-  assert.ok(b.goods < a.goods && b.gold > a.gold); assert.notEqual(rows[0][3], rows[1][3]); assert.equal(rows.length, 2);
-  assert.equal(lineRows({ from: a, to: a, cost: 0 }, 'bolt')[0][3], '', 'no change, no colour');
-  s.freeLines = 0; const cost = price(s, 'line'), g = s.gold;
-  assert.equal(lineRows({ from: null, to: a, cost }, 'bolt').at(-1)[2], `−${cost} Gold`);
-  assert.ok(act(s, { type: 'line', stops: ['d0', 'ysaw'] })); assert.equal(g - s.gold, cost, 'the price shown is the price paid');
+  const b = yieldOf(s, stops, l._path.len), rows = lineRows({ from: a, to: b, what: 'line', cost: 0, next: 0, halts: [1, 2] }, 'bolt');
+  assert.deepEqual(rows[0].slice(1, 3), ['Halte', '1 → 2'], 'a stop joins: the label says so');
+  assert.equal(rows[1][2], `${Math.round(a.goods)} → ${Math.round(b.goods)}/min`); assert.equal(rows[2][2], `0 → ${Math.round(b.gold)}/min`);
+  assert.ok(b.goods < a.goods && b.gold > a.gold); assert.notEqual(rows[1][3], rows[2][3]); assert.equal(rows.length, 3, 'changing a line costs nothing: no price row');
+  assert.equal(lineRows({ from: a, to: a, what: 'line', cost: 0, next: 0, halts: [1, 1] }, 'bolt')[0][3], '', 'no change, no colour');
+  s.freeLines = 0; const cost = price(s, 'line'), next = priceNext(s, 'line'), g = s.gold;
+  assert.deepEqual(lineRows({ from: null, to: a, what: 'line', cost, next }, 'bolt').at(-1).slice(1, 3), ['Neue Linie mit Zug', `−${cost} Gold, danach ${next}`]);
+  assert.ok(act(s, { type: 'line', stops: ['d0', 'ysaw'] })); assert.equal(g - s.gold, cost, 'the price shown is the price paid'); assert.equal(price(s, 'line'), next, 'and the next one costs what the label said');
+  assert.equal(s.lines.at(-1).trains.length, 1, 'a new line brings its train');
   assert.deepEqual(lineRows(null, 'bolt'), []);
 });
 
@@ -127,11 +129,13 @@ test('Label of a tower in the hand: shots at an enemy that walks past, hill and 
     const j = judge(s, 'bolt', x, y); assert.ok(j.ok, name); assert.equal(j.hill, hill); assert.equal(j.risk, risk);
     const t = build(s, j); s.phase = 'play'; s.plan = planWave(s, 1, 'nw'); s.waveAt = 1e9; s.stats.scouts = true;
     assert.equal(rangeOf(t), c.bolt.range * (hill ? c.hill : 1)); assert.equal(rateOf(t), c.bolt.rate * (risk ? c.near : 1));
-    assert.equal(TEXT.onHill, '+35 % Reichweite'.replace('+35 %', pct(c.hill)).replace(/^/, 'Hügel: ')); assert.ok(TEXT.atRoad.includes(pct(c.near)));
+    assert.ok(TEXT.onHill.includes(`${Math.round((c.hill - 1) * 100)} % mehr Reichweite`)); assert.ok(TEXT.atRoad.includes(`${Math.round((c.near - 1) * 100)} % schneller`));
+    const rows = siteRows(j, 'bolt', price(s, 'bolt'), priceNext(s, 'bolt')).map((r) => r[1]);
+    assert.equal(rows.includes(TEXT.onHill), hill); assert.equal(rows.includes(TEXT.atRoad), risk); assert.ok(rows.includes(TEXT.joinsNot));
     foe(s, Object.keys(j.cover)[0], 0); let shots = 0;
     run(s, 40, (q) => { t.stock = stockMax(t); t.hp = 1e6; for (const e of q._ev) if (e.k === 'bolt') shots++; });
     assert.ok(Math.abs(shots - j.hits) <= Math.max(2, j.hits * 0.1), `${name}: the label says ${j.hits} shots, the tower fired ${shots}`);
-    assert.equal(TEXT.shots(j.hits), `${j.hits} Schüsse je Feind`);
+    assert.equal(TEXT.shots(j.hits), `Schießt ${j.hits}-mal auf jeden Läufer`);
   }
 });
 
@@ -180,11 +184,14 @@ test('Special choice: each card says what the valley really gets', () => {
 test('"So spielst du": five cards, the lookup names every thing, place and enemy with the numbers of config.js', () => {
   assert.equal(TEXT.cards.length, 5); assert.deepEqual(TEXT.cards.map((c) => c.id), ['goal', 'touch', 'gold', 'danger', 'tips']); assert.equal(TEXT.cards[4].list.length, 3);
   const all = Object.values(TEXT.look).flat(), kinds = all.map((e) => e[0]);
-  for (const k of [...Object.keys(CONFIG.wares), 'line', 'train', 'wagon', 'up', 'gate', 'ymill', 'ysaw', 'ymine', 'hill', ...Object.keys(CONFIG.enemies), 'arrow', 'sack', 'fire']) assert.ok(kinds.includes(k), `lookup lacks ${k}`);
-  for (const [kind, name, line] of all) { assert.ok(name && line.length > 15 && line.length < 190, kind); assert.ok(!/undefined|NaN|Infinity/.test(line), line); }
+  for (const k of [...Object.keys(CONFIG.wares), 'line', 'train', 'wagon', 'up', 'gate', 'ymill', 'ysaw', 'ymine', 'hill', ...Object.keys(CONFIG.enemies), 'arrow', 'life', 'sack', 'fire']) assert.ok(kinds.includes(k), `lookup lacks ${k}`);
+  for (const [kind, name, line] of all) { assert.ok(name && line.length > 15 && line.length < 260, kind); assert.ok(!/undefined|NaN|Infinity/.test(line), line); }
   const of = (k) => all.find((e) => e[0] === k)[2], T = CONFIG.towers, E = CONFIG.enemies;
-  assert.ok(of('bolt').includes(`Schaden ${T.bolt.damage}`) && of('bolt').includes(`Ab ${T.bolt.price} Gold`) && of('shell').includes(`Vorrat ${T.shell.stock}`));
-  for (const k in E) assert.ok(of(k).includes(`Leben ${E[k].hp}`) && of(k).includes(`Tempo ${E[k].speed}`) && of(k).includes(`${E[k].gold} Gold`), k);
+  assert.ok(of('bolt').includes(`Schaden ${T.bolt.damage}`) && of('bolt').includes(`Kostet ${T.bolt.price} Gold und ${T.grow} mehr`) && of('shell').includes(`Vorrat ${T.shell.stock}`) && of('shell').includes(`Kostet ${T.shell.price} Gold und ${T.grow} mehr`));
+  for (const k in E) assert.ok(of(k).includes(`Tempo ${E[k].speed}`) && of(k).includes(`${E[k].gold} Gold`) && of(k).includes(`${E[k].hurt} Leben`), k);
+  assert.ok(of('runner').includes(`Leben ${E.runner.hp} im ersten Angriff, im letzten ${Math.round(E.runner.hp * toughness(CONFIG.waves.count))}`), of('runner'));
+  assert.ok(of('brute').includes(`${E.brute.hp / E.runner.hp}-mal so viel Leben`) && of('swarm').includes(`${E.swarm.hp / E.runner.hp * 100} %`));
+  assert.ok(!/verdoppelt/.test(of('train')), 'a second train does not always double what comes');
   assert.ok(of('brute').includes('Ab Angriff 4') && of('swarm').includes('ab Angriff 10'));
   for (let n = 1; n <= CONFIG.waves.count; n++) { const p = planWave(newGame(n), n); assert.equal(p.groups.some((g) => g.brute > 0), n >= 4, `brutes in attack ${n}`); assert.equal(p.groups.some((g) => g.swarm > 0), n >= 10, `swarm in attack ${n}`); assert.equal(p.groups.length > 1, n >= 7, `roads in attack ${n}`); }
   // A yard fills what the lookup says per minute.
@@ -236,9 +243,14 @@ test('Safe areas, upright hint, no zoom, no selection, reduced motion, icon with
 test('Saves: the save of v0.2 loads and plays on; a broken save falls back to the backup, then to a new game', () => {
   const old = read('./fixtures/save-v0.2.json'), s = deserialize(old), raw = JSON.parse(old);
   assert.equal(raw.saveVersion, 2); assert.equal(s.saveVersion, SAVE_VERSION);
-  assert.equal(s.wave, raw.wave); assert.equal(s.gold, raw.gold); assert.equal(s.towers.length, raw.towers.length); assert.equal(s.guide, false); assert.equal(s.easy, false);
+  assert.equal(s.wave, raw.wave); assert.ok(s.gold >= raw.gold); assert.equal(s.towers.length, raw.towers.length); assert.equal(s.guide, false); assert.equal(s.easy, false);
   assert.ok(s.towers.every((t) => typeof t.near === 'boolean'));
   run(s, 120); assert.ok(s.t > raw.t + 100 && Number.isFinite(s.gold) && s.gold >= 0);
+  // The save of v0.3 held a mill on two lines: it stays on the first, the game goes on.
+  const v3 = JSON.parse(read('./fixtures/save-v0.3.json')), q = deserialize(read('./fixtures/save-v0.3.json'));
+  assert.equal(v3.saveVersion, 3); assert.equal(v3.lines.filter((l) => l.stops.includes('ymill')).length, 2);
+  assert.equal(q.lines.filter((l) => l.stops.includes('ymill')).length, 1); assert.equal(q.lines.length, v3.lines.length); assert.equal(q.wave, v3.wave); assert.deepEqual(q.stats.round, { foes: 0, trains: 0 });
+  run(q, 120); assert.ok(q.t > v3.t + 100 && q.gold >= 0);
   for (const bad of ['', 'x', 'null', '[]', '{"saveVersion":3}', old.replace('"gold":', '"gold":null,"x":'), old.replace(/"ware":"bolt"/, '"ware":"laser"'), old.replace(/"stops":\["d0"/, '"stops":["d7"'), old.replace('"phase":"play"', '"phase":"party"'), old.replace(/"road":"(nw|ne|se|sw)"/, '"road":"up"')]) assert.throws(() => deserialize(bad), `must be refused: ${bad.slice(0, 40)}`);
   // The store of the device, as the saver sees it.
   const store = new Map();
@@ -308,4 +320,70 @@ test('Fuzz: three times 2,000 random moves in a guided game, no crash, no value 
     assert.ok(s.lines.length <= CONFIG.line.max && s.lines.every((l) => l.trains.length <= CONFIG.train.maxTrains && l.trains.every((t) => t.cargo >= 0 && t.sacks >= 0 && t.wagons <= CONFIG.train.maxWagons && Number.isFinite(t.pos)) && l.stops.every((id) => station(s, id))));
     assert.ok(s.enemies.length <= CONFIG.maxEnemies);
   }
+});
+
+test('A yard hangs on one line only: what all labels promise together is what comes home (within 7 %)', () => {
+  const [s, ids] = quiet([H[0], H[1]]);
+  assert.ok(act(s, { type: 'line', stops: ['d0', ids[0], 'ymill'] })); assert.ok(act(s, { type: 'line', stops: ['d0', 'ymine'] })); s.freeLines = 2;
+  assert.equal(act(s, { type: 'line', stops: ['d0', 'ymine'] }), false, 'a second line to the same mine is refused');
+  assert.equal(act(s, { type: 'route', line: s.lines[0].id, stops: ['d0', ids[0], 'ymill', 'ymine'] }), false);
+  assert.ok(act(s, { type: 'route', line: s.lines[1].id, stops: ['d0', 'ymine', 'ysaw'] }), 'its own line may go on from it');
+  assert.ok(act(s, { type: 'line', stops: ['d0', ids[1]] })); act(s, { type: 'drop', kind: 'train', target: s.lines[1].id }); act(s, { type: 'drop', kind: 'wagon', target: s.lines[1].id });
+  const said = s.lines.reduce((a, l) => a + yieldOf(s, l.stops, l._path.len, l.trains.length, l.trains.reduce((n, t) => n + t.wagons, 0)).gold, 0);
+  run(s, 60); const from = s.stats.earned; run(s, 300);
+  const real = (s.stats.earned - from) / 5;
+  assert.ok(Math.abs(real - said) <= said * 0.07, `all labels together promise ${said.toFixed(1)} gold a minute, the trains bring ${real.toFixed(1)}`);
+});
+
+test('Every purchase shows the price after it: tower, line, train and wagon cost next what the label said', () => {
+  const s = newGame(2); s.gold = 1e5;
+  for (const h of [H[0], H[1]]) { const next = priceNext(s, 'bolt'); build(s, h); assert.equal(price(s, 'bolt'), next); assert.equal(price(s, 'shell') - CONFIG.towers.shell.price, next - CONFIG.towers.bolt.price, 'every tower makes both kinds dearer'); }
+  s.phase = 'play'; s.plan = planWave(s, 1, 'nw'); s.waveAt = 1e9;
+  for (const stops of [['d0', s.towers[0].id], ['d0', s.towers[1].id], ['d0', 'ymill'], ['d0', 'ysaw']]) { const next = priceNext(s, 'line'); assert.ok(act(s, { type: 'line', stops })); assert.equal(price(s, 'line'), next, `line ${stops}`); }
+  s.tray.train = 2;
+  for (const kind of ['train', 'train', 'train', 'wagon', 'wagon']) { const next = priceNext(s, kind); assert.ok(act(s, { type: 'drop', kind, target: s.lines[kind === 'train' ? 0 : 1].id })); assert.equal(price(s, kind), next, kind); }
+  assert.equal(TEXT.cost(61, 72), '−61 Gold, danach 72'); assert.equal(TEXT.cost(0, 110), 'frei, danach 110 Gold'); assert.equal(TEXT.cost(0, 0), 'frei');
+});
+
+test('A tower at a track hangs on that line at once, and the label says so before; a place kept free says why', () => {
+  const [s, ids] = quiet(); act(s, { type: 'line', stops: ['d0', ids[0]] });
+  const p = s.lines[0]._path; let on = null, off = null;
+  for (let i = 4; i < p.xs.length - 4 && !on; i++) { const j = judge(s, 'bolt', p.xs[i] + CONFIG.site.join - 4, p.ys[i]); if (j.ok && j.join) on = j; }
+  off = judge(s, 'bolt', on.x + (on.x < 430 ? -1 : 1) * 70, on.y); if (!off.ok) off = judge(s, 'bolt', H[1].x, H[1].y);
+  assert.ok(on && off); assert.equal(on.join, s.lines[0].id);
+  assert.ok(off.ok && !off.join, 'further away it is no stop');
+  assert.ok(siteRows(on, 'bolt', 1, 2).some((r) => r[1] === TEXT.joins)); assert.ok(siteRows(off, 'bolt', 1, 2).some((r) => r[1] === TEXT.joinsNot));
+  const lone = build(newGame(1), H[1]); assert.ok(lone);
+  build(s, on); assert.ok(s.lines[0].stops.includes(s.towers.at(-1).id), 'at the track: it is a stop now');
+  const fresh = newGame(1);
+  for (const [x, y] of [[CONFIG.depots.d1.x, CONFIG.depots.d1.y + 20], [CONFIG.depots.d2.x, CONFIG.depots.d2.y], [CONFIG.yards.gold.x + 10, CONFIG.yards.gold.y]]) { assert.equal(blocked(fresh, x, y), 'later'); assert.ok(siteRows(judge(fresh, 'bolt', x, y), 'bolt', 1, 2)[0][1].includes('später')); }
+  assert.equal(blocked(fresh, CONFIG.depots.d0.x, CONFIG.depots.d0.y + 20), 'full');
+});
+
+test('After a breakthrough the game knows where and why; after an attack it knows where the gold came from', () => {
+  const [s, ids] = quiet(); act(s, { type: 'line', stops: ['d0', ids[0]] });
+  foe(s, 'se', 1e4, 5); run(s, 0.1);
+  assert.deepEqual([s.stats.breach.road, s.stats.breach.towers], ['se', 0]); assert.equal(TEXT.breach(s.stats.breach), 'Durchbruch im Südosten: Dort steht kein Turm.');
+  const id = s.stats.breach.id; foe(s, 'se', 1e4, 5); run(s, 0.1); assert.equal(s.stats.breach.id, id, 'once per road and attack');
+  station(s, ids[0]).stock = 0; s.lines.length = 0; foe(s, 'nw', 1e4, 5); run(s, 0.1);
+  assert.deepEqual([s.stats.breach.road, s.stats.breach.towers, s.stats.breach.silent], ['nw', 1, 1]); assert.ok(TEXT.breach(s.stats.breach).includes('leer'));
+  assert.ok(TEXT.breach({ road: 'nw', towers: 1, silent: 0, down: 1 }).includes('brennen')); assert.ok(TEXT.breach({ road: 'nw', towers: 2, silent: 0, down: 0 }).includes('Bau sie aus'));
+  // Gold of an attack: the town, the enemies, the trains. Together they are what the purse gained.
+  const g = play('warten', 3, 1, CONFIG.waves.first + CONFIG.waves.every - 0.5), gold = g.gold; run(g, 1);
+  const r = g.stats.last; assert.equal(r.n, 1); assert.equal(r.town, CONFIG.waves.pay);
+  assert.ok(Math.abs(g.gold - gold - r.town) < 0.01, 'the town pays when the next attack starts');
+  const scouts = CONFIG.waves.scouts * CONFIG.enemies.runner.gold; // they came before the first attack
+  assert.ok(Math.abs(r.foes + r.trains + scouts + CONFIG.start.gold - CONFIG.towers.bolt.price + r.town - g.gold) < 0.01, `enemies ${r.foes}, trains ${r.trains}`);
+  assert.equal(TEXT.round(r), `Angriff 1 vorbei: 60 Gold von der Stadt, ${r.foes} für Feinde, ${Math.round(r.trains)} mit Zügen.`);
+});
+
+test('The head shows the life of a runner in the next attack; enemies grow tougher step by step, with no jump', () => {
+  for (const [n, easy] of [[1, false], [5, true], [9, true], [12, false], [20, false]]) {
+    const s = newGame(4, easy); s.t = 10; s.plan = planWave(s, n); const shown = Math.round(CONFIG.enemies.runner.hp * s.plan.hp);
+    startWave(s); s.phase = 'play'; s.waveAt = 1e9; s.stats.scouts = true; while (!s.enemies.some((e) => e.kind === 'runner')) step(s);
+    assert.equal(Math.round(s.enemies.find((e) => e.kind === 'runner').max), shown, `attack ${n}`);
+  }
+  const more = (n) => toughness(n) / toughness(n - 1);
+  for (let n = 2; n <= CONFIG.waves.count; n++) assert.ok(more(n) < 1.18, `attack ${n} is ${((more(n) - 1) * 100).toFixed(0)} % tougher than the one before`);
+  for (let n = 15; n <= CONFIG.waves.count; n++) assert.ok(more(n) < more(10), 'the late attacks grow more gently than the middle ones');
 });

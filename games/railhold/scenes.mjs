@@ -4,7 +4,7 @@ import { deflateSync, crc32 } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
 /** A player who knows the game: no intro, no tips. */
-const known = (page) => page.evaluate(() => { const g = window.__game; g.meta.guided = true; for (const k of ['raid', 'hungry', 'up', 'brute', 'shell', 'swarm']) g.meta.tips[k] = true; });
+const known = (page) => page.evaluate(() => { const g = window.__game; g.meta.guided = true; for (const k of ['raid', 'hungry', 'tough', 'up', 'brute', 'roads', 'shell', 'swarm', 'three', 'last']) g.meta.tips[k] = true; });
 const tap = async (page, name, arg) => { await page.locator(arg === undefined ? `[data-act="${name}"]` : `[data-act="${name}"][data-arg="${arg}"]`).first().tap(); await page.waitForTimeout(350); };
 // `late(page, seconds)`: the good bot from tests/bots.js plays up to this second, then the picture is live.
 const late = async (page, sec, seed = 7919) => {
@@ -67,6 +67,7 @@ export default {
   place: async (page) => { await tap(page, 'play'); await setTower(page, 384, 120, false); await must(page, 'kein Platz', () => window.__game.hand.spot.ok && window.__game.hand.spot.hill); },
   intro3: async (page) => { await tap(page, 'play'); await setTower(page, ...H[0]); await page.waitForTimeout(900); await must(page, 'Schritt Linie', () => window.__game.guide.step === 'line'); },
   intro4: async (page) => { await tap(page, 'play'); await setTower(page, ...H[0]); await drag(page, [D, H[0]]); await page.waitForTimeout(1300); await must(page, 'Schritt Feuer', () => window.__game.guide.step === 'fire'); },
+  introFoe: async (page) => { await tap(page, 'play'); await setTower(page, ...H[0]); await drag(page, [D, H[0]]); await wait(page, () => window.__game.guide.step === 'foe'); await page.waitForTimeout(900); },
   intro5: async (page) => { await tap(page, 'play'); await setTower(page, ...H[0]); await drag(page, [D, H[0]]); await wait(page, () => window.__game.guide.step === 'mill'); await page.waitForTimeout(1500); },
   // The whole intro: tower, line, tower fires, mill, gold, second tower and its line, danger, how it ends.
   guided: async (page) => {
@@ -80,12 +81,11 @@ export default {
     const hill = await page.evaluate(() => ({ nw: 0, sw: 1, ne: 2, se: 3 })[window.__game.state.plan.groups[0].road]);
     await setTower(page, ...H[hill || 1]); await must(page, 'Turm 2 steht nicht', () => window.__game.state.towers.length === 2);
     await must(page, 'Schritt Verlängern', () => { window.__game.frame(0.1); return window.__game.guide.step === 'link'; });
-    const end = await page.evaluate(() => { const g = window.__game, p = g.hand.handle(g.state.lines[0], { x: 0, y: 0, a: 0 }); return [p.x, p.y]; });
-    await drag(page, [end, H[hill || 1]]); await must(page, 'Turm 2 hat keine Linie', () => window.__game.state.lines[0].stops.length === 3);
-    await wait(page, () => window.__game.guide.step === 'foe'); await page.waitForTimeout(800);
+    await drag(page, [H[0], [H[0][0] - 70, H[0][1] + 60], H[hill || 1]]); await must(page, 'Turm 2 hat keine Linie', () => window.__game.state.lines[0].stops.length === 3);
+    await wait(page, () => window.__game.guide.step === 'raid'); await page.waitForTimeout(800);
   },
-  introRaid: async (page) => { await tap(page, 'play'); await page.evaluate(async () => { const { play } = await import('./tests/bots.js'); const g = window.__game, s = play('gut', 7919, 5, 60); s.guide = true; s.easy = true; g.meta.guided = false; g.state = s; g.guide.tail = 1; }); await page.waitForTimeout(900); await must(page, 'Schritt Plündern', () => window.__game.guide.step === 'raid'); },
-  introEnd: async (page) => { await tap(page, 'play'); await page.evaluate(async () => { const { play } = await import('./tests/bots.js'); const g = window.__game, s = play('gut', 7919, 5, 60); s.guide = true; s.easy = true; g.meta.guided = false; g.state = s; g.guide.tail = 2; }); await page.waitForTimeout(900); await must(page, 'Schritt Ende', () => window.__game.guide.step === 'end'); },
+  introRaid: async (page) => { await tap(page, 'play'); await page.evaluate(async () => { const { play } = await import('./tests/bots.js'); const g = window.__game, s = play('gut', 7919, 5, 60); s.guide = true; s.easy = true; g.meta.guided = false; g.state = s; Object.assign(g.guide.done, { goal: 1, loot: 1, foe: 1 }); }); await page.waitForTimeout(900); await must(page, 'Schritt Plündern', () => window.__game.guide.step === 'raid'); },
+  introEnd: async (page) => { await tap(page, 'play'); await page.evaluate(async () => { const { play } = await import('./tests/bots.js'); const g = window.__game, s = play('gut', 7919, 5, 60); s.guide = true; s.easy = true; g.meta.guided = false; g.state = s; Object.assign(g.guide.done, { goal: 1, loot: 1, foe: 1, raid: 1 }); }); await page.waitForTimeout(900); await must(page, 'Schritt Ende', () => window.__game.guide.step === 'end'); },
 
   // ---- The game
   // The heart: the line of a tower is pulled on to the mill. Both numbers above the finger.
@@ -112,6 +112,15 @@ export default {
     await late(page, 300); const p = await page.evaluate(() => { const l = window.__game.state.lines[0]._path, i = l.xs.length >> 1; return [l.xs[i], l.ys[i]]; });
     await drag(page, [p]); await page.waitForTimeout(400); await must(page, 'Keine Linie gewählt', () => !!window.__game.hand.selected);
   },
+  // Selling asks first. The sheet lies where the bar is.
+  sellSure: async (page) => { await late(page, 300); const p = await page.evaluate(() => { const t = window.__game.state.towers[2]; return [t.x, t.y]; }); await drag(page, [p]); await page.waitForTimeout(300); const n = await page.evaluate(() => window.__game.state.towers.length); await tap(page, 'sell'); if (n !== await page.evaluate(() => window.__game.state.towers.length) || !(await page.evaluate(() => !!document.querySelector('.sure')))) throw new Error('Verkauf ohne Nachfrage'); },
+  // Something hangs on the finger: the bar says where to let go to give it up.
+  cancel: async (page) => { await late(page, 300); const p = await page.evaluate(() => { const g = window.__game, l = g.state.lines[0], t = g.state.towers.find((q) => q.id === l.stops.at(-1)) ?? g.state.yards.find((q) => q.id === l.stops.at(-1)); return [t.x, t.y]; }); await drag(page, [p, [p[0] + 90, p[1] + 60]], false); await page.waitForTimeout(300); await must(page, 'Kein Abbrechen-Feld', () => document.querySelector('.drop.on')); },
+  // A tower set at a track hangs on that line at once: the label says so, with the price now and next.
+  join: async (page) => { await late(page, 300); await page.evaluate(() => { window.__game.state.gold = 400; }); const p = await page.evaluate(async () => { const { judge } = await import('./src/sim/ground.js'); const g = window.__game, s = g.state; for (const l of s.lines) for (let i = 4; i < l._path.xs.length - 4; i++) { const j = judge(s, 'bolt', l._path.xs[i], l._path.ys[i]); if (j.ok && j.join) return [j.x, j.y]; } return null; }); await setTower(page, ...p, false); await page.waitForTimeout(300); await must(page, 'Kein Anschluss', () => window.__game.hand.spot.join); },
+  taken: async (page) => { await late(page, 300); const p = await page.evaluate(() => { const g = window.__game, s = g.state, l = s.lines.find((q) => !q.stops.some((id) => id[0] === 'y')) ?? s.lines.at(-1), y = s.yards.find((q) => !l.stops.includes(q.id) && s.lines.some((o) => o.stops.includes(q.id))), e = [...s.towers, ...s.yards].find((q) => q.id === l.stops.at(-1)); return [[e.x, e.y], [y.x, y.y]]; }); await drag(page, [p[0], [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2 + 40], p[1]], false); await page.waitForTimeout(300); },
+  breach: async (page) => { await late(page, 300); await page.evaluate(() => { const s = window.__game.state; s.enemies.push({ id: 9999, road: 'se', kind: 'runner', d: 640, hp: 99, max: 99, off: 0 }); }); await wait(page, () => !!window.__game.ui.news); await page.waitForTimeout(500); },
+  round: async (page) => { await late(page, 300); await wait(page, () => window.__game.ui.news.includes('vorbei'), 30000); await page.waitForTimeout(400); },
   poor: async (page) => { await late(page, 300); await page.evaluate(() => { window.__game.state.gold = 3; }); await page.locator('[data-act="lift"][data-arg="train"]').tap(); await page.waitForTimeout(300); },
   train: async (page) => {
     await late(page, 300); await page.evaluate(() => { window.__game.state.gold = 500; });

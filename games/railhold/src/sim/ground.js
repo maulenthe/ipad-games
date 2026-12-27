@@ -1,5 +1,6 @@
 // The ground: roads, hills, woods and water, and what a tower is worth at a place. Pure functions.
 import { CONFIG } from '../config.js';
+import { nearest, sample } from './route.js';
 
 /** Roads as smooth paths (Catmull-Rom through the points in config). */
 export const ROADS = Object.fromEntries(Object.entries(CONFIG.roads).map(([id, pts]) => {
@@ -42,13 +43,13 @@ export function coverage(x, y, range) {
 }
 export const best = (cover) => Object.entries(cover).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
-const DEPOTS = Object.values(CONFIG.depots), YARDS = Object.values(CONFIG.yards);
-/** Why a tower cannot stand here, or '' if it can. */
+/** Why a tower cannot stand here, or '' if it can. 'later' = a depot or a mine may open here in this valley. */
 export function blocked(s, x, y) {
-  const c = CONFIG.site, near = (list, gap) => list.some((o) => Math.hypot(o.x - x, o.y - y) < gap);
+  const c = CONFIG.site, close = (o, gap) => Math.hypot(o.x - x, o.y - y) < gap;
   if (x < c.x0 || x > c.x1 || y < c.y0 || y > c.y1) return 'edge';
-  if (Math.hypot(CONFIG.gate.x - x, CONFIG.gate.y - y) < c.gate) return 'full';
-  if (near(s.towers, c.tower) || near(DEPOTS, c.depot) || near(YARDS, c.yard)) return 'full'; // also where a depot or a mine may open later
+  if (close(CONFIG.gate, c.gate) || s.towers.some((t) => close(t, c.tower))) return 'full';
+  for (const id in CONFIG.depots) if (close(CONFIG.depots[id], c.depot)) return s.depots.some((d) => d.id === id) ? 'full' : 'later';
+  for (const k in CONFIG.yards) if (close(CONFIG.yards[k], c.yard)) return s.yards.some((q) => q.kind === k) ? 'full' : 'later';
   if (wet(x, y, 14) || (s.valley.marsh && within(CONFIG.marsh, x, y))) return 'water';
   if (CONFIG.woods.some((w) => woodOpen(s, w) && within(w, x, y, 6))) return 'wood';
   if (roadGap(x, y) < c.road) return 'road';
@@ -60,7 +61,26 @@ export function judge(s, ware, x, y) {
   const c = CONFIG.towers[ware], hill = !!hillAt(s, x, y), range = c.range * (hill ? CONFIG.towers.hill : 1), cover = coverage(x, y, range);
   const len = Object.values(cover).reduce((a, v) => a + v, 0), why = blocked(s, x, y) || (len < 30 ? 'far' : '');
   const risk = roadGap(x, y) < CONFIG.reach;
-  return { x, y, hill, range, cover, hits: Math.round(len / CONFIG.enemies.runner.speed * c.rate * (risk ? CONFIG.towers.near : 1)), risk, why, ok: !why };
+  return { x, y, hill, range, cover, hits: Math.round(len / CONFIG.enemies.runner.speed * c.rate * (risk ? CONFIG.towers.near : 1)), risk, why, ok: !why, join: joinAt(s, ware, x, y) };
+}
+
+const near = { d: 0, gap: 0 };
+/** The one rule for a tower at a track: within `site.join` px of a line of its ware it hangs on that line. Returns the line id or 0. */
+export function joinAt(s, ware, x, y) {
+  let best = 0, gap = CONFIG.site.join;
+  for (const l of s.lines ?? []) {
+    if (!l._path || s.depots.find((d) => d.id === l.stops[0])?.ware !== ware) continue;
+    if (nearest(l._path, x, y, near).gap <= gap) { gap = near.gap; best = l.id; }
+  }
+  return best;
+}
+
+const M = { x: 0, y: 0, a: 0 };
+/** Where the mark of the next attack stands: beside the road, on its left. */
+export function markAt(road, out) {
+  sample(ROADS[road], CONFIG.arrowAt, M);
+  out.x = M.x + Math.sin(M.a) * CONFIG.markOff; out.y = M.y - Math.cos(M.a) * CONFIG.markOff; out.a = M.a;
+  return out;
 }
 
 /** The finger is broad: pull the tower to the top of a hill, or to the nearest allowed place close by. */

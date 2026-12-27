@@ -1,5 +1,16 @@
 # Changelog Railhold
 
+## v0.4.0 – 2026-12-27 – Nach der ersten Gegenprobe
+- **Ein Ertragsort hängt an nur einer Linie.** So stimmt jede Gold-Zahl über dem Finger. Eine zweite Linie sagt dir, dass der Ort vergeben ist.
+- **Abbrechen:** Solange etwas an deinem Finger hängt, steht unten „Hier loslassen: abbrechen“.
+- **Verkaufen fragt nach** und hat einen festen Platz. Das Blatt des Turms liegt jetzt unten und verdeckt nichts, mit „Schließen“.
+- **Die besondere Wahl** nimmt keinen Tipp mehr an, der schon unterwegs war, als sie aufging.
+- **Du siehst, was kommt:** Oben steht das Leben eines Läufers im nächsten Angriff. Die schwarze Marke am Weg zeigt auch Gehörnte und Schwärmer. Hinweise kommen vor dem Angriff, nicht danach.
+- **Nach einem Durchbruch** sagt dir eine Zeile, wo und warum. Nach jedem Angriff steht dort, woher dein Gold kam.
+- **Preise:** Über dem Finger steht der Preis und der Preis danach. Ein Turm am Gleis hängt sofort an der Linie, das Schild sagt es vorher.
+- **Einführung:** kein langes Warten auf Gold mehr, die Leiste zeigt nur, was schon erklärt ist. Der gezeigte Finger trifft das Ziel. Der gelbe Punkt am Linienende und die gestrichelten Kreise sind weg: Zieh eine Linie einfach vom letzten Halt weiter.
+- Partien aus v0.3 laufen weiter.
+
 ## v0.3.0 – 2026-12-27 – Testreif
 - **Einführung zum Mitmachen:** Die erste Partie zeigt dir Schritt für Schritt, was du tust: Turm setzen, Linie ziehen, Gold holen, kaufen, Gefahr, Sieg und Niederlage. Ein Finger zeigt die Bewegung. Wartest du 8 Sekunden, zeigt er sie deutlicher. Du kannst die Einführung überspringen und im Menü neu starten. In der Einführung fällt das Tor nicht, und die erste Partie ist leichter.
 - **Titel und Menü:** Spielen, Weiterspielen, Neue Partie, „So spielst du“, Version. Pause öffnet das Menü. Neu starten fragt nach.

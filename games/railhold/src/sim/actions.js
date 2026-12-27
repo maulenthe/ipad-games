@@ -1,19 +1,19 @@
 // Every change by the player goes through applyAction. Returns true if the action was valid.
 import { CONFIG } from '../config.js';
 import { best, coverage, judge } from './ground.js';
-import { emit, hpMax, openDepot, openYard, price, rebuild, rangeOf, sellPrice, station, upPrice } from './state.js';
+import { emit, hpMax, openDepot, openYard, price, rebuild, rangeOf, sellPrice, station, upPrice, yardTaken } from './state.js';
 import { nearest, sample } from './route.js';
 import { planWave } from './waves.js';
 
 const near = { d: 0, gap: 0 };
 
-/** Stops must be: one open depot, then towers of its ware and yards, none twice. */
-export function validStops(s, stops) {
+/** Stops must be: one open depot, then towers of its ware and yards that hang on no other line, none twice. `self` = the line that is changed. */
+function validStops(s, stops, self = 0) {
   if (!Array.isArray(stops) || stops.length < CONFIG.line.minStops || new Set(stops).size !== stops.length) return false;
   if (stops.some((id) => typeof id !== 'string')) return false;
   const depot = stops[0][0] === 'd' && station(s, stops[0]);
   if (!depot) return false;
-  return stops.slice(1).every((id) => { const x = station(s, id); return x && (id[0] === 'y' || (id[0] === 't' && x.ware === depot.ware)); });
+  return stops.slice(1).every((id) => { const x = station(s, id); return x && (id[0] === 'y' ? !yardTaken(s, id, self) : id[0] === 't' && x.ware === depot.ware); });
 }
 
 // A new train stands loaded at the depot. It needs a moment to start, so redrawing a line is no shortcut home.
@@ -50,14 +50,11 @@ const DO = {
     const t = { id: `t${s.nextId++}`, ware: a.ware, x: a.x, y: a.y, hill: at.hill, near: at.risk, stock: 0, level: 1, cool: 0, aim: 0, hp: c.hp, down: false, paid: cost };
     s.towers.push(t);
     emit(s, 'tower', t.x, t.y, t.ware);
-    // Set right onto a track of its ware: the line stops here from now on.
-    for (const l of s.lines) {
-      if (station(s, l.stops[0]).ware !== t.ware) continue;
+    const l = at.join && s.lines.find((q) => q.id === at.join); // set at a track of its ware: the line stops here from now on
+    if (l) {
       nearest(l._path, t.x, t.y, near);
-      if (near.gap > 24) continue;
       let i = 1; while (i < l.stops.length - 1 && l._path.stop[i] <= near.d) i++;
       reroute(s, l, [...l.stops.slice(0, i), t.id, ...l.stops.slice(i)]);
-      break;
     }
     return true;
   },
@@ -100,7 +97,7 @@ const DO = {
     const l = s.lines.find((x) => x.id === a.line);
     if (!l) return false;
     if (Array.isArray(a.stops) && a.stops.length < 2) { removeLine(s, l); return true; }
-    if (!validStops(s, a.stops) || a.stops[0] !== l.stops[0] || a.stops.join() === l.stops.join()) return false;
+    if (!validStops(s, a.stops, l.id) || a.stops[0] !== l.stops[0] || a.stops.join() === l.stops.join()) return false;
     reroute(s, l, a.stops); s.stats.routes++;
     return true;
   },

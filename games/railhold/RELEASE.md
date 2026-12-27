@@ -1,14 +1,42 @@
 # Railhold – Release-Check
 
-Stand 27.12.2026, v0.3.0, RH-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52043355717 zu v0.3.0, 2.427 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.4.0, RH-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung.
 
-**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
+**Urteil:** Kein A-Punkt offen. Gegenprobe 1 (v0.3.0) nicht bestanden: Ziel richtig, 14 Stellen geraten, eine falsche Zahl, zwei teure Fehltipps. v0.4.0 behebt alle 15 Befunde an der Ursache (Abschnitt „Gegenprobe 1“). Zwei B-Punkte bleiben offen (mit Grund). Offen ist Gegenprobe 2 mit einem neuen Tester.
 
-Belege: Tests in `tests/` (`node --test "games/railhold/tests/*.test.js"`, 72 Tests), der Smoke-Test `window.__smoke` in `src/check.js` (läuft in allen vier Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet, höchstens 6 Dinge in der Kopfleiste). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `check.js`; Bilder: Szenen `hardGame`, `hardIntro`, `hardManual`, `hardLook`, `hardLost`, `hardChoice`). Bilder jedes Bildschirms: `node scripts/shots.mjs railhold [--vp 1180x660]`, 52 Szenen in `scenes.mjs`.
+Belege: Tests in `tests/` (`node --test "games/railhold/tests/*.test.js"`, 82 Tests), der Smoke-Test `window.__smoke` in `src/check.js` (läuft in allen vier Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet, höchstens 6 Dinge in der Kopfleiste). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `check.js`). Bilder jedes Bildschirms: `node scripts/shots.mjs railhold [--vp 1180x660]`, 59 Szenen in `scenes.mjs`.
+
+## Gegenprobe 1 (Tester rh-t1, v0.3.0, ganze Partie, Sieg mit 3 von 20 Leben)
+
+Behoben in v0.4.0. Nachgespielt von Hand mit `scripts/play.mjs` (Einführung bis zum zweiten Angriff, Turm tragen und auf der Leiste abbrechen, Blatt des Turms).
+
+| # | Befund des Testers | Ursache | Geändert | Beleg |
+|---|---|---|---|---|
+| 1a | Drei Linien an einer Mine zeigten je 87/min, zusammen etwa 350, gemessen 187 bis 200. | Jede Vorschau rechnete, als gehöre ihr der ganze Ertragsort. | **Ein Ertragsort hängt an nur einer Linie.** Eine zweite Linie rastet dort nicht ein und sagt „Hängt schon an einer anderen Linie“. Damit gibt es nichts mehr zu teilen. Alte Spielstände: Der Ort bleibt an der ersten Linie (Migration). | `release.test.js` „A yard hangs on one line only …“ (Summe aller Anzeigen = Ertrag, ±7 %), „Saves …“ mit `save-v0.3.json`, `hand.test.js`, Szene `taken` |
+| 1b | Anleitung: Ein zweiter Zug verdoppelt. Die Vorschau zeigte 27 → 41. | Der Satz stimmt nur ohne Wagen und ohne vollen Ertragsort. | Satz gestrichen: „Über dem Finger steht vorher, was er dort bringt.“ | Test „So spielst du“ |
+| 1c | „Granatturm ab 80“, der erste kostete 146. Preise steigen ohne Hinweis. | Jeder Turm macht den nächsten 11 Gold teurer; „ab“ sagte das nicht. | Nachschlagen nennt die Regel mit Zahlen. Jeder Kauf zeigt über dem Finger den Preis **und den Preis danach** („−61 Gold, danach 72“). | Test „Every purchase shows the price after it“, Szenen `place`, `train` |
+| 1d | „+30 % Schüsse“, daneben 11 statt 10 „Schüsse je Feind“. Braucht der Feind so viele? | Die Zahl mischt Wegstück und Tempo; der Satz ließ offen, wer schießt. | „Schießt 12-mal auf jeden Läufer“ und getrennt „Am Weg: schießt 30 % schneller, Feind greift an“. | Test „Label of a tower in the hand“ |
+| 1e | Zwei Bolzentürme Stufe 1 mit Reichweite 116 und 157, ohne Grund. | Das Blatt nannte den Hügel nicht. | Das Blatt nennt, was der Platz gibt: „Hügel: 35 % mehr Reichweite“, „Am Weg: …“. | Smoke „… what its place gives“, Szene `tower` |
+| 2a | Tipp auf die Wiese, in dem Moment ging die besondere Wahl auf: falsche Wahl genommen. | Die Karten nahmen den ersten Tipp sofort an. | Die Wahl nimmt erst einen Tipp an, wenn sie 0,7 Sekunden zu sehen war und kein Finger auf dem Bild liegt (gezählt in Bildzeit, kein Timer). | Smoke „must not take a tap in the moment it opens“ |
+| 2b | Bei Stufe 3 stand „Verkaufen“ dort, wo vorher „Ausbauen“ stand: Turm verkauft. | Der Ausbau-Knopf verschwand, der Rest rückte nach. | Ausbauen bleibt an seinem Platz („Voll ausgebaut“, gesperrt). Verkaufen hat einen eigenen Platz rechts davon und **fragt nach** („Wirklich verkaufen?“, zweiter Tipp binnen 4 Sekunden). | Smoke „Selling must keep its own place …“, „Selling must ask first“, Szene `sellSure` |
+| 3 | 17 Angriffe ohne Verlust, dann −14 in Angriff 18, ohne Warnung und ohne Erklärung. Die Marke zeigte nur die Anzahl. | Die Feinde werden je Angriff 8 bis 17 % zäher, nichts auf dem Bild zeigte das. Die Kurve hat keinen Sprung bei 18 (+13 %, in der Mitte +17 %): Die Verteidigung kippt, sobald sie nicht mehr reicht. | **Vorher:** Die Kopfleiste zeigt das Leben eines Läufers im nächsten Angriff (zum Vergleich mit dem Schaden im Blatt des Turms). Die Marke zeigt Gehörnte und Schwärmer mit Anzahl. Hinweise kommen, bevor es kommt: Gehörnter, zwei Wege, Schwärmer, drei Wege, letzter Angriff. **Danach:** nach jedem Durchbruch eine Zeile, wo und warum („Durchbruch im Südosten: Türme dort sind leer.“). Nachschlagen nennt das Leben im ersten und im letzten Angriff. Balance unverändert. | Tests „The head shows the life …“ (kein Sprung), „What comes is said before it comes“, „After a breakthrough …“, Szenen `breach`, `late` |
+| 4 | Einführung: 25 Sekunden Warten auf Gold, während der Wagen kaufbar aussah. | Der zweite Turm kostete mehr, als die Mühle in 8 Sekunden bringt; die Leiste zeigte Dinge, die noch nicht erklärt waren. | Erste Partie mit 30 Gold mehr: Nach der ersten Fuhre der Mühle reicht es. In der Einführung zeigt die Leiste nur Turm und Linie. Der Tempo-Knopf heißt jetzt „Tempo 1×“. | `guide.test.js` „No step of the intro waits longer than 8 seconds“, Smoke |
+| 5 | Die schwarze Nadel hieß „Pfeil“, wurde erst nach dem zweiten Turm erklärt, Feinde liefen über die Zahl. | Erklärung kam vier Schritte nach dem ersten Auftauchen; die Marke lag auf dem Weg. | Sie heißt überall „schwarze Marke“. Der Schritt dazu kommt direkt nach den Spähern, mit Ring. Die Marke steht neben dem Weg und liegt über den Feinden. | `guide.test.js` (Reihenfolge), Szene `introFoe` |
+| 6 | Blase am Turm und gelber Punkt am Linienende nicht erklärt. | Die Blase erschien ohne Satz; der Punkt war ein zweiter Weg für dasselbe. | Der Schritt zur Linie sagt: „Der Turm ruft nach Bolzen“. Der Punkt ist weg: Eine Linie zieht man vom letzten Halt weiter. | `hand.test.js` „Die Marke am Linienende gibt es nicht mehr“, Szene `intro3` |
+| 7 | Gestrichelte Kreise für Bauplätze gehalten. | Sie zeigten gesperrte Plätze für spätere Depots und Minen, ohne Wort. | Kreise entfernt. Wer dort bauen will, liest: „Frei halten: Hier kann später etwas entstehen“. | Test „… a place kept free says why“ |
+| 9 | Finger genau auf dem gezeigten Ziel: „Zu weit vom Weg“. Die Meldung blieb stehen. | Der Turm hängt 52 px über dem Finger, der gezeigte Finger endete auf dem Hügel. | Der gezeigte Finger endet 52 px unter dem Platz, der Turm darüber sitzt richtig. Eine Meldung verschwindet mit der nächsten gelungenen Aktion. | Selbstversuch (Bild `rh-play2`), `render.js guiding` |
+| 10 | Ein Zug fährt sofort, obwohl „Zug 60“ kostet. | Nirgends stand, dass jede Linie ihren Zug mitbringt. | Schritt: „Die Linie bringt ihren Zug mit“. Preiszeile: „Neue Linie mit Zug“. Zug und Wagen erscheinen erst nach der Einführung. | Test „before → after …“ |
+| 11 | Linie probeweise gezogen, auf der Wiese losgelassen, trotzdem gebaut. | Eingerastete Halte gelten beim Loslassen; ein Abbruch war nicht zu sehen. | Solange etwas am Finger hängt, steht dort, wo die Leiste war: „Hier loslassen: abbrechen“. Gilt für Linie, Turm, Zug und Wagen. | `hand.test.js` „Über der Leiste loslassen bricht ab“, Smoke, Szene `cancel` |
+| 12 | Turm am Gleis: mal angeschlossen, mal nicht. An- und Abhängen sahen gleich aus. | Die Regel (24 px) war unsichtbar. | Eine Regel: bis 34 px am Gleis seiner Ware hängt der Turm sofort an der Linie. Das Schild sagt es vorher („Am Gleis: hängt sofort an der Linie“ oder „Noch ohne Linie“). Beim Umlegen steht „Halte 2 → 3“ oder „3 → 2“. | Test „A tower at a track …“, Szenen `join`, `mill` |
+| 13 | „Einführung“ oder „So spielst du“? Zwei Knöpfe „Nachschlagen“. Bild des Gehörnten abgeschnitten. | Gleiche Wörter für verschiedene Dinge. | Menü: „Einführung neu spielen“, „So spielst du: Anleitung lesen“. Auf der letzten Karte nur ein Knopf. Bild passt. | Szenen `menu`, `manual5`, `lookFoes` |
+| 14 | Bringen besiegte Feinde Gold? | Das Gold kam ohne Zeichen dazu. | Schritt in der Einführung: „Jeder besiegte Feind bringt Gold“ (Beutel markiert, er hüpft bei jedem Gold). Zu jedem Angriff eine Zeile: „Angriff 5 vorbei: 60 Gold von der Stadt, 21 für Feinde, 151 mit Zügen.“ | Test „… where the gold came from“, Szene `round` |
+| 15 | Das Fenster des Turms verdeckte Weg und Tor, kein Schließen-Knopf. Beim Tragen eines Turms verschwanden Gleise. | Das Blatt hing am Turm. Eine alte Linien-Nummer blieb in der Hand stehen. | Das Blatt liegt unten an der Stelle der Leiste, mit „Schließen“. Fehler im Zeichnen behoben. | Smoke, Szene `tower` |
+
+Nicht geändert, mit Grund: Die Kurve der Angriffe (Befund 3). Sie hat keinen Sprung; ein Test hält das fest. Die Bot-Schranken sind unverändert (guter Bot 36 von 64).
 
 ## Befunde
 
-Gefunden in v0.2.0 durch Fotos jedes Bildschirms, einen Selbstversuch mit `scripts/play.mjs` (Einführung und 8,5 Minuten Partie von Hand, bis Angriff 9), Lesen des Codes und Messungen mit den Bots.
+Stand des ersten Durchgangs (v0.3.0). Gefunden in v0.2.0 durch Fotos jedes Bildschirms, einen Selbstversuch mit `scripts/play.mjs` (Einführung und 8,5 Minuten Partie von Hand, bis Angriff 9), Lesen des Codes und Messungen mit den Bots.
 
 ### A – verhindert TestFlight (14 gefunden, 0 offen)
 
@@ -73,14 +101,17 @@ Gefunden in v0.2.0 durch Fotos jedes Bildschirms, einen Selbstversuch mit `scrip
 | Kopfleiste | „in 0:33“ | `clock(state.waveAt − state.t)`, aufgerundet; der Angriff startet bei 0 (`sim/step.js schedule`) | „Head and map“, „German numbers“ |
 | Kopfleiste | Fahrt durch 20 Halte, Rauten | `state.wave`, `CONFIG.special.every` | Smoke |
 | Karte | Leben am Tor, Ring aus 20 Steinen | `state.gate`; sinkt nur in `moveEnemies` um `enemies[kind].hurt` | „Head and map“, Fuzz |
-| Karte | Zahl am Pfeil | `groupSize(plan.group)` = Feinde, die `startWave` auf diesen Weg schickt | „Head and map“ (Angriffe 1, 4, 9, 14, 20) |
+| Karte | Zahl an der schwarzen Marke, darunter Gehörnte und Schwärmer | `groupSize(plan.group)`, `group.brute`, `group.swarm` = Feinde, die `startWave` auf diesen Weg schickt | „Head and map“ (Angriffe 1, 4, 9, 14, 20) |
+| Kopfleiste | Leben eines Läufers im nächsten Angriff | `round(enemies.runner.hp × plan.hp)`; `plan.hp` ist das Leben, mit dem `startWave` die Feinde schickt | „The head shows the life …“ |
+| Zeile oben | „Angriff 5 vorbei: 60 Gold von der Stadt, 21 für Feinde, 151 mit Zügen“ | `stats.last` (gezählt in `hit`, `arrive`, `schedule`) | „… where the gold came from“ |
+| Über dem Finger | „Halte 2 → 3“, „−61 Gold, danach 72“ | Zahl der Halte der Linie; `price`, `priceNext` | „before → after …“, „Every purchase shows the price after it“ |
 | Karte | „+13“ am Depot oder Tor | `TEXT.plus(e.a)`: Gold, das `arrive` gutschreibt, oder der Sold `waves.pay` | „End sheet“, „Head and map“ |
 | Leiste | Gold | `Math.floor(state.gold)` als `num()` | Smoke („99.999“), Fuzz (nie negativ) |
 | Leiste | Preis je Platz, „2 frei“ | `price(state, kind)`; `state.freeLines`, `state.tray[kind]`; abgebucht wird genau `price` | „Prices in the bar“, Smoke |
 | Über dem Finger (Linie, Zug, Wagen) | „Bolzen je Turm 123 → 31/min“, „Gold 0 → 31/min“ | `lineRows(info)` aus `yieldOf` (`sim/state.js`), gleiche Regeln wie `arrive` | „what a line promises per minute …“ (±7 %), „before → after …“ |
 | Über dem Finger | „Neue Linie −110 Gold“ | `price(state, 'line')` | „before → after …“ |
-| Über dem Finger (Turm) | „23 Schüsse je Feind“ | `judge().hits` = Wegstück in Reichweite ÷ Tempo des Läufers × Schüsse je Sekunde | „Label of a tower in the hand“ (gezählte Schüsse, ±10 %) |
-| Über dem Finger (Turm) | „Hügel: +35 % Reichweite“, „Am Weg: +30 % Schüsse“ | `CONFIG.towers.hill`, `.near`; die Sim rechnet mit `rangeOf`, `rateOf` | dieselbe |
+| Über dem Finger (Turm) | „Schießt 23-mal auf jeden Läufer“ | `judge().hits` = Wegstück in Reichweite ÷ Tempo des Läufers × Schüsse je Sekunde | „Label of a tower in the hand“ (gezählte Schüsse, ±10 %) |
+| Über dem Finger (Turm), Blatt | „Hügel: 35 % mehr Reichweite“, „Am Weg: schießt 30 % schneller“ | `CONFIG.towers.hill`, `.near`; die Sim rechnet mit `rangeOf`, `rateOf` | dieselbe |
 | Blatt des Turms | Stufe, Schaden, Reichweite, Vorrat, vorher → nachher | `towerSheet`: `damageOf`, `rangeOf`, `stockMax` für diese und die nächste Stufe | „Tower sheet …“ (zwei Tests), Smoke |
 | Blatt des Turms | Preis, „+30“ beim Verkauf, „Es fehlen 114 Gold“ | `upPrice`, `sellPrice` (60 % des Gezahlten), `ceil(Preis − Gold)` | dieselben, Smoke |
 | Besondere Wahl | „4,5-mal“, „50 % Tempo“, „+35 %“, „1 Linie und 2 Zügen“ | `CONFIG.yards`, `.marsh.slow`, `.towers.hill`, `.depot2` | „Special choice“ |
@@ -184,7 +215,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 - **Bildzeit, letzter Angriff** (64 Feinde, 12 Türme, Szene `perf`): Rechenzeit je Bild Median 1,0 ms, 95 % unter 3,3 ms, längstes Bild 3,5 ms, 60 Bilder je Sekunde bei 1180 × 820. Bei 1366 × 1024 mit doppelter Schärfe Median 0,8 ms, aber nur 49 Bilder je Sekunde: Die Software-Grafik des Bau-Rechners füllt die Fläche langsamer, die Messung der Rechenzeit sieht das nicht.
 - **Speicher über 30 Minuten Spielzeit** (Szene `soak`, jeder zweite Schritt wird gezeichnet): 0 min 1,45 MB · 5 min 2,29 · 10 min 2,43 · 15 min 2,67 · 20 min 2,64 · 25 min 2,70 · 30 min 2,72 MB (nach erzwungener Bereinigung). 121 DOM-Knoten durchgehend. Eine Partie gewonnen, die zweite in Angriff 12. Ab Minute 15 wächst der Speicher um 0,05 MB in 15 Minuten.
 - **Start bis bedienbar:** 148 ms bis zum tippbaren Titel, Titelbild nach 203 ms (lokaler Server, Szene `startTime`). Bis die sechs Bilder geladen sind, zeichnet der Code das Tal selbst.
-- **WebKit (CI):** Lauf 52040590773 (Teil 1) und 52043355717 (Teil 3): `railhold` in allen vier Größen grün, in Chromium und WebKit. Kein WebKit-Fehler gefunden.
+- **WebKit (CI):** v0.3.0: Lauf 52046548607, `railhold` in allen vier Größen grün, in Chromium und WebKit. v0.4.0: siehe Bericht zum Push.
 
 ## Balance-Änderungen (alt → neu)
 
@@ -194,6 +225,9 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 | Weg fluten | 65 % Tempo | 50 % | A6: Die Karte sagt „halb“ |
 | Vorschau einer Linie | zwei Halte je Stopp, Gold gleich verteilt | wie die Sim rechnet | A5. Die Bots lesen dieselbe Zahl und entscheiden etwas anders |
 | Einführung | – | Tor fällt nicht unter 12; Angriffe 1 bis 8 mit 80 % Leben | Tutorial-Regeln |
+| Erste Partie (v0.4) | 74 Gold am Start | 104 Gold; der zweite Angriff kommt dort, wo der zweite Turm steht | Gegenprobe 1, Befund 4: kein Schritt wartet länger als 8 Sekunden |
+| Ertragsort (v0.4) | an beliebig vielen Linien | an einer Linie | Gegenprobe 1, Befund 1a. Die Bots teilten nie: Messungen unverändert |
+| Turm am Gleis (v0.4) | hängt bis 24 px an der Linie | bis 34 px | Gegenprobe 1, Befund 12 |
 | Schranke „guter Bot“ | 12 bis 20 von 32 | 24 bis 40 von 64 | gleicher Anteil, weniger Streuung |
 | Schranke „Mühle allein“ | 2 Minuten länger als kein Ertragsort | 1 Minute (Sägewerk und Mine weiter 2) | gelockert: Mit der genauen Vorschau hält der Bot mit der Mühle 77 bis 107 Sekunden länger. Die Mühle ist der sichere, schwächste Ort |
 | Schranke „Turm-Standorte“ | Hügel und flach je mindestens 2 von 32, Mischung besser | Mischung schlägt beide (64 Startwerte), Hügel ≥ 4, flach ≥ 1 | gelockert bei „flach“: nur flaches Land gewinnt 3 von 64 |

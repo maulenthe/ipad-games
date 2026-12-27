@@ -25,14 +25,17 @@ export function planWave(s, n, road) {
     if (n >= 10) { g.swarm = Math.round(g.runner * 1.1); g.runner = Math.round(g.runner * 0.55); }
     return g;
   });
-  return { n, groups, hp: 1 + (n - 1) * w.hpGrow + Math.max(0, n - 6) ** 2 * w.hpLate };
+  return { n, groups, hp: toughness(n) * (s.easy && n <= CONFIG.guide.ease.until ? CONFIG.guide.ease.hp : 1) };
 }
+
+/** How much more life the enemies of attack n have than those of the first one. */
+export const toughness = (n) => 1 + (n - 1) * CONFIG.waves.hpGrow + Math.max(0, n - 6) ** 2 * CONFIG.waves.hpLate;
 
 export const groupSize = (g) => g.runner + g.swarm + g.brute;
 
 /** Puts the planned attack into the spawn list: small loose packs with gaps. */
 export function startWave(s) {
-  const p = s.plan, e = CONFIG.guide.ease, hp = p.hp * (s.easy && p.n <= e.until ? e.hp : 1);
+  const p = s.plan, hp = p.hp;
   for (const g of p.groups) {
     let t = s.t + random(s) * 1.5;
     const list = [];

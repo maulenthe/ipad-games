@@ -14,7 +14,7 @@ Du setzt Türme ins Tal und ziehst Bahnlinien; dieselben Züge bringen Munition 
 3. **Linien ziehen:** vom Depot über Türme ziehen, die Linie rastet gerade und 45° ein. Eine Linie kann mehrere Türme verbinden. Linien sind knapp (Start: 3).
 4. **Züge fahren von selbst** hin und her und füllen Türme. Mehr Züge = mehr Nachschub. Lange Linien sind langsam.
 5. **Du setzt die Türme.** Aus der Leiste auf die Karte, frei platziert. Hügel = 35 % mehr Reichweite. Direkt am Weg = 30 % mehr Schüsse, aber der Feind schlägt zu. Wald, Wasser und der Weg sind gesperrt. Die Karte zeigt es, kein Text.
-6. **Ein Zug teilt sich.** Jeder Halt einer Linie bekommt den gleichen Anteil am Zug: Türme Munition, Ertragsorte Platz für Gold. Jeder Halt mehr macht reicher und die Türme hungriger. Beim Ziehen stehen beide Zahlen über dem Finger, vorher → nachher.
+6. **Ein Zug teilt sich.** (Seit v0.4: Ein Ertragsort hängt an nur einer Linie, damit jede Vorschau stimmt.) Jeder Halt einer Linie bekommt den gleichen Anteil am Zug: Türme Munition, Ertragsorte Platz für Gold. Jeder Halt mehr macht reicher und die Türme hungriger. Beim Ziehen stehen beide Zahlen über dem Finger, vorher → nachher.
 7. **Gold kauft alles:** Turm, Linie, Zug, Wagen, zwei Ausbau-Stufen. Fünf Dinge in der Leiste, keine Fenster. Das Tor zahlt einen kleinen Sold je Angriff.
 8. **Der Feind plündert.** Ertragsorte und Türme nah am Weg brennen; der nächste Zug richtet sie wieder auf.
 9. **Nach jedem fünften Angriff 1 aus 2,** und das Tal ändert sich sichtbar: Goldader, Weg fluten, Wald roden, zweites Depot.

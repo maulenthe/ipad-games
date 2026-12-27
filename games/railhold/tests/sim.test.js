@@ -53,7 +53,7 @@ test('Die Zeit beginnt erst mit Turm und Linie; der erste Angriff kommt dort, wo
 
 test('Gelände: Wald, Wasser, Weg, Tor, Ertragsorte und andere Türme sperren; weit weg vom Weg geht nicht', () => {
   const s = newGame(1), no = (x, y, why) => { assert.equal(judge(s, 'bolt', x, y).why, why, `${x}/${y}`); assert.equal(act(s, { type: 'build', ware: 'bolt', x, y }), false); };
-  no(880, 316, 'water'); no(604, 172, 'wood'); no(300, 150, 'road'); no(590, 270, 'full'); no(232, 330, 'full'); no(270, 522, 'full'); no(600, 20, 'edge'); no(1000, 440 - 90, 'full');
+  no(880, 316, 'water'); no(604, 172, 'wood'); no(300, 150, 'road'); no(590, 270, 'full'); no(232, 330, 'full'); no(270, 522, 'later'); no(600, 20, 'edge'); no(1000, 440 - 90, 'later'); no(718, 343, 'later');
   assert.equal(judge(s, 'bolt', 60, 330).why, 'far');
   build(s, H0); assert.equal(blocked(s, H0.x + 40, H0.y), 'full');
   s.gold = 10; assert.equal(act(s, { type: 'build', ware: 'bolt', x: H1.x, y: H1.y }), false); assert.equal(s.gold, 10);

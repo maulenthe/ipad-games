@@ -1,7 +1,7 @@
 // One fixed tick of the simulation. No DOM, no Math.random.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { ROADS, coverage } from './ground.js';
+import { ROADS, best, coverage } from './ground.js';
 import { sample } from './route.js';
 import { cargoMax, damageOf, emit, goodsShare, hpMax, openDepot, rangeOf, rateOf, station, stockMax } from './state.js';
 import { planWave, startWave } from './waves.js';
@@ -38,15 +38,25 @@ function schedule(s) {
     // The special choice belongs to the pause: a slow fifth attack holds the next one back for a moment.
     if (s.wave >= (s.chosen + 1) * CONFIG.special.every && s.t < s.waveAt + 15) return;
     startWave(s);
-    if (s.wave) { s.gold += W.pay; emit(s, 'gold', CONFIG.gate.x, CONFIG.gate.y, W.pay); } // the town pays for the last attack
+    if (s.wave) { // the town pays for the last attack; the game remembers where its gold came from
+      s.gold += W.pay; emit(s, 'gold', CONFIG.gate.x, CONFIG.gate.y, W.pay);
+      s.stats.last = { n: s.wave, foes: s.stats.round.foes, trains: s.stats.round.trains, town: W.pay };
+    }
+    s.stats.round = { foes: 0, trains: 0 }; s.stats.now = {};
     s.wave++; s.waveAt = s.t + W.every;
     emit(s, 'wave', 0, 0, s.wave);
-    s.plan = s.wave < W.count ? planWave(s, s.wave + 1) : null;
+    s.plan = s.wave < W.count ? planWave(s, s.wave + 1, secondRoad(s)) : null;
   }
   while (s.spawns.length && s.spawns[0].t <= s.t) {
     const p = s.spawns.shift();
     if (s.enemies.length < CONFIG.maxEnemies) s.enemies.push(enemy(s, p.road, p.kind, p.hp, 0));
   }
+}
+
+/** The first game: the second attack comes where the second tower stands, if that is another road than the first. */
+function secondRoad(s) {
+  const t = s.easy && s.wave === 1 && s.towers[1], road = t && best(coverage(t.x, t.y, rangeOf(t)));
+  return road && road !== s.plan.groups[0].road ? road : undefined;
 }
 
 function enemy(s, road, kind, hp, d) {
@@ -71,7 +81,7 @@ function arrive(s, l, t, i) {
   t.stop = i;
   const at = station(s, l.stops[i]), cap = cargoMax(t), share = goodsShare(l.stops);
   if (i === 0) {
-    if (t.gold > 0) { s.gold += t.gold; s.stats.earned += t.gold; emit(s, 'gold', at.x, at.y, t.gold); t.gold = 0; t.sacks = 0; }
+    if (t.gold > 0) { s.gold += t.gold; s.stats.earned += t.gold; s.stats.round.trains += t.gold; emit(s, 'gold', at.x, at.y, t.gold); t.gold = 0; t.sacks = 0; }
     t.cargo = Math.round(cap * share); t.wait = CONFIG.train.load;
     if (t.cargo) emit(s, 'load', at.x, at.y, at.ware);
     return;
@@ -119,6 +129,8 @@ function moveEnemies(s) {
       s.gate -= c.hurt;
       if (s.guide) s.gate = Math.max(CONFIG.guide.gate, s.gate); // the intro cannot be lost
       s.stats.leak[e.road] = (s.stats.leak[e.road] || 0) + c.hurt;
+      if (!s.stats.now[e.road]) s.stats.breach = { ...whyAt(s, e.road), wave: s.wave, id: s.nextId++ }; // the first one through on this road: say where and why
+      s.stats.now[e.road] = (s.stats.now[e.road] || 0) + c.hurt;
       emit(s, 'hurt', CONFIG.gate.x, CONFIG.gate.y, e.road);
       continue;
     }
@@ -163,7 +175,7 @@ function hit(s, e, dmg) {
   if (e.hp > 0) return;
   const i = s.enemies.indexOf(e);
   if (i < 0) return;
-  s.enemies.splice(i, 1); s.stats.kills++; s.gold += c.gold;
+  s.enemies.splice(i, 1); s.stats.kills++; s.gold += c.gold; s.stats.round.foes += c.gold;
   emit(s, 'dead', e._x, e._y, e.kind);
 }
 
@@ -190,8 +202,9 @@ function offerSpecial(s) {
 }
 
 /** Where the gate was broken and what the towers there lacked: the end screen names the reason. */
-function whyLost(s) {
-  const road = Object.entries(s.stats.leak).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'nw';
+const whyLost = (s) => whyAt(s, Object.entries(s.stats.leak).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'nw');
+/** The towers that watch this road right now: how many, how many are empty, how many burn. */
+function whyAt(s, road) {
   const there = s.towers.filter((t) => coverage(t.x, t.y, rangeOf(t))[road] > 60);
   return { road, towers: there.length, silent: there.filter((t) => t.stock < 1 && !t.down).length, down: there.filter((t) => t.down).length };
 }

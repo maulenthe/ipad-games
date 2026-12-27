@@ -106,6 +106,13 @@ export function installSmoke(g) {
       // A wrong move: the first line cannot go to the mill. The game says why and stays at the step.
       const gold = g.state.gold, cost = price(g.state, 'bolt');
       if ($('[data-arg="bolt"] b').textContent !== num(cost)) fail('The slot must show the price of the tower');
+      // Something hangs on the finger: the bar turns into the place to give it up. Letting go there builds nothing.
+      g.hand.lift('bolt', H[0].x + 40, H[0].y + 300); g.hand.move(H[0].x, H[0].y + 52); g.frame(0);
+      if (!$('.drop.on') || shown($('.slot'))) fail('While a tower hangs on the finger the bar must offer to give it up');
+      check('carrying a tower');
+      g.hand.up(true); g.frame(0);
+      if (g.state.towers.length || g.state.gold !== gold || $('.drop.on')) fail('Letting go on the bar must build nothing and cost nothing');
+      if (shown($('[data-arg="train"]')) || shown($('[data-arg="wagon"]'))) fail('The intro shows only what it has explained: no train and no wagon in the bar yet');
       if (!tower(H[0]) || g.state.towers.length !== 1) fail('The tower must stand on the hill');
       if (g.state.gold !== gold - cost) fail(`The tower cost ${gold - g.state.gold}, the slot said ${cost}`);
       step('line');
@@ -126,19 +133,23 @@ export function installSmoke(g) {
       run(3);
       if (g.state.phase !== 'play' || g.state.gate !== CONFIG.guide.gate) fail(`The intro must not be lost (gate ${g.state.gate}, ${g.state.phase})`);
       g.state.enemies.length = 0; g.state.gate = CONFIG.gate.hp; g.state.stats.leak = {};
-      run(12); step('mill'); check('intro mill');
+      run(12); step('loot');
+      if (!$('.purse.mark')) fail('The step about gold for beaten enemies must mark the purse');
+      frames(CONFIG.guide.steps.find((x) => x.id === 'loot').time + 0.1); step('foe'); check('intro foe');
+      frames(CONFIG.guide.steps.find((x) => x.id === 'foe').time + 0.1); step('mill'); check('intro mill');
       pull(d0, mill);
       if (g.state.lines.length !== 2) fail('The line to the mill must stand');
       step('gold');
       if (!$('.purse.mark')) fail('The step about gold must mark the purse');
-      for (let i = 0; i < 80 && g.guide.step === 'gold'; i++) { run(1); g.frame(0.05); }
+      let waited = 0; for (; waited < 80 && g.guide.step === 'gold'; waited++) { run(1); g.frame(0.05); }
+      if (waited > 8) fail(`No step of the intro waits longer than 8 seconds: the gold for the second tower took ${waited}`);
       step('buy');
-      const second = H[{ nw: 0, sw: 1, ne: 2, se: 3 }[g.state.plan.groups[0].road] || 1];
+      const second = H[1];
       if (!tower(second)) fail('The second tower must stand');
       step('link');
-      pull(g.hand.handle(g.state.lines[0], { x: 0, y: 0, a: 0 }), second);
+      pull(H[0], second);
       if (g.state.towers.some((t) => !g.state.lines.some((l) => l.stops.includes(t.id)))) fail(`The second tower must hang on a line (lines ${JSON.stringify(g.state.lines.map((l) => l.stops))}, towers ${g.state.towers.map((q) => `${q.id} ${q.x}/${q.y}`)}, gold ${Math.floor(g.state.gold)})`);
-      for (const id of ['foe', 'raid', 'end']) { step(id); check(`intro ${id}`); frames(CONFIG.guide.steps.find((x) => x.id === id).time + 0.1); }
+      for (const id of ['raid', 'end']) { step(id); check(`intro ${id}`); frames(CONFIG.guide.steps.find((x) => x.id === id).time + 0.1); }
       g.frame(0.05); g.frame(0.05);
       if (g.state.guide || !g.meta.guided || g.guide.step) fail('After its last step the intro must be over for good');
       check('game after the intro');
@@ -159,30 +170,51 @@ export function installSmoke(g) {
       if (g.ui.sheet !== 'menu' || !g.stopped() || g.state.t !== t0) fail('Going to the background must stop the game');
       tap('go');
 
-      // A tapped tower: what the next level makes of it, price and refund. What it says is what happens.
+      // After a breakthrough the game says where and why.
+      g.state.enemies.push({ id: 6000, road: 'ne', kind: 'runner', d: 640, hp: 999, max: 999, off: 0 }); run(1); g.frame(0.05);
+      if (!said().startsWith(TEXT.breach({ road: 'ne', towers: 0 }).slice(0, 24))) fail(`After a breakthrough the line must say where and why, not "${said()}"`);
+      check('line after a breakthrough');
+      g.state.gate = CONFIG.gate.hp; frames(CONFIG.tips.news + 0.2);
+      if (g.ui.news) fail('The line after a breakthrough must go by itself');
+
+      // A tapped tower: its sheet lies where the bar is. What the next level makes of it, price and refund; what it says is what happens.
       const t = g.state.towers[0];
       g.state.gold = 5; g.hand.picked = t.id; g.frame(0); g.frame(0);
-      if (!$('.tools.on') || !$('.tools .none') || $('.tools .lack').textContent !== TEXT.noGold(upPrice(t) - 5)) fail('A tower sheet without gold must name what is missing');
+      if (!$('.tools.on') || shown($('.slot')) || !$('.tools .none') || $('.tools .lack').textContent !== TEXT.noGold(upPrice(t) - 5)) fail('A tower sheet without gold must name what is missing');
       check('tower sheet, no gold');
       g.state.gold = 1000; g.frame(0);
       const before = towerSheet(g.state, t);
-      if ($('[data-act="up"] b').textContent !== num(before.up) || $('.tools p').textContent !== before.vals.join(' · ')) fail('The tower sheet must show price and effect of the upgrade');
+      if ($('[data-act="up"] b').textContent !== num(before.up) || $('.tools p').textContent !== before.vals.join(' · ') || $('.tools .note').textContent !== before.place) fail('The tower sheet must show price and effect of the upgrade and what its place gives');
       check('tower sheet');
+      const upAt = $('[data-act="up"]').getBoundingClientRect(), sellAt = $('[data-act="sell"]').getBoundingClientRect();
       tap('up');
       const after = towerSheet(g.state, t);
       if (g.state.gold !== 1000 - before.up) fail(`The upgrade cost ${1000 - g.state.gold}, the sheet said ${before.up}`);
       before.vals.forEach((v, i) => { if (v.split(' → ')[1] !== after.vals[i].split(' ').slice(1).join(' ').split(' → ')[0]) fail(`Upgrade: the sheet promised "${v}", the tower now shows "${after.vals[i]}"`); });
       tap('up'); g.frame(0);
-      if ($('.tools .lack').textContent !== TEXT.full) fail('A tower at the last level must say so');
+      // At the last level nothing moves under the finger: the upgrade button stays (and is shut), selling stays where it was and asks first.
+      const upNow = $('[data-act="up"]').getBoundingClientRect(), sellNow = $('[data-act="sell"]').getBoundingClientRect();
+      if (!$('[data-act="up"]').disabled || !$('[data-act="up"]').textContent.includes(TEXT.full)) fail('A tower at the last level must say so on its upgrade button');
+      if (sellNow.left < upNow.right + 20 || Math.abs(sellNow.right - sellAt.right) > 80 || upNow.left > sellAt.left) fail('Selling must keep its own place, away from the upgrade');
+      void upAt;
       check('tower sheet, full');
-      const pay = towerSheet(g.state, t).sell, had = g.state.gold;
+      $('[data-act="up"]').click(); g.frame(0);
+      const pay = towerSheet(g.state, t).sell, had = g.state.gold, n = g.state.towers.length;
+      if (g.state.towers.length !== n || g.state.gold !== had) fail('A tap on the shut upgrade button must do nothing');
       if ($('[data-act="sell"] b').textContent !== TEXT.plus(pay)) fail('The sheet must show what selling pays');
       tap('sell');
-      if (g.state.gold !== had + pay) fail(`Selling paid ${g.state.gold - had}, the sheet said ${pay}`);
+      if (g.state.towers.length !== n || !$('[data-act="sell"].sure') || !$('[data-act="sell"]').textContent.includes(TEXT.sellSure)) fail('Selling must ask first');
+      check('tower sheet, selling asks');
+      frames(4.2);
+      if ($('[data-act="sell"].sure') || g.state.towers.length !== n) fail('The question must lapse after a few seconds');
+      tap('closeTower');
+      if ($('.tools.on') || !shown($('.slot'))) fail('"Schließen" must close the sheet of the tower and bring the bar back');
+      g.hand.picked = t.id; g.frame(0); tap('sell'); tap('sell');
+      if (g.state.gold !== had + pay || g.state.towers.length !== n - 1) fail(`Selling paid ${g.state.gold - had}, the sheet said ${pay}`);
 
       // No gold: every slot says what is missing. The biggest numbers still fit.
       g.state.gold = 0; g.state.freeLines = 0; g.state.tray.train = 0; g.frame(0);
-      $('[data-arg="train"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7 })); g.frame(0);
+      $('[data-arg="train"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7 })); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7 })); g.frame(0);
       if (said() !== TEXT.noGold(price(g.state, 'train'))) fail(`A slot without gold must say what is missing, not "${said()}"`);
       check('slot without gold');
       g.state.gold = 99999; g.state.bought.train = 40; g.state.bought.wagon = 40; g.state.bought.line = 9; g.frame(0);
@@ -197,6 +229,8 @@ export function installSmoke(g) {
         if ($$('.sheet .card').length !== 2 || said() !== TEXT.reward) fail('The special choice needs two cards and its line');
         check(`special choice ${offer.join(' or ')}`);
         tap('reward', 1);
+        if (s.phase !== 'reward') fail('The special choice must not take a tap in the moment it opens');
+        frames(CONFIG.choiceWait + 0.1); tap('reward', 1);
         if (s.phase !== 'play' || !s.valley[offer[1]]) fail('A tap on a card must take that change');
       }
 

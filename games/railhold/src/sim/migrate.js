@@ -11,6 +11,19 @@ const STEPS = {
     s.guide = false; s.easy = false;
     return s;
   },
+  3: (s) => { // v0.4: a yard hangs on one line only; the game remembers where the gold of an attack came from
+    const seen = new Set();
+    for (const l of [...s.lines]) {
+      l.stops = l.stops.filter((id) => id[0] !== 'y' || (!seen.has(id) && seen.add(id)));
+      if (l.stops.length > 1) continue;
+      s.lines.splice(s.lines.indexOf(l), 1); s.freeLines++; s.tray.train += l.trains.length - 1; // as if the player had pulled the line in
+      for (const t of l.trains) { s.tray.wagon += t.wagons; s.gold += t.gold; }
+    }
+    for (const l of s.lines) for (const t of l.trains) { t.pos = Math.max(0, t.pos); t.stop = -1; }
+    Object.assign(s.stats, { round: { foes: 0, trains: 0 }, last: null, now: {}, breach: null });
+    const e = CONFIG.guide.ease; if (s.easy && s.plan && s.plan.n <= e.until) s.plan.hp *= e.hp; // the plan now holds the life as it comes
+    return s;
+  },
 };
 
 export const serialize = (s) => JSON.stringify(s, (k, v) => (k[0] === '_' ? undefined : v));

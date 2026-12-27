@@ -67,11 +67,27 @@ test('Zug ziehen oder antippen und dann auf die Linie tippen', () => {
   g.h.down(460, 232); g.h.up(); assert.equal(g.s.lines[0].trains.length, 3); assert.equal(g.h.armed, null);
 });
 
-test('Am Griff ziehen und dabei den letzten Turm überqueren: Er bleibt an der Linie', () => {
-  const g = setup([['d0', 't0']]), at = g.h.handle(g.s.lines[0], { x: 0, y: 0, a: 0 }), from = [at.x, at.y];
-  g.swipe(from, T[0], [360, 280], T[1]); assert.deepEqual(g.stops(), ['d0-t0-t1']); // the way to the new tower leads across the old one
-  const end = g.h.handle(g.s.lines[0], { x: 0, y: 0, a: 0 });
-  g.swipe([end.x, end.y], T[1], T[0]); assert.deepEqual(g.stops(), ['d0-t0'], 'back to the stop before still shortens the line');
+test('Über der Leiste loslassen bricht ab: nichts gebaut, nichts umgelegt, nichts bezahlt', () => {
+  const g = setup([['d0', 't0']]), gold = g.s.gold;
+  g.h.down(...T[0]); g.h.move(360, 280); g.h.move(...T[1]); assert.ok(g.h.dragging()); assert.deepEqual(g.h.info.halts, [1, 2]); g.h.up(true);
+  assert.deepEqual(g.stops(), ['d0-t0'], 'the line stays as it was');
+  g.h.down(...D); g.h.move(430, 300); g.h.move(...MILL); g.h.up(true); assert.equal(g.s.lines.length, 1);
+  g.h.lift('bolt', 500, 700); g.h.move(752, 128 + 52); g.h.up(true); assert.equal(g.s.towers.length, 3); assert.equal(g.s.gold, gold);
+  g.h.lift('train', 700, 700); g.h.move(430, 220); g.h.up(true); assert.equal(g.s.lines[0].trains.length, 1);
+  g.h.down(...T[0]); g.h.up(true); assert.equal(g.h.picked, g.id[0], 'a tap is a tap, wherever the finger lifts');
+});
+
+test('Ein Ertragsort hängt an nur einer Linie: Eine zweite rastet dort nicht ein und sagt warum', () => {
+  const g = setup([['d0', 't0'], ['d0', 'ymill']]);
+  g.h.down(...T[0]); g.h.move(300, 230); g.h.move(...MILL);
+  assert.equal(g.h.refused, 'ymill'); assert.equal(g.h.snapped, null); g.h.up();
+  assert.deepEqual(g.stops(), ['d0-t0', 'd0-ymill']);
+  g.swipe(MILL, [250, 570], [690, 548]); assert.deepEqual(g.stops(), ['d0-t0', 'd0-ymill-ysaw'], 'its own line goes on from it');
+});
+
+test('Die Marke am Linienende gibt es nicht mehr: Wer ins Leere tippt, greift keine Linie', () => {
+  const g = setup([['d0', 't0']]), at = g.h.handle(g.s.lines[0], { x: 0, y: 0, a: 0 });
+  g.swipe([at.x, at.y], T[1]); assert.deepEqual(g.stops(), ['d0-t0']);
 });
 
 test('Fehlversuche nennen ihren Grund: zu teuer mit Betrag, Zug daneben, zu viele Züge', () => {
