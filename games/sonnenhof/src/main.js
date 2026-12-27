@@ -1,3 +1,4 @@
+import {villageLife} from './village.js'
 import {requestFor,takeRequest,requestDescription} from './requests.js'
 import {fleet,crops,tasks,gear,kits,unlock,plots,landPrice,modes,seasons,goods,values,recipes,plants,upgrades} from './catalog.js'
 import {hp,book,price,upkeep,freeSpace,busy,build,upgradePrice,tunePrice,acquire,tune,giveBack,loan,processBatch,sell,offer,accept,deliver,milestones,awards} from './economy.js'
@@ -7,6 +8,7 @@ import {mapView,machine,yardView} from './art.js'
 
 const $=q=>document.querySelector(q)
 const side=$('aside'),modal=$('dialog'),fields=$('#plots')
+const pauseVillage=villageLife($('#villageLife'))
 const saves=storage('sonnenhof-v3','sonnenhof-v2',migrate,valid)
 const loaded=saves.load()
 let state=loaded.state||start(), tab=0, selected=0, speed=1, group=0, market=0
@@ -60,6 +62,8 @@ function dialog(name,body,cb=null) {
   modalAction=cb
   modal.innerHTML='<div class="row"><h2>'+name+'</h2>'+button('✕','close',false,'iconButton')+'</div>'+body
   if(!modal.open)modal.showModal()
+  pauseVillage(true)
+  $('#map').classList.add('motion-paused')
   if($('#yard .turn'))$('#yard .turn').style.animationPlayState='paused'
   syncMap()
 }
@@ -318,6 +322,8 @@ function syncMap(){
 }
 function render(){
   const s=state
+  pauseVillage(!speed||modal.open||document.hidden)
+  $('#map').classList.toggle('motion-paused',!speed||modal.open||document.hidden)
   const scroll=side.scrollTop
   $('header').innerHTML=button(icon(6),'menu').replace('<button','<button aria-label="Menü"')+
     '<div class="brand">'+icon(10)+'<h1>Sonnenhof</h1></div>'+
@@ -456,7 +462,9 @@ modal.addEventListener('click',e=>{
 })
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)persist()
-  else{lastMap='';syncMap()}
+  pauseVillage(document.hidden||!speed||modal.open)
+  $('#map').classList.toggle('motion-paused',document.hidden||!speed||modal.open)
+  if(!document.hidden){lastMap='';syncMap()}
 })
 window.addEventListener('pagehide',persist)
 window.addEventListener('resize',()=>{lastMap='';syncMap()})

@@ -1,7 +1,9 @@
 import {currentEvent,chooseEvent} from './events.js'
 import { routes, buildings, start, limit, unlocked, report, tick, migrate, valid } from './sim.js'
 import { storage } from './storage.js'
-const $=q=>document.querySelector(q),modal=$('dialog'),map=$('#map'),side=$('aside')
+import { createAirportScene } from './scene.js'
+const $=q=>document.querySelector(q),modal=$('dialog'),map=$('#mapView'),side=$('aside')
+const scene=createAirportScene($('#airportLife'))
 let s, tab=0, field=0, speed=1, note='', timer, actions=[], writable=true
 const slots=storage('rheinflughafen-v2','luft-v1',migrate,valid)
 const euros=v=>v.toLocaleString('de-DE')+' €'
@@ -27,7 +29,7 @@ function load(){
  render()
  if(!state)menu(true)
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();scene.update(s.flight,speed,modal.open||document.hidden)})
 window.addEventListener('pagehide',save)
 
 const scenarios = [
@@ -51,6 +53,7 @@ function menu(first=false) {
     btn('Szenario wählen',selectScenario)+
     sub(writable?'Fortschritt wird auf diesem Gerät gespeichert.':'Speichern ist in diesem Browser gesperrt.')
   if(!modal.open) modal.showModal()
+  scene.update(s.flight,speed,true)
 }
 function selectScenario(){
   modal.innerHTML='<h2>Szenarien</h2>'+list(scenarios,([name,hint],i)=>
@@ -67,6 +70,7 @@ function confirmNew(i) {
       modal.close()
     },'primary')+btn('Zurück',selectScenario)
 }
+modal.addEventListener('close',()=>scene.update(s.flight,speed,false))
 modal.addEventListener('click',event=>{
   if(event.target!==modal)return
   const r=modal.getBoundingClientRect()
@@ -94,8 +98,7 @@ function airportMap(){
  const ev=currentEvent(s), pending=ev&&s.eventWeek!==s.week
  const dock=pending?'<div class="airport-dock"><strong>⚑ '+ev.title+'</strong><span>Entscheide über den nächsten Flugtag</span>'+btn('Entscheidung ansehen',()=>{tab=0;side.scrollTop=0},'primary')+'</div>':
  '<div class="airport-dock"><strong>✈ '+(s.flight?'Flugtag läuft':'Bereit zum Abflug')+'</strong><span>'+report(s).count+' Flüge · '+euros(report(s).net)+' erwartet</span>'+btn(s.flight?'In Betrieb · '+s.flight+' s':'Flugtag starten',()=>s.flight=10,'primary',s.flight||!s.lines.some(Boolean))+'</div>'
- return dock+ '<div class="sky-badge">✈ <b>WOCHE '+s.week+'</b> · '+(s.flight?'FLUGBETRIEB':'FLUGPLANUNG')+'</div><div class="air-traffic" aria-hidden="true"><span>✈</span><span>✈</span><span>✈</span></div>'+list([[41,63],[29,32],[86,44],[12,44],[50,24],[87,25],[69,12]],([x,y],i)=>btn(buildings[i]+' '+(s.build[i]||'+'),()=>{tab=1;focusBuilding=i;side.scrollTop=0},'pin '+(tab===1&&focusBuilding===i?'selected':''),false,'left:'+x+'%;top:'+y+'%'))+
- (s.flight?'<svg class="jet" style="left:'+(100-s.flight*10)+'%;top:'+(s.flight<5?68+s.flight*3:77)+'%" viewBox="0 0 160 60"><path fill="ivory" stroke="#214059" stroke-width="2" d="M5 10H19L39 30H119Q147 30 153 41Q149 48 30 46Z"/><path fill="#d85331" d="M5 10H19L39 30H18Z M27 39H132V43H29Z"/><path fill="white" stroke="#204159" d="M96 40L55 58H38L69 40"/><path stroke="#204159" stroke-dasharray="3" stroke-width="4" d="M47 35H133"/></svg>':'')
+ return dock+ '<div class="sky-badge">✈ <b>WOCHE '+s.week+'</b> · '+(s.flight?'FLUGBETRIEB':'FLUGPLANUNG')+'</div>'+list([[41,63],[29,32],[86,44],[12,44],[50,24],[87,25],[69,12]],([x,y],i)=>btn(buildings[i]+' '+(s.build[i]||'+'),()=>{tab=1;focusBuilding=i;side.scrollTop=0},'pin '+(tab===1&&focusBuilding===i?'selected':''),false,'left:'+x+'%;top:'+y+'%'))
 }
 function airport(){
  let r=report(s)
@@ -122,6 +125,7 @@ function airport(){
 function goal(){return ([2,8,20,45,100])[s.level]|| (100)*(s.level-3)}
 function render(){
  actions=[]
+ scene.update(s.flight,speed,modal.open||document.hidden)
  let tabs=['Flugplan','Ausbau','Personal','Bilanz','Bank']
  $('header').innerHTML=btn('☰',()=>menu())+'<h1>'+('Rheinflughafen')+'</h1><div>'+sub('Woche '+s.week)+'<b>'+euros(s.cash)+'</b></div><div>'+sub('Auftrag · '+('Flüge'))+'<b>'+s.done+' / '+goal()+'</b></div>'+btn(speed?'Ⅱ':'▶',()=>speed=speed?0:1)+btn((speed||1)+'×',()=>speed=speed===1?2:speed===2?4:1)
  map.innerHTML=extensions()+(airportMap())+(note?'<div id="note">'+note+'</div>':'')
@@ -141,8 +145,15 @@ setInterval(()=>{
 load()
 
 function extensions(){
- const hangar='<path fill="#f3ddb0" d="M5 22L38 8L90 18V50L57 62L5 52Z"/><path fill="#b3b0a1" d="M57 62V31L90 18V50Z"/><path fill="#557888" d="M10 31L51 39V56L10 48Z"/><path fill="#a2c6cd" d="M3 23L37 5L94 16L57 34Z"/><path stroke="#fef9dd" d="M20 33V50M31 35V52M42 37V54M10 39L51 47"/>'
- const silo='<path fill="#d2d3bb" d="M26 17H67V57Q47 67 26 57Z"/><path fill="#939f99" d="M52 17H67V57L52 61Z"/><path fill="#b7492c" d="M23 18L47 2L70 18Z"/><path fill="none" d="M26 24Q46 32 67 24M26 45Q46 53 67 45M33 20V58M38 20V60"/>'
- let levels=s.build.map((n,i)=>n-Number(i<2))
- return list(levels,(n,i)=>n>0?'<svg style="position:absolute;pointer-events:none;width:9%;left:'+(4+i*12)+'%;bottom:'+(1)+'%;filter:drop-shadow(3px 4px 2px #402a1455)" viewBox="0 0 100 70"><g stroke="#534737" stroke-width="1.5">'+(hangar)+'</g></svg>':'')
+ const designs=[
+  '<path d="M3 42L20 34H97L113 42V65H3Z" fill="#d5c7a2"/><path d="M4 51H112M18 45V62M30 45V62M42 45V62M54 45V62M66 45V62M78 45V62M90 45V62" stroke="#e9e1d1"/><path d="M8 57H105" stroke="#e9bd57" stroke-dasharray="5 5"/>',
+  '<path d="M6 35L33 17L103 27V63H6Z" fill="#ebe1c4"/><path d="M4 35L32 14L106 24L103 31Z" fill="#a2b9ae"/><path d="M13 40H96V58H13Z" fill="#6c969b"/><path d="M24 39V58M38 39V58M52 39V58M66 39V58M80 39V58" stroke="#f8eaca"/>',
+  '<path d="M8 34L29 18H89L108 34V64H8Z" fill="#d5c09b"/><path d="M4 34L29 15H89L112 34Z" fill="#718d8a"/><path d="M22 42H54V64H22Z M65 42H96V64H65Z" fill="#738681"/><path d="M16 66H104" stroke="#ca9d5a" stroke-width="4"/>',
+  '<path d="M13 31H94V62H13Z" fill="#f2dcad"/><path d="M8 32L19 17H89L100 32Z" fill="#c6653a"/><path d="M20 39H88V47H20Z" fill="#ebbd6c"/><path d="M23 51h20v11H23zM51 51h29v11H51z" fill="#92bdb8"/>',
+  '<path d="M11 33H99V62H11Z" fill="#e6dabc"/><path d="M8 33Q17 15 53 15Q89 15 102 33Z" fill="#a5c4bc"/><path d="M16 37H94V57H16Z" fill="#7ba6a2"/><path d="M26 37V57M42 37V57M58 37V57M74 37V57" stroke="#faf3dc"/>',
+  '<path d="M12 32L27 17H90L105 32V64H12Z" fill="#e2d3ac"/><path d="M9 32L27 15H90L108 32Z" fill="#a77a57"/><path d="M22 39H71V64H22Z" fill="#7a9a96"/><path d="M22 45H71M22 52H71M22 59H71" stroke="#d5e0d1"/><path d="M79 45H97V59H79Z" fill="#f4c968"/>',
+  '<path d="M8 40L30 20H90L110 40V63H8Z" fill="#e7ddc6"/><path d="M5 40L30 16H90L113 40Z" fill="#679395"/><path d="M19 44H96V58H19Z" fill="#89b7b2"/><path d="M32 44V58M47 44V58M62 44V58M77 44V58" stroke="#f9f0d7"/>'
+ ]
+ const places=[[8,77],[19,35],[74,47],[4,43],[45,22],[77,27],[63,13]]
+ return list(s.build,(n,i)=>n>(i<2?1:0)?'<div class="airport-building" style="left:'+places[i][0]+'%;top:'+places[i][1]+'%"><svg viewBox="0 0 120 74" aria-hidden="true"><g stroke="#554b39" stroke-width="1.7" stroke-linejoin="round">'+designs[i]+'</g></svg><b>'+buildings[i]+' '+n+'</b></div>':'')
 }
