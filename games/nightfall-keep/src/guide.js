@@ -129,13 +129,13 @@ export function firstTip(meta, id) {
 
 /** Hints after the introduction, the most urgent first: what only counts today, then what makes the village stronger. */
 const TIPS = {
+  choice: () => true, // the first morning with the card: what „Schutz“ and „Rat“ mean
   twoSides: (s) => s.wave.attacks.length > 1,
   special: (s) => Boolean(s.wave.special),
   newRoad: (s) => s.night > 1 && s.paths.some(p => p.opens === s.night),
   ruin: (s) => s.slots.some(x => x.building?.ruined && !CONFIG.buildings[x.building.type].settler),
   council: (s) => s.council.points > 0,
   squad: (s) => s.troops.length > 0,
-  choice: () => true,
   upgrade: (s) => s.night >= 3 && s.slots.some(x => x.building && !x.building.ruined && upgradeOptions(s, x.building).some(o => o.cost <= s.gold)),
 };
 /** The next hint this morning calls for and the player has not seen (the game shows one per morning). */

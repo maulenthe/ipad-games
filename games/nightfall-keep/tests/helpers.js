@@ -3,7 +3,7 @@ import { CONFIG } from '../src/config.js';
 import { step } from '../src/sim/state.js';
 import { applyAction, newBuilding } from '../src/sim/actions.js';
 import { pointOnPath } from '../src/sim/map.js';
-import { inspectSite, secureTowerSite } from '../src/sim/placement.js';
+import { inspectSite } from '../src/sim/placement.js';
 import { siteBonus, terrainOf } from '../src/sim/terrain.js';
 import { buildCostOf } from '../src/sim/rules.js';
 import { closedReason, hasUnlock, nextStage } from '../src/sim/keep.js';
@@ -220,13 +220,7 @@ export const goodBot = {
 
 /** One tap on „sichern“ and the ✓ after it, as the game lays it out (main.js secureSide). False when the gold or the room is missing. */
 export function cardStep(state, side) {
-  const act = (action) => applyAction(state, action).ok;
-  if (side.step === 'wall') { const line = secureWallLine(state, side.pathId); return !line.reason && act({ type: 'buildWallLine', start: line.start, end: line.end }); }
-  if (side.step === 'close') { const line = closeLeak(state, side.pathId); return Boolean(line) && state.gold >= line.cost && act({ type: 'buildWallLine', start: line.start, end: line.end }); }
-  if (side.step === 'upgrade') { const b = state.slots[side.slot].building; return act({ type: 'upgrade', slot: side.slot, path: b.path ?? Object.keys(CONFIG.upgrades[b.type])[0] }); }
-  if (side.step === 'barracks') return Boolean(place(state, 'barracks', spot(state, 'barracks', { x: 60, y: 130 }, 300, inside) ?? spot(state, 'barracks', { x: 60, y: 130 }, 300)));
-  const site = secureTowerSite(state, side.pathId);
-  return Boolean(site) && act({ type: 'place', building: 'archer', x: site.x, y: site.y });
+  return Boolean(side.action) && applyAction(state, side.action).ok;
 }
 
 /** The player of the Gegenprobe: he only follows the morning card. „Sichern“ until every side holds or the gold is gone, then
@@ -248,7 +242,7 @@ export const cardBot = () => ({
         const { kind } = growStep(state.gold, c.grow, c.house);
         if (kind === 'keep') done = growKeep(state);
         else if (kind === 'market') done = applyAction(state, { type: 'upgrade', slot: c.house.slot, path: 'market' }).ok;
-        else { houses(state, before + 1, 0); done = count(state, 'house') > before; }
+        else { done = applyAction(state, { type: 'place', building: 'house', x: c.house.site.x, y: c.house.site.y }).ok; }
       }
       if (!done) skip.push(advice);
     }

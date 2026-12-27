@@ -6,15 +6,16 @@ import { CONFIG } from './config.js';
 import { TEXT, buildingName } from './texts.js';
 import { icon } from './icons.js';
 import { lastNight } from './sim/campaign.js';
-import { bonusParts, slotLinks, towerRange } from './sim/synergies.js';
+import { bonusParts, siteIncome, slotLinks, towerRange } from './sim/synergies.js';
+import { councilGoldPerHouse } from './sim/council.js';
 import { houseIncome } from './sim/day.js';
 import { siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, castleRange, councilFocus } from './sim/council.js';
 import { closedReason, keepStage, nextStage, unlockStage, upgradeClosed } from './sim/keep.js';
-import { advise, byThreat, growStep, sideName } from './sim/morning-choice.js';
+import { advise, bossView, growStep, protectionAfter, sideName } from './sim/morning-choice.js';
 import { bossPlan } from './sim/boss-plan.js';
 import { freeSquads, squadStatus } from './sim/troops.js';
-import { walkersAround } from './sim/detour.js';
+import { goesAround, walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 import { councilPanel } from './ui-council.js';
 import { isRingWall } from './sim/wall-line.js';
@@ -72,7 +73,11 @@ export function createUI(root, handlers) {
    * it takes the first free place: above the build bar, under the head bar, then upwards from the build bar step by step. */
   function placeToast(signs) {
     if (!toast.classList.contains('show')) return;
-    const w = toast.offsetWidth, h = toast.offsetHeight, W = root.clientWidth, H = root.clientHeight;
+    // Beside an open window the message stands in the free part of the map, never half under the window.
+    const beside = !sheet.classList.contains('hidden') && !sheet.classList.contains('tool') && !sheet.classList.contains('away');
+    const W = beside ? sheet.offsetLeft : root.clientWidth, H = root.clientHeight;
+    toast.style.left = beside ? W / 2 + 'px' : ''; toast.style.maxWidth = beside ? Math.min(640, W - 32) + 'px' : '';
+    const w = toast.offsetWidth, h = toast.offsetHeight;
     const left = (W - w) / 2, tops = [H - THEME.toastBottom - h, hudBottom + 12];
     for (let top = H - THEME.toastBottom - h - 32; top > hudBottom + 12; top -= 32) tops.push(top); // then upwards, step by step
     const hit = (top, x0, y0, x1, y1) => x0 < left + w + 8 && x1 > left - 8 && y0 < top + h + 8 && y1 > top - 8;
@@ -153,66 +158,67 @@ export function createUI(root, handlers) {
     }));
   }
 
-  // --- The morning's question: secure tonight's side, or grow the keep? -------------------
+  // --- The morning's card: how each side holds tonight, the next step, what makes the village grow -------------------
   let choiceKey = '';
-  /** `c` = morningChoice(state) or null (hidden). Left: who comes. Middle: tonight's weakest side with the next step, its price and
-   * what it does. Right: what makes the village grow. Below: the boss ahead. No sentence about the purse – a price is red when the
-   * gold is short. */
+  let lastChoice = null;
+  /** `c` = morningChoice(state) or null (hidden). One line: tonight's sides, each with its protection. One row: the next step for
+   * the weakest side with price and effect, beside it what makes the village grow. Below: the boss ahead, in one line. The red
+   * signs on the map count the enemies; the card does not repeat them. A price is red when the gold is short. */
   function setChoice(state, c) {
     const plan = c && bossPlan(state);
     const key = c ? JSON.stringify([c, plan, state.gold, state.night]) : '';
+    lastChoice = c;
     if (key === choiceKey) return;
     choiceKey = key;
     choice.classList.toggle('hidden', !c);
     if (!c) return;
     const C = TEXT.choice;
     const { wave } = state;
-    const totals = {};
-    for (const { counts } of c.sides) for (const type in counts) totals[type] = (totals[type] ?? 0) + counts[type];
-    const kinds = byThreat(totals).map(([type, n]) => (CONFIG.enemies[type].boss ? TEXT.boss : TEXT.count(type, n)));
-    const special = wave.boss ? TEXT.enemies[wave.boss].name : wave.special ? TEXT.enemies[wave.special].night : null;
     const { grow, house, weak, boss } = c;
     const cost = (n) => el('small', { class: 'choice-cost' + (state.gold < n ? ' short' : '') }, icon('coin'), fmt(n));
     // The game's advice for the next tap (the order the card bot wins with): the button carries a small "Rat".
     const advice = advise(state, c);
     const grows = advice === 'grow' ? growStep(state.gold, grow, house).kind : null;
     const tip = (on) => (on ? [el('i', { class: 'choice-tip' }, C.advice)] : []);
-    const meter = (side) => {
-      const level = side.safe ? 'good' : side.protection >= 0.4 ? 'fair' : 'bad';
-      return el('i', { class: 'guard-meter ' + level, 'aria-hidden': 'true' }, el('i', { style: `transform:scaleX(${Math.max(0.04, Math.min(1, side.protection)).toFixed(2)})` }));
-    };
-    // The next step for a side: its name, its price, the protection it leads to; below it what is still missing after it.
-    const stepLines = (side) => (side.safe ? [el('small', {}, C.enough)] : [
-      el('span', { class: 'choice-step' }, el('span', {}, C.steps[side.step]), cost(side.next)),
-      el('small', {}, C.effect(side.protection, side.after) + (side.cost > side.next ? ' · ' + C.total(side.cost) : ''))]);
-    const secureBtn = el('button', { class: 'btn choice-secure' + (weak.safe ? ' done' : '') + (advice === 'secure' ? ' advised' : ''), onclick: () => handlers.onSecure(weak) },
-      icon(weak.safe ? 'check' : 'shield'), el('span', { class: 'choice-label' },
-        el('b', {}, ...tip(advice === 'secure'), weak.safe ? C.holds(weak.name) : C.secure(weak.name)), meter(weak), el('small', {}, C.guard(weak.protection)), ...stepLines(weak)));
+    const level = (side) => (side.safe ? 'good' : side.protection >= 0.4 ? 'fair' : 'bad');
+    // A side that holds carries a tick, an open one its bar.
+    const chip = (side) => el('span', { class: 'side-chip ' + level(side) }, ...(side.safe ? [icon('check')] : []), C.side(side.name, side.protection),
+      ...(side.safe ? [] : [el('i', { class: 'guard-meter', 'aria-hidden': 'true' }, el('i', { style: `transform:scaleX(${Math.max(0.04, Math.min(1, side.protection)).toFixed(2)})` }))]));
+    const bossNow = wave.boss ? c.sides.find(s => s.counts[wave.boss]) : null;
+    // A special night carries its name; the rule (from where a side holds) stands while a side is open.
+    const title = bossNow ? C.bossTonight(TEXT.enemies[wave.boss].name, bossNow.name) : wave.special ? TEXT.enemies[wave.special].night : null;
+    const head = el('div', { class: 'choice-head' }, ...(title ? [el('strong', {}, title)] : []), el('span', { class: 'choice-guard' }, C.guardWord),
+      ...[...c.sides].sort((a, b) => a.protection - b.protection).map(chip), ...(weak.safe ? [] : [el('small', {}, C.rule)]));
+    // The next step for a side: its name and price, below it the protection it leads to.
+    const stepName = (side) => C.steps[side.step] + (side.step === 'upgrade' && side.path ? ': ' + TEXT.upgrades[state.slots[side.slot].building.type][side.path].name : '');
+    const stepLine = (side) => el('small', {}, side.step ? stepName(side) + ' · ' + C.effect(side.protection, side.after) : C.noStep);
+    // One step to secure at a time: tonight's weakest open side; when tonight holds (or the advice is his side), the boss's side.
+    const B = TEXT.bossPlan;
+    const target = advice === 'boss' || (weak.safe && boss && !boss.safe) ? boss : weak.safe ? null : weak;
+    const secureBtn = !target ? [] : [el('button', { class: 'btn choice-secure' + (target === boss ? ' choice-ahead' : '') + (advice === (target === boss ? 'boss' : 'secure') ? ' advised' : ''), onclick: () => handlers.onSecure(target) },
+      icon('shield'), el('span', { class: 'choice-label' },
+        el('span', { class: 'choice-step' }, el('b', {}, ...tip(advice === (target === boss ? 'boss' : 'secure')), target === boss ? B.secure(TEXT.enemies[plan.boss].name) : C.secure(target.name)), ...(target.step ? [cost(target.next)] : [])),
+        stepLine(target)))];
     // Growth: a house (or a market) and the next stage of the keep, each with what it brings and its price.
     const rows = [];
     if (house) {
       rows.push(el('button', { class: 'btn choice-grow' + (grows === house.kind ? ' advised' : ''), 'data-step': house.kind, onclick: () => handlers.onGrow(house) },
         el('img', { alt: '', src: spriteUrl(buildingSpriteName('house', house.kind === 'market' ? 'market' : null)) }),
-        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, ...tip(grows === house.kind), C[house.kind]), cost(house.cost)), el('small', {}, C.houseGain(house.income)))));
+        el('span', { class: 'choice-label' }, el('b', {}, ...tip(grows === house.kind), C[house.kind]), el('small', {}, cost(house.cost), ' · ' + C.houseGain(house.income)))));
     }
     if (grow) {
       rows.push(el('button', { class: 'btn choice-grow' + (grows === 'keep' ? ' advised' : ''), 'data-step': 'keep', onclick: () => handlers.onShowKeep() },
         el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) }),
-        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, ...tip(grows === 'keep'), grow.name), cost(grow.cost)),
-          el('small', {}, C.grows(grow.unlock.name, grow.stage + 1, CONFIG.castle.stages.length)))));
+        el('span', { class: 'choice-label' }, el('b', {}, ...tip(grows === 'keep'), grow.name), el('small', {}, cost(grow.cost), ' · ' + C.grows(grow.unlock.name)))));
     }
-    // The boss ahead: what his armour takes, what is missing for level 3, and from a few mornings before his side with its next step.
-    const B = TEXT.bossPlan;
+    // The boss ahead, one line: when and from where, how his side would hold, what his armour takes and what is missing for level 3.
     const missing = plan?.warn && plan.stage < plan.stageNeed;
     const bossRow = !plan?.warn ? [] : [el('div', { class: 'choice-boss' + (missing || !plan.strong ? ' open' : '') },
       el('img', { alt: '', src: spriteUrl(enemySpriteName(plan.boss)) }),
       el('p', {}, el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights, boss?.name)),
-        el('span', {}, B.armor(plan.armor, plan.weak, plan.hit) + ' ' + (missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageNeed - plan.stage, plan.stageCost) : B.towers(plan.strong)))),
-      ...(boss ? [el('button', { class: 'btn choice-ahead' + (boss.safe ? ' done' : '') + (advice === 'boss' ? ' advised' : ''), onclick: () => handlers.onSecure(boss) },
-        el('span', { class: 'choice-label' }, el('b', {}, ...tip(advice === 'boss'), B.guard(boss.protection)), meter(boss), ...stepLines(boss)))] : []))];
-    choice.replaceChildren(
-      el('div', { class: 'choice-text' }, el('strong', {}, C.headline(special, c.sides.map(s => s.name), kinds))),
-      secureBtn, el('div', { class: 'choice-grows' }, ...rows), ...bossRow);
+        ...(boss ? [el('span', { class: 'side-chip ' + level(boss) }, ...(boss.safe ? [icon('check')] : []), B.guard(boss.protection)), ' '] : []),
+        el('span', {}, B.armor(plan.armor, plan.weak, plan.hit) + ' ' + (missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageCost) : B.towers(plan.strong)) + (plan.nights === 0 ? ' ' + B.walls : ''))))];
+    choice.replaceChildren(head, ...(secureBtn.length + rows.length ? [el('div', { class: 'choice-row' }, ...secureBtn, ...rows)] : []), ...bossRow);
   }
 
   function showNightReport(report, opts) {
@@ -302,6 +308,21 @@ export function createUI(root, handlers) {
     return badge;
   }
 
+  /** What a purchase does to the protection the card shows: for the side it helps most "Schutz Westen 72 % → 75 %", else that
+   * the card's weakest side stays as it is. Null without a card (night, introduction). */
+  function guardLine(state, action, tag = 'p') {
+    const c = lastChoice;
+    if (!c || state.phase !== 'day') return null;
+    const S = TEXT.sheet;
+    let best = null;
+    for (const side of [...c.sides, ...(c.boss ? [c.boss] : [])]) {
+      const after = protectionAfter(side.nights ? bossView(state) : state, side.attack, action);
+      if (after !== null && Math.round(after * 100) > Math.round(side.protection * 100) && (!best || after - side.protection > best.after - best.side.protection)) best = { side, after };
+    }
+    return best ? el(tag, { class: 'opt-stat ground-on' }, S.guardGain(best.side.name, best.side.protection, best.after, Boolean(best.side.nights)))
+      : el(tag, { class: 'opt-stat' }, S.guardSame(c.weak.name, c.weak.protection));
+  }
+
   /** One line per attacked side: can enemies walk around this wall, and who would? */
   function detourLines(state, detours) {
     const S = TEXT.sheet;
@@ -309,8 +330,10 @@ export function createUI(root, handlers) {
       const side = detours.length > 1 ? sideName(state, pathId) : '';
       if (!detour) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + S.noWay(side));
       const names = walkersAround(state, pathId, detour).map(type => TEXT.enemies[type].plural);
-      if (!names.length) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + S.longEnough(side));
-      return el('p', { class: 'opt-blocked' }, S.walkAround(side, names));
+      if (names.length) return el('p', { class: 'opt-blocked' }, S.walkAround(side, names));
+      // „Kein Gegner“ only when no kind at all would walk around: kinds that do not come tonight are named.
+      const later = Object.keys(CONFIG.enemies).filter(type => goesAround({ detour }, CONFIG.enemies[type])).map(type => TEXT.enemies[type].plural);
+      return el('p', { class: 'opt-stat ground-on' }, '✓ ' + (later.length ? S.longTonight(side, later) : S.longEnough(side)));
     });
   }
 
@@ -350,22 +373,30 @@ export function createUI(root, handlers) {
       const rule = siteRule(type);
       const pair = CONFIG.synergies.bonuses[type];
       lines.push(el('p', {}, wall ? (guideBox.classList.contains('hidden') ? S.placeWall : S.placeWallFirst)
-        : def.range ? S.placeTower(def.damage, def.range, rule?.amount(terrainOf(state)) ?? 0, pair?.effect === 'range' ? pair.amount : 0) : S.place(TEXT.buildings[type].desc)));
+        : def.range ? S.placeTower(def.damage, def.range, rule?.amount(terrainOf(state)) ?? 0, pair?.effect === 'range' ? pair.amount : 0)
+          : S.place(type === 'house' ? S.houseHere(def.income + councilGoldPerHouse(state), false) : TEXT.buildings[type].desc)));
+      if (type === 'barracks') lines.push(el('p', { class: 'opt-stat' }, S.barracksFree));
       if (wall && state.slots.some(s => s.building?.type === 'palisade')) lines.push(el('p', { class: 'opt-stat' }, S.tearDown));
     } else {
       const keep = wallLine && placement.fortress;
-      if (keep?.lines) lines.push(el('p', { class: 'opt-stat' }, S.ringPiece(keep.lines.length, wallLine.cost, keep.cost)));
+      if (keep?.lines) lines.push(el('p', { class: 'opt-stat' }, S.ringPiece(keep.lines.length, wallLine.cost, keep.cost)), el('p', { class: 'opt-stat' }, S.ringFree));
       if (keep?.choices?.length > 1) lines.push(...ringOptions(state, keep));
       if (keep?.gates) lines.push(el('p', { class: 'opt-stat ground-on' }, S.closesRing(keep.gates)));
       lines.push(...closeLines(state, placement.closes, Boolean(wallLine?.ring)), ...detourLines(state, placement.detours));
-      if (placement.exposed) lines.unshift(el('p', { class: 'opt-blocked' }, S.exposed));
+      if (placement.exposed) lines.unshift(el('p', { class: 'opt-blocked' }, S.exposed[placement.exposed]));
       if (def.range) {
         // A tower: what it will have at this place, as one number with its parts (the same the window shows once it stands).
         const parts = [...(ground?.active && ground.effect === 'range' ? [{ source: 'ground', label: ground.label, amount: ground.amount }] : []),
           ...links.filter(l => l.beneficiary === type && l.rule.effect === 'range').map(l => ({ source: 'pair', partner: l.partner.building.type, amount: l.rule.amount }))];
         lines.push(el('p', { class: 'opt-stat' + (parts.length ? ' ground-on' : '') }, S.towerHere(def.damage, def.range + parts.reduce((sum, p) => sum + p.amount, 0), parts)));
-      } else if (ground?.active) lines.push(el('p', { class: 'opt-stat ground-on' }, ground.label + ': ' + TEXT.plus(ground.amount, ground.unit)));
-      for (const { beneficiary, rule } of links) if (!(def.range && beneficiary === type)) lines.push(el('p', { class: 'opt-stat ground-on' }, S.forOther(TEXT.buildings[beneficiary].name, TEXT.synergy(rule))));
+      } else if (type === 'house') lines.push(el('p', { class: 'opt-stat' + (siteIncome(state, preview) > def.income + councilGoldPerHouse(state) ? ' ground-on' : '') }, S.houseHere(siteIncome(state, preview))));
+      else if (ground?.active) lines.push(el('p', { class: 'opt-stat ground-on' }, ground.label + ': ' + TEXT.plus(ground.amount, ground.unit)));
+      // A tower, a barracks or a wall: what it does here to the protection the card shows.
+      if (slotId === null && (def.range || type === 'barracks' || wallLine)) {
+        const line = guardLine(state, wallLine ? { type: 'buildWallLine', start: wallLine.start, end: wallLine.end } : { type: 'place', building: type, x: preview.x, y: preview.y });
+        if (line) lines.push(line);
+      }
+      for (const { beneficiary, rule } of links) if (!((def.range || type === 'house') && beneficiary === type)) lines.push(el('p', { class: 'opt-stat ground-on' }, S.forOther(TEXT.buildings[beneficiary].name, TEXT.synergy(rule))));
       if (!lines.length) lines.push(el('p', {}, wall ? S.okWall : S.ok));
     }
     const ruler = placement.fortress === undefined && wall && !preview && handlers.canCloseRing() ? [el('button', { class: 'btn ring-plan', onclick: () => handlers.onShowFortress() }, el('span', {}, S.showRing), el('small', {}, S.ringWhy))] : [];
@@ -401,7 +432,8 @@ export function createUI(root, handlers) {
     const body = [];
     const parts = bonusParts(state, slot), numberParts = parts.filter(p => p.effect !== 'armor');
     const helps = settler || b.type === 'barracks' ? slotLinks(state, slot).filter(l => l.beneficiary !== b.type) : [];
-    body.push(el('p', {}, desc), ...(b.ruined || settler ? [] : [chips(state, b.type, b.level, b.path, slot)]),
+    // A standing archer tower needs no sentence: its numbers say what it does (and its upgrades need the room).
+    body.push(...(b.type === 'archer' && b.level === 1 && !b.ruined ? [] : [el('p', {}, desc)]), ...(b.ruined || settler ? [] : [chips(state, b.type, b.level, b.path, slot)]),
       ...(b.type === 'palisade' && !ring ? [el('p', { class: 'opt-stat' }, S.wallMade(TEXT.walls[b.level - 1]))] : []),
       // What of the number above comes from the place; a bonus that is no number of its own (a wall's armour) keeps its sentence.
       ...(numberParts.length ? [el('p', { class: 'opt-stat ground-on' }, S.within(numberParts))] : []),
@@ -452,10 +484,11 @@ export function createUI(root, handlers) {
     return el('button', { class: 'btn option' + (closed ? ' closed' : state.gold < cost ? ' poor' : ''), 'data-path': option.path,
       onclick: () => (closed ? showToast(closed + '.') : handlers.onUpgrade(slot.id, option.path)) },
     buildingIcon(b.type, option.def, option.path),
-    el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, buildingName(b.type, option.level, option.path)), el('span', { class: 'opt-stat' }, upgradeGain(state, b.type, b, option, slot)),
+    el('span', { class: 'opt-text' }, el('span', { class: 'opt-head' }, el('span', { class: 'opt-name' }, buildingName(b.type, option.level, option.path)),
+      closed ? el('span', { class: 'opt-cost' }, icon('lock'), closed) : price(fmt(cost), 'opt-cost')), el('span', { class: 'opt-stat' }, upgradeGain(state, b.type, b, option, slot)),
       ...(b.level === 1 ? [el('span', { class: 'opt-stat' }, TEXT.upgrades[b.type][option.path].desc)] : []),
-      ...(option.def.range && option.def.damage >= 2 * (bossPlan(state)?.armor ?? Infinity) ? [el('span', { class: 'opt-stat ground-on' }, TEXT.sheet.woundsBoss)] : [])),
-    closed ? el('span', { class: 'opt-cost' }, icon('lock'), closed) : price(fmt(cost), 'opt-cost'));
+      ...(option.def.range || b.type === 'barracks' ? [guardLine(state, { type: 'upgrade', slot: slot.id, path: option.path }, 'span')].filter(Boolean) : []),
+      ...(option.def.range && option.def.damage >= 2 * (bossPlan(state)?.armor ?? Infinity) ? [el('span', { class: 'opt-stat ground-on' }, TEXT.sheet.woundsBoss)] : [])));
   }
 
   /** Tap on the keep: the five stages as pictures, what the next one opens, and the one button that builds it. */

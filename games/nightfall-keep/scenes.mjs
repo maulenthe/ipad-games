@@ -185,7 +185,14 @@ export default {
   'card-10-secure': async (page) => { await card(page, 10); await page.tap('.choice-secure'); await settle(page); },
   'card-10-grow': async (page) => { await card(page, 10); await page.tap('.choice-grow'); await settle(page); },
   'card-12': async (page) => { await card(page, 12); await settle(page); },
-  'card-12-secure': async (page) => { await card(page, 12); await page.tap('.choice-secure'); await settle(page); },
+  // A tower's window by day: every upgrade says what it does to the protection the card shows.
+  towerSheet: async (page) => {
+    await card(page, 8);
+    const fit = await page.evaluate(() => { const G = window.__game; G.selectSlot(G.state.slots.find(s => s.building?.type === 'archer' && s.building.level === 1).id); const sh = document.querySelector('.sheet'); return [sh.scrollHeight, sh.clientHeight]; });
+    console.log('sheet scroll/client', fit.join('/'));
+    await settle(page);
+  },
+
   'card-12-night': async (page) => { await card(page, 12); await page.tap('.main-action'); await page.waitForTimeout(900); await untilBoss(page); await page.tap('[data-speed="0"]'); await settle(page); },
   'card-12-keep': async (page) => {
     await card(page, 12); await page.tap('.main-action'); await page.waitForTimeout(900); await untilBoss(page);

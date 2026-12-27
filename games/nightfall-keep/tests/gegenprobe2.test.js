@@ -7,13 +7,14 @@ import { CONFIG } from '../src/config.js';
 import { TEXT } from '../src/texts.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { advise, bossSide, houseStep, morningChoice } from '../src/sim/morning-choice.js';
+import { advise, bossSide, holds, houseStep, morningChoice } from '../src/sim/morning-choice.js';
 import { bossPlan } from '../src/sim/boss-plan.js';
 import { bossRoad } from '../src/sim/waves.js';
 import { houseIncome, morningIncome, morningIncomeSources } from '../src/sim/day.js';
-import { behindWall, bonusParts, exposedTo, pairDots, pairSpots, synergyBonus, towerRange } from '../src/sim/synergies.js';
+import { behindWall, bonusParts, pairDots, pairSpots, synergyBonus, towerRange } from '../src/sim/synergies.js';
+import { exposedTo } from '../src/sim/exposure.js';
 import { buildingDef } from '../src/sim/rules.js';
-import { secureTowerSite } from '../src/sim/placement.js';
+import { secureTowerSite } from '../src/sim/weak-point.js';
 import { closeLeak, openEnd, suggestWallLine } from '../src/sim/wall-line.js';
 import { walkersAround } from '../src/sim/detour.js';
 import { planRing } from '../src/sim/ring-plan.js';
@@ -139,12 +140,12 @@ test('findings 6–9: from the first morning the card offers the next stage besi
     assert.equal(state.slots[house.slot].building.type, 'house');
     assert.ok(TEXT.choice.market && TEXT.choice.houseGain(gain).includes(String(gain)));
   }
-  // The armour is said from night 3 on (the first morning after the introduction), not from night 8.
-  assert.equal(bossPlan({ ...state, night: 3 }).warn, true);
-  assert.equal(bossPlan({ ...state, night: 2 }).warn, false);
+  // The armour is said from night 4 on, not from night 8 (Gegenprobe 3: the first free morning only introduces „Schutz“).
+  assert.equal(bossPlan({ ...state, night: 4 }).warn, true);
+  assert.equal(bossPlan({ ...state, night: 3 }).warn, false);
   // No tip sends the player to the keep any more (the card offers it); the upgrade tip no longer waits behind it.
   assert.equal(TEXT.tips.keep, undefined);
-  const seen = ['twoSides', 'special', 'newRoad', 'ruin', 'council', 'squad', 'choice'];
+  const seen = ['choice', 'twoSides', 'special', 'newRoad', 'ruin', 'council', 'squad'];
   const late = { ...state, night: 4, gold: 500 };
   assert.equal(dueTip(late, seen), 'upgrade');
   // One voice: the start button warns with the card's side and number; nothing else decides about a warning.
@@ -168,10 +169,10 @@ test('finding 11: no green dot recommends a tower in front of a wall; a place th
   const out = { x: wall.x * 1.35, y: wall.y * 1.35 }, back = { x: wall.x * 0.7, y: wall.y * 0.7 };
   assert.equal(behindWall(out, wall), false);
   assert.equal(behindWall(back, wall), true);
-  assert.equal(exposedTo(state, out), wall);
-  assert.equal(exposedTo(state, back), null);
+  assert.equal(exposedTo(state, out), 'road');
+  assert.notEqual(exposedTo(state, back), 'road');
   assert.equal(exposedTo(state, { x: -wall.x, y: -wall.y }), null, 'far from every wall nothing is said');
-  assert.match(TEXT.sheet.exposed, /Vor der Mauer/);
+  assert.match(TEXT.sheet.exposed.road, /Vor der Mauer/);
 });
 
 test('finding 13: „Mauer schließen“ is only offered when the wall closes – afterwards nobody of tonight walks around; the other lines say what happens', () => {
@@ -229,12 +230,8 @@ test('finding 14: the night says what falls, once each; a broken wall changes wh
   assert.ok(barracks);
 });
 
-test('finding 15: at night an enemy under the finger says what he is, also at a wall; without a squad a wall asks for nothing', () => {
-  const main = source('src/main.js');
-  const under = main.indexOf('enemyAt(state, w.x, w.y, reach * CONFIG.map.enemyFirst)');
-  const wall = main.indexOf('const wall = sectionAt(state');
-  assert.ok(under > 0 && under < wall, 'the enemy under the finger is asked before the wall');
-  assert.match(main, /if \(wall !== null && state\.troops\.length\) \{ sendSquad\(wall\); return; \}/);
+test('finding 15: at night an enemy under the finger says what he is; without a squad a wall asks for nothing (the rule now lives in sim/night-tap.js, tested in gegenprobe3)', () => {
+  assert.match(source('src/main.js'), /nightTap\(state, w\.x, w\.y, reach, sign\)/);
   assert.ok(CONFIG.map.enemyFirst > 0 && CONFIG.map.enemyFirst < 1);
 });
 
@@ -254,7 +251,7 @@ test('findings 16–17: numbers before the purchase, words instead of unexplaine
   assert.equal(TEXT.hud.squadsFull(5), 'Voll: 5 Trupps');
   assert.match(TEXT.toast.keepGrown('Palisadenburg', 'Kaserne'), /Siedler bauen von selbst dazu\./);
   assert.equal(TEXT.signs.herd, undefined, 'the sheep sign said nothing a player could act on');
-  assert.match(TEXT.choice.enough, /Hält ab 90/);
+  assert.match(TEXT.choice.rule, /hält ab 90/);
   const render = source('src/render.js');
   assert.match(render, /drawFootprint\(ctx, terrain, far \? buildRadius\(state\) : 0/, 'the village edge only shows with its reason');
   assert.doesNotMatch(source('src/render-preview.js'), /'▲ '|'● '/, 'no bonus signs lie on the map while a place is chosen');
@@ -263,7 +260,7 @@ test('findings 16–17: numbers before the purchase, words instead of unexplaine
 });
 
 test('check: who only follows the card (and its „Rat“) wins the first map – on „Leicht“ and on „Normal“; the order: a weak side first, then growth, then the rest', () => {
-  for (const [difficulty, least] of [['easy', 4], ['normal', 3]]) {
+  for (const [difficulty, least] of [['easy', 5], ['normal', 5]]) {
     let won = 0;
     const seeds = [1, 2, 3, 4, 5, 6];
     for (const seed of seeds) {
@@ -271,16 +268,16 @@ test('check: who only follows the card (and its „Rat“) wins the first map �
       playGame(state, cardBot());
       if (state.phase === 'won') won++;
     }
-    // Measured 27.12. with 16 seeds: Leicht 14, Normal 13 (v0.157: 13 and 4).
+    // Measured 27.12. with 16 seeds: Leicht 16, Normal 16 (v0.158: 14 and 13).
     assert.ok(won >= least, `${difficulty}: ${won} of ${seeds.length} won`);
   }
-  const side = (protection) => ({ protection, safe: protection >= CONFIG.threat.safe, next: 25, cost: 50 });
+  // Gegenprobe 3: one threshold. While a side does not hold and its step can be paid, that step is the advice – never a house first.
+  const side = (protection) => ({ protection, safe: holds(protection), next: 25, cost: 50 });
   const card = (protection, early) => ({ sides: [side(protection)], grow: { cost: 45 }, house: { kind: 'house', cost: 18, income: 7, early }, boss: null });
   const state = { gold: 100 };
-  assert.equal(advise(state, card(0.3, true)), 'secure', 'below fair the side comes first');
-  assert.equal(advise(state, card(CONFIG.threat.fair, true)), 'grow', 'from fair on the village grows first');
-  assert.equal(advise(state, card(0.7, false)), 'grow', 'the next stage can be paid');
-  assert.equal(advise({ gold: 30 }, card(0.7, false)), 'secure', 'no stage in reach: the side is brought up to safe');
+  for (const p of [0.3, 0.68, 0.86, 0.894]) assert.equal(advise(state, card(p, true)), 'secure', `at ${p} the side comes first`);
+  assert.equal(advise(state, card(0.9, true)), 'grow');
+  assert.equal(advise({ gold: 20 }, card(0.68, true)), 'grow', 'the step cannot be paid: a house can');
   assert.equal(advise(state, card(1, false)), 'grow');
   assert.equal(advise({ gold: 5 }, card(0.3, true)), null);
   assert.equal(TEXT.choice.advice, 'Rat');

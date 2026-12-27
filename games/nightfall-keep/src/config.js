@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.158.0',
+  version: '0.159.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -59,8 +59,7 @@ export const CONFIG = {
     safe: 0.9, towerCover: 0.42, maxTowers: 9, maxSteps: 24,
     // v0.157: at the keep every tower near it and all its arrows hit the boss; bots win the boss night from 0.5 of the plain estimate on
     // (39 of 41 games) and lose below it (3 of 64). The factor moves that edge to `safe`.
-    bossStay: 1.7,
-    fair: 0.65 }, // from here a side mostly holds the night (measured, RELEASE.md): the card's order lets the village grow before the last steps to `safe` // a side counts as secured from `safe`; a new tower reaches about this share of the road,
+    bossStay: 1.7 }, // a side counts as secured from `safe`; a new tower reaches about `towerCover` of the road
   synergies: {
     distance: 132,
     dotStep: 28, // build preview: green dots on this world grid where a pair bonus works
@@ -532,7 +531,7 @@ export const CONFIG = {
     hpFrom: 6, hpPerNight: 0.06, // enemy LP grow this much per night from here
     // Endlos: a boss every twelfth night; after the first one each night adds this many raiders and this much LP.
     endlessBossEvery: 12, endlessGrow: 5, endlessHp: 0.12, reportNights: 6,
-    bossWarn: 9, // from this many mornings before the boss night (night 3 of 12) the morning card says what his armour takes
+    bossWarn: 8, // from this many mornings before the boss night (night 3 of 12) the morning card says what his armour takes
     bossSide: 4, // … and from this many it names his side, how well it would hold and the next step for it
     // Gesellschafter 20.12.: whoever reaches the keep hits it this much harder. A wall that holds the enemy in the towers' range now decides
     // the night; a village without walls pays for it (bot test "the wall mistake").

@@ -141,15 +141,15 @@ test('the game after the introduction is the easy one; a normal game has no intr
   assert.equal(easy.intro, true);
 });
 
-test('hints after the introduction: what only counts today comes first, the council before the question; each is due once', () => {
+test('hints after the introduction: first what the card means, then what only counts today, then the council; each is due once', () => {
   const state = createState(1, 'normal', 'graupass');
   state.council.points = 1;
-  assert.equal(dueTip(state, []), 'council');
-  assert.equal(dueTip(state, ['council']), 'choice');
+  assert.equal(dueTip(state, []), 'choice');
+  assert.equal(dueTip(state, ['choice']), 'council');
   state.wave = { ...state.wave, special: 'wolves' };
-  assert.equal(dueTip(state, []), 'special');
+  assert.equal(dueTip(state, ['choice']), 'special');
   state.wave = { ...state.wave, attacks: [...state.wave.attacks, state.wave.attacks[0]] };
-  assert.equal(dueTip(state, []), 'twoSides');
+  assert.equal(dueTip(state, ['choice']), 'twoSides');
   const all = ['twoSides', 'special', 'newRoad', 'ruin', 'council', 'squad', 'choice', 'upgrade'];
   assert.equal(dueTip(state, all), null);
   for (const id of all) assert.ok(TEXT.tips[id], id);

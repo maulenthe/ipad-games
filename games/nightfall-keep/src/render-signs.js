@@ -23,6 +23,7 @@ export function createSignPainter(ctx) {
   let screen = null;
   const covers = [];
   let hidden = []; // boxes (world units): under an open window an attack sign is not drawn, beside a corner button (`aside`) it steps left
+  const lastBadge = [0, 0, 0, 0]; // the world rect of the badge drawn last (a tap on a wall's sign means the wall)
   const attackBoxes = []; // this frame's attack signs as flat world rects [x0, y0, x1, y1, …] (a message steps out of their way)
   /** Call once per frame before the first sign; `edge` = world x where an open side panel starts (signs stay left of it);
    * `view` = { left, bottom } in world units: signs stay right of the left screen edge and above the bottom buttons;
@@ -168,7 +169,8 @@ export function createSignPainter(ctx) {
     ctx.fillStyle = ink;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(text, x, y + fs * 0.05);
+    lastBadge[0] = x - w / 2; lastBadge[1] = y - h / 2; lastBadge[2] = x + w / 2; lastBadge[3] = y + h / 2;
   }
 
-  return { beginSigns, strokeDetour, drawDetours, drawAttackSigns, drawMark, drawBadge, attackBoxes };
+  return { beginSigns, strokeDetour, drawDetours, drawAttackSigns, drawMark, drawBadge, attackBoxes, lastBadge };
 }

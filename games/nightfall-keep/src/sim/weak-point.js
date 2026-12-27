@@ -3,13 +3,15 @@ import { CONFIG } from '../config.js';
 import { buildingDef, isRoadBarrier, upgradeOptions } from './rules.js';
 import { hasUnlock } from './keep.js';
 import { goesAround } from './detour.js';
-import { secureTowerSite } from './placement.js';
-import { castleArrowDamage } from './council.js';
-import { synergyBonus } from './synergies.js';
+import { towerSites } from './placement.js';
+import { castleArrowDamage, hasDecree } from './council.js';
+import { siteRange, towerRange } from './synergies.js';
+import { exposedTo } from './exposure.js';
 import { pointOnPath } from './map.js';
 import { enemyHpFactor } from './waves.js';
 
 const W = CONFIG.threat;
+const T = CONFIG.troops;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 /** Points along the village end of a road, where towers and troops meet the enemies. */
@@ -23,6 +25,30 @@ function roadSamples(path) {
   return pts;
 }
 
+/** Share of the road points within `range` of a place. */
+const coverOf = (pts, at, range) => pts.filter(({ x, y }) => (x - at.x) ** 2 + (y - at.y) ** 2 <= range * range).length / pts.length;
+
+const siteMemo = new WeakMap();
+/**
+ * Where „sichern“ puts the next archer tower for a road: of the places behind its wall (placement.js towerSites) the one that
+ * reaches most of the road, never one where the enemies pass (exposure.js). { x, y, …, cover } or null when there is no such place.
+ */
+export function secureTowerSite(state, pathId) {
+  let stamp = 0;
+  for (const s of state.slots) if (s.building) stamp += s.building.ruined ? 1000 : 1;
+  let memo = siteMemo.get(state);
+  if (!memo || memo.stamp !== stamp) siteMemo.set(state, memo = { stamp, sites: new Map() });
+  if (memo.sites.has(pathId)) return memo.sites.get(pathId);
+  const pts = roadSamples(state.paths[pathId]);
+  let best = null;
+  for (const site of towerSites(state, pathId)) {
+    const cover = coverOf(pts, site, siteRange(state, 'archer', site));
+    if (cover > (best?.cover ?? 0) && !exposedTo(state, site)) best = { ...site, cover };
+  }
+  memo.sites.set(pathId, best);
+  return best;
+}
+
 /** The towers that reach a road: [{ def, cover }] with `cover` = share of the road inside their range. */
 function towersOn(state, path) {
   const pts = roadSamples(path);
@@ -32,8 +58,7 @@ function towersOn(state, path) {
     if (!b || b.ruined) continue;
     const def = buildingDef(b.type, b.level, b.path);
     if (!def.range) continue;
-    const r2 = (def.range + synergyBonus(state, s, 'range')) ** 2;
-    const cover = pts.filter(({ x, y }) => (x - s.x) ** 2 + (y - s.y) ** 2 <= r2).length / pts.length;
+    const cover = coverOf(pts, s, towerRange(state, s));
     if (cover) out.push({ def, cover, slot: s });
   }
   return out;
@@ -62,12 +87,27 @@ export function campShares(state) {
   return lp.map(v => v / top);
 }
 
-/** Seconds the given towers and `squads` soldiers need to kill an attack. */
+/** Damage per second of the soldiers on one enemy kind, as the fight counts it (troops.js): the level and path of their barracks
+ * (spears hit riders and bosses harder), the drill decree; armour takes its part. `squads` = { share: how many of them meet this
+ * attack, fresh: soldiers of barracks the plan adds }. */
+function soldiersDps(state, type, { share, fresh }) {
+  const e = CONFIG.enemies[type];
+  const drill = hasDecree(state, 'drill') ? CONFIG.council.nodes.drill.factor : 1;
+  const hit = (damage) => hitOn(type, damage * drill, false); // counted like an arrow, as the estimate always has (shields: measured that way)
+  let sum = fresh * hit(T.damage);
+  for (const t of state.troops) {
+    const home = state.slots[t.home].building;
+    const def = t.guard || !home ? null : buildingDef('barracks', home.level, home.path);
+    sum += hit(t.guard ? CONFIG.council.nodes.guard.damage : (def?.troopDamage ?? T.damage) * (e.mounted || e.boss ? def?.antiHeavy ?? 1 : 1));
+  }
+  return sum * share / T.interval;
+}
+
+/** Seconds the given towers and the soldiers (`squads`, see soldiersDps) need to kill an attack. */
 function killTime(state, counts, towers, squads) {
   let need = 0;
   for (const type in counts) {
-    let dps = squads * hitOn(type, CONFIG.troops.damage, false) / CONFIG.troops.interval
-      + hitOn(type, castleArrowDamage(state), false) / CONFIG.castle.interval * W.keepCover;
+    let dps = soldiersDps(state, type, squads) + hitOn(type, castleArrowDamage(state), false) / CONFIG.castle.interval * W.keepCover;
     for (const { def, cover } of towers) dps += hitOn(type, def.damage, def.splash) * (def.splash ? W.splash : 1) / def.interval * cover;
     const { hp, boss } = CONFIG.enemies[type];
     need += counts[type] * hp * enemyHpFactor(state.night, boss) / Math.max(0.01, dps);
@@ -108,7 +148,7 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
   const path = state.paths[pathId];
   const towers = towersOn(state, path);
   const share = W.squads[state.wave.attacks.length > 1 ? 1 : 0]; // soldiers fall, and they cannot be everywhere
-  let squads = state.troops.length * share;
+  const squads = { share, fresh: 0 };
   const walled = wallOn(state, path);
   const leak = walled ? walkers(state, path, counts) : [];
   const late = (state.wave.queue.findLast(q => q.pathId === pathId)?.t ?? 0) * W.spawnShare;
@@ -119,7 +159,7 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
     return sum;
   };
   const protection = Math.min(1, 1 / load(walled, leak));
-  const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, barracks: 0, slot: null, first: null, next: 0, after: protection, withWall: protection, cost: 0 };
+  const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, barracks: 0, slot: null, path: null, site: null, first: null, next: 0, after: protection, withWall: protection, cost: 0 };
   if (protection >= W.safe) return need;
   // The plan counts on a wall across the road, closed where it can be. Step by step it takes what brings the most protection for its
   // gold: a tower on this road one level up, or a new archer tower.
@@ -132,13 +172,13 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
   const fresh = armoured ? buildingDef('archer', top, first) : CONFIG.buildings.archer;
   const freshCost = CONFIG.buildings.archer.cost + (armoured ? costToTop(state, { type: 'archer', level: 1 }, first, top) : 0);
   const planned = new Map(); // slot id → the level the plan raises it to
-  const room = secureTowerSite(state, pathId) !== null; // no new tower is planned where none can stand
+  const site = secureTowerSite(state, pathId); // no new tower is planned where none can stand
   const barracks = state.slots.filter(s => s.building?.type === 'barracks').length;
   let now = rate();
   need.withWall = need.after = Math.min(1, now);
   for (let i = 0; i < W.maxSteps && now < W.safe; i++) {
     let best = null;
-    if (need.towers < W.maxTowers && room) {
+    if (need.towers < W.maxTowers && site) {
       towers.push({ def: fresh, cover: W.towerCover });
       best = { worth: (rate() - now) / freshCost, cost: freshCost };
       towers.pop();
@@ -146,35 +186,37 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
     for (const tower of towers) {
       if (!tower.slot) continue;
       const b = tower.slot.building;
-      const level = planned.get(tower.slot.id) ?? b.level;
+      const { level, path } = planned.get(tower.slot.id) ?? b;
       if (level >= 3 || (level === 2 && !master)) continue;
-      const path = b.path ?? Object.keys(CONFIG.upgrades[b.type])[0];
       const def = tower.def;
-      tower.def = buildingDef(b.type, level + 1, path);
-      const gain = rate() - now;
+      // Every way a tower can go counts (longbow or ballista): the one that brings the most for its gold.
+      for (const option of upgradeOptions(state, { ...b, level, path })) {
+        tower.def = option.def;
+        const gain = rate() - now;
+        if (!best || gain / option.cost > best.worth) best = { worth: gain / option.cost, cost: option.cost, tower, level: option.level, path: option.path };
+      }
       tower.def = def;
-      const { cost } = upgradeOptions(state, { ...b, level, path })[0];
-      if (!best || gain / cost > best.worth) best = { worth: gain / cost, cost, tower, level: level + 1, path };
     }
     // A barracks brings a squad (once the keep allows it, up to the most squads).
     const camp = CONFIG.buildings.barracks.cost;
     if (hasUnlock(state, 'barracks') && barracks + need.barracks < CONFIG.troops.maxSquads) {
-      squads += CONFIG.troops.onBuild * share;
+      squads.fresh += T.onBuild;
       const worth = (rate() - now) / camp;
-      squads -= CONFIG.troops.onBuild * share;
+      squads.fresh -= T.onBuild;
       if (!best || worth > best.worth) best = { worth, cost: camp, barracks: true };
     }
     if (!best || best.worth <= 0) break;
     if (best.barracks) {
-      squads += CONFIG.troops.onBuild * share;
+      squads.fresh += T.onBuild;
       need.barracks++;
     } else if (best.tower) {
       if (!planned.has(best.tower.slot.id)) need.upgrades++;
-      planned.set(best.tower.slot.id, best.level);
+      planned.set(best.tower.slot.id, { level: best.level, path: best.path });
       best.tower.def = buildingDef(best.tower.slot.building.type, best.level, best.path);
-      need.slot ??= best.tower.slot.id;
+      if (need.slot === null) { need.slot = best.tower.slot.id; need.path = best.path; }
     } else {
       towers.push({ def: fresh, cover: W.towerCover });
+      need.site ??= site;
       need.towers++;
     }
     const opening = !need.first;

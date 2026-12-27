@@ -245,7 +245,8 @@ export function createRenderer(canvas) {
     if (hit?.lanes !== lanes) { hit = { lanes, doors: wallPosterns(line, lanes, gates) }; posterns.set(line, hit); }
     return hit.doors;
   }
-  const { beginSigns, strokeDetour, drawDetours, drawAttackSigns, drawMark, drawBadge, attackBoxes } = createSignPainter(ctx);
+  const { beginSigns, strokeDetour, drawDetours, drawAttackSigns, drawMark, drawBadge, attackBoxes, lastBadge } = createSignPainter(ctx);
+  const squadSigns = []; // the signs over threatened walls of the last frame, flat [section, x0, y0, x1, y1, …] in world units
   const signBoxes = []; // the attack signs of the last frame in screen px, flat [x0, y0, x1, y1, …]
   const { drawEnemies, drawProjectiles, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
   const { drawGroundChoices, drawPairSpots, drawAnchors, drawRingPlan, drawWallGhost, drawWallLineGhost, drawWallDraft, drawHoldRing } = createPreviewPainter(ctx, { drawBadge });
@@ -443,7 +444,8 @@ export function createRenderer(canvas) {
    * small number of soldiers. */
   function drawSquadSigns(state, now, z) {
     const Q = THEME.squad;
-    for (const { slot, soldiers, coming, threatened } of wallSections(state)) {
+    squadSigns.length = 0;
+    for (const { id, slot, soldiers, coming, threatened } of wallSections(state)) {
       if (!soldiers && !coming && !threatened) continue;
       const n = soldiers + coming;
       const y = slot.y - Q.lift - (Math.abs(slot.ux) > THEME.wall.sideGate ? 24 : 0);
@@ -451,7 +453,9 @@ export function createRenderer(canvas) {
       const frac = slot.building.hp / slot.building.maxHp;
       // Without a squad in the village the sign has nothing to ask for: it only shows a damaged wall.
       const label = TEXT.signs.squad(n, soldiers, frac, state.troops.length > 0);
-      if (label) drawBadge(slot.x, y, label, z, Q.ink, n || !state.troops.length ? Q.badge : THEME.ui.danger);
+      if (!label) continue;
+      drawBadge(slot.x, y, label, z, Q.ink, n || !state.troops.length ? Q.badge : THEME.ui.danger);
+      squadSigns.push(id, lastBadge[0], lastBadge[1], lastBadge[2], lastBadge[3]);
     }
     ctx.setLineDash([10 / z, 9 / z]); ctx.lineDashOffset = -now * 40 / z;
     ctx.strokeStyle = alpha(Q.route, 0.9); ctx.lineWidth = 3.5 / z;
@@ -1078,5 +1082,5 @@ export function createRenderer(canvas) {
     generation++;
   }
 
-  return { resize, draw, reset, signBoxes };
+  return { resize, draw, reset, signBoxes, squadSigns };
 }

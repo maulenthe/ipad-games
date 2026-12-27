@@ -92,6 +92,11 @@ export function wallSections(state) {
 /** The wall section a tap at (x, y) means, or null: the nearest one, a threatened one first when both are in reach. A ring wall counts for the
  * gate section it joins. `reach` in world px. */
 export function sectionAt(state, x, y, reach) {
+  return sectionHit(state, x, y, reach)?.id ?? null;
+}
+
+/** The same with how far the finger is from it: { id, d } or null (a threatened section counts as nearer). */
+export function sectionHit(state, x, y, reach) {
   let best = null, bestD = reach;
   const sections = wallSections(state);
   const near = ({ start, end }) => distToSegment(start.x, start.y, end.x, end.y, x, y);
@@ -105,7 +110,7 @@ export function sectionAt(state, x, y, reach) {
     if (threatened) d -= T.threatPull;
     if (d < bestD) { bestD = d; best = id; }
   }
-  return best;
+  return best === null ? null : { id: best, d: bestD };
 }
 
 function enemiesNear(state, slot) {

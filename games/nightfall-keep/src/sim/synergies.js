@@ -3,10 +3,14 @@ import { siteBonus, terrainBonus, terrainOf } from './terrain.js';
 import { inspectSite } from './placement.js';
 import { buildingDef } from './rules.js';
 import { councilGoldPerHouse } from './council.js';
+import { exposedTo } from './exposure.js';
+import { distToSegment } from './detour.js';
 
 const { distance, bonuses, dotStep } = CONFIG.synergies;
 const limit = distance * distance;
-const distanceSquared = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+// A wall counts along its whole drawn line, not from its middle: a tower at the far end of a long wall stands beside it too.
+const toLine = ({ start, end }, p) => distToSegment(start.x, start.y, end.x, end.y, p.x, p.y) ** 2;
+const distanceSquared = (a, b) => (a.wallLine ? toLine(a.wallLine, b) : b.wallLine ? toLine(b.wallLine, a) : (a.x - b.x) ** 2 + (a.y - b.y) ** 2);
 
 function nearest(state, point, type, ignored) {
   let best = null;
@@ -51,6 +55,24 @@ export function bonusParts(state, slot) {
 export function towerRange(state, slot) {
   const b = slot.building;
   return buildingDef(b.type, b.level, b.path).range + synergyBonus(state, slot, 'range');
+}
+
+/** How far a new building of `type` would shoot at `site`: its range plus the ground (hill) and a wall close by – what towerRange
+ * says once it stands there. */
+export function siteRange(state, type, site) {
+  const ground = siteBonus(terrainOf(state), type, site.x, site.y);
+  const rule = bonuses[type];
+  return CONFIG.buildings[type].range + (ground?.active && ground.effect === 'range' ? ground.amount : 0)
+    + (rule?.effect === 'range' && nearest(state, site, rule.neighbor, null) ? rule.amount : 0);
+}
+
+/** What a new house at `site` brings every morning: its income plus the ground, a farm close by and the council – what
+ * day.js houseIncome says once it stands there. */
+export function siteIncome(state, site) {
+  const ground = siteBonus(terrainOf(state), 'house', site.x, site.y);
+  const rule = bonuses.house;
+  return CONFIG.buildings.house.income + councilGoldPerHouse(state) + (ground?.active && ground.effect === 'income' ? ground.amount : 0)
+    + (rule?.effect === 'income' && nearest(state, site, rule.neighbor, null) ? rule.amount : 0);
 }
 
 export function placementLinks(state, type, point, ignored = null) {
@@ -111,15 +133,6 @@ export function behindWall(point, wall) {
   return side(point.x, point.y) * side(0, 0) > 0;
 }
 
-/** The wall a new tower at `site` would stand in front of (on the enemy's side, within reach of the wall), or null. */
-export function exposedTo(state, site) {
-  for (const slot of state.slots) {
-    if (slot.kind !== 'wall' || !slot.building || slot.building.ruined || distanceSquared(site, slot) > limit) continue;
-    if (Math.hypot(site.x - slot.x, site.y - slot.y) > CONFIG.placement.wallShape.toCorner && !behindWall(site, slot)) return slot;
-  }
-  return null;
-}
-
 export function pairSpots(state, type, ignored = null) {
   const spots = [];
   const rule = bonuses[type];
@@ -141,8 +154,9 @@ export function pairDots(state, type, spots, ignored = null) {
   const dots = [];
   const seen = new Set();
   for (const { partner } of spots) {
-    const x0 = Math.ceil((partner.x - distance) / dotStep); const x1 = Math.floor((partner.x + distance) / dotStep);
-    const y0 = Math.ceil((partner.y - distance) / dotStep); const y1 = Math.floor((partner.y + distance) / dotStep);
+    const { start = partner, end = partner } = partner.wallLine ?? {};
+    const x0 = Math.ceil((Math.min(start.x, end.x) - distance) / dotStep); const x1 = Math.floor((Math.max(start.x, end.x) + distance) / dotStep);
+    const y0 = Math.ceil((Math.min(start.y, end.y) - distance) / dotStep); const y1 = Math.floor((Math.max(start.y, end.y) + distance) / dotStep);
     for (let gx = x0; gx <= x1; gx++) {
       for (let gy = y0; gy <= y1; gy++) {
         const point = { x: gx * dotStep, y: gy * dotStep };
@@ -153,7 +167,7 @@ export function pairDots(state, type, spots, ignored = null) {
         // Road defences snap onto the road: only points on the road itself count.
         if (!site || Math.hypot(site.x - point.x, site.y - point.y) >= dotStep / 2 || distanceSquared(site, partner) > limit) continue;
         // A tower beside a wall belongs behind it: no dot recommends a place in front, where the enemy reaches it first.
-        if (partner.kind === 'wall' && CONFIG.buildings[type].range && !behindWall(point, partner)) continue;
+        if (CONFIG.buildings[type].range && ((partner.kind === 'wall' && !behindWall(point, partner)) || exposedTo(state, point))) continue;
         dots.push(point);
       }
     }

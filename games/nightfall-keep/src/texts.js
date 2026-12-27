@@ -77,7 +77,7 @@ export const TEXT = {
     barracks: { name: 'Kaserne', desc: 'Schicke Trupps an deine Mauern.' },
     stone: { name: 'Mauern aus Stein', desc: `Alle Mauern werden aus Stein und halten ${num(Math.round(K.walls[2].hp / K.walls[1].hp * 10) / 10)}-mal so viel aus.` },
     mage: { name: 'Magierturm', desc: 'Trifft ganze Gruppen auf einmal.' },
-    master: { name: 'Meisterstufe', desc: 'Gebäude bis Stufe 3. Ihre Treffer sind stark genug für die Rüstung des Endgegners.' },
+    master: { name: 'Gebäude-Stufe 3', desc: 'Gebäude bis Stufe 3. Ihre Treffer sind stark genug für die Rüstung des Endgegners.' },
   },
   troops: 'Trupp',
   enemies: {
@@ -114,11 +114,11 @@ export const TEXT = {
       volleys: { name: 'Salven', desc: `Burgpfeile treffen weitere ${num(N.volleys.damage)} härter.` },
       drill: { name: 'Drill', desc: `Alle Trupps treffen ${pct(N.drill.factor - 1)} härter.` },
       blessing: { name: 'Burgsegen', desc: `Fehlen der Burg ${num(N.blessing.heal)} Leben, heilt der Segen sie von selbst um ${num(N.blessing.heal)}. Das kostet ${num(N.blessing.manaCost)} Mana; nachts lädt es sich auf.` },
-      spring: { name: 'Manaquelle', desc: `Der Burgsegen lädt ${num((N.blessing.regen + N.spring.regen) / N.blessing.regen)}-mal so schnell.` },
+      spring: { name: 'Manaquelle', desc: `Das Mana lädt ${num((N.blessing.regen + N.spring.regen) / N.blessing.regen)}-mal so schnell.` },
       embers: { name: 'Glut', desc: `Magiertürme zaubern ${pct(1 / N.embers.cooldownFactor - 1)} öfter.` },
-      reservoir: { name: 'Manaspeicher', desc: `Der Burgsegen kann ${word(Math.floor((N.blessing.manaCap + N.reservoir.extraMana) / N.blessing.manaCost))}mal hintereinander heilen.` },
+      reservoir: { name: 'Manaspeicher', desc: `Mehr Mana: Der Burgsegen kann ${word(Math.floor((N.blessing.manaCap + N.reservoir.extraMana) / N.blessing.manaCost))}mal hintereinander heilen.` },
     },
-    effects: { income: 'Gold am Morgen', perHouse: 'Je Haus', arrow: 'Schaden je Burgpfeil', manaRate: 'Segen lädt je Sekunde', manaCap: 'Segen-Vorrat',
+    effects: { income: 'Gold am Morgen', perHouse: 'Zusätzlich je Haus', arrow: 'Schaden je Burgpfeil', manaRate: 'Mana je Sekunde', manaCap: 'Mana höchstens',
       ruin: 'Preis einer Ruine', ruinUnit: '% vom Bau', masterCost: 'Langbogen auf Stufe 3', guard: 'Kronwache je Kaserne', drill: 'Schaden der Trupps', embers: 'Magierturm zaubert alle', seconds: 's', gold: 'Gold', percent: '%' },
     reasons: { pick: 'Wähle einen Beschluss.', day: 'Der Kronrat tagt nur am Tag.', bought: 'Schon beschlossen.', first: (name) => 'Beschließe zuerst ' + name + '.', poor: (n) => (n === 1 ? 'Es fehlt 1 Kronpunkt.' : `Es fehlen ${num(n)} Kronpunkte.`) },
   },
@@ -171,7 +171,7 @@ export const TEXT = {
     squadsAtKeep: 'Deine Trupps stehen schon an der Burg.',
     corners: (n) => `Eine Mauer hat höchstens ${num(n)} Ecken.`,
     // Building sites.
-    court: 'Hier wächst die Burg.',
+    court: 'Zu nah an der Burg.',
     spacing: 'Zu nah am nächsten Gebäude.',
     towerSpacing: 'Zu nah am nächsten Turm.',
     nearWall: 'Zu nah an der Mauer.',
@@ -234,26 +234,26 @@ export const TEXT = {
   plus: (amount, unit) => '+' + num(amount) + ' ' + unit,
   // The morning's question.
   choice: {
-    // One side: who comes and how many. Two sides: only who and from where (the red signs on the map count them).
-    headline: (special, sides, kinds) => `${special ?? 'Heute Nacht'} aus ${list(sides)}` + (sides.length === 1 ? ': ' + list(kinds) : ''),
-    secure: (side) => side + ' sichern', holds: (side) => side + ' hält', enough: 'Hält ab ' + pct(C.threat.safe) + '. Mehr braucht es heute nicht.',
-    guard: (share) => 'Schutz ' + pct(share),
+    // The head line: tonight, then every attacked side with its protection (the red signs on the map count the enemies).
+    bossTonight: (name, side) => `${name} aus ${side}`,
+    guardWord: 'Schutz', side: (name, share) => `${name} ${pct(share)}`, rule: 'hält ab ' + pct(C.threat.safe),
+    secure: (side) => side + ' sichern', noStep: 'Kein Vorschlag mehr. Baue selbst.',
     // The next tap on „sichern“: what it builds. Its price stands beside it, below it what it does.
-    steps: { wall: 'Mauer', close: 'Mauer schließen', upgrade: 'Turm ausbauen', tower: 'Neuer Turm', barracks: 'Kaserne' },
+    steps: { rebuild: 'Mauer wieder aufbauen', wall: 'Mauer', close: 'Mauer schließen', upgrade: 'Turm ausbauen', tower: 'Neuer Turm', barracks: 'Kaserne' },
     effect: (before, after) => `Schutz ${pct(before)} → ${pct(after)}`,
-    total: (cost) => `bis sicher ${gold(cost)}`,
-    grows: (name, stage, all) => `Stufe ${num(stage)} von ${num(all)} · Neu: ${name}`,
+    grows: (name) => `Neu: ${name}`,
     advice: 'Rat', // the small mark on the step the game would take next
-    house: 'Haus bauen', market: 'Haus zum Markt', houseGain: (income) => `+${gold(income)} jeden Morgen`,
+    house: 'Haus bauen', market: 'Haus → Markt', houseGain: (income) => `+${num(income)} je Morgen`,
   },
   // The way to the last night, said every morning from a few nights before it.
   bossPlan: {
     when: (name, nights, side) => (nights === 0 ? `${name} heute Nacht` : nights === 1 ? `${name} morgen Nacht` : `${name} in ${num(nights)} Nächten`) + (side ? ` aus ${side}` : ''),
-    guard: (share) => 'Schutz gegen ihn ' + pct(share),
+    guard: (share) => `Schutz gegen ihn ${pct(share)}`, secure: (name) => `Für den ${name} sichern`,
     // His armour takes a fixed part of every hit: what is left for a tower on level 1 and on level 3 (numbers from config).
-    armor: (armor, weak, hit) => `Rüstung ${num(armor)}: Ein Turm auf Stufe 1 trifft ihn nur mit ${num(weak)}, auf Stufe 3 mit ${num(hit)}.`,
-    stage: (stage, steps, cost) => `Stufe 3 gibt es ab der ${stage}: noch ${many(steps, 'eine Stufe', 'Stufen')}, ${gold(cost)}.`,
+    armor: (armor, weak, hit) => `Rüstung ${num(armor)}: Nur Türme auf Stufe 3 treffen hart (${num(hit)} statt ${num(weak)}).`,
+    stage: (stage, cost) => `Dafür fehlt die ${stage}: ${gold(cost)}.`,
     towers: (n) => (n === 0 ? 'Du hast noch keinen Turm auf Stufe 3.' : `Du hast ${many(n, 'einen Turm', 'Türme')} auf Stufe 3.`),
+    walls: 'Er schlägt Mauern ein.',
   },
   // What the map says (canvas signs).
   draw: { end: 'Mauerende', gate: 'Tor', straight: 'gerade', label: (cost, snap) => gold(cost) + (snap ? ' · ' + snap : '') },
@@ -307,20 +307,27 @@ export const TEXT = {
     // Before the place is chosen: what the tower does, and what a place can add (the dashed hills, the green dots at walls).
     placeTower: (damage, range, hill, wall) => `Schaden ${num(damage)}, Reichweite ${num(range)}.` + (hill ? ` Auf einem Hügel (gestrichelter Rand): Reichweite +${num(hill)}.` : '') + (wall ? ` An einer Mauer (grüne Punkte): +${num(wall)}.` : ''),
     towerHere: (damage, range, parts) => `Schaden ${num(damage)} · Reichweite ${num(range)}` + (parts.length ? ' (' + TEXT.sheet.within(parts).replace('Darin: ', '') + ')' : ''),
-    exposed: 'Vor der Mauer: Hier erreichen ihn die Gegner zuerst.',
+    exposed: { road: 'Vor der Mauer: Gegner greifen ihn an, bevor die Mauer sie hält.', around: 'Am Weg um die Mauer: Wer herumgeht, greift ihn an.' },
+    // What a purchase does to the protection the card shows.
+    guardGain: (side, before, after, boss) => `Schutz ${side}${boss ? ' gegen den Endgegner' : ''} ${pct(before)} → ${pct(after)}`,
+    guardSame: (side, share) => `Schutz ${side} bleibt ${pct(share)}.`,
+    houseHere: (income, here = true) => `Bringt${here ? ' hier' : ''} jeden Morgen ${gold(income)}.`,
+    barracksFree: `Der Platz ist frei wählbar: Der Trupp läuft nachts zu jeder Mauer. Höchstens ${word(C.troops.maxSquads)} Trupps.`,
     place: (desc) => desc + ' Tippe auf eine freie Stelle.',
     okWall: 'Der Haken baut die Mauer. Zieh neu, um sie zu ändern.', ok: 'Der Haken baut. Tippe woanders hin, um den Platz zu ändern.',
     tearDown: 'Lange auf eine Mauer drücken reißt sie ab.',
     confirm: (cost) => '✓ ' + gold(cost), cancel: 'Verwerfen', build: 'Bauen',
     showRing: 'Ring zeigen', pickRing: 'Wähle deinen Ring:',
     ringWhy: 'Ein geschlossener Ring: Niemand geht mehr um deine Mauern, an jedem Tor schießen Wachen.',
-    ringPiece: (pieces, cost, total) => (pieces > 1 ? `Der Haken baut dieses Stück für ${gold(cost)}. Danach kommt das nächste: ${num(pieces)} Stücke, zusammen ${gold(total)}.` : `Der Haken baut das letzte Stück für ${gold(cost)}.`),
+    ringPiece: (pieces, cost, total) => (pieces > 1 ? `Ringplan: ${num(pieces)} Stücke, zusammen ${gold(total)}. Der Haken baut nur dieses Stück für ${gold(cost)}.` : `Der Haken baut das letzte Stück des Rings für ${gold(cost)}.`),
+    ringFree: 'Das Kreuz schließt den Plan. Du kannst jede Mauer auch selbst mit dem Finger ziehen.',
     rings: { near: ['Enger Ring', 'Billig. Häuser draußen bleiben ungeschützt.'], far: ['Weiter Ring', 'Teurer. Schützt mehr Häuser und Höfe.'] },
     inside: (n, all) => `${num(n)} von ${num(all)} Gebäuden drinnen`,
     closesRing: (gates) => `Schließt den Ring: Wachen schießen von ${many(gates, 'einem Tor', 'Toren')}.`,
     // Ways around a wall.
     noWay: (side) => (side ? side + ': ' : '') + 'Kein Weg herum. Gegner müssen die Mauer brechen.',
     longEnough: (side) => (side ? side + ': ' : '') + 'Lang genug. Kein Gegner geht herum.',
+    longTonight: (side, later) => (side ? side + ': ' : '') + `Heute Nacht geht niemand herum. ${list(later)} gehen herum, wenn sie kommen.`,
     walkAround: (side, names) => (side ? side + ': ' : '') + `${list(names)} gehen am offenen Ende herum (roter Pfeil). Zieh bis an Wald, Fels oder Wasser. Ein Hügel hält niemanden auf.`,
     otherEnd: (side) => `${side}: Der Weg führt am anderen Ende herum. Schließe auch dieses Ende.`,
     otherEndRing: (side) => `${side}: Der Weg führt am anderen Ende herum. Zieh die Ringmauer an die markierte Lücke.`,
@@ -386,7 +393,7 @@ export const TEXT = {
   // --- Map picker ----------------------------------------------------------------------------------
   picker: {
     title: 'Karte wählen',
-    sub: (n) => `${num(n)} Karten. Gewinnst du eine, öffnet sich die nächste.`,
+    sub: (n) => `${num(n)} Karten. Gewinnst du eine, öffnet sich die nächste. Drei Sterne: Sieg, Burg über halbem Leben, kein Gebäude verloren.`,
     roads: (n) => `${num(n)} Straßen`, play: 'Spielen', lockedBy: (map) => `Gewinne zuerst ${map}.`, number: (i, name) => `${num(i)}. ${name}`,
     running: (night) => 'Läuft · ' + night,
   },
@@ -418,7 +425,7 @@ export const TEXT = {
   },
   // One line when something appears for the first time.
   tips: {
-    choice: 'Oben steht, was heute hilft: links die Seite sichern, rechts ausbauen. Jeder Schritt zeigt Preis und Wirkung.',
+    choice: `Schutz zeigt, wie gut eine Seite heute Nacht hält. Ab ${pct(C.threat.safe)} fallen die Angreifer, bevor sie zur Burg kommen. „Rat“ zeigt den nächsten Schritt.`,
     council: 'Jede Nacht bringt einen Kronpunkt. Im Kronrat machst du dein Dorf stärker.',
     special: 'Jede dritte Nacht ist besonders. Tippe nachts auf einen Gegner: Du siehst, was gegen ihn hilft.',
     squad: 'Du hast einen Trupp. Tippe nachts auf eine Mauer: Er läuft hin.',
@@ -430,18 +437,18 @@ export const TEXT = {
 
   // --- "So spielst du": five cards and the lists to look things up ---------------------------------
   manualCards: [
-    { id: 'goal', title: 'Dein Ziel', lines: [`Halte deine Burg ${word(nights)} Nächte.`, 'Fällt ihr Leben auf null, hast du verloren.'] },
+    { id: 'goal', title: 'Dein Ziel', lines: [`Halte deine Burg ${word(nights)} Nächte.`, 'Fällt ihr Leben auf null, hast du verloren.', 'Drei Sterne: Sieg, Burg über halbem Leben, kein Gebäude verloren.'] },
     { id: 'touch', title: 'Bauen', lines: ['Tippe unten auf ein Gebäude, dann auf die Karte. Der Haken baut.', 'Mauer: Zieh mit dem Finger quer über die Straße.', 'Ein Finger schiebt die Karte, zwei Finger zoomen.'] },
     { id: 'gold', title: 'Gold und Ausbau', lines: [`Jeden Morgen kommt Gold. Jedes Haus bringt ${num(C.buildings.house.income)} dazu.`, 'Baue die Burg aus: Jede Stufe öffnet etwas Neues.', 'Tippe auf ein Gebäude, um es auszubauen.'] },
     { id: 'danger', title: 'Die Nacht', lines: ['Rot zeigt am Morgen, woher der Feind kommt.', `Jede ${nth(C.nights.specialEvery)} Nacht ist besonders.`, `In Nacht ${word(nights)} kommt der Endgegner.`] },
-    { id: 'tips', title: 'Drei Tipps', lines: ['Mauer über die rote Straße, Türme dahinter.', 'Erst sichern, dann ausbauen.', 'Tippe nachts auf eine Mauer: Dein Trupp läuft hin.'] },
+    { id: 'tips', title: 'Drei Tipps', lines: ['Mauer über die rote Straße, Türme dahinter.', 'Erst sichern, dann ausbauen.', 'Mit einer Kaserne: Tippe nachts auf eine Mauer, der Trupp läuft hin.'] },
   ],
   manualTabs: { cards: 'Anleitung', lookup: 'Nachschlagen' },
   cardOf: (n, all) => `${num(n)} von ${num(all)}`,
   lookup: {
     lists: { signs: 'Zeichen', buildings: 'Gebäude', keep: 'Burg', enemies: 'Gegner' },
     signs: [
-      ['coin', 'Gold', `Kommt jeden Morgen. Die Burg bringt ${num(C.economy.castleIncome)}, jedes Haus ${num(C.buildings.house.income)}.`],
+      ['coin', 'Gold', `Kommt jeden Morgen. Die Burg bringt mindestens ${num(C.economy.castleIncome)}, jedes Haus mindestens ${num(C.buildings.house.income)}. Stufen, Nachbarn und der Kronrat bringen mehr.`],
       ['moon', 'Nacht', `Am Tag baust du. Nachts greift der Feind an. Nach ${word(nights)} Nächten hast du gewonnen.`],
       ['keep', 'Leben der Burg', 'Fällt es auf null, hast du verloren. Am Morgen ist die Burg wieder heil.'],
       ['shield', 'Schutz', 'Der Balken zeigt, wie gut eine Seite heute Nacht hält. Grün reicht.'],

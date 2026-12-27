@@ -232,7 +232,13 @@ export async function run(G) {
     // Gegenprobe 2: the card offers the next stage beside the house from the first free morning; every step has its price; the keep says its stage in words.
     if ($$('.choice-grow').filter(shown).length < 2 || !$('.choice-grow[data-step="keep"] .choice-cost')) fail(at('morning'), 'the card must offer a house and the next stage, each with its price');
     if (!/Stufe \d von \d/.test(text('.keep-stage'))) fail(at('morning'), 'the keep does not say its stage');
-    if (!shown($('.choice-boss')) ) fail(at('morning'), 'the boss ahead is not said on the first free morning');
+    // Gegenprobe 3: one thing after the other – the first free morning introduces „Schutz“ (a number for every attacked side), the boss follows a morning later; the card stays low.
+    if ($$('.side-chip').filter(shown).length !== G.state.wave.attacks.length) fail(at('morning'), 'not every attacked side shows its protection');
+    if ($('.choice-boss')) fail(at('morning'), 'the first free morning already speaks of the boss');
+    if ($('.choice').getBoundingClientRect().height > (pass ? 180 : 150)) fail(at('morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
+    // Gegenprobe 3: beside the card the map answers (the strip that holds the card once swallowed taps on a tower there).
+    { const pill = $('#hud-resources').getBoundingClientRect(); const under = document.elementFromPoint(pill.left + 40, pill.bottom + 24);
+      if (under?.tagName !== 'CANVAS') fail(at('morning'), `beside the card a tap does not reach the map but <${under?.tagName.toLowerCase()} class="${under?.className}">`); }
     await wait(1300); await frame();
     if (!$('.toast.tip.show')) fail(at('morning'), 'the first free morning explains nothing');
     await check('tip');

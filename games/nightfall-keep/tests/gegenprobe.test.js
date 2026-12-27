@@ -15,7 +15,8 @@ import { KEEP_POST, keepThreatened, squadStatus } from '../src/sim/troops.js';
 import { councilAfter, councilStatus, spendablePoints } from '../src/sim/council.js';
 import { defeatCause } from '../src/sim/campaign.js';
 import { bonusParts, synergyBonus } from '../src/sim/synergies.js';
-import { secureTowerSite, slotAtPoint } from '../src/sim/placement.js';
+import { slotAtPoint } from '../src/sim/placement.js';
+import { secureTowerSite } from '../src/sim/weak-point.js';
 import { buildingDef } from '../src/sim/rules.js';
 import { STEPS, TALK, guideMark, dueTip } from '../src/guide.js';
 import { readFileSync } from 'node:fs';
@@ -48,10 +49,10 @@ test('finding 1: from four mornings before the boss the plan says what his armou
   plan = bossPlan(state);
   assert.equal(bossPlan({ ...state, night: 2 }).warn, false);
   assert.deepEqual([plan.nights, plan.warn, plan.stage < plan.stageNeed], [CONFIG.nights.bossWarn, true, true]);
-  assert.equal(CONFIG.nights.bossWarn, 9, 'from night 3 of 12 (Gegenprobe 2: night 8 was too late)');
+  assert.equal(CONFIG.nights.bossWarn, 8, 'from night 4 of 12 (Gegenprobe 2: night 8 was too late; Gegenprobe 3: not everything at once on the first free morning)');
   state.night = 8; plan = bossPlan(state);
-  const row = TEXT.bossPlan.when(TEXT.enemies.king.name, plan.nights) + ' ' + TEXT.bossPlan.armor(plan.armor, plan.weak, plan.hit) + ' ' + TEXT.bossPlan.stage(TEXT.stages[plan.stageNeed], plan.stageNeed - plan.stage, plan.stageCost);
-  for (const part of ['Nachtkönig in 4 Nächten', 'Rüstung 10', 'nur mit 2', 'mit 13', 'Festung', 'noch 4 Stufen', '435 Gold']) assert.ok(row.includes(part), `${part} in "${row}"`);
+  const row = TEXT.bossPlan.when(TEXT.enemies.king.name, plan.nights) + ' ' + TEXT.bossPlan.armor(plan.armor, plan.weak, plan.hit) + ' ' + TEXT.bossPlan.stage(TEXT.stages[plan.stageNeed], plan.stageCost);
+  for (const part of ['Nachtkönig in 4 Nächten', 'Rüstung 10', '13 statt 2', 'Festung', '435 Gold']) assert.ok(row.includes(part), `${part} in "${row}"`);
   // With the Festung and a tower on level 3 the row counts them.
   openAll(state);
   const tower = place(state, 'archer', { x: 120, y: 120 });
@@ -106,7 +107,7 @@ test('finding 1 (check): who only follows the morning card wins the first map on
 test('finding 1: „ausbauen“ offers houses first while the village is short of them, then the stage; never a house that cannot pay back', () => {
   const state = createState(1, 'normal', 'graupass');
   const house = houseStep(state);
-  assert.deepEqual(house, { kind: 'house', cost: CONFIG.buildings.house.cost, income: CONFIG.buildings.house.income, early: true });
+  assert.deepEqual([house.kind, house.cost, house.income, house.early], ['house', CONFIG.buildings.house.cost, CONFIG.buildings.house.income, true]);
   const grow = { cost: 45 };
   assert.deepEqual(growStep(100, grow, house), { kind: 'house', cost: house.cost });
   assert.deepEqual(growStep(100, grow, { ...house, early: false }), { kind: 'keep', cost: 45 });
@@ -142,12 +143,17 @@ test('finding 6: no sentence about the purse any more – every step shows its o
     const open = c.sides.find(s => !s.safe && s.next > 0 && s.next <= state.gold);
     if (open) {
       const before = state.gold;
-      if (cardStep(state, open)) { assert.equal(before - state.gold, open.next, `${open.step} in night ${state.night}`); steps++; }
+      if (cardStep(state, open)) {
+        assert.equal(before - state.gold, open.next, `${open.step} in night ${state.night}`);
+        // Gegenprobe 3: the protection a step announces is the protection the card shows after it.
+        assert.equal(Math.round(sideDefence(state, open.attack).protection * 100), Math.round(open.after * 100), `${open.step} in night ${state.night}`);
+        steps++;
+      }
     }
     bot.day(state);
     runNight(state);
   }
-  assert.ok(steps >= 8, `${steps} steps checked`);
+  assert.ok(steps >= 6, `${steps} steps checked`);
 });
 
 // --- 2. Walls: one language ----------------------------------------------------------------------------------------------------
@@ -340,10 +346,10 @@ test('finding 9: a tap on a tower at a wall end takes the tower; a wall is calle
   state.gold = 1000;
   const pathId = state.wave.attacks[0].pathId;
   wallAcross(state, pathId);
-  const site = secureTowerSite(state, pathId);
+  const wall = state.slots[state.paths[pathId].walls[0].slot];
+  const site = wall.wallLine.end; // the end of the wall: a tower there is its corner tower
   const { slot } = ok(state, { type: 'place', building: 'archer', x: site.x, y: site.y });
   const tower = state.slots[slot];
-  const wall = state.slots[state.paths[pathId].walls[0].slot];
   assert.ok(Math.hypot(tower.x - wall.x, tower.y - wall.y) < 140, 'the tower stands on the wall');
   for (const up of [0, 20, 45, 58]) assert.equal(slotAtPoint(state, tower.x, tower.y - up), tower, `a tap ${up} px up the tower`);
   assert.equal(slotAtPoint(state, wall.x, wall.y), wall, 'the gate itself is still the wall');

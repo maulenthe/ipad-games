@@ -1,7 +1,7 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { offscreenAttacks } from './attack-view.js';
 import { CONFIG, GAME } from './config.js';
-import { enemyAt, enemyInfo } from './sim/enemy-info.js';
+import { enemyInfo } from './sim/enemy-info.js';
 import { newLosses } from './sim/night-events.js';
 import { createState, easeLapse, step, timeLapse } from './sim/state.js';
 import { rememberPositions } from './motion.js';
@@ -10,7 +10,7 @@ import { buildCostOf } from './sim/rules.js';
 import { morningChoice, sideName } from './sim/morning-choice.js';
 import { keepStage } from './sim/keep.js';
 import { councilAfter } from './sim/council.js';
-import { sectionAt } from './sim/troops.js';
+import { nightTap } from './sim/night-tap.js';
 import { nightViewBounds, pointOnPath } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput, LONG_PRESS_MS } from './engine/input.js';
@@ -23,13 +23,14 @@ import { createRenderer } from './render.js';
 import { createUI } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
-import { inspectSite, secureTowerSite, slotAtPoint, villageSite } from './sim/placement.js';
+import { inspectSite, slotAtPoint, villageSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, closeLeak, openEnd, planWallLine, secureWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
 import { fortress } from './sim/fortress.js';
 import { closesRing, leadLine, planRing, ringChoices } from './sim/ring-plan.js';
-import { exposedTo, pairDots, pairSpots, placementLinks } from './sim/synergies.js';
+import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
+import { exposedTo } from './sim/exposure.js';
 import { lastNight, registerResult } from './sim/campaign.js';
 import { STEPS, TALK, guideStep, guideAllows, guideMark, guideWall, stepBuilding, wallCrossesAttack, campaignUnlocked, findSite, firstTip, dueTip, roadFront } from './guide.js';
 import { TEXT, buildingName } from './texts.js';
@@ -242,11 +243,8 @@ const handlers = {
     // A market: the house to raise opens with its options.
     if (house.kind === 'market') { const slot = state.slots[house.slot]; placement = null; glideTo(slot.x, slot.y); selectSlot(slot.id); return; }
     pickBuilding('house');
-    const hot = state.wave.attacks.map(a => a.pathId);
-    const roads = state.paths.filter(p => !hot.includes(p.id)).concat(state.paths.filter(p => hot.includes(p.id)));
-    let site = null;
-    for (const road of roads) { const s = villageSite(state, 'house', pointOnPath(road, road.length - CONFIG.placement.houseRow)); if (s && (!site || Math.hypot(s.x, s.y) < Math.hypot(site.x, site.y))) site = s; }
-    if (site) { cam.x = site.x; cam.y = site.y; clampCamera(cam); previewAt(site); }
+    cam.x = house.site.x; cam.y = house.site.y; clampCamera(cam);
+    previewAt(house.site);
   },
   // QA 12.12.: the morning report's trail line – the camera goes to the way around the wall, the trail shows stronger.
   onShowTrail(at) {
@@ -436,21 +434,21 @@ function secureSide(side) {
     Object.assign(placement, { wallLine: plan, preview: plan.sites[0], detours: plan.detours ?? null, closes: plan.closes ?? [], links: [] });
     ui.openPlacement(state, placement);
   };
-  if (side?.step === 'barracks') {
-    // A barracks stands inside the village, on the side of tonight's road.
-    pickBuilding('barracks');
-    const site = villageSite(state, 'barracks', pointOnPath(road, road.length - frontDistance / 2));
-    if (site) { cam.x = site.x; cam.y = site.y; clampCamera(cam); previewAt(site); }
+  if (side.step === 'barracks' || side.step === 'tower') {
+    // The place the card counted with: a barracks inside the village, a tower behind the wall where it reaches most of the road.
+    pickBuilding(side.step === 'tower' ? 'archer' : 'barracks');
+    cam.x = side.site.x; cam.y = side.site.y; clampCamera(cam);
+    previewAt(side.site);
     return;
   }
-  if (side?.step === 'upgrade') {
+  if (side.step === 'upgrade' || side.step === 'rebuild') {
     const slot = state.slots[side.slot];
     cam.x = slot.x; cam.y = slot.y; clampCamera(cam);
     placement = null;
     selectSlot(slot.id);
     return;
   }
-  if (side?.step === 'close') {
+  if (side.step === 'close') {
     const open = openEnd(state, pathId);
     const plan = closeLeak(state, pathId);
     if (open && plan) {
@@ -463,12 +461,6 @@ function secureSide(side) {
   cam.x = (front.x + out.x) / 2; cam.y = (front.y + out.y) / 2;
   clampCamera(cam);
   mark(out.x, out.y, TEXT.signs.from(sideName(state, pathId)));
-  if (road.walls.length) {
-    pickBuilding('archer');
-    const site = secureTowerSite(state, pathId);
-    if (site) previewAt(site);
-    return;
-  }
   // The ghost stands even without the gold: ✓ then names what is missing.
   ghost(secureWallLine({ ...state, gold: Infinity }, pathId));
 }
@@ -481,6 +473,7 @@ function sendSquad(slotId) {
     if (state.phase === 'day') selectSlot(null);
     save();
   }
+  return result.ok;
 }
 
 
@@ -516,7 +509,7 @@ function previewAt(w) {
   placement.blocked = check.reason ? { x: w.x, y: w.y, reason: check.reason } : null;
   placement.ground = siteBonus(terrainOf(state), placement.type, check.site?.x ?? w.x, check.site?.y ?? w.y);
   placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
-  placement.exposed = Boolean(check.site && CONFIG.buildings[placement.type].range && exposedTo(state, check.site));
+  placement.exposed = check.site && CONFIG.buildings[placement.type].range ? exposedTo(state, check.site) : null;
   // A road defence shows before building whether enemies can walk around it.
   const blocksRoad = check.site?.kind === 'wall';
   placement.detours = blocksRoad && placement.slotId === null ? wallEffect(state, [check.site]) : null;
@@ -600,21 +593,17 @@ attachInput(canvas, {
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
     if (state.phase === 'night') {
-      // A tap on a wall sends the nearest free squad; a tap on an enemy away from the walls says what it is.
-      // An enemy right under the finger says what it is (also at a wall: the tap means him, not the wall).
+      // What the finger is nearest to (sim/night-tap.js): a wall or its sign sends a squad, an enemy says what he is.
+      const signs = renderer.squadSigns;
+      let sign = null;
+      for (let k = 0; k < signs.length; k += 5) if (w.x >= signs[k + 1] && w.y >= signs[k + 2] && w.x <= signs[k + 3] && w.y <= signs[k + 4]) sign = signs[k];
       const reach = CONFIG.map.tapRadius / Math.min(1, cam.zoom);
-      const under = enemyAt(state, w.x, w.y, reach * CONFIG.map.enemyFirst);
-      if (under) { ui.showToast(enemyInfo(state, under).join('\n'), CONFIG.map.enemyCardSeconds * 1000); return; }
-      // A tap on the keep: every free squad runs there (the last stand when a wall has fallen).
-      if (Math.hypot(w.x, w.y + 30) <= CONFIG.map.castle.radius * 1.6 && state.troops.length) {
+      const hit = nightTap(state, w.x, w.y, reach, sign);
+      if (hit?.kind === 'enemy') ui.showToast(enemyInfo(state, hit.enemy).join('\n'), CONFIG.map.enemyCardSeconds * 1000);
+      else if (hit?.kind === 'keep') {
         const result = dispatch({ type: 'defendKeep' });
         if (result.ok) { ui.showToast(TEXT.toast.keepGuard(result.squads), 1400); save(); }
-        return;
-      }
-      const wall = sectionAt(state, w.x, w.y + CONFIG.placement.wallLine.pieceReach / 2, CONFIG.map.tapRadius / Math.min(1, cam.zoom)); // walls stand up from their line
-      if (wall !== null && state.troops.length) { sendSquad(wall); return; } // without a squad a wall has nothing to ask for
-      const e = enemyAt(state, w.x, w.y, CONFIG.map.tapRadius / Math.min(1, cam.zoom));
-      if (e) ui.showToast(enemyInfo(state, e).join('\n'), CONFIG.map.enemyCardSeconds * 1000);
+      } else if (hit?.kind === 'wall') sendSquad(hit.id);
       return;
     }
     if (state.phase !== 'day') return;

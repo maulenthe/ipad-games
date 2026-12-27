@@ -152,34 +152,27 @@ export function slotAtPoint(state, x, y, reach = CONFIG.map.tapRadius) {
   return best ?? wall;
 }
 
-/** Where „sichern“ puts the next tower for a road: on a free end or corner of its wall (there it becomes the corner tower and shoots
- * further), else on a hill beside the road, else on free ground behind the wall. Null when there is no room. */
-export function secureTowerSite(state, pathId) {
+/** The places „sichern“ looks at for the next tower on a road: the free ends and corners of its wall (there it becomes the corner
+ * tower and shoots further), then the ground behind the wall, going outwards. weak-point.js picks the one that covers the road best. */
+export function towerSites(state, pathId) {
   const path = state.paths[pathId];
   const { frontDistance, wallLine } = P;
   const at = pointOnPath(path, path.length - frontDistance);
-  const far = (n) => Math.hypot(n.x - at.x, n.y - at.y);
   const taken = (n) => state.slots.some(s => s.building && s.kind !== 'wall' && Math.hypot(s.x - n.x, s.y - n.y) < S.same);
-  let best = null;
-  for (const node of wallNodes(state.slots)) {
-    if (far(node) >= wallLine.towerNear || taken(node) || (best && far(node) >= far(best))) continue;
-    const { site } = inspectSite(state, 'archer', node.x, node.y);
-    if (site) best = site;
-  }
-  if (best) return best;
+  const sites = [];
+  const add = (x, y) => {
+    const { site } = inspectSite(state, 'archer', x, y);
+    if (site && !sites.some(s => Math.hypot(s.x - site.x, s.y - site.y) < 6)) sites.push(site);
+  };
+  for (const node of wallNodes(state.slots)) if (Math.hypot(node.x - at.x, node.y - at.y) < wallLine.towerNear && !taken(node)) add(node.x, node.y);
   const behind = pointOnPath(path, path.length - frontDistance + wallLine.towerBehind);
-  const near = { x: behind.x - behind.uy * wallLine.towerSide, y: behind.y + behind.ux * wallLine.towerSide };
-  const terrain = terrainOf(state);
-  let ground = null;
-  for (let r = 0; r <= wallLine.towerSearch; r += 12) {
-    for (let a = 0; a < 24; a++) {
-      const { site } = inspectSite(state, 'archer', near.x + Math.cos(a / 12 * Math.PI) * r, near.y + Math.sin(a / 12 * Math.PI) * r);
-      if (!site) continue;
-      if (siteBonus(terrain, 'archer', site.x, site.y)?.active) return site;
-      ground ??= site;
+  for (const side of [1, -1]) {
+    const near = { x: behind.x - behind.uy * wallLine.towerSide * side, y: behind.y + behind.ux * wallLine.towerSide * side };
+    for (let r = 0; r <= wallLine.towerSearch; r += 24) {
+      for (let a = 0; a < (r ? 12 : 1); a++) add(near.x + Math.cos(a / 6 * Math.PI) * r, near.y + Math.sin(a / 6 * Math.PI) * r);
     }
   }
-  return ground;
+  return sites;
 }
 
 /** A free place for a house or a barracks as the card offers it: the first one inside the village (a building's width behind the
