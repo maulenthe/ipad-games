@@ -14,7 +14,7 @@ export function storage(key, legacyKey, migrate, validate, getStore = () => wind
     const backup = read(key + '.backup')
     if (backup) return { state: backup, message: 'Letzte Sicherung geladen.' }
     try {
-      const old = JSON.parse(getStore().getItem(legacyKey))
+      const old = JSON.parse(getStore().getItem(legacyKey) || getStore().getItem('land-v1'))
       if (old) {
         const state = migrate(old)
         if (validate(state)) return { state, message: 'Fortschritt aus Land & Luft übernommen.' }

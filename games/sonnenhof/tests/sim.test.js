@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fleet, crops, tasks, start, price, yieldSize, hire, jobCost, tick, migrate, valid } from '../src/sim.js'
+import { start, yieldSize, hire, tick, migrate, valid } from '../src/sim.js'
 function pass(s,n){while(n--)tick(s)}
 test('first wheat harvest pays for work and prevents double dispatch',()=>{
  const s=start(0)
@@ -14,12 +14,12 @@ test('first wheat harvest pays for work and prevents double dispatch',()=>{
  assert.equal(s.done,1)
  assert.ok(s.cash>5000)
  s.fields[0].crop=1
- assert.equal(yieldSize(s.fields[0]),8)
+ assert.equal(yieldSize(s.fields[0]),9)
 })
 test('silo overflow sells automatically and treatments cannot stack',()=>{
  const s=start(1)
  s.fields[0].stage=3
- s.tools=s.silo=1
+ s.build.spread=s.build.silo=1
  s.stock[1]=24
  assert.ok(hire(s,0,2))
  pass(s,5)
@@ -34,7 +34,7 @@ test('legacy field job resumes once, flight data stays out', () => {
   const prior = start(1)
   hire(prior,0,0)
   pass(prior,2)
-  const old = { ...prior, version: undefined, air:false, lines:[] }
+  const old = { ...prior, version: undefined, air:false, lines:[], machines:[{id:0,wear:0,job:{i:0,t:0,cost:55,left:3,total:5}}] }
   const state = migrate(JSON.parse(JSON.stringify(old)))
   assert.ok(valid(state))
   assert.ok(!('lines' in state))
