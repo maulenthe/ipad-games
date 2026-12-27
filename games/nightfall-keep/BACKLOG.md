@@ -5,21 +5,22 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-- **Gegenprobe 2 (Release-Check):** ein neuer fremder Tester auf v0.157, nur Bilder und Finger. Befunde stehen danach in `RELEASE.md`.
-- **Nach Gegenprobe 2:** Wer auf „Normal“ nur der Karte des Morgens folgt, gewinnt selten (Kronland 4, Weidenfurt 4, Graupass 9 von 16; Zahlen in `RELEASE.md`). Soll die Karte dort mehr raten (Magierturm, Markt) oder ist „Normal“ so gemeint?
+- **Gegenprobe 3 (Release-Check):** ein neuer fremder Tester auf v0.158, nur Bilder und Finger. Befunde stehen danach in `RELEASE.md`.
+- **Aus Gegenprobe 2 offen:** „Turm versetzen“ als Vorschlag der Karte (7 Gold senkten beim Tester den Bedarf von 445 auf 303). Braucht einen eigenen Planer: Welcher Turm, wohin, mit welcher Wirkung.
 - **Am Gerät offen** (`RELEASE.md`, Abschnitt „Am Gerät offen“): Bildrate in Nacht 12, sichere Ränder, Anruf und Sperre, Gefühl beim Mauer-Ziehen, Urteil von Mauritz zu Mauern und Burg.
 - **Nach dem Test:** NK-195 (b) Wer die Angriffsseite ignoriert, fällt auf vier Karten erst nach Nacht 5. · Kronrat: Eine Reihe allein ist für den Bot klar schwächer als mischen (B20).
 
-### Übergabenotiz (2026-12-27, v0.157.0 „Nichts mehr raten“)
+### Übergabenotiz (2026-12-27, v0.158.0 „Jede Zahl stimmt, jede Regel vorher“)
 
-- **Gegenprobe 1:** jeder Befund mit Ursache, Status und Test in `RELEASE.md` („Gegenprobe 1“) und `tests/gegenprobe.test.js`.
-- **Karte des Morgens:** `sim/morning-choice.js` (`morningChoice`, `growStep`, `houseStep`, `affordOf`, `advise`) und `sim/weak-point.js sideDefence` (Schutz 0..1 und der Plan in Schritten). `main.js secureSide` führt den Schritt aus, den die Karte nennt.
-- **Endgegner:** `sim/boss-plan.js` (Zeile in der Karte ab `nights.bossWarn`), Balken oben in `ui.js update`. Der Schutz gegen ihn ist geeicht (`threat.bossStay`); nach einer Balance-Änderung neu messen (Skript-Idee in `RELEASE.md`, Messungen).
-- **Mauern:** Anschluss-Kästchen `detour.js anchorEdge`, dichte Mauer der Karte `wall-line.js secureWallLine`, offenes Ende schließen `closeLeak`, Schild „Offen: …“ in `render-signs.js`.
-- **Trupps:** Burg als Posten `troops.js KEEP_POST`, Aktion `defendKeep`, Text der Leiste `TEXT.hud.squads`.
-- **Bot der Gegenprobe:** `tests/helpers.js cardBot` folgt nur der Karte; Szenen `card-4` … `card-12-end` zeigen sein Dorf mit echten Tipps.
-- **Stolperstein:** `#ui > *` gibt jedem Kind Tipps; was unsichtbar über der Karte liegen kann, braucht `pointer-events: none` (der Browser-Check prüft die Meldung).
-- **Texte:** weiter alles in `src/texts.js`; Spielstand unverändert v31 (der Posten „Burg“ ist der Wert −1 im vorhandenen Feld `post`).
+- **Gegenproben:** jeder Befund mit Ursache, Änderung und Beleg in `RELEASE.md` („Gegenprobe 2“, „Gegenprobe 1“); Tests `tests/gegenprobe2.test.js`, `tests/gegenprobe.test.js`.
+- **Karte des Morgens:** `sim/morning-choice.js` – `sideEntry` (nächster Schritt, Preis `next`, Wirkung `after`), `houseStep` (Haus oder Markt), `bossSide` (Seite des Endgegners, vier Morgen vorher), `advise` (Reihenfolge des Rats). Kein Satz über das Gold mehr. Anzeige: `ui.js setChoice`.
+- **Eine Quelle je Zahl:** Reichweite `synergies.js towerRange`, Gold eines Hauses `day.js houseIncome`, Teile eines Bonus `bonusParts`. Fenster, Karte und Sim lesen dieselbe Funktion.
+- **Endgegner:** kommt über `waves.js bossRoad` (Straße der ersten Nacht). Schutz gegen ihn geeicht (`threat.bossStay`).
+- **Schilder:** `ui.js coverRects` (Schild rückt darunter), `hideRects` (unter Fenster nicht gezeichnet, neben Eck-Knöpfen nach links). Beim Bauen keine Bonus-Schilder auf dem Feld: Zahlen stehen in der Leiste (`openPlacement`).
+- **Nacht:** Verluste `sim/night-events.js newLosses`, gebrochene Mauer `troops.js wallBroken`, Burg als Posten `KEEP_POST`.
+- **Kamera:** Jede Bewegung durch das Spiel gleitet (`main.js glideCamera`); der Finger bewegt sofort.
+- **Bot der Gegenproben:** `tests/helpers.js cardBot` folgt nur dem Rat der Karte; Szenen `card-4` … `card-12-end`.
+- **Stolperstein:** `#ui > *` gibt jedem Kind Tipps; Unsichtbares über der Karte braucht `pointer-events: none`.
 
 ## Frühere Prüfpunkte
 

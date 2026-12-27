@@ -9,7 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-> **Stand 27.12. (v0.157.0):** Gegenprobe 1 ist ausgewertet und behoben (unten unter „Übernommen“). Offen: Gegenprobe 2 mit einem neuen Tester und was nur am Gerät prüfbar ist (`RELEASE.md`).
+> **Stand 27.12. (v0.158.0):** Gegenprobe 1 und 2 sind ausgewertet und behoben (unten unter „Übernommen“). Offen: Gegenprobe 3 mit einem neuen Tester und was nur am Gerät prüfbar ist (`RELEASE.md`).
 
 > **Mauritz (26.12., v0.154 gespielt):** „Klappt alles schon viel besser. Am Ende wird es ein bisschen chaotisch mit den Mauern und wie sich die Burg weiterentwickelt. Geh da bitte nochmal mit Liebe zum Detail durch.“
 
@@ -26,6 +26,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 > Spielstände: Für NK 3.0 gilt „clean Start“ (Gesellschafter 07.12.): Ein alter Stand startet sauber neu.
 
 ## Übernommen
+
+- [x] [SOFORT] (CEO, 2026-12-27) **Gegenprobe 2 nicht bestanden:** Ziel richtig, 17 Stellen geraten, eine falsche Reichweiten-Zahl.
+  → erledigt in v0.158.0 (16 Befunde an der Ursache behoben, einer im Backlog: Turm versetzen als Vorschlag). Einzelheiten: `RELEASE.md`, Abschnitt „Gegenprobe 2“.
 
 - [x] [SOFORT] (CEO, 2026-12-27) **Gegenprobe 1 nicht bestanden:** Der Tester musste raten und erfuhr erst nach der Niederlage, was er für Nacht 12 gebraucht hätte. 11 Befunde (Weg zum Endgegner, Mauern, Trupps, Kronrat, Wörter, Zahlen).
   → erledigt in v0.157.0 (alle 11 behoben, dazu 4 eigene; je Befund ein Test; wer nur der Karte folgt, gewinnt Kronland auf „Leicht“ 13 von 16 statt nie). Einzelheiten: `RELEASE.md`, Abschnitt „Gegenprobe 1“.

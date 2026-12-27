@@ -11,7 +11,7 @@ import { houseIncome } from './sim/day.js';
 import { siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, castleRange, councilFocus } from './sim/council.js';
 import { closedReason, keepStage, nextStage, unlockStage, upgradeClosed } from './sim/keep.js';
-import { byThreat, sideName } from './sim/morning-choice.js';
+import { advise, byThreat, growStep, sideName } from './sim/morning-choice.js';
 import { bossPlan } from './sim/boss-plan.js';
 import { freeSquads, squadStatus } from './sim/troops.js';
 import { walkersAround } from './sim/detour.js';
@@ -173,6 +173,10 @@ export function createUI(root, handlers) {
     const special = wave.boss ? TEXT.enemies[wave.boss].name : wave.special ? TEXT.enemies[wave.special].night : null;
     const { grow, house, weak, boss } = c;
     const cost = (n) => el('small', { class: 'choice-cost' + (state.gold < n ? ' short' : '') }, icon('coin'), fmt(n));
+    // The game's advice for the next tap (the order the card bot wins with): the button carries a small "Rat".
+    const advice = advise(state, c);
+    const grows = advice === 'grow' ? growStep(state.gold, grow, house).kind : null;
+    const tip = (on) => (on ? [el('i', { class: 'choice-tip' }, C.advice)] : []);
     const meter = (side) => {
       const level = side.safe ? 'good' : side.protection >= 0.4 ? 'fair' : 'bad';
       return el('i', { class: 'guard-meter ' + level, 'aria-hidden': 'true' }, el('i', { style: `transform:scaleX(${Math.max(0.04, Math.min(1, side.protection)).toFixed(2)})` }));
@@ -181,20 +185,20 @@ export function createUI(root, handlers) {
     const stepLines = (side) => (side.safe ? [el('small', {}, C.enough)] : [
       el('span', { class: 'choice-step' }, el('span', {}, C.steps[side.step]), cost(side.next)),
       el('small', {}, C.effect(side.protection, side.after) + (side.cost > side.next ? ' · ' + C.total(side.cost) : ''))]);
-    const secureBtn = el('button', { class: 'btn choice-secure' + (weak.safe ? ' done' : ''), onclick: () => handlers.onSecure(weak) },
+    const secureBtn = el('button', { class: 'btn choice-secure' + (weak.safe ? ' done' : '') + (advice === 'secure' ? ' advised' : ''), onclick: () => handlers.onSecure(weak) },
       icon(weak.safe ? 'check' : 'shield'), el('span', { class: 'choice-label' },
-        el('b', {}, weak.safe ? C.holds(weak.name) : C.secure(weak.name)), meter(weak), el('small', {}, C.guard(weak.protection)), ...stepLines(weak)));
+        el('b', {}, ...tip(advice === 'secure'), weak.safe ? C.holds(weak.name) : C.secure(weak.name)), meter(weak), el('small', {}, C.guard(weak.protection)), ...stepLines(weak)));
     // Growth: a house (or a market) and the next stage of the keep, each with what it brings and its price.
     const rows = [];
     if (house) {
-      rows.push(el('button', { class: 'btn choice-grow', 'data-step': house.kind, onclick: () => handlers.onGrow(house) },
+      rows.push(el('button', { class: 'btn choice-grow' + (grows === house.kind ? ' advised' : ''), 'data-step': house.kind, onclick: () => handlers.onGrow(house) },
         el('img', { alt: '', src: spriteUrl(buildingSpriteName('house', house.kind === 'market' ? 'market' : null)) }),
-        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, C[house.kind]), cost(house.cost)), el('small', {}, C.houseGain(house.income)))));
+        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, ...tip(grows === house.kind), C[house.kind]), cost(house.cost)), el('small', {}, C.houseGain(house.income)))));
     }
     if (grow) {
-      rows.push(el('button', { class: 'btn choice-grow', 'data-step': 'keep', onclick: () => handlers.onShowKeep() },
+      rows.push(el('button', { class: 'btn choice-grow' + (grows === 'keep' ? ' advised' : ''), 'data-step': 'keep', onclick: () => handlers.onShowKeep() },
         el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) }),
-        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, grow.name), cost(grow.cost)),
+        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, ...tip(grows === 'keep'), grow.name), cost(grow.cost)),
           el('small', {}, C.grows(grow.unlock.name, grow.stage + 1, CONFIG.castle.stages.length)))));
     }
     // The boss ahead: what his armour takes, what is missing for level 3, and from a few mornings before his side with its next step.
@@ -204,8 +208,8 @@ export function createUI(root, handlers) {
       el('img', { alt: '', src: spriteUrl(enemySpriteName(plan.boss)) }),
       el('p', {}, el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights, boss?.name)),
         el('span', {}, B.armor(plan.armor, plan.weak, plan.hit) + ' ' + (missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageNeed - plan.stage, plan.stageCost) : B.towers(plan.strong)))),
-      ...(boss ? [el('button', { class: 'btn choice-ahead' + (boss.safe ? ' done' : ''), onclick: () => handlers.onSecure(boss) },
-        el('span', { class: 'choice-label' }, el('b', {}, B.guard(boss.protection)), meter(boss), ...stepLines(boss)))] : []))];
+      ...(boss ? [el('button', { class: 'btn choice-ahead' + (boss.safe ? ' done' : '') + (advice === 'boss' ? ' advised' : ''), onclick: () => handlers.onSecure(boss) },
+        el('span', { class: 'choice-label' }, el('b', {}, ...tip(advice === 'boss'), B.guard(boss.protection)), meter(boss), ...stepLines(boss)))] : []))];
     choice.replaceChildren(
       el('div', { class: 'choice-text' }, el('strong', {}, C.headline(special, c.sides.map(s => s.name), kinds))),
       secureBtn, el('div', { class: 'choice-grows' }, ...rows), ...bossRow);
@@ -435,7 +439,10 @@ export function createUI(root, handlers) {
     const pairs = [[L.income, income(from) ?? a.income, income(to) ?? z.income], [L.damage, a.damage, z.damage], [L.soldiers, a.troopCap ?? troops.capPerBarracks, z.troopCap ?? troops.capPerBarracks],
       [L.life, maxHpOf(state, type, from.level, from.path), maxHpOf(state, type, to.level, to.path)]];
     const [label, before, after] = pairs.find(([, x, y]) => y !== undefined && x !== y) ?? pairs.at(-1);
-    return TEXT.sheet.gain(label, before, after);
+    // A tower that also shoots further says so, with the range it will really have at its place.
+    const lift = slot && a.range ? towerRange(state, slot) - a.range : 0;
+    const further = a.range && z.range !== a.range ? ' · ' + TEXT.sheet.gain(L.range, a.range + lift, z.range + lift) : '';
+    return TEXT.sheet.gain(label, before, after) + further;
   }
 
   function upgradeCard(state, slot, option) {

@@ -1,5 +1,12 @@
 # Nightfall Keep – Spezifikation
 
+> **Jede Zahl stimmt, jede Regel vorher (v0.158.0, 27.12., nach Gegenprobe 2) – gilt vor allem darunter.**
+>
+> - **Karte des Morgens:** links der nächste Schritt für die schwächste Seite mit Preis und Wirkung („Schutz 61 % → 78 %“), rechts Haus oder Markt und die nächste Stufe, je mit Preis. Kein Satz über das Gold. Ein „Rat“-Zeichen steht am Schritt, den das Spiel als Nächstes täte.
+> - **Endgegner:** Er kommt über die Straße der ersten Nacht. Seine Rüstung steht ab Nacht 3 in der Karte, seine Seite mit Schutz und nächstem Schritt ab vier Morgen vorher.
+> - **Eine Zahl = was passiert:** Reichweite und Gold eines Hauses im Fenster sind die Werte, mit denen das Spiel rechnet.
+> - **Feld:** Beim Bauen liegen keine Schilder auf dem Feld. Angriffsschilder stehen nie unter Fenstern oder Knöpfen. Die Nacht meldet jeden Verlust.
+
 > **Nichts mehr raten (v0.157.0, 27.12., nach Gegenprobe 1) – gilt vor allem darunter.**
 >
 > - **Der Weg zum Sieg ist von Anfang an lesbar:** Die Einführung nennt Nacht zwölf und die Festung. Fünf Punkte unter dem Leben der Burg zeigen die Stufe. Ab vier Morgen vor dem Endgegner sagt die Karte jeden Tag in Zahlen, was seine Rüstung schluckt und was fehlt.

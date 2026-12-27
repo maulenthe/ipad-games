@@ -57,8 +57,8 @@ export const TEXT = {
       guild: { name: 'Gilde', desc: `Jeder Ausbau im Dorf kostet ${pct(1 - U.house.guild[0].upgradeFactor)} weniger.` },
     },
     archer: {
-      longbow: { name: 'Langbogen', desc: 'Schießt viel weiter: Er erreicht Gegner früher, auch Flieger.' },
-      ballista: { name: 'Ballista', desc: 'Der Bolzen trifft auch Gegner hinter dem Ziel: stark gegen dichte Gruppen.' },
+      longbow: { name: 'Langbogen', desc: 'Erreicht Gegner früher, auch Flieger.' },
+      ballista: { name: 'Ballista', desc: 'Trifft auch Gegner hinter dem Ziel: stark gegen Gruppen.' },
     },
     mage: {
       fire: { name: 'Feuer', desc: 'Getroffene Gegner brennen weiter.' },
@@ -243,6 +243,7 @@ export const TEXT = {
     effect: (before, after) => `Schutz ${pct(before)} → ${pct(after)}`,
     total: (cost) => `bis sicher ${gold(cost)}`,
     grows: (name, stage, all) => `Stufe ${num(stage)} von ${num(all)} · Neu: ${name}`,
+    advice: 'Rat', // the small mark on the step the game would take next
     house: 'Haus bauen', market: 'Haus zum Markt', houseGain: (income) => `+${gold(income)} jeden Morgen`,
   },
   // The way to the last night, said every morning from a few nights before it.

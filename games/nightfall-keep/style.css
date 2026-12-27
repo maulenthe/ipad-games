@@ -88,6 +88,10 @@ button.res:disabled { opacity: 1; }
 .choice-grows { display: flex; flex-direction: column; gap: 8px; flex: none; }
 .choice .choice-grow { width: 236px; min-height: 48px; flex: 1; }
 .choice .choice-grow img { width: 40px; height: 40px; margin: 0 0 0 -4px; }
+/* The game's advice: the step it would take next carries a small mark and an accent rim. */
+.choice .btn { position: relative; }
+.choice .btn.advised { border-color: var(--accent-text); box-shadow: 0 0 0 2px var(--accent); }
+.choice-tip { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 9px; background: var(--accent); color: var(--text); font: 700 calc(13px * var(--ts)) var(--font); font-style: normal; line-height: 18px; vertical-align: 1px; }
 /* A step and its price on one line; the price turns red when the gold is short. */
 .choice-step { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: calc(15px * var(--ts)); font-weight: 600; }
 .choice-step > :first-child { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: calc(15px * var(--ts)); }

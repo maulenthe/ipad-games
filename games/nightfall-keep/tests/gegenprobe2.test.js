@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { TEXT } from '../src/texts.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { bossSide, houseStep, morningChoice } from '../src/sim/morning-choice.js';
+import { advise, bossSide, houseStep, morningChoice } from '../src/sim/morning-choice.js';
 import { bossPlan } from '../src/sim/boss-plan.js';
 import { bossRoad } from '../src/sim/waves.js';
 import { houseIncome, morningIncome, morningIncomeSources } from '../src/sim/day.js';
@@ -262,13 +262,26 @@ test('findings 16–17: numbers before the purchase, words instead of unexplaine
   assert.match(source('src/ui.js'), /keepPips\.textContent = TEXT\.hud\.stage/);
 });
 
-test('check: who only follows the card still wins the first map on „Leicht“ (the card changed again)', () => {
-  let won = 0;
-  const seeds = [1, 2, 3, 4, 5, 6];
-  for (const seed of seeds) {
-    const state = createState(seed, 'easy', 'short');
-    playGame(state, cardBot());
-    if (state.phase === 'won') won++;
+test('check: who only follows the card (and its „Rat“) wins the first map – on „Leicht“ and on „Normal“; the order: a weak side first, then growth, then the rest', () => {
+  for (const [difficulty, least] of [['easy', 4], ['normal', 3]]) {
+    let won = 0;
+    const seeds = [1, 2, 3, 4, 5, 6];
+    for (const seed of seeds) {
+      const state = createState(seed, difficulty, 'short');
+      playGame(state, cardBot());
+      if (state.phase === 'won') won++;
+    }
+    // Measured 27.12. with 16 seeds: Leicht 14, Normal 13 (v0.157: 13 and 4).
+    assert.ok(won >= least, `${difficulty}: ${won} of ${seeds.length} won`);
   }
-  assert.ok(won >= 4, `${won} of ${seeds.length} won`);
+  const side = (protection) => ({ protection, safe: protection >= CONFIG.threat.safe, next: 25, cost: 50 });
+  const card = (protection, early) => ({ sides: [side(protection)], grow: { cost: 45 }, house: { kind: 'house', cost: 18, income: 7, early }, boss: null });
+  const state = { gold: 100 };
+  assert.equal(advise(state, card(0.3, true)), 'secure', 'below fair the side comes first');
+  assert.equal(advise(state, card(CONFIG.threat.fair, true)), 'grow', 'from fair on the village grows first');
+  assert.equal(advise(state, card(0.7, false)), 'grow', 'the next stage can be paid');
+  assert.equal(advise({ gold: 30 }, card(0.7, false)), 'secure', 'no stage in reach: the side is brought up to safe');
+  assert.equal(advise(state, card(1, false)), 'grow');
+  assert.equal(advise({ gold: 5 }, card(0.3, true)), null);
+  assert.equal(TEXT.choice.advice, 'Rat');
 });

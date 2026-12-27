@@ -6,7 +6,7 @@
 - **Ein Haus zeigt, was es am Morgen bringt:** mit Hof daneben und den Beschlüssen des Kronrats.
 - **Die Karte des Morgens ohne Rätselsatz.** Links der nächste Schritt für die bedrohte Seite, mit Preis und Wirkung („Schutz 61 % → 78 %“). Rechts ein Haus oder Markt und die nächste Stufe der Burg, jede mit Preis. Reicht dein Gold nicht, ist der Preis rot.
 - **Der Nachtkönig kommt über die Straße der ersten Nacht.** Vier Morgen vorher nennt die Karte seine Seite, den Schutz gegen ihn und den nächsten Schritt. Seine Rüstung steht ab Nacht 3 in Zahlen da.
-- **Eine Stimme:** Der Knopf „Nacht starten“ warnt mit derselben Seite und Zahl wie die Karte.
+- **Eine Stimme:** Der Knopf „Nacht starten“ warnt mit derselben Seite und Zahl wie die Karte. Ein kleines „Rat“ steht am Schritt, den das Spiel als Nächstes täte.
 - **Aufgeräumte Karte.** Beim Bauen liegen keine Schilder mehr auf dem Feld; was der Platz bringt, steht in der Leiste. Angriffsschilder stehen nie unter einem Fenster oder Knopf. Bewegt das Spiel die Karte, gleitet sie.
 - **Türme vor der Mauer:** Grüne Punkte empfehlen nur noch Plätze hinter der Mauer. Davor warnt die Leiste.
 - **Die Nacht spricht.** Fällt ein Turm, ein Haus oder eine Mauer, steht es da. Bricht die Mauer, sagt die Trupp-Zeile: „Tippe auf die Burg“. Ein Tipp auf einen Gegner zeigt immer, wer er ist.

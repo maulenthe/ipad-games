@@ -59,7 +59,8 @@ export const CONFIG = {
     safe: 0.9, towerCover: 0.42, maxTowers: 9, maxSteps: 24,
     // v0.157: at the keep every tower near it and all its arrows hit the boss; bots win the boss night from 0.5 of the plain estimate on
     // (39 of 41 games) and lose below it (3 of 64). The factor moves that edge to `safe`.
-    bossStay: 1.7 }, // a side counts as secured from `safe`; a new tower reaches about this share of the road,
+    bossStay: 1.7,
+    fair: 0.65 }, // from here a side mostly holds the night (measured, RELEASE.md): the card's order lets the village grow before the last steps to `safe` // a side counts as secured from `safe`; a new tower reaches about this share of the road,
   synergies: {
     distance: 132,
     dotStep: 28, // build preview: green dots on this world grid where a pair bonus works

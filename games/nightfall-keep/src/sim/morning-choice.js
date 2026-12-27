@@ -102,14 +102,18 @@ export function growStep(gold, grow, house) {
 }
 
 /** The order the card stands for with this gold (bots follow it; `skip` = kinds that just failed): 'secure' (tonight's weakest open
- * side), 'grow' while the village is short of houses or the next stage can be paid (the Festung opens level 3: it comes before
+ * side) while it is below `fair`, 'grow' while the village is short of houses or the next stage can be paid (the Festung opens level 3: it comes before
  * the towers for the boss), 'boss' (his side, nights ahead), then 'grow' again (another house). Null when nothing is left. */
 export function advise(state, c, skip = []) {
   const step = growStep(state.gold, c.grow, c.house);
   const pays = step && state.gold >= step.cost && !skip.includes('grow');
   const open = c.sides.filter(s => !s.safe).sort((a, b) => a.protection - b.protection)[0];
-  if (open && open.next > 0 && state.gold >= open.next && !skip.includes('secure')) return 'secure';
+  const canSecure = open && open.next > 0 && state.gold >= open.next && !skip.includes('secure');
+  // A side below `fair` comes before everything; from there on the village grows first (houses, the next stage), then the side
+  // is brought up to `safe`.
+  if (canSecure && open.protection < CONFIG.threat.fair) return 'secure';
   if (pays && (c.house?.early || step.kind === 'keep')) return 'grow';
+  if (canSecure) return 'secure';
   if (c.boss && !c.boss.safe && c.boss.next > 0 && state.gold >= c.boss.next && !skip.includes('boss')) return 'boss';
   return pays ? 'grow' : null;
 }

@@ -1,11 +1,11 @@
 # Nightfall Keep – Release-Check
 
-Stand 27.12.2026, v0.157.0, NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI: dort sind alle vier Größen grün (siehe „Messungen“).
+Stand 27.12.2026, v0.158.0, NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI: dort sind alle vier Größen grün (siehe „Messungen“).
 
-**Urteil:** Gegenprobe 1 (27.12., v0.156) **nicht bestanden**: Der Tester musste raten und erfuhr erst nach der Niederlage, was er gebraucht hätte. Alle 11 Befunde sind in v0.157 an der Ursache behoben, dazu 4 eigene (Abschnitt „Gegenprobe 1“). Offen: Gegenprobe 2 mit einem neuen Tester, drei B-Punkte (B17 am Gerät, B18 und B20 Balance nach dem Test) und was nur am Gerät prüfbar ist.
+**Urteil:** Gegenprobe 2 (27.12., v0.157) **nicht bestanden**: Ziel, Handgriffe und Geld richtig, aber 17 Stellen geraten und eine falsche Zahl (Reichweite). Alle 17 Befunde sind in v0.158 behandelt (Abschnitt „Gegenprobe 2“): 16 an der Ursache behoben, einer als Vorschlag im Backlog (Turm versetzen). Gegenprobe 1 siehe darunter. Offen: Gegenprobe 3 mit einem neuen Tester, drei B-Punkte (B17 am Gerät, B18 und B20 Balance nach dem Test) und was nur am Gerät prüfbar ist.
 
 **Belege:**
-- Tests in `tests/` (`node --test "games/nightfall-keep/tests/*.test.js"`, 332 Tests; `release.test.js`, `guide.test.js`, seit v0.157 `gegenprobe.test.js` mit einem Test je Befund).
+- Tests in `tests/` (`node --test "games/nightfall-keep/tests/*.test.js"`, 343 Tests; `release.test.js`, `guide.test.js`, `gegenprobe.test.js` und `gegenprobe2.test.js` mit einem Test je Befund).
 - Der Browser-Check `window.__smoke` (`src/smoke.js`, läuft über `npm run smoke -- nightfall-keep` in allen vier Größen). Er geht mit echten Tipps durch jeden Bildschirm und misst die Layout-Boxen: alles im Fenster, Schrift ab 13 px (Sätze ab 15, Zahlen der Kopfleiste ab 17), Tap-Ziele ab 44 px mit 8 px Abstand, kein Text vom Feld abgeschnitten, nichts ragt aus seinem Kasten, keine zwei Kästen über der Karte liegen aufeinander, höchstens 6 Dinge in der Kopfleiste, kein Fenster braucht Scrollen (außer drei Listen).
 - **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit fremder, breiter Schrift (DejaVu Serif) und 110 % Textgröße. Kein Feld darf an den Maßen einer Schrift hängen.
 - Szenen in `scenes.mjs` (`node scripts/shots.mjs nightfall-keep <szene> [--vp 1180x660]`): jeder Bildschirm, die Einführung Schritt für Schritt, Nahaufnahmen der späten Burg, Messungen.
@@ -69,6 +69,34 @@ Gefunden in v0.155.0 durch Fotos jedes Bildschirms in 1180 × 820 und 1180 × 66
 | C9 | Unter „Bewegung reduzieren“ liefen Rauch und Wetter weiter. | teils behoben: Rauch, Schnee, Nebel und Laub stehen still. **Offen:** Dorfbewohner, Tiere und Banner bewegen sich weiter (klein; sie gehören zum Spiel wie die Gegner). Szene `calm` |
 | C10 | Siedlerhöfe stehen teils außerhalb eines engen Rings (NK-196 c). | gestrichen: Das ist die Wahl „enger oder weiter Ring“. Höfe kosten nichts und bauen sich selbst wieder auf |
 | C11 | Die Karte der Einführung zeigte beim Turm-Bauen die Hinweise „+45 Reichweite“ auf vier Hügeln. | behoben: In der Einführung zählt nur die markierte Stelle. Szene `intro3` |
+
+## Gegenprobe 2 (27.12., fremder Tester auf v0.157: ganze Partie, Sieg mit 2 Sternen, 310 Befehle, 0 Konsolenfehler)
+
+Bilder des Testers: `scripts/out/play/nk-t2/`. Behandelt in v0.158.0. Tests: `tests/gegenprobe2.test.js` („finding n“); was nur der Browser zeigt, prüft `src/smoke.js`.
+
+| # | Befund | Ursache | Was geändert | Beleg |
+|---|---|---|---|---|
+| 1 | Reichweite falsch: Turm mit Hügel und Mauer zeigt 175, der Kreis ist größer. | Das Fenster zeigte den Wert der Stufe, Kreis und Kampf rechneten Hügel und Mauer dazu. | Eine Quelle `synergies.js towerRange` für Fenster, Kreis und Kampf. Das Fenster zeigt die ganze Zahl und darunter „Darin: Hügel +45 · Mauer daneben +35“. Ausbau-Zeilen nennen auch die neue Reichweite. | Test „finding 1“; nachgespielt (`nk158`, Bild 029: 220) |
+| 2 | „Dein Gold reicht nur für eines“, obwohl es für keines reicht (wieder). | Mit dem Haus als „Ausbauen“ (18 Gold) stimmte der Satz rechnerisch; der Tester las „eines“ als Sichern oder Burg. Ein Satz über das Ganze kann nicht stimmen, wenn „Sichern“ aus Schritten besteht. | Der Satz ist weg. Jeder Schritt zeigt seinen Preis; rot, wenn das Gold fehlt. | „finding 6“ in `gegenprobe.test.js` (kein Satz mehr; Preis = Abzug an jedem Morgen einer Partie) |
+| 3 | „Alles ist gesichert“ vor Nacht 11 und 12; am letzten Morgen fehlen 445 Gold. | Die Straße des Endgegners wurde erst am letzten Morgen ausgelost. Die Karte kannte nur die heutige Nacht. | **Regel:** Der Endgegner kommt über die Straße der ersten Nacht (alt: ausgelost). Vier Morgen vorher nennt die Karte seine Seite, den Schutz gegen ihn und den nächsten Schritt mit Preis (`bossSide`). „Alles ist gesichert“ gibt es nicht mehr. | „finding 3“ (vier Karten: Seite stimmt, Zufall unberührt), Szenen `card-8`, `card-10` |
+| 4 | Haus zeigt „+7“, bringt mit Handelsrouten und Hof mehr. | Das Fenster zeigte den Wert der Stufe. | Eine Quelle `day.js houseIncome` für Fenster, Karte und Morgen-Gold; „Darin: Hof daneben +3 · Kronrat +2“. | „finding 4“ (Summe der Häuser = Gold am Morgen) |
+| 5 | Ring: kostet 111, der Haken zeigt 28. | Der Haken baute ein Stück, die Karte nannte den ganzen Ring. | Die Leiste sagt: „Der Haken baut dieses Stück für 28 Gold. Danach kommt das nächste: 4 Stücke, zusammen 111 Gold.“ Nach dem Haken steht das nächste Stück bereit, bis der Ring zu ist. | „finding 5“ (Stücke = Preis des Rings) |
+| 6 | Burgausbau erst vor Nacht 6 gefunden; ein Hinweis nannte die Burg, das Band bot nur das Haus. | „Ausbauen“ zeigte nur eines von beiden. | Die Karte zeigt rechts immer beide Zeilen mit Preis: Haus (oder Markt) und die nächste Stufe, ab dem ersten Morgen. Der Hinweis „Tippe auf deine Burg“ ist weg. Das „Rat“-Zeichen steht am Schritt, den das Spiel als Nächstes täte. | „findings 6–9“, Smoke „morning“, Bild `nk158` 024 |
+| 7 | „Tippe auf ein Gebäude: Du kannst es ausbauen“ erst vor Nacht 9. | Ein Hinweis je Morgen, dieser stand hinten. | Die Karte bietet „Haus zum Markt · +8 Gold jeden Morgen · 18 Gold“ an, sobald das mehr bringt als ein neues Haus; „Turm ausbauen“ ist ein Schritt von „Sichern“. Der Hinweis rückt nach vorn. | „findings 6–9“, Bild `nk158` 032 |
+| 8 | Rüstung des Nachtkönigs erst nach Nacht 7. | Die Zeile begann vier Morgen vorher. | Sie steht ab Nacht 3 (dem ersten freien Morgen) jeden Morgen da, mit dem Weg in Zahlen (`nights.bossWarn` 4 → 9). | „findings 6–9“ |
+| 9 | Band empfiehlt „1 Kaserne“, der Startknopf warnt „Westen: kein Turm“. | Zwei Rechnungen. | Eine Stimme: Der Startknopf zeigt die Seite und die Zahl der Karte („Westen: Schutz 61 %“). | „findings 6–9“ |
+| 10 | Schilder falsch oder verdeckt: „Norden“ unten im Süden, zehn Schilder beim Bauen, Kronrat-Knopf über einer Zahl, Karte springt. | Schilder wichen jedem Kasten nach unten aus. Beim Bauen stand jeder Bonus als Schild auf dem Feld. Die Kamera sprang. | Unter einem offenen Fenster wird ein Angriffsschild nicht gezeichnet (statt falsch zu stehen); neben den Eck-Knöpfen rückt es nach links. Beim Bauen liegen keine Bonus-Schilder mehr auf dem Feld (Hügel: gestrichelter Rand, Mauer: grüne Punkte, Zahlen in der Leiste). Bewegt das Spiel die Karte, gleitet sie. | Smoke „keep“ (kein Schild unter dem Fenster), „late morning“ (kein Schild unter Knöpfen); Bild `nk158` 027 |
+| 11 | Grüne Punkte empfehlen Turmplätze vor der Mauer; der Turm dort fiel ohne Meldung. | Punkte lagen rund um die Mauer. Die Nacht meldete keine Verluste. | Punkte nur hinter der Mauer (`behindWall`). Davor warnt die Leiste: „Vor der Mauer: Hier erreichen ihn die Gegner zuerst.“ Jeder Verlust wird in der Nacht gemeldet (siehe 14). | „finding 11“ |
+| 12 | „Südosten sichern“ schlägt Kasernen woanders vor; warum der Balken grün wurde, stand nirgends. | Der Schritt zeigte seine Wirkung nicht. | Jeder Schritt zeigt „Schutz 61 % → 78 %“, der Balken seine Zahl; grün heißt „Hält ab 90 %“. Die Kaserne steht innen, so nah an der Seite wie Platz ist. | „finding 6“, „findings 6–9“ |
+| 13 | „Mauer schließen, 15 Gold“ schließt nichts; „Der Umweg wird länger“ – gut oder schlecht? „Ring zeigen“ nie eingeführt. | Die Karte bot auch Mauern an, die nur ein Ende schlossen. Der Text nannte eine Länge statt einer Folge. | „Mauer schließen“ gibt es nur, wenn danach niemand mehr herumgeht. Das Wort „Umweg“ ist weg: „Wölfe gehen weiter herum. Diese Mauer schließt die Lücke nicht.“ oder „Für Wölfe ist der Weg herum jetzt zu lang. Sie müssen die Mauer brechen.“ Bei Gebäuden steht nur etwas, wenn sich etwas ändert. „Ring zeigen“ trägt seinen Satz: „Ein geschlossener Ring: Niemand geht mehr um deine Mauern, an jedem Tor schießen Wachen.“ | „finding 13“ |
+| 14 | Endkampf stumm: Mauer bricht ohne Meldung, „Alle Trupps stehen an Mauern“. | Die Nacht meldete nichts. | Meldung je Verlust („Die Mauer im Südosten ist gebrochen“, „Bogenturm im Norden zerstört“). Die Trupp-Zeile sagt dann: „Die Mauer ist gebrochen · Tippe auf die Burg“. | „finding 14“ |
+| 15 | Tipp auf einen Gegner am Tor: „kein Trupp, baue Kaserne“. | Die Mauer ging vor. | Ein Gegner direkt unter dem Finger geht vor; ohne Trupp fragt eine Mauer nach nichts. | „finding 15“ |
+| 16 | Magierturm ohne Zahlen vor dem Kauf; Kronwache nicht angesagt; Burgsegen: wie viel? Turm versetzen wird nie vorgeschlagen. | – | Türme zeigen vor dem Platz „Schaden 8, Reichweite 145“ und am Platz die Zahl mit Hügel und Mauer. Kronwache: „Ab dem nächsten Morgen …“. Burgsegen: „… um 80. Das kostet 30 Mana“. **Offen (Backlog):** „Turm versetzen“ als Vorschlag der Karte – ein eigener Planer, nicht einfach. | „findings 16–17“ |
+| 17 | Unerklärt: fünf Punkte, Kreis um die Burg, „45 weiter“, grüne Quadrate, „Die Schafe ziehen weg“, Höfe von selbst, „5 von 5“, grüner Balken nicht voll. | – | „Stufe 1 von 5“ in Worten. Der Kreis erscheint nur mit seinem Grund („Zu weit draußen“). „Reichweite +45“. Kästchen nur im Mauer-Werkzeug mit seinem Satz, nicht an der Mauer der Karte. Das Schaf-Schild ist weg. „… steht. Neu: Kaserne. Siedler bauen von selbst dazu.“ „Voll: 5 Trupps“. „Schutz 93 % · Hält ab 90 %“. | „findings 16–17“ |
+
+**Dabei selbst gefunden:** Wachen an den Toren schossen kurz nicht mehr (meine Änderung an der Reichweite; der Test `fortress.test.js` fing es, behoben).
+
+**Nachgespielt** mit `scripts/play.mjs` (Sitzung `nk158`, 33 Bilder, keine Konsolenfehler): Einführung, erster freier Morgen (Karte mit Preis und Wirkung je Schritt, Rüstung ab Nacht 3), „sichern“ (Mauer, Turm am Mauerende: „Schaden 12 · Reichweite 220 (Hügel +45)“), Turm-Fenster (220, „Darin: Hügel +45“), „Haus zum Markt“. Späte Morgen als Szenen `card-8`, `card-10`, `card-12` mit echten Tipps.
 
 ## Gegenprobe 1 (27.12., fremder Tester auf v0.156: Einführung und eine Partie, 235 Befehle, Niederlage in Nacht 12)
 
@@ -282,6 +310,8 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (ohne Grafikkarte). Am iPad si
   | Weidenfurt, Normal | 4 von 16 | 14 von 16 | 7,5 |
   | zum Vergleich guter Bot, Normal (Kronland · Graupass · Weidenfurt) | 14 · 16 · 15 von 16 | 10 · 0 · 15 | 11,0 · – · 9,5 |
 
+  **v0.158** (die Karte rät: schwache Seite zuerst, ab 65 % Schutz erst wachsen, dann den Rest; „Rat“-Zeichen): Kronland Leicht 14 von 16 (Festung 14) · Kronland Normal 13 (v0.157: 4) · Graupass Normal 10 (9) · Weidenfurt Normal 15 (4). Guter Bot unverändert 14 · 16 · 15.
+
   Der gute Bot gewinnt am Graupass ohne Festung (Türme auf Stufe 2, fünf Kasernen): Die Festung ist der Rat des Spiels, kein Muss. Darum sagt das Spiel „Baue … aus“ und nennt die Treffer in Zahlen.
 - **Schutzbalken am Morgen des Endgegners** (105 Bot-Partien, vier Karten, vier Bots): ab 0,9 gewonnen 16 von 16; 0,8–0,9: 13 von 13; 0,65–0,8: 11 von 13; darunter 2 von 63. „Hält“ sagt die Karte erst ab 0,9.
 - **Balance-Schranken unverändert** (`five-stages.test.js`): guter Bot 18–25 von 30, Burg nach dem Sieg im Schnitt unter 70 %, je Karte mindestens 1 von 3.
@@ -305,6 +335,17 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (ohne Grafikkarte). Am iPad si
 | Gegner, die um die Mauer gehen | zählten als aufgehalten | zählen als nicht aufgehalten | Befund 2 |
 
 Keine Schranke wurde gelockert.
+
+**v0.158 (Gegenprobe 2):**
+
+| Was | alt | neu | Warum |
+|---|---|---|---|
+| Straße des Endgegners | am Morgen der letzten Nacht ausgelost | die Straße der ersten Nacht; die Nacht davor nimmt die Hauptmacht eine andere (wo es drei Straßen gibt) | Befund 3: seine Seite muss früh genug bekannt sein, um sie zu bezahlen |
+| Rüstung in der Karte | ab 4 Morgen vorher | ab 9 Morgen vorher (Nacht 3) | Befund 8 |
+| Reihenfolge des Rats | Sichern bis 90 %, dann Wachsen | Sichern bis 65 %, dann Wachsen (Häuser, Stufe), dann Sichern bis 90 %, dann die Seite des Endgegners | Check: wer dem Rat folgt, gewinnt jetzt auch auf Normal |
+| Test „Endlos“ | Seed 3 | Seed 1 | Die Straßen der Endgegner-Nächte sind andere. Von den Seeds 1–8 überstehen vorher wie nachher drei die Nacht 12. Die Schranke selbst (fällt vor Nacht 60, sieht einen Endgegner) ist unverändert |
+
+Keine Schranke wurde gelockert. Kosten, Schaden, Leben und Gegnerzahlen sind unverändert.
 
 ## Fragen an Mauritz (über den CEO)
 

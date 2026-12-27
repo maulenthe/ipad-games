@@ -2,6 +2,11 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-27 – v0.158.0, „Jede Zahl stimmt, jede Regel vorher“
+
+Kein Wert geändert (Kosten, Schaden, Leben, Gegner). Neue Regel: Der Endgegner kommt über die Straße der ersten Nacht (vorher ausgelost). Schranken unverändert und grün; der Test „Endlos“ nutzt Seed 1 statt 3 (andere Straßen; drei von acht Seeds überstehen Nacht 12, vorher wie nachher).
+Wer dem Rat der Karte folgt (`cardBot`, 16 Seeds): Kronland Leicht 14 · Kronland Normal 13 · Graupass Normal 10 · Weidenfurt Normal 15 (v0.157: 13 · 4 · 9 · 4). Guter Bot, Normal: 14 · 16 · 15.
+
 ## 2026-12-27 – v0.157.0, „Nichts mehr raten“
 
 Kein Wert des Spiels geändert, Schranken unverändert. Geändert ist der Rat der Karte des Morgens (Plan je Gold, Häuser vor der Burg, Kasernen) und die Rechnung des Schutzes gegen den Endgegner (`threat.bossStay` 1,7).

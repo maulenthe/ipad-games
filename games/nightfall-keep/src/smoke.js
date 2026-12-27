@@ -263,7 +263,7 @@ export async function run(G) {
     if (gold() !== after) fail(at('upgrade'), 'a double tap bought twice');
     if (cost.trim() !== TEXT.num(before - gold())) fail(at('upgrade'), `the upgrade cost ${before - gold()}, the card said ${cost}`);
     await check('tower sheet 2');
-    if (!text('.sheet .chips').includes(gain.split('→ ')[1])) fail(at('upgrade'), `"${gain}" is not what the tower shows after the upgrade`);
+    for (const part of gain.split(' · ')) if (!text('.sheet .chips').includes(part.split('→ ')[1])) fail(at('upgrade'), `"${part}" is not what the tower shows after the upgrade`);
     G.selectSlot(null);
     await click('[data-build="barracks"]', at('morning'));
     await check('placing');
