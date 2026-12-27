@@ -30,9 +30,12 @@ export function bossNight(campaign, from) {
   return nights ?? Math.ceil(from / N.endlessBossEvery) * N.endlessBossEvery;
 }
 
+/** The road the next boss will take: the main road of the first night (null before the first plan). */
+export const bossRoad = (state) => state.wave?.first ?? null;
+
 /** The roads of night n, main force first. Night 2 comes back over the road of night 1. Then the enemy looks for another way in:
  * never the same main road twice in a row, and until night `returnFrom` not the first one again (where the map has a third road).
- * A road that opens tonight is always attacked. */
+ * A road that opens tonight is always attacked. The boss takes the road of night 1 (bossRoad). */
 function pickRoads(state, n, sides, first) {
   const ids = state.paths.filter((p) => p.opens <= n).map((p) => p.id);
   for (let i = ids.length - 1; i > 0; i--) {
@@ -41,9 +44,14 @@ function pickRoads(state, n, sides, first) {
   }
   const last = state.wave?.attacks[0]?.pathId;
   const toBack = (id) => { const at = ids.indexOf(id); if (at >= 0) ids.push(...ids.splice(at, 1)); };
-  if (n === 2 && ids.includes(last)) ids.unshift(...ids.splice(ids.indexOf(last), 1));
+  const toFront = (id) => { const at = ids.indexOf(id); if (at >= 0) ids.unshift(...ids.splice(at, 1)); };
+  // The boss comes over the road of the first night (bossRoad): the player can know his side nights ahead and pay for it in time.
+  const boss = Boolean(nightPlan(state.campaign, n).boss);
+  if (boss && first != null) toFront(first);
+  else if (n === 2 && ids.includes(last)) toFront(last);
   else {
-    if (n < N.returnFrom && ids.length > 2) toBack(first);
+    // ... and the night before him the main force takes another road (never the same main road twice in a row).
+    if ((n < N.returnFrom || nightPlan(state.campaign, n + 1).boss) && ids.length > 2) toBack(first);
     toBack(last);
   }
   const fresh = ids.findIndex(id => n > 1 && state.paths[id].opens === n);

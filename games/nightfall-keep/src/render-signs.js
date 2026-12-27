@@ -22,12 +22,14 @@ export function createSignPainter(ctx) {
   let sheetEdge = Infinity;
   let screen = null;
   const covers = [];
+  let hidden = []; // boxes (world units): under an open window an attack sign is not drawn, beside a corner button (`aside`) it steps left
   const attackBoxes = []; // this frame's attack signs as flat world rects [x0, y0, x1, y1, …] (a message steps out of their way)
   /** Call once per frame before the first sign; `edge` = world x where an open side panel starts (signs stay left of it);
    * `view` = { left, bottom } in world units: signs stay right of the left screen edge and above the bottom buttons;
-   * `boxes` = HUD boxes over the map as { left, top, right, bottom } in world units (a sign moves below them). */
-  function beginSigns(edge = Infinity, view = null, boxes = []) {
-    signs.length = 0; attackBoxes.length = 0; sheetEdge = edge; screen = view;
+   * `boxes` = HUD boxes over the map as { left, top, right, bottom } in world units (a sign moves below them);
+   * `hide` = boxes under which an attack sign is not drawn at all. */
+  function beginSigns(edge = Infinity, view = null, boxes = [], hide = []) {
+    signs.length = 0; attackBoxes.length = 0; sheetEdge = edge; screen = view; hidden = hide;
     covers.length = 0;
     for (const b of boxes) covers.push(b.left, b.top, b.right, b.bottom);
   }
@@ -50,7 +52,7 @@ export function createSignPainter(ctx) {
 
   /** By day: around which walls tonight's attackers will walk. Red and "Offen" while that side is not secured; calm once the towers
    * behind it are enough (`safeSides`: road ids the morning card counts as secured). */
-  function drawDetours(state, z, gapSlots, safeSides) {
+  function drawDetours(state, z, gapSlots, safeSides, quiet = false) {
     if (state.phase !== 'day') return;
     for (const { pathId } of state.wave.attacks) {
       for (const wall of state.paths[pathId].walls) {
@@ -60,7 +62,7 @@ export function createSignPainter(ctx) {
         const safe = safeSides?.includes(pathId);
         strokeDetour(wall.detour, alpha(safe ? A.calm : A.preview, 0.85), z);
         // The badge sits beyond the far corner of the way, away from the road.
-        if (gapSlots.has(wall.slot)) continue; // the ring wall preview marks this corner with its own sign
+        if (gapSlots.has(wall.slot) || quiet) continue; // the ring wall preview marks this corner with its own sign; while a building is placed the way speaks for itself
         const slot = state.slots[wall.slot];
         const far = detourCorner(slot, wall.detour);
         const out = Math.hypot(far.x - slot.x, far.y - slot.y) || 1;
@@ -88,8 +90,13 @@ export function createSignPainter(ctx) {
       const right = Math.min(screen.right, sheetEdge - gap);
       const spot = signSpot(state, path, w, h, (p) => ({ x: Math.max(screen.left + w / 2, Math.min(right - w / 2, p.x)),
         y: belowCovers(covers, p.x, Math.min(Math.max(p.y, hudEdge + h / 2), screen.bottom - h / 2), w, h, gap) }), out);
-      const { x } = spot;
+      let { x } = spot;
       const y = freeRow(signs, x, spot.y, w, h, gap, hudEdge);
+      // Beside a corner button the sign steps to the left (no button hides a number); under an open window it would stand in a
+      // wrong place: it is not drawn until the window is gone.
+      const on = (b) => x - w / 2 < b.right + gap && x + w / 2 > b.left - gap && y - h / 2 < b.bottom && y + h / 2 > b.top;
+      for (const b of hidden) if (b.aside && on(b)) x = b.left - gap - w / 2;
+      if (hidden.some(b => !b.aside && on(b))) continue;
       attackBoxes.push(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
       ctx.fillStyle = THEME.squad.danger;
       ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();

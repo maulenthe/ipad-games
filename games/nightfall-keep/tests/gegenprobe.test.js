@@ -6,7 +6,7 @@ import { TEXT, buildingName } from '../src/texts.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { bossPlan } from '../src/sim/boss-plan.js';
-import { affordNow, affordOf, advise, growStep, houseStep, morningChoice } from '../src/sim/morning-choice.js';
+import { advise, growStep, houseStep, morningChoice } from '../src/sim/morning-choice.js';
 import { sideDefence } from '../src/sim/weak-point.js';
 import { closeLeak, openEnd, secureWallLine, suggestWallLine } from '../src/sim/wall-line.js';
 import { anchorEdge, blockedAt, walkersAround } from '../src/sim/detour.js';
@@ -19,7 +19,7 @@ import { secureTowerSite, slotAtPoint } from '../src/sim/placement.js';
 import { buildingDef } from '../src/sim/rules.js';
 import { STEPS, TALK, guideMark, dueTip } from '../src/guide.js';
 import { readFileSync } from 'node:fs';
-import { cardBot, goodBot, openAll, place, playGame, runNight } from './helpers.js';
+import { cardBot, cardStep, goodBot, openAll, place, playGame, runNight } from './helpers.js';
 
 const ok = (state, action) => { const r = applyAction(state, action); assert.ok(r.ok, r.reason); return r; };
 const wallAcross = (state, pathId) => { const line = suggestWallLine(state, pathId); return ok(state, { type: 'buildWallLine', start: line.start, end: line.end }); };
@@ -46,8 +46,10 @@ test('finding 1: from four mornings before the boss the plan says what his armou
   assert.equal(plan.stageCost, CONFIG.castle.stages.slice(1).reduce((sum, s) => sum + s.cost, 0));
   state.night = 12 - CONFIG.nights.bossWarn;
   plan = bossPlan(state);
+  assert.equal(bossPlan({ ...state, night: 2 }).warn, false);
   assert.deepEqual([plan.nights, plan.warn, plan.stage < plan.stageNeed], [CONFIG.nights.bossWarn, true, true]);
-  assert.equal(CONFIG.nights.bossWarn, 4, 'night 8 of 12');
+  assert.equal(CONFIG.nights.bossWarn, 9, 'from night 3 of 12 (Gegenprobe 2: night 8 was too late)');
+  state.night = 8; plan = bossPlan(state);
   const row = TEXT.bossPlan.when(TEXT.enemies.king.name, plan.nights) + ' ' + TEXT.bossPlan.armor(plan.armor, plan.weak, plan.hit) + ' ' + TEXT.bossPlan.stage(TEXT.stages[plan.stageNeed], plan.stageNeed - plan.stage, plan.stageCost);
   for (const part of ['Nachtkönig in 4 Nächten', 'Rüstung 10', 'nur mit 2', 'mit 13', 'Festung', 'noch 4 Stufen', '435 Gold']) assert.ok(row.includes(part), `${part} in "${row}"`);
   // With the Festung and a tower on level 3 the row counts them.
@@ -58,7 +60,7 @@ test('finding 1: from four mornings before the boss the plan says what his armou
   assert.deepEqual([plan.stage, plan.strong, plan.towers], [plan.stageNeed, 1, 1]);
   assert.match(TEXT.bossPlan.towers(1), /einen Turm auf Stufe 3/);
   assert.match(TEXT.bossPlan.towers(0), /noch keinen/);
-  assert.equal(dueTip({ ...state, wave: { ...state.wave, boss: 'king' } }, ['twoSides', 'special', 'newRoad', 'ruin', 'council', 'choice', 'keep', 'squad', 'upgrade']), null, 'the row says it every morning: no one-time tip');
+  assert.equal(dueTip({ ...state, wave: { ...state.wave, boss: 'king' } }, ['twoSides', 'special', 'newRoad', 'ruin', 'council', 'choice', 'squad', 'upgrade']), null, 'the row says it every morning: no one-time tip');
 });
 
 test('finding 1: on the boss morning „sichern“ asks for what wounds him (raised towers, squads), not for nine new wooden towers', () => {
@@ -74,8 +76,7 @@ test('finding 1: on the boss morning „sichern“ asks for what wounds him (rai
   assert.ok(need.upgrades + need.barracks > 0, JSON.stringify(need));
   const base = CONFIG.buildings.archer.cost;
   assert.ok(need.towers === 0 || need.cost > need.towers * base, 'a new tower against armour is counted with its upgrades');
-  const text = TEXT.choice.need({ ...need, armoured: true, close: false });
-  assert.ok(/ausbauen|Kaserne/.test(text) && text.endsWith(TEXT.gold(need.cost)), text);
+  assert.ok(['upgrade', 'barracks'].includes(need.first) && TEXT.choice.steps[need.first], need.first);
   // A stronger village is better protected: level 3 counts more than level 1.
   for (const slot of state.slots) if (slot.building?.type === 'archer') { slot.building.level = 3; slot.building.path = 'longbow'; }
   assert.ok(sideDefence(state, attack).protection > 2 * need.protection);
@@ -105,7 +106,7 @@ test('finding 1 (check): who only follows the morning card wins the first map on
 test('finding 1: „ausbauen“ offers houses first while the village is short of them, then the stage; never a house that cannot pay back', () => {
   const state = createState(1, 'normal', 'graupass');
   const house = houseStep(state);
-  assert.deepEqual(house, { cost: CONFIG.buildings.house.cost, income: CONFIG.buildings.house.income, early: true });
+  assert.deepEqual(house, { kind: 'house', cost: CONFIG.buildings.house.cost, income: CONFIG.buildings.house.income, early: true });
   const grow = { cost: 45 };
   assert.deepEqual(growStep(100, grow, house), { kind: 'house', cost: house.cost });
   assert.deepEqual(growStep(100, grow, { ...house, early: false }), { kind: 'keep', cost: 45 });
@@ -125,28 +126,28 @@ test('finding 1: „ausbauen“ offers houses first while the village is short o
 
 // --- 6. The question fits the purse ---------------------------------------------------------------------------------------------
 
-test('finding 6: "both", "one of the two" or "neither" – the sentence of the morning fits every case', () => {
-  assert.deepEqual([affordOf(410, 225, 185), affordOf(409, 225, 185), affordOf(225, 225, 185), affordOf(185, 225, 185), affordOf(184, 225, 185)], ['both', 'one', 'one', 'one', 'none']);
-  // The tester's mornings: 181 and 77 gold, securing 225, the Festung 185 – it paid for neither.
-  assert.equal(affordOf(181, 225, 185), 'none');
-  assert.equal(affordOf(77, 225, 185), 'none');
-  assert.match(TEXT.choice.none, /keines/);
-  assert.match(TEXT.choice.one, /nur für eines/);
-  assert.match(TEXT.choice.both, /beides/);
-  assert.equal(affordNow(500, 0, { cost: 45 }, null), null, 'nothing to secure: no question about the purse');
-  assert.equal(affordNow(500, 50, null, null), null);
-  assert.equal(affordNow(60, 50, { cost: 45 }, { cost: 18, early: false }), 'one');
-  assert.equal(affordNow(70, 50, { cost: 45 }, { cost: 18, early: true }), 'both', 'the growth step on offer is the house');
-  // Every morning of a whole game: the case is the one the numbers give.
-  const state = createState(3, 'normal', 'ford');
+test('finding 6: no sentence about the purse any more – every step shows its own price, and that price is what the tap takes', () => {
+  for (const key of ['one', 'both', 'none', 'ask', 'done', 'secureOnly', 'growOnly']) assert.equal(TEXT.choice[key], undefined, key);
+  // Every morning of a whole game: the next step of the open side costs exactly what the card says, and never lowers the protection.
+  const state = createState(3, 'easy', 'short');
+  const bot = cardBot();
+  let steps = 0;
   while (state.phase === 'day') {
     const c = morningChoice(state);
-    const step = growStep(state.gold, c.grow, c.house);
-    assert.equal(c.afford, step && c.secure ? affordOf(state.gold, c.secure, step.cost) : null);
-    if (c.afford) assert.ok(TEXT.choice[c.afford]);
-    goodBot.day(state);
+    for (const side of c.sides) {
+      assert.equal(side.safe, side.cost === 0);
+      assert.ok(side.next <= side.cost && side.after >= side.protection - 1e-9, JSON.stringify(side));
+      if (!side.safe) assert.ok(TEXT.choice.steps[side.step], side.step);
+    }
+    const open = c.sides.find(s => !s.safe && s.next > 0 && s.next <= state.gold);
+    if (open) {
+      const before = state.gold;
+      if (cardStep(state, open)) { assert.equal(before - state.gold, open.next, `${open.step} in night ${state.night}`); steps++; }
+    }
+    bot.day(state);
     runNight(state);
   }
+  assert.ok(steps >= 8, `${steps} steps checked`);
 });
 
 // --- 2. Walls: one language ----------------------------------------------------------------------------------------------------
@@ -221,8 +222,7 @@ test('finding 2: an open wall end the attackers pass is closed by one wall to th
       assert.ok(plan.ring && plan.cost > 0);
       state.gold = 500;
       ok(state, { type: 'buildWallLine', start: plan.start, end: plan.end });
-      const after = openEnd(state, pathId);
-      assert.ok(!after || Math.hypot(after.corner.x - end.corner.x, after.corner.y - end.corner.y) > CONFIG.walls.cell * 3, `${map}: they still pass the same end`);
+      assert.equal(openEnd(state, pathId), null, `${map}: they still walk around`);
       closed++;
     }
   }
@@ -243,14 +243,14 @@ test('finding 3: without a barracks no sign asks for a squad; "frei" only means 
   const wall = wallAcross(state, pathId);
   const a = place(state, 'barracks', { x: 60, y: 130 }), b = place(state, 'barracks', { x: -60, y: 130 });
   assert.ok(a && b);
-  assert.deepEqual(squadStatus(state), { idle: 2, atKeep: 0, movable: 2, alarm: false });
+  assert.deepEqual(squadStatus(state), { idle: 2, atKeep: 0, movable: 2, alarm: false, broken: false });
   assert.match(TEXT.hud.squads(squadStatus(state)), /^2 Trupps frei · Tippe auf eine Mauer$/);
   const section = state.paths[pathId].walls[0].slot;
   ok(state, { type: 'sendSquad', slot: section });
   ok(state, { type: 'sendSquad', slot: section });
   assert.ok(wall);
   // Both stand at a quiet wall: none is "frei", but a tap can still move them.
-  assert.deepEqual(squadStatus(state), { idle: 0, atKeep: 0, movable: 2, alarm: false });
+  assert.deepEqual(squadStatus(state), { idle: 0, atKeep: 0, movable: 2, alarm: false, broken: false });
   assert.equal(TEXT.hud.squads(squadStatus(state)), 'Alle Trupps stehen an Mauern · Tippe auf eine andere Mauer');
   assert.ok(!TEXT.hud.squads(squadStatus(state)).includes('frei'));
   // The keep as the last stand.
@@ -260,7 +260,7 @@ test('finding 3: without a barracks no sign asks for a squad; "frei" only means 
   const reach = CONFIG.map.castle.radius + CONFIG.troops.keepPost + 2 * CONFIG.troops.spread + 1;
   for (const t of state.troops) assert.ok(Math.hypot(t.postX, t.postY) <= reach && Math.hypot(t.postX, t.postY) >= CONFIG.map.castle.radius, 'a soldier stands in front of the keep');
   assert.equal(applyAction(state, { type: 'defendKeep' }).reason, TEXT.no.squadsAtKeep);
-  assert.deepEqual(squadStatus(state), { idle: 0, atKeep: 2, movable: 2, alarm: false });
+  assert.deepEqual(squadStatus(state), { idle: 0, atKeep: 2, movable: 2, alarm: false, broken: false });
   assert.match(TEXT.hud.squads(squadStatus(state)), /an der Burg/);
   // An enemy at the keep raises the alarm, and the hint points at the keep while squads are elsewhere.
   state.enemies.push({ id: 999, type: 'raider', x: 30, y: 60, hp: 10, maxHp: 10, pathId });

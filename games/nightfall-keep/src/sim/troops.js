@@ -160,11 +160,21 @@ export function guardKeep(state) {
   return squads.length;
 }
 
-/** What the night's hint says about the squads: { idle: without a post, atKeep, movable: all the player can send, alarm: enemies at the keep }. */
+/** A wall of tonight's attack has fallen and enemies still come over its road: the fight moves to the keep. */
+export function wallBroken(state) {
+  if (state.phase !== 'night') return false;
+  return state.wave.attacks.some(({ pathId }) => {
+    const { walls } = state.paths[pathId];
+    return walls.length > 0 && walls.every(({ slot }) => !isRoadBarrier(state.slots[slot].building)) && state.enemies.some((e) => e.pathId === pathId);
+  });
+}
+
+/** What the night's hint says about the squads: { idle: without a post, atKeep, movable: all the player can send, alarm: enemies at
+ * the keep, broken: a wall of tonight's attack has fallen }. */
 export function squadStatus(state) {
   const free = freeSquads(state);
   return { idle: free.filter((s) => s.post == null).length, atKeep: free.filter((s) => s.post === KEEP_POST).length, movable: free.length,
-    alarm: keepThreatened(state) };
+    alarm: keepThreatened(state), broken: wallBroken(state) };
 }
 
 /** The nearest free squad for a wall section, squads without a post first; { squad } or { reason }. */

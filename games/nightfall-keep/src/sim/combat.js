@@ -4,7 +4,7 @@ import { random } from '../engine/rng.js';
 import { attackEntrance, compassOf, pointOnPath, spawnDistance } from './map.js';
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { noteDamage, recordNightReport } from './night-report.js';
-import { synergyBonus } from './synergies.js';
+import { synergyBonus, towerRange } from './synergies.js';
 import { morning } from './day.js';
 import { castleArrowDamage, castleRange, councilManaCap, councilManaRate, hasDecree, mageCooldownFactor } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
@@ -258,7 +258,7 @@ function stepShooters(state, dt) {
     b.cd -= dt;
     if (b.cd > 0) continue;
     const t = state.enemies.length
-      ? pickTarget(state, s.x, s.y, def.range + synergyBonus(state, s, 'range'))
+      ? pickTarget(state, s.x, s.y, guard ? def.range + synergyBonus(state, s, 'range') : towerRange(state, s))
       : null;
     if (!t) { b.cd = 0; continue; }
     b.cd = def.splash ? def.interval * mageCooldownFactor(state) : def.interval;

@@ -228,13 +228,20 @@ export async function run(G) {
 
     // --- The free morning: the question, a tip, the windows -------------------------------------------------------------
     await check('morning');
-    if (!shown($('.choice'))) fail(at('morning'), 'the morning has no question');
+    if (!shown($('.choice'))) fail(at('morning'), 'the morning has no card');
+    // Gegenprobe 2: the card offers the next stage beside the house from the first free morning; every step has its price; the keep says its stage in words.
+    if ($$('.choice-grow').filter(shown).length < 2 || !$('.choice-grow[data-step="keep"] .choice-cost')) fail(at('morning'), 'the card must offer a house and the next stage, each with its price');
+    if (!/Stufe \d von \d/.test(text('.keep-stage'))) fail(at('morning'), 'the keep does not say its stage');
+    if (!shown($('.choice-boss')) ) fail(at('morning'), 'the boss ahead is not said on the first free morning');
     await wait(1300); await frame();
     if (!$('.toast.tip.show')) fail(at('morning'), 'the first free morning explains nothing');
     await check('tip');
     G.ui.clearToast();
     await click('.keep-res', at('morning'));
     await check('keep');
+    // No attack sign stands under the open window (it would stand in a wrong place).
+    { const win = $('.sheet').getBoundingClientRect(), boxes = G.signBoxes();
+      for (let k = 0; k < boxes.length; k += 4) if (boxes[k] < win.right && boxes[k + 2] > win.left && boxes[k + 1] < win.bottom && boxes[k + 3] > win.top) fail(at('keep'), 'an attack sign stands under the window'); }
     if ($$('.keep-stages li').length !== CONFIG.castle.stages.length) fail(at('keep'), 'the keep does not show its five stages');
     G.state.gold = 9999; // the largest number in the head bar
     await frame();
@@ -292,6 +299,8 @@ export async function run(G) {
     const card = $('.choice').getBoundingClientRect();
     if (card.left < note.right && card.right > note.left && card.top < note.bottom && card.bottom > note.top) fail(at('late morning'), 'a message lies on the morning card');
     await check('late morning with a message');
+    for (const q of ['.council-open', '.main-action']) { const b = $(q); if (!b || !shown(b)) continue; const r = b.getBoundingClientRect();
+      for (let k = 0; k < signs.length; k += 4) if (signs[k] < r.right && signs[k + 2] > r.left && signs[k + 1] < r.bottom && signs[k + 3] > r.top) fail(at('late morning'), `an attack sign lies under ${q}`); }
     G.ui.clearToast();
     await click('.main-action', at('late morning'));
     const section = s.slots.find(x => x.building?.type === 'palisade' && x.pathId != null);

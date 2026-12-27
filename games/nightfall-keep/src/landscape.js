@@ -1252,10 +1252,12 @@ function drawWeather(ctx, look, now, t) {
 /** Placement footprint: green on free ground, red where blocked; the village edge is a soft ring. */
 export function drawFootprint(ctx, T, radius, x, y, ok, z) {
   ctx.save();
-  ctx.setLineDash([14 / z, 10 / z]);
-  ctx.strokeStyle = alpha(THEME.ui.panel, 0.55); ctx.lineWidth = 3 / z;
-  ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.stroke();
-  ctx.setLineDash([]);
+  if (radius) {
+    ctx.setLineDash([14 / z, 10 / z]);
+    ctx.strokeStyle = alpha(THEME.ui.panel, 0.55); ctx.lineWidth = 3 / z;
+    ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+  }
   const color = ok ? L.ok : L.blocked;
   ctx.fillStyle = alpha(color, 0.28); ctx.strokeStyle = color; ctx.lineWidth = 4 / z;
   ctx.beginPath(); ctx.ellipse(x, y + 4, T.footprint + 6, (T.footprint + 6) * 0.8, 0, 0, TAU); ctx.fill(); ctx.stroke();

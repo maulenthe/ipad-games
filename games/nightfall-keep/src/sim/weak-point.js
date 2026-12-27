@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { buildingDef, isRoadBarrier, upgradeOptions } from './rules.js';
 import { hasUnlock } from './keep.js';
 import { goesAround } from './detour.js';
+import { secureTowerSite } from './placement.js';
 import { castleArrowDamage } from './council.js';
 import { synergyBonus } from './synergies.js';
 import { pointOnPath } from './map.js';
@@ -100,7 +101,8 @@ function costToTop(state, building, path, top = 3) {
 /** How well a side is protected tonight, 0..1: how long the enemy stays under fire, against the time towers and squads need to kill him.
  * Also what is missing: { protection, wall: the road has none, leak: kinds that walk around its wall, towers: how many more archer towers
  * it takes (at most `maxTowers`), upgrades: how many towers on this road it raises (`slot`: the first of them), barracks: new ones, first: 'upgrade', 'tower' or 'barracks',
- * whatever comes first (`next`: its gold), cost: the gold of all of it }. Level 3 is only planned once the keep allows it.
+ * whatever comes first (`next`: its gold, `after`: the protection it leads to), withWall: the protection once the wall stands
+ * and is closed, cost: the gold of all of it }. Level 3 is only planned once the keep allows it.
  * `tight` = false: the wall's open end cannot be closed today, the towers have to make up for it. */
 export function sideDefence(state, { pathId, counts }, tight = true) {
   const path = state.paths[pathId];
@@ -117,7 +119,7 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
     return sum;
   };
   const protection = Math.min(1, 1 / load(walled, leak));
-  const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, barracks: 0, slot: null, first: null, next: 0, cost: 0 };
+  const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, barracks: 0, slot: null, first: null, next: 0, after: protection, withWall: protection, cost: 0 };
   if (protection >= W.safe) return need;
   // The plan counts on a wall across the road, closed where it can be. Step by step it takes what brings the most protection for its
   // gold: a tower on this road one level up, or a new archer tower.
@@ -130,11 +132,13 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
   const fresh = armoured ? buildingDef('archer', top, first) : CONFIG.buildings.archer;
   const freshCost = CONFIG.buildings.archer.cost + (armoured ? costToTop(state, { type: 'archer', level: 1 }, first, top) : 0);
   const planned = new Map(); // slot id → the level the plan raises it to
+  const room = secureTowerSite(state, pathId) !== null; // no new tower is planned where none can stand
   const barracks = state.slots.filter(s => s.building?.type === 'barracks').length;
   let now = rate();
+  need.withWall = need.after = Math.min(1, now);
   for (let i = 0; i < W.maxSteps && now < W.safe; i++) {
     let best = null;
-    if (need.towers < W.maxTowers) {
+    if (need.towers < W.maxTowers && room) {
       towers.push({ def: fresh, cover: W.towerCover });
       best = { worth: (rate() - now) / freshCost, cost: freshCost };
       towers.pop();
@@ -173,9 +177,11 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
       towers.push({ def: fresh, cover: W.towerCover });
       need.towers++;
     }
-    if (!need.first) { need.first = best.barracks ? 'barracks' : best.tower ? 'upgrade' : 'tower'; need.next = best.cost; }
+    const opening = !need.first;
+    if (opening) { need.first = best.barracks ? 'barracks' : best.tower ? 'upgrade' : 'tower'; need.next = best.cost; }
     need.cost += best.cost;
     now = rate();
+    if (opening) need.after = Math.min(1, now);
   }
   return need;
 }

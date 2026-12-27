@@ -1,5 +1,5 @@
 import { buildingDef } from './sim/rules.js';
-import { slotLinks, synergyBonus } from './sim/synergies.js';
+import { slotLinks, synergyBonus, towerRange } from './sim/synergies.js';
 import { loadSprite, drawSprite, drawBuildingSprite, houseSpriteName, keepSpriteName, towerSpriteName, troopSpriteName, setSpriteNight, setSpriteScale, warmSprite } from './sprites.js';
 import { createBattlePainter } from './render-battle.js';
 import { drawFog } from './fog.js';
@@ -25,7 +25,7 @@ import { fortress } from './sim/fortress.js';
 import { crewSpot, bowmanPose, drawBowman, fightSince, drawFightRing, drawFightFlash } from './tower-crew.js';
 import { drawVillageProps, drawSlotTrades, drawDamage, drawRuin, ruinSigns, drawPlinth, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
-import { drawAnimals, herdLeaves } from './village-animals.js';
+import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
 import { createYardPainter, yardBanners } from './keep-yard.js';
@@ -467,8 +467,8 @@ export function createRenderer(canvas) {
 
   // --- Slots and buildings ----------------------------------------------------------
 
-  /** Neighbour bonuses as green lines; each number stands at the building that gets it. */
-  function drawLinks(x, y, links, z, type) {
+  /** Neighbour bonuses as green lines (the numbers stand in the bar or the window, not on the map). */
+  function drawLinks(x, y, links, z) {
     ctx.strokeStyle = THEME.painted.groveDay;
     ctx.lineWidth = 3 / z;
     for (const { partner } of links) {
@@ -476,12 +476,6 @@ export function createRenderer(canvas) {
       ctx.moveTo(x, y);
       ctx.lineTo(partner.x, partner.y);
       ctx.stroke();
-    }
-    const lift = CONFIG.map.slotRadius * 2.2;
-    for (const { partner, beneficiary, rule } of links) {
-      // The own bonus sits above the building, one row over the ground bonus (✓ and ✕ stand below); a given bonus above the partner.
-      if (beneficiary === type) drawBadge(x, y - lift - 34, TEXT.sheet.bonus({ source: 'pair', partner: partner.building.type, ...rule }), z, THEME.ui.text, THEME.ui.panel);
-      else drawBadge(partner.x, partner.y - lift, TEXT.synergy(rule), z, THEME.ui.text, THEME.ui.panel);
     }
   }
 
@@ -873,7 +867,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = alpha(A.select, 0.16);
     ctx.strokeStyle = alpha(A.select, 0.9);
     ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(slot.x, slot.y, range + synergyBonus(state, slot, 'range'), 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(slot.x, slot.y, towerRange(state, slot), 0, TAU); ctx.fill(); ctx.stroke();
   }
 
   function onPhase(state, now) {
@@ -907,7 +901,9 @@ export function createRenderer(canvas) {
       right: cam.x + cam.viewW / 2 / z - THEME.signs.screenMargin / z,
       bottom: cam.y + (cam.viewH / 2 - bottomPadding) / z }, (view.covers ?? []).map(r => ({
       left: cam.x + (r.left - cam.viewW / 2) / z, top: cam.y + (r.top - cam.viewH / 2) / z,
-      right: cam.x + (r.right - cam.viewW / 2) / z, bottom: cam.y + (r.bottom - cam.viewH / 2) / z })));
+      right: cam.x + (r.right - cam.viewW / 2) / z, bottom: cam.y + (r.bottom - cam.viewH / 2) / z })), (view.hides ?? []).map(r => ({
+      left: cam.x + (r.left - cam.viewW / 2) / z, top: cam.y + (r.top - cam.viewH / 2) / z,
+      right: cam.x + (r.right - cam.viewW / 2) / z, bottom: cam.y + (r.bottom - cam.viewH / 2) / z, aside: r.aside })));
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = P.bg;
@@ -980,18 +976,20 @@ export function createRenderer(canvas) {
     drawVillageAir(ctx, state, view.calm ? 0 : now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
     const closes = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
-    drawDetours(state, z, new Set(closes.filter(g => g.detour).map(g => g.slot)), view.safeSides);
+    drawDetours(state, z, new Set(closes.filter(g => g.detour).map(g => g.slot)), view.safeSides, Boolean(view.placement) && view.placement.type !== 'palisade');
     // QA 15.12.: in the fortress plan the dashed ring already shows what stays open – one gap sign, not two.
     const gaps = view.placement?.fortress ? [] : closes;
     // In the introduction only the marked spot counts: the other ground bonuses stay quiet.
     if (view.placement && !view.guided) drawGroundChoices(state, terrain, view.placement, z, still, view.sheetEdge ?? Infinity);
     if (view.placement) drawPairSpots(view.placement, z, still, view.sheetEdge ?? Infinity);
-    if (view.placement?.type === 'palisade' && view.placement.slotId === null && !view.guided) drawAnchors(terrain, buildRadius(state) + CONFIG.placement.wallLine.suggestHalf, z); // a wall across a road may end a little outside the ground
+    if (view.placement?.type === 'palisade' && view.placement.slotId === null && !view.guided && (!view.placement.wallLine || view.placement.draft)) drawAnchors(terrain, buildRadius(state) + CONFIG.placement.wallLine.suggestHalf, z); // a wall across a road may end a little outside the ground
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {
       const at = blocked ?? view.placement.preview;
-      drawFootprint(ctx, terrain, buildRadius(state), at.x, at.y, !blocked, z);
+      // The village's edge shows when a place is refused for being too far out (not as an unexplained ring on every placement).
+      const far = blocked?.reason === TEXT.no.far || blocked?.reason === TEXT.no.farGrows;
+      drawFootprint(ctx, terrain, far ? buildRadius(state) : 0, at.x, at.y, !blocked, z);
       // "Zu nah am nächsten Turm": the ground each tower in the way keeps free shows as a red ring.
       if (blocked?.reason === TEXT.no.towerSpacing) {
         ctx.save();
@@ -1027,9 +1025,7 @@ export function createRenderer(canvas) {
       const ground = view.placement.ground;
       const lift = ground?.active && ground.effect === 'range' ? ground.amount : 0;
       const radius = baseRange ? baseRange + bonus + lift : CONFIG.placement.spacing / 2;
-      if (ground?.active) drawBadge(x, y - 58, '✓ ' + ground.label + ' ' + TEXT.plus(ground.amount, ground.unit), z, THEME.ui.text, THEME.ui.panel);
-      // NK-184: building on a hill pasture sends its flock away – say it before the tap (only a sign, no cost).
-      if (kind !== 'wall' && herdLeaves(state, terrain, x, y)) drawBadge(x, y + THEME.herdSign.below, TEXT.signs.herd, z, THEME.ui.text, THEME.ui.panel);
+      // Gegenprobe 2: no sign lies on the place being chosen – what the place gives stands in the bar below.
       ctx.strokeStyle = A.select;
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;
@@ -1045,9 +1041,9 @@ export function createRenderer(canvas) {
         }
         ctx.globalAlpha = 1;
       }
-      drawLinks(x, y, links, z, type);
+      drawLinks(x, y, links, z);
     } else if (sel && state.phase === 'day') {
-      drawLinks(sel.x, sel.y, slotLinks(state, sel), z, sel.building?.type);
+      drawLinks(sel.x, sel.y, slotLinks(state, sel), z);
     }
     drawDanger(state, now, dt);
     const step = view.alpha ?? 1; // how far the picture is between the last two sim steps

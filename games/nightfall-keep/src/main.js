@@ -2,11 +2,12 @@
 import { offscreenAttacks } from './attack-view.js';
 import { CONFIG, GAME } from './config.js';
 import { enemyAt, enemyInfo } from './sim/enemy-info.js';
+import { newLosses } from './sim/night-events.js';
 import { createState, easeLapse, step, timeLapse } from './sim/state.js';
 import { rememberPositions } from './motion.js';
 import { applyAction, planWallPath } from './sim/actions.js';
 import { buildCostOf } from './sim/rules.js';
-import { affordNow, morningChoice, sideName } from './sim/morning-choice.js';
+import { morningChoice, sideName } from './sim/morning-choice.js';
 import { keepStage } from './sim/keep.js';
 import { councilAfter } from './sim/council.js';
 import { sectionAt } from './sim/troops.js';
@@ -28,11 +29,10 @@ import { buildingEffect, closeLeak, openEnd, planWallLine, secureWallLine, sugge
 import { detourCorner } from './sim/detour.js';
 import { fortress } from './sim/fortress.js';
 import { closesRing, leadLine, planRing, ringChoices } from './sim/ring-plan.js';
-import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
+import { exposedTo, pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { lastNight, registerResult } from './sim/campaign.js';
-import { unguardedRoads } from './sim/weak-point.js';
 import { STEPS, TALK, guideStep, guideAllows, guideMark, guideWall, stepBuilding, wallCrossesAttack, campaignUnlocked, findSite, firstTip, dueTip, roadFront } from './guide.js';
-import { TEXT } from './texts.js';
+import { TEXT, buildingName } from './texts.js';
 import { onRuinColumn } from './village-props.js';
 
 applyCssTheme();
@@ -127,6 +127,23 @@ function selectSlot(id) {
   if (id == null) ui.closeSlot(); else ui.openSlot(state, state.slots[id]);
 }
 
+// The map never jumps by itself: when the game moves the view (to a wall it suggests, to the side of tonight's attack), the view
+// glides there, so the player sees where it goes. The finger moves it at once.
+const knownLost = new Set(); // ruins the night has already spoken of
+let shownX = 0, shownY = 0, glide = null;
+function followCamera() { shownX = cam.x; shownY = cam.y; glide = null; }
+function glideTo(x, y) { cam.x = x; cam.y = y; clampCamera(cam); }
+function glideCamera(dt) {
+  if (panning || calm) { followCamera(); return; }
+  if (Math.hypot(cam.x - shownX, cam.y - shownY) > CONFIG.camera.glideFrom / cam.zoom) { glide = { x: cam.x, y: cam.y }; cam.x = shownX; cam.y = shownY; }
+  if (glide) {
+    const k = 1 - Math.exp(-dt * CONFIG.camera.glide);
+    cam.x += (glide.x - cam.x) * k; cam.y += (glide.y - cam.y) * k;
+    if (Math.hypot(glide.x - cam.x, glide.y - cam.y) < 1) { cam.x = glide.x; cam.y = glide.y; glide = null; }
+  }
+  shownX = cam.x; shownY = cam.y;
+}
+
 function setState(next) {
   placement = null;
   state = next;
@@ -135,6 +152,8 @@ function setState(next) {
   selectSlot(null);
   renderer.reset();
   fitCamera();
+  followCamera(); // a new game starts where it is shown
+  knownLost.clear(); newLosses(state, knownLost, true);
 }
 
 function newGame(difficulty, campaign = 'short', intro = false) {
@@ -185,7 +204,7 @@ function rest(key) {
   return true;
 }
 
-const ui = createUI(document.getElementById('ui'), {
+const handlers = {
   onPause() { speed = speed ? 0 : fast; ui.setSpeed(speed, fast); },
   onSpeedNext() { fast = fast % 3 + 1; speed = fast; ui.setSpeed(speed, fast); meta.pace = fast; saver.saveMeta(meta); },
   onModal(open) {
@@ -218,8 +237,10 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onSecure: secureSide,
   // „Ausbauen“ with a house: the tool opens with a place on a quiet road inside the village; ✓ builds it.
-  onGrowHouse() {
+  onGrow(house) {
     if (currentStep()) return;
+    // A market: the house to raise opens with its options.
+    if (house.kind === 'market') { const slot = state.slots[house.slot]; placement = null; glideTo(slot.x, slot.y); selectSlot(slot.id); return; }
     pickBuilding('house');
     const hot = state.wave.attacks.map(a => a.pathId);
     const roads = state.paths.filter(p => !hot.includes(p.id)).concat(state.paths.filter(p => hot.includes(p.id)));
@@ -250,6 +271,8 @@ const ui = createUI(document.getElementById('ui'), {
       ? { type: 'place', building: type, x: preview.x, y: preview.y }
       : { type: 'relocate', slot: slotId, x: preview.x, y: preview.y };
     const wasClosed = placement.wallLine && fortress(state).closed;
+    // „Ring zeigen“ goes on piece by piece: after ✓ the next piece of the same ring stands ready, until the ring is closed.
+    const ringPick = placement.fortress?.lines ? placement.fortress.pick ?? 0 : null;
     const result = dispatch(action);
     if (result.ok) {
       const ring = fortress(state);
@@ -261,6 +284,7 @@ const ui = createUI(document.getElementById('ui'), {
       if (drawn) { pickBuilding('palisade'); ui.showToast(TEXT.toast.wallBuilt(result.cost)); }
       else selectSlot(null); // back to the map and the build bar: the next building or the night
       save();
+      if (ringPick !== null && !fortress(state).closed) handlers.onShowFortress(ringPick);
     }
   },
   // ✕ beside a drawn wall: the wall goes, the wall tool stays.
@@ -276,6 +300,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (state.phase === 'day') {
       if (dispatch({ type: 'startNight' }).ok) {
         nightAt = performance.now(); nightFrames = 0;
+        knownLost.clear(); newLosses(state, knownLost, true); // what lies in ruins already is no news tonight
         ui.clearToast(); // a hint of the day does not stay over the night
         placement = null;
         selectSlot(null);
@@ -378,7 +403,8 @@ const ui = createUI(document.getElementById('ui'), {
     if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
   onCloseSlot() { placement = null; selectSlot(null); },
-});
+};
+const ui = createUI(document.getElementById('ui'), handlers);
 if (!state.intro) speed = fast = meta.pace ?? 1; // the chosen pace outlives a reload
 ui.setSpeed(speed, fast);
 
@@ -397,9 +423,9 @@ function pickBuilding(type, slotId = null) {
 
 /** The next step on the side the enemy comes from, the same one the card names: a ghost wall across its road, a wall that closes the
  * open end, a tower to upgrade, or a new tower at the wall. */
-function secureSide(pathId) {
+function secureSide(side) {
+  const { pathId } = side;
   const road = state.paths[pathId];
-  const side = dayIntel().choice.sides.find(s => s.pathId === pathId);
   const { frontDistance, wallLine } = CONFIG.placement;
   const front = pointOnPath(road, road.length - frontDistance);
   const out = pointOnPath(road, road.length - frontDistance - wallLine.markOut);
@@ -490,6 +516,7 @@ function previewAt(w) {
   placement.blocked = check.reason ? { x: w.x, y: w.y, reason: check.reason } : null;
   placement.ground = siteBonus(terrainOf(state), placement.type, check.site?.x ?? w.x, check.site?.y ?? w.y);
   placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
+  placement.exposed = Boolean(check.site && CONFIG.buildings[placement.type].range && exposedTo(state, check.site));
   // A road defence shows before building whether enemies can walk around it.
   const blocksRoad = check.site?.kind === 'wall';
   placement.detours = blocksRoad && placement.slotId === null ? wallEffect(state, [check.site]) : null;
@@ -574,6 +601,10 @@ attachInput(canvas, {
     const w = screenToWorld(cam, x, y);
     if (state.phase === 'night') {
       // A tap on a wall sends the nearest free squad; a tap on an enemy away from the walls says what it is.
+      // An enemy right under the finger says what it is (also at a wall: the tap means him, not the wall).
+      const reach = CONFIG.map.tapRadius / Math.min(1, cam.zoom);
+      const under = enemyAt(state, w.x, w.y, reach * CONFIG.map.enemyFirst);
+      if (under) { ui.showToast(enemyInfo(state, under).join('\n'), CONFIG.map.enemyCardSeconds * 1000); return; }
       // A tap on the keep: every free squad runs there (the last stand when a wall has fallen).
       if (Math.hypot(w.x, w.y + 30) <= CONFIG.map.castle.radius * 1.6 && state.troops.length) {
         const result = dispatch({ type: 'defendKeep' });
@@ -581,7 +612,7 @@ attachInput(canvas, {
         return;
       }
       const wall = sectionAt(state, w.x, w.y + CONFIG.placement.wallLine.pieceReach / 2, CONFIG.map.tapRadius / Math.min(1, cam.zoom)); // walls stand up from their line
-      if (wall !== null) { sendSquad(wall); return; }
+      if (wall !== null && state.troops.length) { sendSquad(wall); return; } // without a squad a wall has nothing to ask for
       const e = enemyAt(state, w.x, w.y, CONFIG.map.tapRadius / Math.min(1, cam.zoom));
       if (e) ui.showToast(enemyInfo(state, e).join('\n'), CONFIG.map.enemyCardSeconds * 1000);
       return;
@@ -609,8 +640,8 @@ attachInput(canvas, {
   },
   onPanStart() { panning = true; },
   onPanEnd() { panning = false; },
-  onPan: (dx, dy) => dragBy(cam, dx, dy, CONFIG.camera.rubber, CONFIG.camera.give),
-  onZoom: (x, y, f) => zoomAt(cam, x, y, f),
+  onPan: (dx, dy) => { dragBy(cam, dx, dy, CONFIG.camera.rubber, CONFIG.camera.give); followCamera(); },
+  onZoom: (x, y, f) => { zoomAt(cam, x, y, f); followCamera(); },
 });
 
 /** What the game does when the player still has not moved: it lays the building or the wall itself, only ✓ is left. */
@@ -697,11 +728,10 @@ function dayIntel() {
   }
   if (intelWave !== state.wave || intelKey !== key) {
     intelWave = state.wave; intelKey = key;
-    const open = unguardedRoads(state);
-    intel = { choice: morningChoice(state), bare: open.length ? TEXT.hud.bare(open.map(({ pathId }) => sideName(state, pathId))) : '' };
+    // One voice: the start button warns of the side the card wants secured, with the card's number.
+    const choice = morningChoice(state);
+    intel = { choice, bare: choice.weak.safe ? '' : TEXT.hud.weak(choice.weak.name, choice.weak.protection) };
   }
-  const { grow, secure, house } = intel.choice;
-  intel.choice.afford = affordNow(state.gold, secure, grow, house);
   intel.safe ??= intel.choice.sides.filter(s => s.safe).map(s => s.pathId);
   return intel;
 }
@@ -759,13 +789,19 @@ const loop = createLoop({
       picked: placement?.type ?? null, only: guide ? stepBuilding(guide) ?? 'none' : null, mayStart: !guide || guideAllows(guide, 'startNight') });
     updateAttackEdges(Boolean(guide));
     if (!panning) settleCamera(cam, Math.min(0.1, (t0 - frameAt) / 1000), CONFIG.camera.settle);
+    glideCamera(Math.min(0.1, (t0 - frameAt) / 1000));
+    // The night says what falls: a tower, a house, a wall (the squad line below then says what to do).
+    if (state.phase === 'night') {
+      const lost = newLosses(state, knownLost);
+      if (lost.length) ui.showToast(TEXT.toast.lost(buildingName(lost[0].type, lost[0].level, lost[0].path), lost[0].side, lost[0].wall, lost.length - 1), 2600);
+    }
     frameAt = t0;
     const sheetEdge = (placement || ui.isSheetOpen()) && !ui.isToolBar() ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
     if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
     // ✓ and ✕ stand at the end of a drawn wall or below the footprint of a building.
     const at = !placement?.preview || placement.draft ? null : (placement.wallLines?.at(-1) ?? placement.wallLine)?.end ?? placement.preview;
     ui.setWallConfirm(at && worldToScreen(cam, at.x, at.y), at && priceOf(placement), cam);
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, alpha: speed > 0 ? alpha : 1, placement, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), roadFocus, sheetEdge, modal: ui.isModalOpen(), calm, guided: Boolean(guide), safeSides });
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, alpha: speed > 0 ? alpha : 1, placement, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), hides: ui.hideRects(), roadFocus, sheetEdge, modal: ui.isModalOpen(), calm, guided: Boolean(guide), safeSides });
     ui.placeToast(renderer.signBoxes);
   },
 });

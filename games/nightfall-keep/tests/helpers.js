@@ -219,7 +219,7 @@ export const goodBot = {
 };
 
 /** One tap on „sichern“ and the ✓ after it, as the game lays it out (main.js secureSide). False when the gold or the room is missing. */
-function cardStep(state, side) {
+export function cardStep(state, side) {
   const act = (action) => applyAction(state, action).ok;
   if (side.step === 'wall') { const line = secureWallLine(state, side.pathId); return !line.reason && act({ type: 'buildWallLine', start: line.start, end: line.end }); }
   if (side.step === 'close') { const line = closeLeak(state, side.pathId); return Boolean(line) && state.gold >= line.cost && act({ type: 'buildWallLine', start: line.start, end: line.end }); }
@@ -235,13 +235,22 @@ export const cardBot = () => ({
   day(state) {
     rebuild(state);
     council(state);
+    const skip = []; // what just failed (no room, no gold after all): the player tries the next thing the card offers
     for (let i = 0; i < 60; i++) {
       const c = morningChoice(state);
-      const advice = advise(state, c);
+      const advice = advise(state, c, skip);
       if (!advice) break;
-      if (advice === 'secure') { if (!cardStep(state, c.sides.filter(s => !s.safe).sort((a, b) => a.protection - b.protection)[0])) break; continue; }
-      const before = count(state, 'house');
-      if (growStep(state.gold, c.grow, c.house).kind === 'keep') { if (!growKeep(state)) break; } else { houses(state, before + 1, 0); if (count(state, 'house') === before) break; }
+      let done;
+      if (advice === 'secure') done = cardStep(state, c.sides.filter(s => !s.safe).sort((a, b) => a.protection - b.protection)[0]);
+      else if (advice === 'boss') done = cardStep(state, c.boss);
+      else {
+        const before = count(state, 'house');
+        const { kind } = growStep(state.gold, c.grow, c.house);
+        if (kind === 'keep') done = growKeep(state);
+        else if (kind === 'market') done = applyAction(state, { type: 'upgrade', slot: c.house.slot, path: 'market' }).ok;
+        else { houses(state, before + 1, 0); done = count(state, 'house') > before; }
+      }
+      if (!done) skip.push(advice);
     }
     send(state);
   },

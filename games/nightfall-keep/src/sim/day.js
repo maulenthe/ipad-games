@@ -11,6 +11,12 @@ import { councilGoldPerHouse, hasDecree } from './council.js';
 import { fadeTrails } from './trails.js';
 import { fortress } from './fortress.js';
 
+/** Gold one standing house brings every morning: its level, a farm beside it and the council's decrees per house.
+ * The number on the house (sheet, morning card) and the morning's income both read this. */
+export function houseIncome(state, slot, level = slot.building.level, path = slot.building.path) {
+  return buildingDef('house', level, path).income + synergyBonus(state, slot, 'income') + councilGoldPerHouse(state);
+}
+
 /** Gold the realm earns at the next morning, separated by source for the night report. */
 export function morningIncomeSources(state) {
   const sources = { keep: CONFIG.economy.castleIncome + stageDef(state).income, houses: 0, council: 0 };
@@ -18,8 +24,9 @@ export function morningIncomeSources(state) {
     const building = slot.building;
     if (!building || building.ruined) continue;
     if (building.type !== 'house') continue;
-    sources.houses += buildingDef('house', building.level, building.path).income + synergyBonus(state, slot, 'income');
-    sources.council += councilGoldPerHouse(state);
+    const council = councilGoldPerHouse(state);
+    sources.houses += houseIncome(state, slot) - council;
+    sources.council += council;
   }
   const nodes = CONFIG.council.nodes;
   if (hasDecree(state, 'tax')) sources.council += nodes.tax.gold;

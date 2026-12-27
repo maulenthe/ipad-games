@@ -46,11 +46,10 @@ button.res:disabled { opacity: 1; }
 .keep-track { width: 56px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); }
 .keep-meter { display: block; height: 100%; background: var(--safe); transform-origin: left; transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1); }
 .keep-meter.low { background: var(--danger); }
-/* Five pips under the life bar: the stages of the keep, the reached ones filled (the way to the Festung). */
-.keep-bars { display: flex; flex-direction: column; gap: 4px; }
-.keep-stage { display: flex; gap: 4px; }
-.keep-stage i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
-.keep-stage i.on { background: var(--accent-text); }
+/* Under the life bar: the stage of the keep in words (the way to the Festung). */
+.keep-bars { display: flex; flex-direction: column; gap: 2px; }
+.keep-bars .keep-track { width: 96px; }
+.keep-stage { font-size: calc(13px * var(--ts)); font-weight: 600; line-height: 1.1; color: var(--muted); white-space: nowrap; }
 .hud-right { display: flex; gap: 8px; margin-left: auto; }
 /* The boss's life while he is on the field: wide, at the top, between gold and pace. */
 .boss-bar { flex: 1 1 auto; min-width: 0; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 4px 16px 4px 8px;
@@ -72,17 +71,29 @@ button.res:disabled { opacity: 1; }
   box-shadow: 0 2px 8px var(--shadow); animation: fade-in .2s ease-out;
 }
 .choice { flex-wrap: wrap; }
-/* The boss ahead: one line under the question, red while something is missing. */
-.choice-boss { flex: 1 0 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 8px; border: 0; border-top: 1px solid var(--line);
-  background: none; color: var(--text); font: 400 calc(15px * var(--ts)) var(--font); line-height: 1.25; text-align: left; }
-.choice-boss img { width: 36px; height: 36px; object-fit: contain; flex: none; }
-.choice-boss b { flex: none; font-weight: 700; }
-.choice-boss.open b { color: var(--danger); }
-.choice-boss span { min-width: 0; color: var(--muted); }
+/* The boss ahead: one row under the card – what his armour takes, and from a few mornings before his side with its next step. */
+.choice-boss { flex: 1 0 100%; display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 8px 0 0 8px; border-top: 1px solid var(--line);
+  color: var(--text); font: 400 calc(15px * var(--ts)) var(--font); line-height: 1.25; text-align: left; }
+.choice-boss > img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.choice-boss p { flex: 1; min-width: 0; margin: 0; }
+.choice-boss p b { font-weight: 700; margin-right: 8px; }
+.choice-boss.open p b { color: var(--danger); }
+.choice-boss p span { color: var(--muted); }
+.choice .choice-ahead { width: 236px; min-height: 48px; }
 .choice-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 8px; line-height: 1.25; }
 .choice-text strong { font-size: calc(17px * var(--ts)); font-weight: 700; }
 .choice-text span { font-size: calc(15px * var(--ts)); color: var(--muted); }
-.choice .btn { display: flex; align-items: center; gap: 8px; flex: none; width: 196px; min-height: 76px; padding: 4px 12px; text-align: left; box-shadow: none; background: var(--field); }
+.choice .btn { display: flex; align-items: center; gap: 8px; flex: none; width: 216px; min-height: 76px; padding: 4px 12px; text-align: left; box-shadow: none; background: var(--field); }
+/* Growth: up to two rows (a house or market, the next stage), each with what it brings and its price. */
+.choice-grows { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.choice .choice-grow { width: 236px; min-height: 48px; flex: 1; }
+.choice .choice-grow img { width: 40px; height: 40px; margin: 0 0 0 -4px; }
+/* A step and its price on one line; the price turns red when the gold is short. */
+.choice-step { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: calc(15px * var(--ts)); font-weight: 600; }
+.choice-step > :first-child { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: calc(15px * var(--ts)); }
+.choice-cost { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: calc(15px * var(--ts)); font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.choice .btn .choice-cost .icon, .choice .btn .choice-cost .icon svg { width: 16px; height: 16px; color: inherit; }
+.choice .choice-cost.short { color: var(--danger); }
 .choice .btn .icon { width: 32px; height: 32px; color: var(--danger); }
 .choice .btn .icon svg { width: 30px; height: 30px; }
 .choice .done .icon { color: var(--safe); }
@@ -90,7 +101,6 @@ button.res:disabled { opacity: 1; }
 .choice-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .choice-label b { font-size: calc(16px * var(--ts)); font-weight: 700; }
 .choice-label small { font-size: calc(14px * var(--ts)); font-weight: 400; color: var(--muted); line-height: 1.2; }
-.choice .poor small:last-child { color: var(--danger); }
 .guard-meter { display: block; height: 8px; margin: 2px 0; border-radius: 4px; overflow: hidden; background: var(--line); }
 .guard-meter i { display: block; height: 100%; transform-origin: left; background: var(--danger); }
 .guard-meter.fair i { background: var(--accent); }
@@ -292,7 +302,8 @@ button.res:disabled { opacity: 1; }
 .option.closed .building-icon { filter: grayscale(1); opacity: .5; }
 .sheet > p { margin: 4px 0; }
 .ring-choice { display: flex; gap: 8px; }
-.sheet .ring-plan { margin-top: 8px; box-shadow: none; }
+.sheet .ring-plan { margin-top: 8px; box-shadow: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 14px; text-align: left; }
+.sheet .ring-plan small { font-size: calc(13px * var(--ts)); font-weight: 400; color: var(--muted); line-height: 1.25; }
 .council-open.has-points { background: var(--accent); color: var(--text); font-weight: 700; box-shadow: 0 0 0 3px var(--accent-text); }
 .home-intro .home-notice { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--accent); color: var(--text); font-size: calc(15px * var(--ts)); }
 .home-actions .btn { text-align: left; margin: 0 0 8px; }

@@ -16,7 +16,6 @@ export function createPreviewPainter(ctx, { drawBadge }) {
   function drawGroundChoices(state, terrain, placement, z, now, sheetEdge) {
     const rule = siteRule(placement.type);
     if (!rule) return;
-    const p = placement.preview;
     ctx.save();
     ctx.setLineDash([12, 9]);
     ctx.lineDashOffset = -now * 12;
@@ -29,28 +28,19 @@ export function createPreviewPainter(ctx, { drawBadge }) {
       if (state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && hillGap([c], s.x, s.y) < 0)) continue;
       hillOutline(ctx, c); // NK-185: the ring follows the hill's ridge
       ctx.stroke();
-      if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {
-        drawBadge(x, y - r * 0.55, '▲ ' + TEXT.plus(rule.amount(terrain), rule.unit), z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
-      }
     }
     ctx.restore();
   }
 
   /** Pair bonuses before placing: green dots on free ground where the new building pairs, a sign at each partner. */
   function drawPairSpots(placement, z, now, sheetEdge) {
-    const { dots, spots } = placement;
+    const { dots } = placement;
     if (!dots?.length || placement.wallLine) return;
     const r = Math.max(4.5, 3 / z) * (1 + 0.12 * Math.sin(now * 3));
     ctx.beginPath();
     for (const { x, y } of dots) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
     ctx.fillStyle = A.pair; ctx.fill();
     ctx.strokeStyle = A.pairRim; ctx.lineWidth = 2 / z; ctx.stroke();
-    const shown = placement.links ?? [];
-    for (const { partner, rule } of spots) {
-      if (partner.x > sheetEdge || shown.some(l => l.partner === partner)) continue;
-      const text = '● ' + TEXT.synergy(rule);
-      drawBadge(partner.x, partner.y - CONFIG.map.slotRadius * 2.2, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
-    }
   }
 
   /** The wall tool: small squares along forest, rock and water inside the village ground. There a wall ends tight; a hill has none. */

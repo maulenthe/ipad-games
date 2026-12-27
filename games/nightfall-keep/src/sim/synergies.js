@@ -1,6 +1,8 @@
 import { CONFIG } from '../config.js';
 import { siteBonus, terrainBonus, terrainOf } from './terrain.js';
 import { inspectSite } from './placement.js';
+import { buildingDef } from './rules.js';
+import { councilGoldPerHouse } from './council.js';
 
 const { distance, bonuses, dotStep } = CONFIG.synergies;
 const limit = distance * distance;
@@ -28,7 +30,8 @@ export function synergyBonus(state, slot, effect) {
 }
 
 /** The bonus of a standing building by its sources, the ground first: [{ source: 'ground', label, unit, effect, amount } |
- * { source: 'pair', partner: building type, effect, amount }]. Per effect their sum is synergyBonus: sheet and map both read this list. */
+ * { source: 'pair', partner: building type, effect, amount } | { source: 'council', effect: 'income', amount }]. For the range their
+ * sum is synergyBonus; for a house they add up to what it brings above its level (day.js houseIncome). */
 export function bonusParts(state, slot) {
   const type = slot.building?.type;
   if (!type || slot.building.ruined) return [];
@@ -38,7 +41,16 @@ export function bonusParts(state, slot) {
   const rule = bonuses[type];
   const partner = rule && nearest(state, slot, rule.neighbor, slot.id);
   if (partner) parts.push({ source: 'pair', partner: partner.building.type, effect: rule.effect, amount: rule.amount });
+  // The council's gold per house is part of what the house brings.
+  if (type === 'house' && councilGoldPerHouse(state) > 0) parts.push({ source: 'council', effect: 'income', amount: councilGoldPerHouse(state) });
   return parts;
+}
+
+/** How far a standing tower shoots: its level plus what its place gives. Combat, the circle on the map and the number in its
+ * window all read this. */
+export function towerRange(state, slot) {
+  const b = slot.building;
+  return buildingDef(b.type, b.level, b.path).range + synergyBonus(state, slot, 'range');
 }
 
 export function placementLinks(state, type, point, ignored = null) {
@@ -91,6 +103,23 @@ export function linkedPairs(state) {
 /** While a building waits for its spot: every standing partner it could pair with. Placed within
  *  `distance` of `partner`, the new building gets (or gives) `rule`. Partners already paired with
  *  another building of this type are left out: a second one would add nothing. */
+/** Is `point` on the keep's side of this wall (behind it)? A drawn wall counts along its line, a single palisade across its road. */
+export function behindWall(point, wall) {
+  const line = wall.wallLine;
+  const [ax, ay, dx, dy] = line ? [line.start.x, line.start.y, line.end.x - line.start.x, line.end.y - line.start.y] : [wall.x, wall.y, -wall.uy, wall.ux];
+  const side = (x, y) => dx * (y - ay) - dy * (x - ax);
+  return side(point.x, point.y) * side(0, 0) > 0;
+}
+
+/** The wall a new tower at `site` would stand in front of (on the enemy's side, within reach of the wall), or null. */
+export function exposedTo(state, site) {
+  for (const slot of state.slots) {
+    if (slot.kind !== 'wall' || !slot.building || slot.building.ruined || distanceSquared(site, slot) > limit) continue;
+    if (Math.hypot(site.x - slot.x, site.y - slot.y) > CONFIG.placement.wallShape.toCorner && !behindWall(site, slot)) return slot;
+  }
+  return null;
+}
+
 export function pairSpots(state, type, ignored = null) {
   const spots = [];
   const rule = bonuses[type];
@@ -122,7 +151,10 @@ export function pairDots(state, type, spots, ignored = null) {
         seen.add(key);
         const { site } = inspectSite(state, type, point.x, point.y, ignored);
         // Road defences snap onto the road: only points on the road itself count.
-        if (site && Math.hypot(site.x - point.x, site.y - point.y) < dotStep / 2 && distanceSquared(site, partner) <= limit) dots.push(point);
+        if (!site || Math.hypot(site.x - point.x, site.y - point.y) >= dotStep / 2 || distanceSquared(site, partner) > limit) continue;
+        // A tower beside a wall belongs behind it: no dot recommends a place in front, where the enemy reaches it first.
+        if (partner.kind === 'wall' && CONFIG.buildings[type].range && !behindWall(point, partner)) continue;
+        dots.push(point);
       }
     }
   }

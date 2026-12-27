@@ -150,7 +150,7 @@ test('hints after the introduction: what only counts today comes first, the coun
   assert.equal(dueTip(state, []), 'special');
   state.wave = { ...state.wave, attacks: [...state.wave.attacks, state.wave.attacks[0]] };
   assert.equal(dueTip(state, []), 'twoSides');
-  const all = ['twoSides', 'special', 'newRoad', 'ruin', 'council', 'choice', 'keep', 'squad', 'upgrade'];
+  const all = ['twoSides', 'special', 'newRoad', 'ruin', 'council', 'squad', 'choice', 'upgrade'];
   assert.equal(dueTip(state, all), null);
   for (const id of all) assert.ok(TEXT.tips[id], id);
 });

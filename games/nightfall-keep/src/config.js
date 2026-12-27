@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.157.0',
+  version: '0.158.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -283,6 +283,7 @@ export const CONFIG = {
   camera: {
     // The finger may pull the view past its bounds: only `rubber` of the way, at most `give` screen px; let go and it comes back at `settle` per second.
     rubber: 0.2, give: 90, settle: 12,
+    glide: 9, glideFrom: 24, // a move of the view by the game (more than glideFrom screen px in one frame) glides: this fast (1/s)
     minZoom: 0.3,
     maxZoom: 2.5,
     villageShare: 0.9, // share of the build radius the day view frames
@@ -311,6 +312,7 @@ export const CONFIG = {
     slotRadius: 26, // drawn radius
     arriveEpsilon: 0.5, // px: a raider this close to its stop point has arrived (float safety)
     tapRadius: 40, // touch tolerance, world units
+    enemyFirst: 0.6, // at night an enemy within this share of the tap radius is meant, even at a wall
     tapTall: [26, 58], // a tap counts this far up from a building's foot: houses, towers
     // NK-182: a forest is no circle – its edge runs in bays and tongues. Reach at angle a = r × (1 − depth × (1 − w) / 2),
     // w = Σ weight × sin(k × a + phase) (weights sum to 1, phases from the forest's position). Shrinks only: never more forest than the circle.
@@ -529,7 +531,8 @@ export const CONFIG = {
     hpFrom: 6, hpPerNight: 0.06, // enemy LP grow this much per night from here
     // Endlos: a boss every twelfth night; after the first one each night adds this many raiders and this much LP.
     endlessBossEvery: 12, endlessGrow: 5, endlessHp: 0.12, reportNights: 6,
-    bossWarn: 4, // from this many mornings before the boss night the morning card says what his armour asks for and what is missing
+    bossWarn: 9, // from this many mornings before the boss night (night 3 of 12) the morning card says what his armour takes
+    bossSide: 4, // … and from this many it names his side, how well it would hold and the next step for it
     // Gesellschafter 20.12.: whoever reaches the keep hits it this much harder. A wall that holds the enemy in the towers' range now decides
     // the night; a village without walls pays for it (bot test "the wall mistake").
     keepDamage: 1.3,

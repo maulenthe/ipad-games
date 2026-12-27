@@ -161,11 +161,11 @@ export function openEnd(state, pathId) {
 }
 
 /** A ring wall that closes the open end of the wall on this road: from that end straight on, or bent, to the next forest, rock, water,
- * wall or building. The cheapest one after which nobody passes this end tonight (plan as planWallLine), or null. */
+ * wall or building. The cheapest one after which nobody walks around the wall tonight (plan as planWallLine), or null. */
 export function closeLeak(state, pathId) {
   const open = openEnd(state, pathId);
   if (!open) return null;
-  const { end, other, corner } = open;
+  const { end, other } = open;
   const { minLength, maxLength, closeBends, closeInto } = CONFIG.placement.wallLine;
   const terrain = terrainOf(state);
   const segments = wallSegments(state.slots);
@@ -183,7 +183,8 @@ export function closeLeak(state, pathId) {
     const plan = planWallLine(rich, end, { x: end.x + ux * (length + closeInto), y: end.y + uy * (length + closeInto) });
     if (plan.reason || !plan.ring) continue;
     const after = plan.closes.find(c => c.slot === open.slot)?.detour;
-    const passes = after && walkersAround(state, pathId, after).length > 0 && Math.hypot(detourCorner(state.slots[open.slot], after).x - corner.x, detourCorner(state.slots[open.slot], after).y - corner.y) < CONFIG.walls.cell * 3;
+    // Only a wall after which nobody walks around any more counts ("Mauer schließen" must close).
+    const passes = after && walkersAround(state, pathId, after).length > 0;
     if (!passes && (!best || plan.cost < best.cost)) best = plan;
   }
   return best;

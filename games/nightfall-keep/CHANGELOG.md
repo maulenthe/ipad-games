@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.158.0 · 2026-12-27 · Jede Zahl stimmt, jede Regel vorher
+
+- **Die Reichweite im Fenster stimmt.** Ein Turm zeigt, wie weit er wirklich schießt: Stufe, Hügel und Mauer zusammen. Darunter steht, woraus sie sich ergibt.
+- **Ein Haus zeigt, was es am Morgen bringt:** mit Hof daneben und den Beschlüssen des Kronrats.
+- **Die Karte des Morgens ohne Rätselsatz.** Links der nächste Schritt für die bedrohte Seite, mit Preis und Wirkung („Schutz 61 % → 78 %“). Rechts ein Haus oder Markt und die nächste Stufe der Burg, jede mit Preis. Reicht dein Gold nicht, ist der Preis rot.
+- **Der Nachtkönig kommt über die Straße der ersten Nacht.** Vier Morgen vorher nennt die Karte seine Seite, den Schutz gegen ihn und den nächsten Schritt. Seine Rüstung steht ab Nacht 3 in Zahlen da.
+- **Eine Stimme:** Der Knopf „Nacht starten“ warnt mit derselben Seite und Zahl wie die Karte.
+- **Aufgeräumte Karte.** Beim Bauen liegen keine Schilder mehr auf dem Feld; was der Platz bringt, steht in der Leiste. Angriffsschilder stehen nie unter einem Fenster oder Knopf. Bewegt das Spiel die Karte, gleitet sie.
+- **Türme vor der Mauer:** Grüne Punkte empfehlen nur noch Plätze hinter der Mauer. Davor warnt die Leiste.
+- **Die Nacht spricht.** Fällt ein Turm, ein Haus oder eine Mauer, steht es da. Bricht die Mauer, sagt die Trupp-Zeile: „Tippe auf die Burg“. Ein Tipp auf einen Gegner zeigt immer, wer er ist.
+- **Mauern:** „Mauer schließen“ gibt es nur, wenn die Mauer danach dicht ist. Der Ring wird Stück für Stück gebaut; die Leiste nennt das Stück und den ganzen Ring.
+- **Kleines:** „Stufe 2 von 5“ steht in Worten unter dem Leben der Burg. Türme zeigen Schaden und Reichweite vor dem Kauf. Burgsegen und Kronwache sagen, was sie tun und ab wann.
+
 ## v0.157.0 · 2026-12-27 · Nichts mehr raten
 
 - **Der Weg zum Sieg steht von Anfang an da.** Die Einführung sagt: Bis Nacht zwölf brauchst du die Festung. Fünf Punkte unter dem Leben der Burg zeigen, wie weit du bist.
