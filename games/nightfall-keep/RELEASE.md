@@ -218,7 +218,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (ohne Grafikkarte). Am iPad si
   | 30 | 9,3 MB | 189 | 9 (8 gewonnen) |
 
   Nach der ersten Partie liegt der Speicher zwischen 7,8 und 9,3 MB und schwankt mit der Karte und der Nacht (späte Nacht = volle Burg = mehr). Kein Sprung, kein Absturz, keine Fehler in der Konsole. Ein leichter Anstieg (rund 1,5 MB und 9 Knoten in 25 Minuten) ist nicht ausgeschlossen; für eine Sitzung von 30 Minuten ist er ohne Folge. Zwei Läufe, gleiche Werte.
-- **WebKit in der CI** (Läufe 52005995353 und 52025066253, beide grün): `nightfall-keep` in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 grün, in Chromium und WebKit.
+- **WebKit in der CI** (Läufe 52005995353, 52025066253 und 52028397228 = Endstand, alle grün): `nightfall-keep` in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 grün, in Chromium und WebKit.
 - **Guter Bot, 64 Seeds, Normal** (Siege von 64; je Zeile ist eine Wahl geändert):
 
   | Wahl | Weidenfurt | Graupass |
