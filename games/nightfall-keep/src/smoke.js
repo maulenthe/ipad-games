@@ -297,6 +297,8 @@ export async function run(G) {
     await check('late morning');
     // The boss ahead: the card says what his armour takes; a message never lies on a red attack sign.
     if (!shown($('.choice-boss')) || !text('.choice-boss').includes(TEXT.enemies[s.wave.boss].name)) fail(at('late morning'), 'the boss morning does not say what the boss asks for');
+    // Gegenprobe 3: also with the boss line the card stays low (v0.158: up to 260 px, a third of the map).
+    if (!pass && $('.choice').getBoundingClientRect().height > 215) fail(at('late morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
     G.ui.showTip(TEXT.tips.upgrade + ' ' + TEXT.tips.ruin);
     await frame(); await frame();
     const note = $('.toast').getBoundingClientRect(), signs = G.signBoxes();

@@ -183,7 +183,9 @@ export function createUI(root, handlers) {
     // The game's advice for the next tap (the order the card bot wins with): the button carries a small "Rat".
     const advice = advise(state, c);
     const grows = advice === 'grow' ? growStep(state.gold, grow, house).kind : null;
-    const tip = (on) => (on ? [el('i', { class: 'choice-tip' }, C.advice)] : []);
+    // The advised tile carries „Rat“ under its picture: there it takes no room from the words.
+    const mark = (on, pic) => el('span', { class: 'choice-pic' }, pic, ...(on ? [el('i', { class: 'choice-tip' }, C.advice)] : []));
+    const B = TEXT.bossPlan;
     const level = (side) => (side.safe ? 'good' : side.protection >= 0.4 ? 'fair' : 'bad');
     // A side that holds carries a tick, an open one its bar.
     const chip = (side) => el('span', { class: 'side-chip ' + level(side) }, ...(side.safe ? [icon('check')] : []), C.side(side.name, side.protection),
@@ -194,34 +196,39 @@ export function createUI(root, handlers) {
     const head = el('div', { class: 'choice-head' }, ...(title ? [el('strong', {}, title)] : []), el('span', { class: 'choice-guard' }, C.guardWord),
       ...[...c.sides].sort((a, b) => a.protection - b.protection).map(chip), ...(weak.safe ? [] : [el('small', {}, C.rule)]));
     // The next step for a side: its name and price, below it the protection it leads to.
-    const stepName = (side) => C.steps[side.step] + (side.step === 'upgrade' && side.path ? ': ' + TEXT.upgrades[state.slots[side.slot].building.type][side.path].name : '');
-    const stepLine = (side) => el('small', {}, side.step ? stepName(side) + ' · ' + C.effect(side.protection, side.after) : C.noStep);
+    // An upgrade is named by where it leads (the window offers two ways): "Turm → Ballista", then "Ballista → Stufe 3".
+    const stepName = (side) => {
+      if (side.step !== 'upgrade') return C.steps[side.step];
+      const b = state.slots[side.slot].building, way = TEXT.upgrades[b.type][side.path].name;
+      return b.level === 1 ? C.stepTo(C.tower, way) : C.stepTo(way, C.top);
+    };
+    // Below the step: the side it is for and what it does to its protection.
+    const stepLine = (side, ahead) => el('small', {}, side.step ? C.effect(ahead ? B.against(TEXT.enemies[plan.boss].name) : side.name, side.protection, side.after) : C.noStep);
     // One step to secure at a time: tonight's weakest open side; when tonight holds (or the advice is his side), the boss's side.
-    const B = TEXT.bossPlan;
     const target = advice === 'boss' || (weak.safe && boss && !boss.safe) ? boss : weak.safe ? null : weak;
     const secureBtn = !target ? [] : [el('button', { class: 'btn choice-secure' + (target === boss ? ' choice-ahead' : '') + (advice === (target === boss ? 'boss' : 'secure') ? ' advised' : ''), onclick: () => handlers.onSecure(target) },
-      icon('shield'), el('span', { class: 'choice-label' },
-        el('span', { class: 'choice-step' }, el('b', {}, ...tip(advice === (target === boss ? 'boss' : 'secure')), target === boss ? B.secure(TEXT.enemies[plan.boss].name) : C.secure(target.name)), ...(target.step ? [cost(target.next)] : [])),
-        stepLine(target)))];
+      mark(advice === (target === boss ? 'boss' : 'secure'), icon('shield')), el('span', { class: 'choice-label' },
+        el('span', { class: 'choice-step' }, el('b', {}, target.step ? stepName(target) : C.secure(target.name)), ...(target.step ? [cost(target.next)] : [])),
+        stepLine(target, target === boss)))];
     // Growth: a house (or a market) and the next stage of the keep, each with what it brings and its price.
     const rows = [];
     if (house) {
       rows.push(el('button', { class: 'btn choice-grow' + (grows === house.kind ? ' advised' : ''), 'data-step': house.kind, onclick: () => handlers.onGrow(house) },
-        el('img', { alt: '', src: spriteUrl(buildingSpriteName('house', house.kind === 'market' ? 'market' : null)) }),
-        el('span', { class: 'choice-label' }, el('b', {}, ...tip(grows === house.kind), C[house.kind]), el('small', {}, cost(house.cost), ' · ' + C.houseGain(house.income)))));
+        mark(grows === house.kind, el('img', { alt: '', src: spriteUrl(buildingSpriteName('house', house.kind === 'market' ? 'market' : null)) })),
+        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, C[house.kind]), cost(house.cost)), el('small', {}, C.houseGain(house.income)))));
     }
     if (grow) {
       rows.push(el('button', { class: 'btn choice-grow' + (grows === 'keep' ? ' advised' : ''), 'data-step': 'keep', onclick: () => handlers.onShowKeep() },
-        el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) }),
-        el('span', { class: 'choice-label' }, el('b', {}, ...tip(grows === 'keep'), grow.name), el('small', {}, cost(grow.cost), ' · ' + C.grows(grow.unlock.name)))));
+        mark(grows === 'keep', el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) })),
+        el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, grow.name), cost(grow.cost)), el('small', {}, C.grows(grow.unlock.name)))));
     }
     // The boss ahead, one line: when and from where, how his side would hold, what his armour takes and what is missing for level 3.
     const missing = plan?.warn && plan.stage < plan.stageNeed;
     const bossRow = !plan?.warn ? [] : [el('div', { class: 'choice-boss' + (missing || !plan.strong ? ' open' : '') },
       el('img', { alt: '', src: spriteUrl(enemySpriteName(plan.boss)) }),
-      el('p', {}, el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights, boss?.name)),
-        ...(boss ? [el('span', { class: 'side-chip ' + level(boss) }, ...(boss.safe ? [icon('check')] : []), B.guard(boss.protection)), ' '] : []),
-        el('span', {}, B.armor(plan.armor, plan.weak, plan.hit) + ' ' + (missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageCost) : B.towers(plan.strong)) + (plan.nights === 0 ? ' ' + B.walls : ''))))];
+      el('p', {}, el('span', { class: 'boss-when' }, el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights, boss?.name)),
+        ...(boss ? [el('span', { class: 'side-chip ' + level(boss) }, ...(boss.safe ? [icon('check')] : []), B.guard(boss.protection))] : [])),
+        el('span', { class: 'boss-armor' }, B.armor(plan.armor) + ' ' + (missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageCost) : B.towers(plan.strong)) + (plan.nights === 0 ? ' ' + B.walls : ''))))];
     choice.replaceChildren(head, ...(secureBtn.length + rows.length ? [el('div', { class: 'choice-row' }, ...secureBtn, ...rows)] : []), ...bossRow);
   }
 

@@ -185,6 +185,10 @@ export default {
   'card-10-secure': async (page) => { await card(page, 10); await page.tap('.choice-secure'); await settle(page); },
   'card-10-grow': async (page) => { await card(page, 10); await page.tap('.choice-grow'); await settle(page); },
   'card-12': async (page) => { await card(page, 12); await settle(page); },
+  // How high the morning card stands (it must not cover the map): prints its height on the first free morning and on a late one.
+  cardSize: async (page) => {
+    for (const night of [3, 4, 8, 10]) { await card(page, night); await settle(page); console.log('night', night, 'card px', await page.evaluate(() => Math.round(document.querySelector('.choice').getBoundingClientRect().height))); }
+  },
   // A tower's window by day: every upgrade says what it does to the protection the card shows.
   towerSheet: async (page) => {
     await card(page, 8);

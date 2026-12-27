@@ -3,7 +3,7 @@
 > **Ein Rat, auf den Verlass ist (v0.159.0, 27.12., nach Gegenprobe 3) – gilt vor allem darunter.**
 >
 > - **Eine Schwelle:** Eine Seite hält ab 90 % Schutz. Balken, Startknopf und „Rat“ urteilen gleich: Solange eine Seite nicht hält und ihr Schritt bezahlbar ist, rät das Spiel zu diesem Schritt.
-> - **Karte des Morgens:** eine Zeile mit jeder angegriffenen Seite und ihrem Schutz, eine Reihe mit dem nächsten Schritt, Haus und Burg, eine Zeile zum Endgegner. Höchstens 150 px hoch. Sie zählt keine Gegner auf.
+> - **Karte des Morgens:** eine Zeile mit jeder angegriffenen Seite und ihrem Schutz, eine Reihe mit dem nächsten Schritt, Haus und Burg, zwei Zeilen zum Endgegner. Höchstens 195 px hoch (vorher bis 260). Sie zählt keine Gegner auf.
 > - **Vorschläge:** Türme hinter der Mauer mit dem meisten Schussfeld, Häuser abseits der Straßen. Wo Gegner vorbeikommen, warnt das Spiel und schlägt nichts vor.
 > - **Jeder Kauf, der schützen kann, zeigt vorher seine Wirkung auf den Schutz** – oder dass er nichts ändert.
 > - **Nacht:** Ein Tipp auf die Mauer oder ihr Schild schickt den Trupp, ein Tipp auf einen Gegner zeigt ihn, ein Tipp auf die Burg ruft die Trupps.

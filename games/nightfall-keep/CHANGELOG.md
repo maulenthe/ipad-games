@@ -3,7 +3,7 @@
 ## v0.159.0 · 2026-12-27 · Ein Rat, auf den Verlass ist
 
 - **Eine Schwelle, eine Stimme.** Hält eine Seite heute Nacht nicht (unter 90 %), rät das Spiel zuerst, sie zu sichern. Erst danach zu Haus und Burg. Balken, Startknopf und „Rat“ urteilen gleich.
-- **Die Karte des Morgens ist halb so hoch.** Oben steht jede angegriffene Seite mit ihrem Schutz, darunter der nächste Schritt mit Preis und Wirkung, Haus und Burg. Sie verdeckt die Karte nicht mehr; Türme unter ihr reagieren wieder auf Tipps.
+- **Die Karte des Morgens ist kleiner.** Oben steht jede angegriffene Seite mit ihrem Schutz, darunter der nächste Schritt mit Preis und Wirkung, Haus und Burg. Sie verdeckt die Karte nicht mehr; Türme unter ihr reagieren wieder auf Tipps.
 - **Jeder Kauf zeigt, was er schützt.** Im Fenster und beim Bauen steht „Schutz Westen 72 % → 75 %“ oder „Schutz Westen bleibt 98 %“. Speerträger zählen gegen den Endgegner.
 - **Vorschläge stehen richtig.** Ein vorgeschlagener Turm steht hinter der Mauer und dort, wo er am meisten Straße erreicht. Ein vorgeschlagenes Haus steht abseits der Straßen, am liebsten neben einem Hof. Eine gefallene Mauer baut der Rat wieder auf, statt eine neue zu verlangen.
 - **Nachts schickt ein Tipp auf die Mauer den Trupp** – auch auf ihr Schild und auch, wenn ein Gegner am Tor steht. Ein Tipp auf die Türme der Burg ruft die Trupps zur Burg.

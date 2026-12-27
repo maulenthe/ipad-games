@@ -14,7 +14,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### Übergabenotiz (2026-12-27, v0.159.0 „Ein Rat, auf den Verlass ist“)
 
 - **Gegenproben:** jeder Befund mit Ursache, Änderung und Beleg in `RELEASE.md` („Gegenprobe 3“, „2“, „1“); Tests `tests/gegenprobe3.test.js`, `gegenprobe2`, `gegenprobe`.
-- **Karte des Morgens:** `sim/morning-choice.js` – jede Seite trägt ihren Schritt samt `action`; `after` ist auf einer Kopie gerechnet (`protectionAfter`). `holds` ist die eine Schwelle, `advise` die Reihenfolge. `houseSite` und `weak-point.js secureTowerSite` wählen die Plätze. Anzeige: `ui.js setChoice` (höchstens 150 px hoch, Smoke prüft es).
+- **Karte des Morgens:** `sim/morning-choice.js` – jede Seite trägt ihren Schritt samt `action`; `after` ist auf einer Kopie gerechnet (`protectionAfter`). `holds` ist die eine Schwelle, `advise` die Reihenfolge. `houseSite` und `weak-point.js secureTowerSite` wählen die Plätze. Anzeige: `ui.js setChoice` (110 bis 195 px hoch, Smoke prüft die Höhe; Szene `cardSize` misst sie).
 - **Wo Gegner vorbeikommen:** `sim/exposure.js` (`exposedTo`, `besideRoad`) – Warnung beim Bauen, kein Vorschlag dort, keine grünen Punkte dort.
 - **Tipps in der Nacht:** `sim/night-tap.js` – Trefferflächen (Schild der Mauer aus `renderer.squadSigns`, Mauer, Gegner, Burg über `keep.js keepAt`).
 - **Wirkung eines Kaufs:** `ui.js guardLine` (Fenster je Ausbau, Leiste beim Bauen).

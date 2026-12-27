@@ -239,8 +239,9 @@ export const TEXT = {
     guardWord: 'Schutz', side: (name, share) => `${name} ${pct(share)}`, rule: 'hält ab ' + pct(C.threat.safe),
     secure: (side) => side + ' sichern', noStep: 'Kein Vorschlag mehr. Baue selbst.',
     // The next tap on „sichern“: what it builds. Its price stands beside it, below it what it does.
-    steps: { rebuild: 'Mauer wieder aufbauen', wall: 'Mauer', close: 'Mauer schließen', upgrade: 'Turm ausbauen', tower: 'Neuer Turm', barracks: 'Kaserne' },
-    effect: (before, after) => `Schutz ${pct(before)} → ${pct(after)}`,
+    steps: { rebuild: 'Mauer aufbauen', wall: 'Mauer bauen', close: 'Mauer schließen', upgrade: 'Turm ausbauen', tower: 'Neuer Turm', barracks: 'Kaserne' },
+    stepTo: (from, to) => `${from} → ${to}`, tower: 'Turm', top: 'Stufe 3',
+    effect: (side, before, after) => `${side}: ${pct(before)} → ${pct(after)}`,
     grows: (name) => `Neu: ${name}`,
     advice: 'Rat', // the small mark on the step the game would take next
     house: 'Haus bauen', market: 'Haus → Markt', houseGain: (income) => `+${num(income)} je Morgen`,
@@ -248,11 +249,11 @@ export const TEXT = {
   // The way to the last night, said every morning from a few nights before it.
   bossPlan: {
     when: (name, nights, side) => (nights === 0 ? `${name} heute Nacht` : nights === 1 ? `${name} morgen Nacht` : `${name} in ${num(nights)} Nächten`) + (side ? ` aus ${side}` : ''),
-    guard: (share) => `Schutz gegen ihn ${pct(share)}`, secure: (name) => `Für den ${name} sichern`,
+    guard: (share) => `Schutz gegen ihn ${pct(share)}`, against: (name) => `Gegen ${name}`,
     // His armour takes a fixed part of every hit: what is left for a tower on level 1 and on level 3 (numbers from config).
-    armor: (armor, weak, hit) => `Rüstung ${num(armor)}: Nur Türme auf Stufe 3 treffen hart (${num(hit)} statt ${num(weak)}).`,
-    stage: (stage, cost) => `Dafür fehlt die ${stage}: ${gold(cost)}.`,
-    towers: (n) => (n === 0 ? 'Du hast noch keinen Turm auf Stufe 3.' : `Du hast ${many(n, 'einen Turm', 'Türme')} auf Stufe 3.`),
+    armor: (armor) => `Rüstung ${num(armor)}: Nur Türme auf Stufe 3 treffen hart.`,
+    stage: (stage, cost) => `${stage} fehlt: ${gold(cost)}.`,
+    towers: (n) => (n === 0 ? 'Du hast davon noch keinen.' : `Du hast davon ${n === 1 ? 'einen' : num(n)}.`),
     walls: 'Er schlägt Mauern ein.',
   },
   // What the map says (canvas signs).
