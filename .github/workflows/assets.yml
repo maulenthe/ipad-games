@@ -35,6 +35,8 @@ jobs:
       - name: Grafiken erzeugen
         env:
           IMAGE_API_KEY: ${{ secrets.IMAGE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
           IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
           IMAGE_QUALITY: ${{ vars.IMAGE_QUALITY }}
           IMAGE_MAX: ${{ inputs.max || '8' }}

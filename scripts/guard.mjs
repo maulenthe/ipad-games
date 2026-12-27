@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const WORKFLOWS = { 'pages.yml': [], 'assets.yml': ['IMAGE_API_KEY'], 'gemini.yml': ['GEMINI_API_KEY'] }; // file -> secrets it may read
+const WORKFLOWS = { 'pages.yml': [], 'assets.yml': ['IMAGE_API_KEY', 'GEMINI_API_KEY'], 'gemini.yml': ['GEMINI_API_KEY'] }; // file -> secrets it may read
 const URL_OK = [
   'https://github.com/maulenthe/ipad-games/', // feedback link (opens a tab, sends nothing by itself)
   'https://api.github.com/repos/', // studio start page: public commit list
