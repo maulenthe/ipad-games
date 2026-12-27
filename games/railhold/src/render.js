@@ -500,7 +500,10 @@ export function icon(g, kind, x, y, k = 1) {
   else if (kind === 'fire') flames(g, 0, 8, 0);
   else if (kind === 'fork') { g.rotate(Math.PI / 4); g.fillStyle = PAPER; g.strokeStyle = '#A8A69C'; g.lineWidth = 4; g.beginPath(); g.rect(-9, -9, 18, 18); g.fill(); g.stroke(); }
   else if (kind === 'handle') { g.strokeStyle = PAPER; g.lineWidth = 4; g.setLineDash([1, 9]); g.beginPath(); g.moveTo(-20, 0); g.lineTo(2, 0); g.stroke(); g.setLineDash([]); for (const [r, c] of [[13, PAPER], [9, CONFIG.wares.bolt.color], [4, PAPER]]) { g.fillStyle = c; g.beginPath(); g.arc(8, 0, r, 0, TAU); g.fill(); } }
-  else if (kind === 'road') { g.strokeStyle = '#D9CFAE'; g.lineWidth = 15; g.beginPath(); g.moveTo(-20, 8); g.quadraticCurveTo(0, -2, 20, -10); g.stroke(); g.translate(-2, 3); g.rotate(-0.45); foe(g, 'runner', 6); }
+  else if (kind === 'speed' || kind === 'pause') {
+    g.fillStyle = PAPER; g.beginPath(); g.arc(0, 0, 19, 0, TAU); g.fill(); g.fillStyle = TEXTINK;
+    if (kind === 'pause') { g.fillRect(-7, -8, 5, 16); g.fillRect(2, -8, 5, 16); } else { g.font = `650 16px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TEXT.twice, 0, 1); }
+  } else if (kind === 'road') { g.strokeStyle = '#D9CFAE'; g.lineWidth = 15; g.beginPath(); g.moveTo(-20, 8); g.quadraticCurveTo(0, -2, 20, -10); g.stroke(); g.translate(-2, 3); g.rotate(-0.45); foe(g, 'runner', 6); }
   else if (kind === 'wood') { for (const [dx, dy, r, c] of [[-9, 4, 11, '#6E8468'], [8, 5, 10, '#7C9072'], [0, -6, 12, '#8A9C7A']]) { g.fillStyle = c; g.beginPath(); g.arc(dx, dy, r, 0, TAU); g.fill(); } g.fillStyle = '#7C9AA3'; g.beginPath(); g.ellipse(12, 15, 10, 4.5, 0, 0, TAU); g.fill(); }
   g.restore();
 }

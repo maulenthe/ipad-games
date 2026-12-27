@@ -32,7 +32,7 @@ export const TEXT = {
   inTime: (sec) => `in ${clock(sec)}`,
   lastAttack: 'Letzter Angriff läuft',
   gold: 'Gold', free: (n) => `${n} frei`, plus: (n) => `+${num(Math.round(n))}`,
-  pause: 'Pause', speed: 'Tempo',
+  pause: 'Pause', speed: 'Tempo', times: (n) => `${n}×`, twice: '2×',
   buy: { bolt: 'Bolzenturm', shell: 'Granatturm', line: 'Linie', train: 'Zug', wagon: 'Wagen' },
 
   // Pause menu and questions
@@ -164,6 +164,8 @@ export const TEXT = {
       ['sack', 'Sack', 'Gold. Säcke vor einem Ertragsort warten auf den Zug.'],
       ['fork', 'Raute in der Leiste oben', `Nach diesem Angriff wählst du eine von zwei Änderungen im Tal.`],
       ['handle', 'Punkt am Ende einer Linie', 'Zieh ihn weiter, um die Linie zu verlängern.'],
+      ['speed', 'Tempo', 'Oben rechts. Ein Tipp wechselt zwischen einfachem und doppeltem Tempo.'],
+      ['pause', 'Pause', 'Oben rechts. Das Spiel steht still, das Menü geht auf.'],
     ],
   },
 };

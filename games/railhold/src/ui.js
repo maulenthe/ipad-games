@@ -134,9 +134,9 @@ export function createUi(root, act, view) {
       set('mark', live && step === 'gold' ? 'purse' : '', (x) => purse.classList.toggle('mark', x === 'purse'));
 
       const last = s.wave >= CONFIG.waves.count;
-      set('when', last ? TEXT.lastAttack : TEXT.attack(s.wave + 1), (x) => { when.textContent = x; });
+      set('when', last ? 0 : s.wave + 1, (x) => { when.textContent = x ? TEXT.attack(x) : TEXT.lastAttack; });
       const left = Math.max(0, Math.ceil(s.waveAt - s.t));
-      set('clock', last ? '' : TEXT.inTime(left), (x) => { clock.textContent = x; });
+      set('clock', last ? -1 : left, (x) => { clock.textContent = x < 0 ? '' : TEXT.inTime(x); });
       set('soon', left <= 10 && !last, (x) => clock.classList.toggle('soon', x));
       set('wave', s.wave, (x) => stops.forEach((d, i) => d.classList.toggle('past', i < x)));
       const W = CONFIG.waves, span = s.wave === 0 ? s.t / W.first - 1 : s.wave - (s.waveAt - s.t) / W.every;
@@ -145,26 +145,27 @@ export function createUi(root, act, view) {
       set('gold', Math.floor(s.gold), (x) => { gold.textContent = num(x); if (x > shownGold + 2) { purse.classList.remove('bump'); void purse.offsetWidth; purse.classList.add('bump'); } shownGold = x; });
       for (const k in slots) {
         const shut = k === 'shell' && !s.depots.some((d) => d.ware === 'shell'), spare = k === 'line' ? s.freeLines : s.tray[k] || 0, cost = price(s, k);
-        set(k, shut ? '' : spare ? TEXT.free(spare) : num(cost), (x) => { slots[k].n.textContent = x; slots[k].b.classList.toggle('spare', spare > 0); slots[k].b.hidden = shut; });
+        set(k, shut ? -1 : spare ? 1e6 + spare : cost, () => { slots[k].n.textContent = shut ? '' : spare ? TEXT.free(spare) : num(cost); slots[k].b.classList.toggle('spare', spare > 0); slots[k].b.hidden = shut; });
         set(`${k}?`, !shut && s.gold >= cost, (x) => slots[k].b.classList.toggle('none', !x));
       }
       set('armed', hand.armed, (x) => { for (const k in slots) slots[k].b.classList.toggle('armed', k === x); });
-      set('speed', ui.speed, (x) => { speed.textContent = `${x}×`; });
+      set('speed', ui.speed, (x) => { speed.textContent = TEXT.times(x); });
 
       const l = live && hand.selected && s.lines.find((x) => x.id === hand.selected);
       set('cut', l ? l.id : 0, (x) => cut.classList.toggle('on', !!x));
       if (l) { hand.handle(l, cutAt); set('cutAt', `${Math.round(Math.max(96, Math.min(v.w - 96, v.ox + cutAt.x * v.k)))}px, ${Math.round(Math.max(64, Math.min(v.h - 130, v.oy + cutAt.y * v.k + 22)))}px`, (x) => { cut.style.transform = `translate(${x}) translateX(-50%)`; }); }
 
       const t = live && hand.picked && s.phase === 'play' ? station(s, hand.picked) : null;
-      set('tools', t ? t.id : 0, (x) => tools.classList.toggle('on', !!x));
+      set('tools', t ? t.id : 0, (x) => { tools.classList.toggle('on', !!x); seen.delete('sheet'); });
       if (t) {
-        const info = towerSheet(s, t), h = tools.offsetHeight || 150, w = tools.offsetWidth || 320;
-        set('toolName', info.title, (x) => { name.textContent = x; });
-        set('toolVals', info.vals.join(' · '), (x) => { vals.textContent = x; });
-        set('upCost', info.up, (x) => { upCost.textContent = num(x); up.hidden = !x; });
-        set('upOk', !info.lack, (x) => up.classList.toggle('none', !x));
-        set('lack', !info.up ? TEXT.full : info.lack ? TEXT.noGold(info.lack) : '', (x) => { lack.textContent = x; lack.hidden = !x; });
-        set('sellGain', info.sell, (x) => { sellGain.textContent = TEXT.plus(x); });
+        set('sheet', t.level * 1e7 + Math.floor(s.gold) + (t.ware === 'shell' ? 0.5 : 0), () => { // the words change only with level and gold
+          const info = towerSheet(s, t);
+          name.textContent = info.title; vals.textContent = info.vals.join(' · ');
+          upCost.textContent = num(info.up); up.hidden = !info.up; up.classList.toggle('none', info.lack > 0);
+          lack.textContent = !info.up ? TEXT.full : info.lack ? TEXT.noGold(info.lack) : ''; lack.hidden = !lack.textContent;
+          sellGain.textContent = TEXT.plus(info.sell);
+        });
+        const h = tools.offsetHeight || 150, w = tools.offsetWidth || 320;
         const below = v.oy + (t.y + 52) * v.k + h < v.h - 76, y = below ? v.oy + (t.y + 52) * v.k : v.oy + (t.y - 70) * v.k - h;
         set('toolsAt', `${Math.round(Math.max(8, Math.min(v.w - w - 8, v.ox + t.x * v.k - w / 2)))}px, ${Math.round(Math.max(60, y))}px`, (x) => { tools.style.transform = `translate(${x})`; });
       }
