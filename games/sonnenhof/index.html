@@ -1,14 +1,28 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Sonnenhof</title>
-
-<link rel="stylesheet" href="style.css">
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#184d40">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<title>Sonnenhof · Bauernhof-Simulator</title>
 <script src="../../gate.js"></script>
+</head>
 <body>
 <div id="app">
 <header></header>
-<main><div id="map"></div><aside></aside></main>
+<main>
+<section id="map" aria-label="Hofkarte">
+<div id="yard"></div>
+<div id="plots"></div>
+</section>
+<aside aria-label="Betrieb"></aside>
+</main>
 <footer></footer>
 </div>
 <dialog></dialog>
+<div id="toast" role="status" hidden></div>
 <script type="module" src="src/main.js"></script>
 </body></html>
