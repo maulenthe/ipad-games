@@ -2,24 +2,20 @@
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-27, HT-Reserve, v0.89.0)
+## Übergabenotiz (2026-12-27, HT-Reserve, v0.99.0)
 
-- **Gegenprobe 3 nicht bestanden (19-mal geraten, 4 schwer), alle Befunde behoben**, dazu 17 eigene aus einer Partie von Hand: `RELEASE.md`, Abschnitt „Gegenprobe 3“. Offen: Gegenprobe 4, B17 (Härte), Gerät.
-- **Vorschau vor dem Zug:** `sim/advice.js movePreview`, `routePreview` (Wartende nach dem Zug, Flugkosten, Anflug, letztes Flugzeug); `main.js showPreview`, `ui.preview`.
-- **Neue Flugzeuge fliegen sofort:** `network.js planeNeed` (leere Route, die jemand nähme → knappste Plätze), genutzt von `choose`, `buyPlane`, `perkEffect` und der Hilfe.
-- **Hilfe:** ein falscher Rat ist schlimmer als keiner. `guide.js`: `parkFrom`, `buyFor`, `close` nur einmal, `empty` nur für gebrauchte Routen.
-- **Züge während der Wahl gelten** (kein `no('choose')` mehr). Schutz des Streifens: 350 ms in CSS (`.weekend.open .sheet::after`).
-- **Balance-Schranke gelockert:** aktiver Bot 8 von 8 → mindestens 7 von 8 (`balance.test.js`, Grund in `RELEASE.md`).
-- **Von Hand spielen:** `scratchpad/ht-p.sh` war mein Helfer (Befehl, verkleinertes Bild). Level 4 und 5 sind für Unaufmerksame hart.
+- **v0.99.0 fertig:** Belege in `RELEASE.md`, Abschnitt „v0.99“; Werte in `BALANCE.md`.
+- **Kreis mit Öffnung:** `view.js bandOpen` (`fit.near`, `SHORT`), gezeichnet in `airport.js` (`gap`).
+- **Wochenend-Streifen oben:** Texte der Karten kurz halten, der Smoke-Test misst die Höhe mit breiter Schrift (höchstens 108 px).
+- **Balance ist sprunghaft:** 32 Seeds streuen um ± 3 Siege. Vor einer Änderung mit 128 Seeds messen; auch `build.test.js` prüfen.
+- **Hilfe:** ein falscher Rat ist schlimmer als keiner (`guide.js`).
 - SAVE_VERSION 36 (unverändert).
 
 ## Jetzt
 
-### Gegenprobe 4 (`docs/RELEASE_CHECK.md`): neuer Tester auf v0.89.0, danach Befunde beheben
-
-### HT-021 Härte von Level 2 bis 6 für langsame Spieler (nach dem Test, `RELEASE.md` B17)
-
 ### HT-022 Gesten am iPad prüfen (am Gerät offen)
+
+### HT-023 Rückmeldung der ersten fremden Tester zu v0.99 abarbeiten
 
 ## Ideen
 

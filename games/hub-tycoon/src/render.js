@@ -9,7 +9,7 @@ import { TEXT, profit } from './texts.js';
 import { paint, whenPainted } from './painting.js';
 import { drawAirport, drawRing, drawTooMany } from './airport.js';
 import { drawPlane, place, sprite } from './planes.js';
-import { bandRadius, bandStart, chipSpot, fitLevel, planeOnScreen, traceArc } from './view.js';
+import { bandOpen, bandRadius, chipSpot, fitLevel, planeOnScreen, traceArc } from './view.js';
 
 const C = THEME.color;
 const S = THEME.size;
@@ -116,7 +116,7 @@ export function createRenderer(canvas) {
   }
 
   // One object for all airports of a frame.
-  const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, terminal: 0, runway: 0, ring: 0, stars: 3, grow: 1, sign: null, color: null };
+  const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, gap: 0, n: 0, shown: 0, terminal: 0, runway: 0, ring: 0, stars: 3, grow: 1, sign: null, color: null };
   let crowd = null; let crowdOf = null; let crowdAt = '';
   stand.sign = (i) => CITY[crowd[i]].shape;
   stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeColor(route) : null; }; // a traveller has the colour of the route, exactly
@@ -129,7 +129,8 @@ export function createRenderer(canvas) {
     const born = clamp((now - shown.get(key)) / 280);
     const held = view.press === id || view.city === id || view.drag?.from === id || view.drag?.target === id;
     crowd = city.waiting; crowdOf = state; crowdAt = id;
-    stand.x = p.x; stand.y = p.y; stand.shape = CITY[id].shape; stand.hall = hallOf(state, id); stand.terminal = city.terminal; stand.runway = city.runway; stand.start = bandStart(fit, id);
+    stand.x = p.x; stand.y = p.y; stand.shape = CITY[id].shape; stand.hall = hallOf(state, id); stand.terminal = city.terminal; stand.runway = city.runway; 
+    const open = bandOpen(state, fit, id, stand.hall); stand.start = open.start; stand.gap = open.gap;
     stand.n = crowd.length;
     stand.shown = ease(`n${id}`, crowd.length, dt);
     stand.ring = ease(`q${id}`, city.ring, dt);
@@ -160,7 +161,7 @@ export function createRenderer(canvas) {
     // The name stays close until the crowd reaches its side; bigger halls push it further.
     const hall = hallOf(state, id);
     const wide = bandRadius(hall) - S.band;
-    const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > hall * 0.58;
+    const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > (bandOpen(state, fit, id, hall).gap ? 0 : hall * 0.58); // beside a short route the crowd may start at the name
     const near = ease(`m${id}`, crowded ? wide : S.city - S.band - S.bandWidth / 2 + (at.dx ? 3 : 0) + state.cities[id].terminal * 7 + (at.dx && state.cities[id].runway ? 32 : 0), dt);
     drawText(TEXT.city[id], at.x + at.dx * near, at.y + at.dy * near);
     // The flag says what comes: "Messe +7" counts down while the travellers arrive, and stays a moment after the last one.

@@ -185,6 +185,7 @@ export const TEXT = {
   // End of a level.
   end: {
     won: 'Geschafft',
+    all: 'Alle Level geschafft', // the first win of the last level
     peak: (share) => `Vollster Ring: ${percent(share)}`,
     best: `Kein Ring kam über ${percent(C.stars.three)}.`,
     more: (stars) => `Bleibt jeder Ring unter ${percent(stars === 2 ? C.stars.three : C.stars.two)}, gibt es ${stars + 1} Sterne.`,
@@ -220,7 +221,8 @@ export const TEXT = {
     sub: 'Wächst mit jedem geschafften Level.',
     nextPart: (level, part) => `Nach Level ${level}: ${part}`,
     stars: (n, all) => `${n} von ${all} Sternen`,
-    done: 'Alle Level geschafft: Tippe ein Gebäude an und hol dir die fehlenden Sterne.',
+    done: 'Alle Level geschafft: Tippe ein Schild mit Sternen an und hol dir die fehlenden.',
+    perfect: 'Alle Level mit drei Sternen geschafft: Dein Flughafen ist fertig. Ein Tipp auf ein Schild spielt das Level nochmal.',
     replay: (n, title, stars) => `Level ${n}: ${title}, ${stars} von 3 Sternen. Nochmal spielen`,
     parts: ['Graspiste', 'Hangar', 'Turm', 'Zweite Bahn', 'Terminal', 'Flugsteig', 'Lichter'],
     grown: (part) => `Neu an deinem Flughafen: ${part}`,

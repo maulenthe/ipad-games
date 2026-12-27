@@ -1,8 +1,18 @@
 # Hub Tycoon – Release-Check
 
-Stand 27.12.2026, v0.89.0 (nach Gegenprobe 3), Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52139893471 zu v0.89.0 (Commit 6111501), 2.483 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.99.0, Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`.
 
-**Urteil:** Kein A-Punkt offen. Ein B-Punkt offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Drei Gegenproben nicht bestanden (v0.86.0, v0.87.0, v0.88.0); in der dritten waren Ziel, Handgriffe und Geld richtig, 19 Stellen geraten. Alle Befunde der drei Proben sind behoben (Abschnitte „Gegenprobe 1“ bis „Gegenprobe 3“), dazu 17 eigene aus einer ganzen Partie von Hand. Offen ist die Gegenprobe 4 mit einem neuen Tester.
+**Urteil:** Bereit für fremde Tester am iPad. Kein A- und kein B-Punkt offen. Drei Gegenproben (v0.86 bis v0.88) nicht bestanden, alle Befunde behoben; eine vierte gab es nicht. Nur am Gerät prüfbar: Gesten, Schrift, Bildrate.
+
+## v0.99
+
+| Punkt | Geändert | Beleg |
+|---|---|---|
+| Härte (B17) | Anstieg Level 4 0,8 → 0,65, Level 5 0,8 → 0,75, Reisewelle Level 6 10 → 9 | `balance.test.js`: 10-s-Bot 25 / 24 / 26 von 32 (vorher 19 / 21 / 20), 2-s-Bot 32 / 32 / 31 |
+| Kurze Route unter den Wartekreisen | Der Kreis öffnet sich zur Route zum nächsten Flughafen, wenn zwei volle Hallen sie verdecken würden (`view.js bandOpen`) | `career.test.js`, Szene `shortRoute` |
+| X am Flughafen | Beide Deutungen geprüft. Das X oben rechts in „Dein Flughafen“ führt zum Titel (in Ordnung). Das Kreuz aus zwei Bahnen am ausgebauten Flughafen ist jetzt zwei parallele Bahnen | Smoke, Szenen `careerX`, `build` |
+| Streifen über dem Laden | Liegt oben über der Ziel-Zeile, links der Knöpfe; Zeitschutz gelöscht. Während der Wahl sind Ziel und Kasse verdeckt; die Karte nennt die Kasse | Smoke in vier Größen, auch mit breiter Schrift; Szene `weekendMoney` |
+| Ende von Level 6 und Karriere | Überschrift „Alle Level geschafft“. Der Text verlangte fehlende Sterne auch bei 18 von 18 und schickte zum Gebäude statt zum Schild | Szenen `won6`, `career6`, `careerPerfect` |
 
 Belege: Tests in `tests/` (`node --test "games/hub-tycoon/tests/*.test.js"`, 69 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen vier Größen durch jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardYard`, `hardMenu`, `hardManual`, `hardLookup`, `hardCareer`, `hardLost`, `hardIntro`). Szenen: `node scripts/shots.mjs hub-tycoon <szene> [--vp 1180x660]`.
 
@@ -48,7 +58,7 @@ Gefunden in v0.85.0 durch Fotos jedes Bildschirms, Lesen des Codes und einen Sel
 | B14 | Namen unter einem Flughafen konnten hinter dem Laden liegen (Level 5 bei 1180 × 660). | behoben: Die Namenssuche kennt die Breite der Leiste (`fitLevel`). Szene `l5late` |
 | B15 | Der Smoke-Test hing vom Zufall ab (Seed aus der Uhr, „wartet bis zu 60 s“). | behoben: fester Seed 20261226 |
 | B16 | Ruft die Hilfe ein Flugzeug zu einer vollen Route, fehlte es danach dort, wo es herkam: Sie schickte dasselbe Flugzeug hin und her. | behoben: Das letzte Flugzeug einer Route wird nur empfohlen, wenn woanders deutlich mehr Reisende ohne Weg warten (`spare` in `guide.js`) |
-| B17 | **Level 3 bis 6 sind für langsame Spieler hart.** Ein Bot, der nur alle 10 Sekunden handelt, gewinnt 20 bis 39 von 64 Partien (Level 1: 63, Level 2: 55). | **offen.** Grund: Balance nur auf Auftrag. Level 1 ist leicht, die Einführung nicht verlierbar. Mit der Rückmeldung der Tester entscheiden (HT-021) |
+| B17 | **Level 3 bis 6 sind für langsame Spieler hart.** Ein Bot, der nur alle 10 Sekunden handelt, gewinnt 20 bis 39 von 64 Partien (Level 1: 63, Level 2: 55). | **behoben in v0.99.0** (Abschnitt „v0.99“) |
 
 ### C – Detail (11 gefunden, 7 offen)
 
@@ -306,7 +316,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 
 ## Fragen an Mauritz (über den CEO)
 
-1. **Härte:** Level 3 bis 6 verlieren langsame Spieler oft (B17). Vor dem Test leichter machen oder die Rückmeldung abwarten?
+1. **Härte:** entschieden und umgesetzt in v0.99.0 (B17).
 2. **Einheit:** „Tsd. €“ steht an Kasse, Preisen und Schildchen. Kürzer ginge „T€“ oder ein eigenes Zeichen. So lassen?
 3. **`look-atlas.png`** (2,9 MB) bleibt als Quelle im Repo, gehört aber nicht in die App. Einverstanden?
 

@@ -191,23 +191,18 @@ canvas { display: block; }
 .ico-pic { width: 56px; flex: none; }
 .note { font-size: 15px; color: var(--c-inkSoft); }
 
-/* The weekend is a strip at the bottom, no higher than the bar it lies on (CONFIG.ui.hudBar): the map stays in view for the choice. */
-.modal.weekend { place-items: end center; background: rgba(30, 58, 68, 0.1); }
-.weekend .sheet { flex-direction: row; align-items: stretch; width: min(1100px, calc(100vw - 32px)); max-width: none; gap: 12px; padding: 8px 12px 8px 20px; margin-bottom: max(8px, env(safe-area-inset-bottom)); }
-/* The strip lies where the shop is: a tap aimed at the shop must not choose a reward. A shield lies on the cards for the
-   first 350 ms (real time, also when the page clock stands), then it is gone. */
-.weekend .sheet { position: relative; }
-.weekend.open .sheet::after { content: ''; position: absolute; inset: 0; animation: shield 1ms linear 350ms forwards; }
-@keyframes shield { to { visibility: hidden; } }
-.ask-row { flex: none; width: 176px; align-self: center; }
-.ask-row h2 { font-size: 22px; line-height: 1.2; }
+/* The weekend is a strip at the top, over the goal line (which has no buttons) and left of the keys, no higher than CONFIG.ui.hudBar:
+   the map stays in view, and a tap aimed at the shop or a key never lands on a reward. */
+.modal.weekend { place-items: start; background: rgba(30, 58, 68, 0.1); }
+.weekend .sheet { flex-direction: row; align-items: stretch; width: calc(100vw - 2 * var(--edge) - 216px); max-width: none; gap: 10px; padding: 5px 10px 5px 20px; margin: max(6px, env(safe-area-inset-top)) var(--edge) 0; }
+.ask-row { flex: none; width: 132px; align-self: center; }
+.ask-row h2 { font-size: 17px; line-height: 1.2; }
 .ask-row p { font-size: 14px; line-height: 1.25; }
-.card { flex: 1 1 0; min-width: 0; min-height: 68px; display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 8px; text-align: left; border-radius: 14px; background: rgba(40, 56, 74, 0.07); }
+.card { flex: 1 1 0; min-width: 0; min-height: 68px; display: flex; align-items: center; gap: 10px; padding: 2px 12px 2px 8px; text-align: left; border-radius: 14px; background: rgba(40, 56, 74, 0.07); }
 .card canvas { flex: none; }
 .card .words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.card .what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 15px; line-height: 1.25; }
 .card b { font-size: 18px; }
-.card .now { font-size: 15px; line-height: 1.25; font-weight: 700; }
+.card .now { font-size: 14px; line-height: 1.25; font-weight: 700; }
 .art { width: 288px; border-radius: 14px 14px 0 0; }
 
 .end .sheet { align-items: center; text-align: center; width: 460px; }

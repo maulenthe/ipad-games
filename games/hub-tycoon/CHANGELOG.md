@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.99.0 · 2026-12-27 · Fairer Himmel
+
+- **Level 4 bis 6 sind fairer.** Der Andrang wächst langsamer. Wer ruhig spielt und alle paar Sekunden handelt, gewinnt jetzt meistens.
+- **Kurze Routen bleiben sichtbar.** Der Kreis der Wartenden öffnet sich zur kurzen Route hin, zum Beispiel zwischen Kopenhagen und Berlin.
+- **Belohnung oben.** Die Wahl am Wochenende liegt am oberen Rand. Laden und Flugzeuge bleiben frei, und die Karten sagen nur noch, was sich ändert.
+- **Zweite Bahn:** Zwei Bahnen nebeneinander statt eines Kreuzes.
+- **Schluss der Karriere:** Nach dem letzten Level steht dort „Alle Level geschafft“. Wer alle 18 Sterne hat, liest es auch.
+
 ## v0.89.0 · 2026-12-27 · Vorher sehen, was ein Zug bedeutet
 
 Ein dritter fremder Tester kam bis Level 4 und musste 19-mal raten. Dazu kam eine ganze eigene Partie bis Level 6.

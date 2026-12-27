@@ -1,5 +1,5 @@
 // All tunable values. Levels unlock ideas one by one: network (1–2), money (3–4), airport building (5–6).
-export const GAME = { slug: 'hub-tycoon', version: '0.89.0' };
+export const GAME = { slug: 'hub-tycoon', version: '0.99.0' };
 
 export const SAVE_VERSION = 36;
 
@@ -105,19 +105,19 @@ export const CONFIG = {
     {
       id: 'transatlantic', goal: 420, money: 60,
       cities: [['ROM', 0, 9], ['BCN', 0, 9], ['MUC', 0, 9], ['MAD', 25, 8], ['ATH', 65, 8], ['IST', 115, 8], ['LIS', 170, 7]],
-      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet', 'jumbo'], maxRoutes: 8, growth: 0.8, rush: 25, rushFrom: 30, rushSize: 8,
+      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet', 'jumbo'], maxRoutes: 8, growth: 0.65, rush: 25, rushFrom: 30, rushSize: 8,
       weekends: [['cash', 'hall'], ['jet', 'crew'], ['hall', 'cash'], ['cash', 'jet']],
     },
     {
       id: 'hub', goal: 430, money: 70, build: true,
       cities: [['MUC', 0, 9], ['LON', 0, 8], ['ROM', 0, 8], ['WAW', 25, 8], ['CPH', 65, 8], ['MAD', 115, 8], ['IST', 170, 7]],
-      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet'], maxRoutes: 8, growth: 0.8, rush: 24, rushFrom: 30, rushSize: 9,
+      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet'], maxRoutes: 8, growth: 0.75, rush: 24, rushFrom: 30, rushSize: 9,
       weekends: [['cash', 'jet'], ['prop2', 'cash'], ['cash', 'jet'], ['jumbo', 'cash']],
     },
     {
       id: 'europe', goal: 480, money: 80, build: true,
       cities: [['ZRH', 0, 9], ['PAR', 0, 9], ['ROM', 0, 9], ['BCN', 25, 8], ['VIE', 60, 8], ['LIS', 105, 8], ['WAW', 150, 8]],
-      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet', 'jumbo'], maxRoutes: 8, growth: 0.9, rush: 22, rushFrom: 30, rushSize: 10,
+      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet', 'jumbo'], maxRoutes: 8, growth: 0.9, rush: 22, rushFrom: 30, rushSize: 9,
       weekends: [['cash', 'jet'], ['jumbo', 'cash'], ['cash', 'prop2'], ['jet', 'cash']],
     },
   ],

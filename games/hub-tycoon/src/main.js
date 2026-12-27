@@ -667,9 +667,10 @@ window.__smoke = async () => {
     frame();
     if (ui.kind !== 'weekend' || $$('.card').length !== 2) fail(`The weekend must offer two cards once the finger is up (${ui.kind})`);
     if ($$('.card .now').some((n) => n.textContent.length < 12)) fail('Every reward must say what it changes right now');
-    // Blind test 2: two cards never say the same; the sheet lies at the bottom and leaves the map in view; the head says "Wochenende".
+    // Blind test 2: two cards never say the same; the sheet lies at the top, clear of shop and keys, and leaves the map in view; the head says "Wochenende".
     if ($$('.card .now')[0].textContent === $$('.card .now')[1].textContent) fail(`Both rewards say the same: "${$('.card .now').textContent}"`);
-    if ($('.weekend .sheet').getBoundingClientRect().top < innerHeight - CONFIG.ui.hudBar - 12) fail(`The weekend must be a strip at the bottom, no higher than the bar (${Math.round(innerHeight - $('.weekend .sheet').getBoundingClientRect().top)} px)`);
+    const stripBox = $('.weekend .sheet').getBoundingClientRect();
+    if (stripBox.bottom > CONFIG.ui.hudBar + 12 || stripBox.right > $('.keys').getBoundingClientRect().left) fail(`The weekend must be a strip at the top, no higher than the bar and left of the keys (${Math.round(stripBox.bottom)} px high, ends at ${Math.round(stripBox.right)})`);
     ui.update(state, view);
     if ($('.week span').textContent !== TEXT.weekend.title) fail(`While a reward waits the head must name the weekend, not "${$('.week span').textContent}"`);
     check('weekend');
@@ -806,6 +807,9 @@ window.__smoke = async () => {
     // Leaving a running level asks first.
     act('menu'); act('leave');
     if (ui.kind !== 'career') fail('The menu must lead to the own airport');
+    act('close');
+    if (ui.kind !== 'home' || !ui.modalOpen) fail('The X on the own airport must lead back to the title');
+    act('career');
     act('replay');
     if (ui.kind !== 'ask') fail('Another level must ask before the running one is lost');
     check('question: other level');

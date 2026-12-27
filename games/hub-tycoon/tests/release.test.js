@@ -563,8 +563,8 @@ test('the bars at the top and the bottom never lie on an airport or its ring; "+
 test('the weekend takes the first tap and waits for a lifted finger; a drag into the open is answered; the speed is stored', () => {
   const main = file('src/main.js'); const ui = file('src/ui.js');
   assert.ok(!/guardMs|openedAt|isTrusted/.test(main + ui + file('src/config.js')), 'no lock time on the reward cards: a tap that is seen is a tap that counts');
-  // Own play, round 3: the strip lies where the shop is. A shield in the style sheet (real time, not game time) keeps a tap aimed at the shop from choosing a reward.
-  assert.match(file('style.css'), /\.weekend\.open \.sheet::after \{[^}]*animation: shield 1ms linear 350ms forwards/);
+  // v0.99: the strip lies at the top, clear of the shop, so it needs no lock time (the smoke test measures the place).
+  assert.match(file('style.css'), /\.modal\.weekend \{ place-items: start;/); assert.ok(!/shield/.test(file('style.css')));
   assert.match(main, /if \(state\.choice && !ui\.modalOpen && !busy\)/);
   assert.ok(!/queued/.test(main) && !/no\('choose'\)/.test(file('src/sim/actions.js')), 'a move finished while the weekend begins is carried out at once');
   assert.match(main, /renderer\.miss\(x, y\);/); assert.match(main, /TEXT\.say\.noAirport/); assert.match(main, /TEXT\.say\.noRoute/);

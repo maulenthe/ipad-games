@@ -6,7 +6,7 @@ import { createGame } from '../src/sim/state.js';
 import { careerLevels, cleanCareer, recordWin, starsFor } from '../src/sim/levels.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { applyAction } from '../src/sim/actions.js';
-import { bandRadius, fitLevel, seatAngle, seatStep } from '../src/view.js';
+import { bandOpen, bandRadius, fitLevel, onArc, seatAngle, seatStep } from '../src/view.js';
 import { run } from './helpers.js';
 
 test('stars of the old career stay and keep their levels open', () => {
@@ -100,4 +100,22 @@ test('full airports never cover their neighbours: two bigger halls side by side 
     // A fully extended airport beside one with one terminal (levels with building, on the screens of the app).
     if (level.build && h >= 744) assert.ok(near >= outer(CONFIG.airport.hall + 2 * CONFIG.build.terminal.hall) + outer(CONFIG.airport.hall + CONFIG.build.terminal.hall), `${level.id} ${w}×${h}`);
   }
+});
+
+test('a short route stays in view: the circles at both ends open towards it, all others stay closed', () => {
+  const level = CONFIG.levels[1]; const fit = fitLevel(level, 1180, 820);
+  assert.equal(fit.near.BER, 'CPH'); assert.equal(fit.near.CPH, 'BER');
+  assert.equal(bandOpen({ routes: [] }, fit, 'BER', 10).gap, 0, 'no route, no opening');
+  const state = { routes: [{ a: 'BER', b: 'CPH' }] };
+  for (const [id, to] of [['BER', 'CPH'], ['CPH', 'BER']]) for (const hall of [10, 14, 18]) {
+    const { start, gap } = bandOpen(state, fit, id, hall);
+    assert.ok(gap > 0);
+    const p = fit.at[id]; const at = onArc(fit, id, to, bandRadius(hall) / Math.hypot(fit.at[to].x - p.x, fit.at[to].y - p.y));
+    const line = Math.atan2(at.y - p.y, at.x - p.x);
+    for (let i = 0; i < hall; i++) {
+      const off = Math.abs(Math.atan2(Math.sin(seatAngle(start, i, hall, gap) - line), Math.cos(seatAngle(start, i, hall, gap) - line)));
+      assert.ok(off * bandRadius(hall) > 18, `${id}, hall ${hall}: traveller ${i} stands ${(off * bandRadius(hall)).toFixed(0)} px beside the route`);
+    }
+  }
+  assert.equal(bandOpen({ routes: [{ a: 'WAW', b: 'BER' }] }, fit, 'WAW', 10).gap, 0);
 });

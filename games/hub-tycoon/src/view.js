@@ -12,6 +12,7 @@ const SAMPLES = 20;
 const TAU = Math.PI * 2;
 const REACH = S.band + S.bandWidth / 2; // radius of an airport whose hall is full
 const GATE = REACH + 13; // aircraft on the ground stand outside of it
+const SHORT = 10; // a route with less free line than this between two full halls is short
 const CHIP = 72; // half the width of a profit tag ("Woche +12 Tsd. €")
 const other = { x: 0, y: 0, angle: 0 };
 const POP = REACH + 36; // how far from the middle of an airport the "+3" of a landing stands
@@ -44,7 +45,7 @@ export function fitLevel(level, w, h) {
   // The painting always covers the screen.
   const hold = (o, size, all) => Math.min(0, Math.max(size - all * k, o));
   const fit = { w, h, k, room, ox: hold(w / 2 - ((minX + maxX) / 2) * k, w, M.w), oy: hold((pad.top + h - pad.bottom) / 2 - ((minY + maxY) / 2) * k, h, M.h),
-    at: {}, name: {}, arcs: {}, chips: {}, midX: 0, midY: 0 };
+    at: {}, name: {}, near: {}, arcs: {}, chips: {}, midX: 0, midY: 0 };
   for (const c of cities) {
     const p = (fit.at[c.id] = { x: c.at[0] * k + fit.ox, y: c.at[1] * k + fit.oy });
     fit.midX += p.x / cities.length; fit.midY += p.y / cities.length;
@@ -56,6 +57,9 @@ export function fitLevel(level, w, h) {
     const width = TEXT.city[c.id].length * 9.4;
     const near = cities.filter((o) => o !== c).map((o) => fit.at[o.id])
       .sort((q, r) => Math.hypot(q.x - p.x, q.y - p.y) - Math.hypot(r.x - p.x, r.y - p.y));
+    // The nearest airport, if so close that two full halls leave less than SHORT px of their route free.
+    const next = cities.find((o) => fit.at[o.id] === near[0]);
+    if (Math.hypot(near[0].x - p.x, near[0].y - p.y) < 2 * reachOf(maxHall(level)) + SHORT) fit.near[c.id] = next.id;
     let best = null;
     for (const [dx, dy, extra] of [[0, -1, 0], [0, 1, 0.2], [1, 0, 0.6], [-1, 0, 0.6]]) {
       const box = { x: p.x + dx * (REACH + 8 + width / 2), y: p.y + dy * (REACH + 14), r: width / 2 };
@@ -164,9 +168,25 @@ export const bandStart = (fit, id) => Math.atan2(-fit.name[id].dy, -fit.name[id]
 const GROUP = CONFIG.airport.group;
 const GAP = 0.7; // space between two groups, in seats
 /** Angle from one seat to the next. */
-export const seatStep = (hall) => TAU / (hall + (hall > GROUP ? Math.ceil(hall / GROUP) * GAP : 0));
+export const seatStep = (hall, gap = 0) => (TAU - gap) / (hall + (hall > GROUP ? Math.ceil(hall / GROUP) * GAP : 0));
 /** Angle of seat i. Travellers stand in groups of five, so a glance counts them; the first group stands opposite the name, the next ones follow clockwise. */
-export const seatAngle = (start, i, hall) => start + (i + Math.floor(i / GROUP) * GAP - (Math.min(GROUP, hall) - 1) / 2) * seatStep(hall);
+export const seatAngle = (start, i, hall, gap = 0) => start + (i + Math.floor(i / GROUP) * GAP - (Math.min(GROUP, hall) - 1) / 2) * seatStep(hall, gap);
+
+/**
+ * A short route to the nearest airport would lie under two full circles: there the circle stays open towards the route.
+ * Returns the width of the opening (radians, 0 = closed circle) and writes where the first group stands, right behind it.
+ */
+const open = { start: 0, gap: 0 };
+export function bandOpen(state, fit, id, hall) {
+  const to = fit.near[id];
+  open.gap = 0; open.start = bandStart(fit, id);
+  if (!to || !state.routes.some((r) => (r.a === id && r.b === to) || (r.b === id && r.a === to))) return open;
+  const p = fit.at[id]; const q = fit.at[to]; const R = bandRadius(hall);
+  onArc(fit, id, to, Math.min(0.5, R / Math.hypot(q.x - p.x, q.y - p.y)), tmp);
+  open.gap = S.band / R; // about 36 px: the line with its rim, and paper that ends round
+  open.start = Math.atan2(tmp.y - p.y, tmp.x - p.x) + open.gap / 2 + (Math.min(GROUP, hall) / 2) * seatStep(hall, open.gap);
+  return open;
+}
 
 /** Where the profit of a route stands: beside its line, clear of airports, names and other profits. */
 export function chipSpot(fit, a, b, routes = []) {

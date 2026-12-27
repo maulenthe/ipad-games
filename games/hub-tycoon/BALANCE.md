@@ -2,6 +2,16 @@
 
 Tabelle neu messen: `node games/hub-tycoon/tests/measure.mjs`. Messungen vor v0.83 galten der alten Wirtschaft (Git-Historie).
 
+## 2026-12-27 – v0.99.0, Bot-Partien, 32 Seeds je Zeile
+
+Anstieg je Minute: Level 4 0,8 → 0,65, Level 5 0,8 → 0,75. Reisewelle in Level 6: 10 → 9 Reisende. Schranke des 2-s-Bots strenger: 7 von 8 → 8 von 8. Neue Schranke: 10-s-Bot 24 bis 27 von 32, 2-s-Bot mindestens 29.
+
+| Level | 2 s / 6 s / 10 s vorher | nachher |
+|---|---|---|
+| 4 | 29 / 24 / 19 | 32 / 29 / 25 |
+| 5 | 29 / 28 / 21 | 32 / 31 / 24 |
+| 6 | 31 / 29 / 20 | 31 / 28 / 26 |
+
 ## 2026-12-26 – v0.86.0, Bot-Partien, 64 Seeds je Zeile
 
 Geändert: Jet 270 → 280, Geld je Landung ganz gerundet. Keine Schranke gelockert.

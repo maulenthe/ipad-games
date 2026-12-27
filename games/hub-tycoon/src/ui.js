@@ -187,12 +187,12 @@ export function createUI(root, on) {
 
   function openWeekend(state) {
     show('weekend',
-      // The sheet is a strip at the bottom, as high as the bar it lies on: no airport stands under it, the whole map stays in view.
+      // The sheet is a strip at the top, over the goal line: no airport, no shop card and no key lies under it.
       el('div', { class: 'ask-row' }, el('h2', {}, TEXT.weekend.title), el('p', {}, state.level === CONFIG.intro.id ? TEXT.weekend.first : TEXT.weekend.sub)),
       // Every card says what it is, and in its second line what it changes in the game as it stands ("Jetzt …"). A tap chooses at once.
       ...state.choice.map((id, index) => el('button', { class: 'card', 'data-act': 'perk', onclick: () => { close(); on.choose(index); } },
         perkPicture(id),
-        el('span', { class: 'words' }, el('span', { class: 'what' }, el('b', {}, TEXT.perk[id].title), el('span', {}, TEXT.perk[id].text)), el('span', { class: 'now' }, on.perkNow(id))))));
+        el('span', { class: 'words' }, el('b', {}, TEXT.perk[id].title), el('span', { class: 'now' }, on.perkNow(id))))));
   }
 
   /** advice: { code, city?, n?, plane? } from sim/advice.js. */
@@ -206,7 +206,7 @@ export function createUI(root, on) {
         button(TEXT.end.toCareer, 'next', () => openCareer(), true));
     } else if (over.won) {
       show('end',
-        el('h2', {}, TEXT.end.won), stars(over.stars, 56),
+        el('h2', {}, grown === LEVELS.length - 1 ? TEXT.end.all : TEXT.end.won), stars(over.stars, 56),
         ringPicture(state.peak, TEXT.end.peak(state.peak)),
         el('p', {}, over.stars === 3 ? TEXT.end.best : TEXT.end.more(over.stars)),
         state.cash === null ? null : el('p', { class: 'note' }, TEXT.end.cash(state.cash)),
@@ -255,7 +255,7 @@ export function createUI(root, on) {
       next ? el('button', { class: 'next', 'data-act': 'play', onclick: () => leave('play', () => on.start(next.id), () => openCareer()) },
         el('span', { class: 'what' }, el('b', {}, TEXT.levelName(levelNo(next.id), TEXT.level[next.id])), el('span', {}, TEXT.goal(next.goal))),
         el('span', { class: 'go' }, icon('play'), TEXT.play)) // it is the button that starts the level, and it looks like one
-        : el('p', { class: 'next done' }, TEXT.home.done));
+        : el('p', { class: 'next done' }, data.stars === LEVELS.length * 3 ? TEXT.home.perfect : TEXT.home.done));
     kind = 'career';
     on.modal(true);
     if (grown !== null && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

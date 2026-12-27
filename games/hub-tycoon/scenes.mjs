@@ -85,6 +85,9 @@ const scenes = {
   career4: async (page) => { await knows(page, starsFor(4)); await tapAct(page, 'career'); await wait(page, 300); },
   career5: async (page) => { await knows(page, starsFor(5)); await tapAct(page, 'career'); await wait(page, 300); },
   career6: async (page) => { await knows(page, starsFor(6)); await tapAct(page, 'career'); await wait(page, 300); },
+  careerPerfect: async (page) => { await knows(page, starsFor(6, [3, 3, 3, 3, 3, 3])); await tapAct(page, 'career'); await wait(page, 300); },
+  // The X at the top right leads back to the title.
+  careerX: async (page) => { await scenes.career6(page); await tapAct(page, 'close'); await must(page, 'Das X führt nicht zum Titel', () => window.__game.ui.kind === 'home'); },
   // The moment after a win: the new part rises (seen half way).
   careerGrow: async (page) => { await knows(page, starsFor(2)); await page.evaluate(() => window.__game.ui.openCareer(1)); await wait(page, 700); },
 
@@ -110,6 +113,17 @@ const scenes = {
   l4early: async (page) => { await played(page, 'transatlantic', 30, 3); }, l4late: async (page) => { await played(page, 'transatlantic', 200, 3, 0.5); },
   l5early: async (page) => { await played(page, 'hub', 30, 4); }, l5late: async (page) => { await played(page, 'hub', 200, 4, 0.5); },
   l6early: async (page) => { await played(page, 'europe', 30, 3); }, l6late: async (page) => { await played(page, 'europe', 200, 3, 0.5); },
+  // The shortest route (Copenhagen–Berlin): full halls at both ends, then both over.
+  shortRoute: async (page) => {
+    await played(page, 'network', 100, 3, 9);
+    await page.evaluate(() => {
+      const g = window.__game; const s = g.state;
+      g.dispatch({ type: 'openRoute', a: 'BER', b: 'CPH' }); g.dispatch({ type: 'openRoute', a: 'BER', b: 'PAR' }); g.dispatch({ type: 'openRoute', a: 'LON', b: 'PAR' });
+      for (const [id, n, ring] of [['BER', 13, 0.3], ['CPH', 10, 0], ['LON', 8, 0], ['PAR', 10, 0]]) { s.cities[id].waiting = Array.from({ length: n }, (_, i) => Object.keys(s.cities).filter((c) => c !== id)[i % 4]); s.cities[id].ring = ring; }
+      if (!g.paused) document.querySelector('[data-act="pause"]').click();
+    });
+    await wait(page, 500);
+  },
   // Can the travellers be counted at a glance? Halls of 10, 14 and 22 seats: almost full, full, and over.
   fullHall: async (page) => {
     await played(page, 'europe', 120, 3);
@@ -160,6 +174,7 @@ const scenes = {
   lookupSigns: (page) => lookup(page, 'signs'), lookupCities: (page) => lookup(page, 'cities'), lookupPlanes: (page) => lookup(page, 'planes'), lookupBuild: (page) => lookup(page, 'build'), lookupPerks: (page) => lookup(page, 'perks'),
   // --- Ends ----------------------------------------------------------------------------------------------------------
   won: async (page) => { await ended(page, 'network', true, 0.41); },
+  won6: async (page) => { await ended(page, 'europe', true, 0.41); },
   won3: async (page) => { await ended(page, 'scenario', true, 0.12); },
   wonGrow: async (page) => { await ended(page, 'network', true, 0.41); await tapAct(page, 'next'); await wait(page, 2200); },
   lost: async (page) => { await ended(page, 'alpine', false); },
