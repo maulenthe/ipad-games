@@ -1,10 +1,10 @@
 # Ricochet Grid – Release-Check
 
-Stand 27.12.2026, v0.18.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik): CI-Lauf 51994643145 zu v0.17.1, 2.343 Tests grün, alle fünf Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.18.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52058503009 zu v0.18.0, 2.430 Tests grün, alle fünf Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
 
 **Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund, beide liegen Mauritz vor), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 ist nicht bestanden; ihre 11 Befunde sind in v0.18.0 behoben. Gegenprobe 2 steht aus.
 
-Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 89 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
+Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 92 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
 
 ## Befunde
 
