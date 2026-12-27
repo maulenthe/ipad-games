@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { roadNear, pointOnPath } from './map.js';
 import { distToSegment } from './detour.js';
-import { buildRadius, checkGround, farReason, terrainOf } from './terrain.js';
+import { buildRadius, checkGround, farReason, siteBonus, terrainOf } from './terrain.js';
 import { isTower, wallLines, wallNodes, wetAt } from './wall-shape.js';
 import { TEXT } from '../texts.js';
 
@@ -150,4 +150,34 @@ export function slotAtPoint(state, x, y, reach = CONFIG.map.tapRadius) {
     if (d <= bestD) { best = s; bestD = d; }
   }
   return best ?? wall;
+}
+
+/** Where „sichern“ puts the next tower for a road: on a free end or corner of its wall (there it becomes the corner tower and shoots
+ * further), else on a hill beside the road, else on free ground behind the wall. Null when there is no room. */
+export function secureTowerSite(state, pathId) {
+  const path = state.paths[pathId];
+  const { frontDistance, wallLine } = P;
+  const at = pointOnPath(path, path.length - frontDistance);
+  const far = (n) => Math.hypot(n.x - at.x, n.y - at.y);
+  const taken = (n) => state.slots.some(s => s.building && s.kind !== 'wall' && Math.hypot(s.x - n.x, s.y - n.y) < S.same);
+  let best = null;
+  for (const node of wallNodes(state.slots)) {
+    if (far(node) >= wallLine.towerNear || taken(node) || (best && far(node) >= far(best))) continue;
+    const { site } = inspectSite(state, 'archer', node.x, node.y);
+    if (site) best = site;
+  }
+  if (best) return best;
+  const behind = pointOnPath(path, path.length - frontDistance + wallLine.towerBehind);
+  const near = { x: behind.x - behind.uy * wallLine.towerSide, y: behind.y + behind.ux * wallLine.towerSide };
+  const terrain = terrainOf(state);
+  let ground = null;
+  for (let r = 0; r <= wallLine.towerSearch; r += 12) {
+    for (let a = 0; a < 24; a++) {
+      const { site } = inspectSite(state, 'archer', near.x + Math.cos(a / 12 * Math.PI) * r, near.y + Math.sin(a / 12 * Math.PI) * r);
+      if (!site) continue;
+      if (siteBonus(terrain, 'archer', site.x, site.y)?.active) return site;
+      ground ??= site;
+    }
+  }
+  return ground;
 }

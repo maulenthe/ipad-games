@@ -6,7 +6,7 @@ import { createState, easeLapse, step, timeLapse } from './sim/state.js';
 import { rememberPositions } from './motion.js';
 import { applyAction, planWallPath } from './sim/actions.js';
 import { buildCostOf } from './sim/rules.js';
-import { affordOf, morningChoice, sideName } from './sim/morning-choice.js';
+import { affordNow, morningChoice, sideName } from './sim/morning-choice.js';
 import { keepStage } from './sim/keep.js';
 import { councilAfter } from './sim/council.js';
 import { sectionAt } from './sim/troops.js';
@@ -22,7 +22,7 @@ import { createRenderer } from './render.js';
 import { createUI } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
-import { inspectSite, slotAtPoint } from './sim/placement.js';
+import { inspectSite, secureTowerSite, slotAtPoint } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, closeLeak, openEnd, planWallLine, secureWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
@@ -217,6 +217,17 @@ const ui = createUI(document.getElementById('ui'), {
     selectSlot(id);
   },
   onSecure: secureSide,
+  // „Ausbauen“ with a house: the tool opens with a place on a quiet road inside the village; ✓ builds it.
+  onGrowHouse() {
+    if (currentStep()) return;
+    pickBuilding('house');
+    const hot = state.wave.attacks.map(a => a.pathId);
+    const roads = state.paths.filter(p => !hot.includes(p.id)).concat(state.paths.filter(p => hot.includes(p.id)));
+    let site = null;
+    for (const road of roads) site ??= findSite(state, 'house', pointOnPath(road, road.length - CONFIG.placement.houseRow), CONFIG.placement.houseRow / 2);
+    site ??= findSite(state, 'house', { x: 0, y: -CONFIG.placement.houseRow });
+    if (site) { cam.x = site.x; cam.y = site.y; clampCamera(cam); previewAt(site); }
+  },
   // QA 12.12.: the morning report's trail line – the camera goes to the way around the wall, the trail shows stronger.
   onShowTrail(at) {
     cam.x = at.x; cam.y = at.y;
@@ -324,7 +335,12 @@ const ui = createUI(document.getElementById('ui'), {
     const choices = known ?? ringChoices(state);
     const plan = choices[pick] ?? planRing(state);
     // QA 15.12.: goal box, sign and ghost wall all point at the same gap.
-    const lead = leadLine(plan.lines, gap);
+    // Tonight's side first: where the attackers walk around a wall, the ring starts (not at a gap on a quiet side).
+    const tonight = state.wave.attacks.map(({ pathId }) => {
+      const road = state.paths[pathId];
+      return openEnd(state, pathId)?.corner ?? (road.walls.length ? null : pointOnPath(road, road.length - CONFIG.placement.frontDistance));
+    }).find(Boolean);
+    const lead = leadLine(plan.lines, tonight ?? gap);
     const first = lead?.line;
     if (plan.gap || first) {
       const at = lead?.at ?? plan.gap;
@@ -379,7 +395,7 @@ function pickBuilding(type, slotId = null) {
 }
 
 /** The next step on the side the enemy comes from, the same one the card names: a ghost wall across its road, a wall that closes the
- * open end, the keep (for the stage that opens level 3), a tower to upgrade, or a new tower behind the wall. */
+ * open end, a tower to upgrade, or a new tower at the wall. */
 function secureSide(pathId) {
   const road = state.paths[pathId];
   const side = dayIntel().choice.sides.find(s => s.pathId === pathId);
@@ -393,7 +409,14 @@ function secureSide(pathId) {
     Object.assign(placement, { wallLine: plan, preview: plan.sites[0], detours: plan.detours ?? null, closes: plan.closes ?? [], links: [] });
     ui.openPlacement(state, placement);
   };
-  if (side?.step === 'keep') { placement = null; selectSlot(null); ui.openKeep(state); return; }
+  if (side?.step === 'barracks') {
+    // A barracks stands inside the village, on the side of tonight's road.
+    pickBuilding('barracks');
+    const inside = pointOnPath(road, road.length - frontDistance / 2);
+    const site = findSite(state, 'barracks', inside);
+    if (site) { cam.x = site.x; cam.y = site.y; clampCamera(cam); previewAt(site); }
+    return;
+  }
   if (side?.step === 'upgrade') {
     const slot = state.slots[side.slot];
     cam.x = slot.x; cam.y = slot.y; clampCamera(cam);
@@ -416,8 +439,7 @@ function secureSide(pathId) {
   mark(out.x, out.y, TEXT.signs.from(sideName(state, pathId)));
   if (road.walls.length) {
     pickBuilding('archer');
-    const behind = pointOnPath(road, road.length - frontDistance + wallLine.towerBehind);
-    const site = findSite(state, 'archer', { x: behind.x - behind.uy * wallLine.towerSide, y: behind.y + behind.ux * wallLine.towerSide });
+    const site = secureTowerSite(state, pathId);
     if (site) previewAt(site);
     return;
   }
@@ -678,8 +700,8 @@ function dayIntel() {
     const open = unguardedRoads(state);
     intel = { choice: morningChoice(state), bare: open.length ? TEXT.hud.bare(open.map(({ pathId }) => sideName(state, pathId))) : '' };
   }
-  const { grow, secure } = intel.choice;
-  intel.choice.afford = grow && secure ? affordOf(state.gold, secure, grow.cost) : null;
+  const { grow, secure, house } = intel.choice;
+  intel.choice.afford = affordNow(state.gold, secure, grow, house);
   intel.safe ??= intel.choice.sides.filter(s => s.safe).map(s => s.pathId);
   return intel;
 }
@@ -771,7 +793,7 @@ window.matchMedia('(orientation: portrait)').addEventListener('change', (e) => {
 // Developer hook for tests and scenes (scripts/shots.mjs, scripts/smoke.mjs). No button, key or address leads here.
 window.__game = { get state() { return state; }, get roadFocus() { return roadFocus; }, get step() { return currentStep(); }, get speed() { return speed; },
   meta, ui, dispatch, cam, tick: step, selectSlot, finishGuide, fit: fitCamera, act: (action) => applyAction(state, action), away, fatal: onFatal,
-  findSite, guideWall: () => guideWall(state), guideWallOn: (pathId) => { const plan = suggestWallLine(state, pathId); return plan.reason ? null : plan; },
+  findSite, signBoxes: () => renderer.signBoxes, guideWall: () => guideWall(state), guideWallOn: (pathId) => { const plan = suggestWallLine(state, pathId); return plan.reason ? null : plan; },
   load(next) { started = true; ui.closeModal(); setState(next); if (next.phase === 'won' || next.phase === 'lost') ui.showEnd(next); },
   /** A new player: nothing played, nothing seen, the title. */
   reset() { started = false; Object.assign(meta, { guided: false, runs: 0, seen: [], talk: {}, records: {}, crash: 0 }); notice = ''; placement = null; ui.clearToast(); setState(createState(1, 'normal', 'short')); speed = fast = 1; ui.setSpeed(speed, fast); ui.openTitle(); },

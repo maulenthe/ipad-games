@@ -6,7 +6,8 @@ import { buildingDef } from './rules.js';
 
 /**
  * { boss, night, nights: mornings left before it (0 = tonight), armor, stage: the keep's stage, stageNeed: the stage that opens level 3,
- *   stageCost: gold for the stages still missing, strong: towers on level 3, towers: all towers, warn: time to say it every morning }
+ *   stageCost: gold for the stages still missing, strong: towers on level 3, towers: all towers, warn: time to say it every morning,
+ *   weak / hit: what one arrow of an archer tower on level 1 / level 3 still does to him }
  * or null when the map has no boss ahead.
  */
 export function bossPlan(state) {
@@ -23,6 +24,9 @@ export function bossPlan(state) {
     if (b.level >= 3) strong++;
   }
   const nights = night - state.night;
-  return { boss, night, nights, armor: CONFIG.enemies[boss].armor, stage: state.castle.stage, stageNeed, stageCost, strong, towers,
+  const { armor } = CONFIG.enemies[boss];
+  const through = (damage) => Math.max(1, damage - armor);
+  const top = Math.min(...Object.keys(CONFIG.upgrades.archer).map(path => buildingDef('archer', 3, path).damage));
+  return { boss, night, nights, armor, weak: through(CONFIG.buildings.archer.damage), hit: through(top), stage: state.castle.stage, stageNeed, stageCost, strong, towers,
     warn: nights <= CONFIG.nights.bossWarn };
 }

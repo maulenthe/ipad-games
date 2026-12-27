@@ -36,7 +36,8 @@ export const CONFIG = {
       secureMore: [40, 80], // „sichern“ makes its wall this much longer at an end when attackers would walk around it
       closeBends: [0, 0.45, -0.45, 0.9, -0.9], closeInto: 10, // closing an open wall end: straight on first, then bent (radians); this far into the obstacle
       markOut: 170, markSeconds: 6, // lesson and warning mark the road this far beyond the wall, this long
-      towerBehind: 45, towerSide: 70, // „sichern“ offers a tower this far behind the wall, this far beside the road
+      towerBehind: 45, towerSide: 70, // „sichern“ offers a tower this far behind the wall, this far beside the road …
+      towerNear: 190, towerSearch: 180, // … after the wall ends within this distance of the road's front; a hill within this search radius comes next
       snap: 30, // a wall end this close to another wall's end joins it (rings close without a gap)
       // Drawing with the finger (Gesellschafter 20.12.): the end snaps to wall ends, gate posts and building edges within `snap`
       // (at least fingerSnap screen px), and to 0°/45°/90° from the last piece within `angle` degrees (pieces from angleFrom long).
@@ -48,13 +49,17 @@ export const CONFIG = {
       holdRing: { delay: 0.15, radius: 40 }, // long press on a wall: the ring shows after this many seconds, this wide (screen px)
       pieceReach: 22 }, // a long press this close to a wall line takes that piece (world units)
     frontDistance: 245, // road distance from the keep where the guide suggests the first defences
+    houseRow: 165, // „ausbauen“ offers a house this far out along a quiet road
   },
   // How much of an attacked road the towers cover (camp smoke, the morning's protection bar, the warning on the night button).
   threat: { roadReach: 600, keepGap: 60, samples: 24,
     // Protection of a side (0..1) = time the enemy stands in reach / time the defence needs to kill him. A wall holds him there longer;
     // the longer his rounds take to arrive (`spawnShare`), the more time there is. The keep's own arrows reach `keepCover` of a road.
     seconds: 9, wallSeconds: 20, spawnShare: 0.2, keepCover: 0.25, squads: [0.6, 0.3], splash: 1.6,
-    safe: 0.9, towerCover: 0.42, maxTowers: 9 }, // a side counts as secured from `safe`; a new tower reaches about this share of the road,
+    safe: 0.9, towerCover: 0.42, maxTowers: 9, maxSteps: 24,
+    // v0.157: at the keep every tower near it and all its arrows hit the boss; bots win the boss night from 0.5 of the plain estimate on
+    // (39 of 41 games) and lose below it (3 of 64). The factor moves that edge to `safe`.
+    bossStay: 1.7 }, // a side counts as secured from `safe`; a new tower reaches about this share of the road,
   synergies: {
     distance: 132,
     dotStep: 28, // build preview: green dots on this world grid where a pair bonus works
@@ -362,6 +367,9 @@ export const CONFIG = {
 
   // --- Economy ----------------------------------------------------------
   economy: {
+    // The morning card offers houses before the keep while the village has fewer than base + perNight × night (at most `most`):
+    // a house earns its price in three mornings, a stage of the keep in seven or more.
+    houseGoal: { base: 2, perNight: 1, most: 9 },
     startGold: 50,
     castleIncome: 26, // gold every morning (Gesellschafter 20.12. "zu viel Gold": 30 → 26)
     rebuildFactor: 0.5, // ruins cost this fraction of the build cost

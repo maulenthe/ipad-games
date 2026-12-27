@@ -3,11 +3,12 @@ import { CONFIG } from '../src/config.js';
 import { step } from '../src/sim/state.js';
 import { applyAction, newBuilding } from '../src/sim/actions.js';
 import { pointOnPath } from '../src/sim/map.js';
-import { inspectSite } from '../src/sim/placement.js';
+import { inspectSite, secureTowerSite } from '../src/sim/placement.js';
 import { siteBonus, terrainOf } from '../src/sim/terrain.js';
 import { buildCostOf } from '../src/sim/rules.js';
 import { closedReason, hasUnlock, nextStage } from '../src/sim/keep.js';
-import { suggestWallLine } from '../src/sim/wall-line.js';
+import { closeLeak, secureWallLine, suggestWallLine } from '../src/sim/wall-line.js';
+import { advise, growStep, morningChoice } from '../src/sim/morning-choice.js';
 import { fortress } from '../src/sim/fortress.js';
 import { planRing } from '../src/sim/ring-plan.js';
 import { wallNodes } from '../src/sim/wall-shape.js';
@@ -216,6 +217,35 @@ export const goodBot = {
     send(state);
   },
 };
+
+/** One tap on „sichern“ and the ✓ after it, as the game lays it out (main.js secureSide). False when the gold or the room is missing. */
+function cardStep(state, side) {
+  const act = (action) => applyAction(state, action).ok;
+  if (side.step === 'wall') { const line = secureWallLine(state, side.pathId); return !line.reason && act({ type: 'buildWallLine', start: line.start, end: line.end }); }
+  if (side.step === 'close') { const line = closeLeak(state, side.pathId); return Boolean(line) && state.gold >= line.cost && act({ type: 'buildWallLine', start: line.start, end: line.end }); }
+  if (side.step === 'upgrade') { const b = state.slots[side.slot].building; return act({ type: 'upgrade', slot: side.slot, path: b.path ?? Object.keys(CONFIG.upgrades[b.type])[0] }); }
+  if (side.step === 'barracks') return Boolean(place(state, 'barracks', spot(state, 'barracks', { x: 60, y: 130 }, 300, inside) ?? spot(state, 'barracks', { x: 60, y: 130 }, 300)));
+  const site = secureTowerSite(state, side.pathId);
+  return Boolean(site) && act({ type: 'place', building: 'archer', x: site.x, y: site.y });
+}
+
+/** The player of the Gegenprobe: he only follows the morning card. „Sichern“ until every side holds or the gold is gone, then
+ * „ausbauen“ (the next stage, or a house) while the gold lasts; the council in the bot's order, one barracks, squads to tonight's walls. */
+export const cardBot = () => ({
+  day(state) {
+    rebuild(state);
+    council(state);
+    for (let i = 0; i < 60; i++) {
+      const c = morningChoice(state);
+      const advice = advise(state, c);
+      if (!advice) break;
+      if (advice === 'secure') { if (!cardStep(state, c.sides.filter(s => !s.safe).sort((a, b) => a.protection - b.protection)[0])) break; continue; }
+      const before = count(state, 'house');
+      if (growStep(state.gold, c.grow, c.house).kind === 'keep') { if (!growKeep(state)) break; } else { houses(state, before + 1, 0); if (count(state, 'house') === before) break; }
+    }
+    send(state);
+  },
+});
 
 /** Ignores where the enemy comes from tonight: the same defence and economy, but on one fixed road (the one of the first night). */
 export const blindBot = {

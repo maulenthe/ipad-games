@@ -239,21 +239,26 @@ export const TEXT = {
     both: 'Heute reicht dein Gold für beides.',
     none: 'Dein Gold reicht für keines ganz. Sichere, so weit es geht.',
     growOnly: 'Diese Seite hält. Heute ist Zeit für den Ausbau.',
+    growHouse: 'Diese Seite hält. Ein Haus bringt jeden Morgen Gold.',
     secureOnly: 'Deine Burg ist fertig. Alles Gold geht in die Verteidigung.',
     done: 'Alles ist gesichert.',
     secure: (side) => side + ' sichern', holds: (side) => side + ' hält', enough: 'Schutz reicht',
-    // What „sichern“ still takes, in the order of the taps: the wall, the stage that opens level 3, towers to level 3, new towers.
-    need: ({ wall, close, stage, upgrades, towers, armoured, cost }) => [wall ? 'Mauer' : close ? 'Mauer schließen' : '', stage != null ? TEXT.stages[stage] : '',
-      upgrades ? many(upgrades, '1 Turm', 'Türme') + ' auf Stufe 3' : '',
-      towers ? (armoured ? many(towers, '1 neuer Turm', 'neue Türme') : many(towers, '1 Turm', 'Türme')) : ''].filter(Boolean).join(' + ') + ' · ' + gold(cost),
+    // What „sichern“ still takes: the wall, towers to raise, new towers, barracks.
+    need: ({ wall, close, upgrades, towers, barracks, armoured, cost }) => [wall ? 'Mauer' : close ? 'Mauer schließen' : '',
+      upgrades ? many(upgrades, '1 Turm', 'Türme') + ' ausbauen' : '',
+      towers ? (upgrades || armoured ? many(towers, '1 neuer Turm', 'neue Türme') : many(towers, '1 Turm', 'Türme')) : '',
+      barracks ? many(barracks, '1 Kaserne', 'Kasernen') : ''].filter(Boolean).join(' + ') + ' · ' + gold(cost),
     guard: (share) => 'Schutz ' + pct(share),
     grows: (name, stage, all) => `Stufe ${num(stage)} von ${num(all)} · Neu: ${name}`,
+    house: 'Haus bauen', houseGain: (income) => `+${gold(income)} jeden Morgen`, then: (name, cost) => `Danach: ${name} · ${gold(cost)}`,
   },
   // The way to the last night, said every morning from a few nights before it.
   bossPlan: {
     when: (name, nights) => (nights === 0 ? `${name} heute Nacht` : nights === 1 ? `${name} morgen Nacht` : `${name} in ${num(nights)} Nächten`),
-    stage: (stage, steps, cost) => `Nur Türme auf Stufe 3 verwunden ihn. Dafür fehlt die ${stage}: noch ${many(steps, 'eine Stufe', 'Stufen')}, ${gold(cost)}.`,
-    towers: (n) => 'Nur Türme auf Stufe 3 verwunden ihn. Du hast ' + (n === 0 ? 'noch keinen.' : num(n) + '.'),
+    // His armour takes a fixed part of every hit: what is left for a tower on level 1 and on level 3 (numbers from config).
+    armor: (armor, weak, hit) => `Rüstung ${num(armor)}: Ein Turm auf Stufe 1 trifft ihn nur mit ${num(weak)}, auf Stufe 3 mit ${num(hit)}.`,
+    stage: (stage, steps, cost) => `Stufe 3 gibt es ab der ${stage}: noch ${many(steps, 'eine Stufe', 'Stufen')}, ${gold(cost)}.`,
+    towers: (n) => (n === 0 ? 'Du hast noch keinen Turm auf Stufe 3.' : `Du hast ${many(n, 'einen Turm', 'Türme')} auf Stufe 3.`),
   },
   // What the map says (canvas signs).
   draw: { end: 'Mauerende', gate: 'Tor', straight: 'gerade', label: (cost, snap) => gold(cost) + (snap ? ' · ' + snap : '') },
@@ -292,7 +297,7 @@ export const TEXT = {
     bonus: (part) => (part.source === 'ground' ? `${part.label}: ${TEXT.plus(part.amount, part.unit)}` : `${TEXT.buildings[part.partner].name} daneben: ${TEXT.synergy(part)}`),
     beside: (name, text) => `${name} daneben: ${text}`, forOther: (name, text) => `${name}: ${text}`,
     rebuild: (cost) => 'Wieder aufbauen · ' + gold(cost),
-    woundsBoss: 'Verwundet den Endgegner trotz Rüstung.',
+    woundsBoss: 'Trifft den Endgegner trotz Rüstung hart.',
     wallMade: (kind) => `Heute: ${kind}. Mauern wachsen mit der Burg.`,
     sendSquad: 'Trupp schicken', relocate: 'Versetzen', demolish: 'Abreißen',
     moveCost: (cost) => 'Versetzen · ' + gold(cost),
@@ -354,7 +359,7 @@ export const TEXT = {
     },
     advice: {
       flyers: 'Rat: Mauern halten Flieger nicht auf. Baue Bogentürme an diese Seite.',
-      boss: 'Rat: Baue die Burg früh zur Festung aus und danach deine Türme bis Stufe 3. Nur sie verwunden den Endgegner.',
+      boss: 'Rat: Baue die Burg früh zur Festung aus und danach deine Türme bis Stufe 3. Sie treffen den Endgegner trotz Rüstung hart.',
       breach: 'Rat: Stelle mehr Türme hinter die Mauer und schicke einen Trupp hin.',
       open: 'Rat: Zieh am Morgen eine Mauer über die rote Straße und stelle Türme dahinter.',
       weak: 'Rat: Stelle mehr Türme an die rote Seite, bevor du die Burg ausbaust.',
@@ -395,7 +400,7 @@ export const TEXT = {
       confirmWall: 'Der Haken baut die Mauer.',
       lose: 'Fällt das Leben deiner Burg auf null, hast du verloren.',
       // The way to the last night, said before the first free morning: the pips under the life bar count the stages.
-      get plan() { return `Bis Nacht ${word(nights)} brauchst du die ${TEXT.stages.at(-1)}: Dann kommt der ${TEXT.enemies[C.campaigns[C.guide.map].boss].name}.`; },
+      get plan() { return `Nacht ${word(nights)} bringt den ${TEXT.enemies[C.campaigns[C.guide.map].boss].name}: Baue die Burg vorher zur ${TEXT.stages.at(-1)} aus.`; },
       startNight2: 'Starte die zweite Nacht.',
     },
     wrong: { build: 'Tippe erst auf das markierte Feld.', spot: 'Tippe auf den Kreis.', night: 'Baue erst, was die Einführung zeigt.' },

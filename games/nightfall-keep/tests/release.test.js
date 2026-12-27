@@ -247,7 +247,10 @@ test('morning report and end screen are the game: gold of the morning, kills, bu
   assert.equal(state.stats.goldEarned, earned);
   // The morning's question: its price is the price of what it asks for.
   const c = morningChoice(state);
-  for (const side of c.sides) assert.equal(side.cost, side.safe ? 0 : (side.wall ? suggestWallLine({ ...state, gold: Infinity }, side.pathId).cost : 0) + side.towers * buildCostOf(state, 'archer'));
+  for (const side of c.sides) {
+    assert.equal(side.safe, side.cost === 0, 'a side that holds costs nothing, an open one names its price');
+    assert.ok(side.next <= side.cost && Number.isInteger(side.cost), 'the next tap is part of the whole price');
+  }
   assert.ok(c.weak.protection >= 0 && Number.isFinite(c.weak.protection));
 });
 

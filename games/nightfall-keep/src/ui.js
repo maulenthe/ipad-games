@@ -10,7 +10,7 @@ import { bonusParts, slotLinks } from './sim/synergies.js';
 import { siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, castleRange, councilFocus } from './sim/council.js';
 import { closedReason, keepStage, nextStage, unlockStage, upgradeClosed } from './sim/keep.js';
-import { byThreat, sideName } from './sim/morning-choice.js';
+import { byThreat, growStep, sideName } from './sim/morning-choice.js';
 import { bossPlan } from './sim/boss-plan.js';
 import { freeSquads, squadStatus } from './sim/troops.js';
 import { walkersAround } from './sim/detour.js';
@@ -158,8 +158,10 @@ export function createUI(root, handlers) {
     for (const { counts } of c.sides) for (const type in counts) totals[type] = (totals[type] ?? 0) + counts[type];
     const kinds = byThreat(totals).map(([type, n]) => (CONFIG.enemies[type].boss ? TEXT.boss : TEXT.count(type, n)));
     const special = wave.boss ? TEXT.enemies[wave.boss].name : wave.special ? TEXT.enemies[wave.special].night : null;
-    const { secure, grow, afford, weak } = c;
-    const question = !grow ? secure ? C.secureOnly : C.done : !secure ? C.growOnly : C[afford];
+    const { secure, grow, house, afford, weak } = c;
+    // „Ausbauen“ is the next stage, or a house while houses pay better (sim/morning-choice.js growStep).
+    const step = growStep(state.gold, grow, house);
+    const question = !step ? secure ? C.secureOnly : C.done : !secure ? (step.kind === 'house' ? C.growHouse : C.growOnly) : C[afford];
     const level = weak.protection >= CONFIG.threat.safe ? 'good' : weak.protection >= 0.4 ? 'fair' : 'bad';
     const meter = el('i', { class: 'guard-meter ' + level, 'aria-label': C.guard(weak.protection) }, el('i', { style: `transform:scaleX(${Math.max(0.04, Math.min(1, weak.protection)).toFixed(2)})` }));
     // From a few mornings before the boss: what his armour asks for and what is still missing.
@@ -168,15 +170,18 @@ export function createUI(root, handlers) {
     const bossRow = !plan?.warn ? [] : [el(missing ? 'button' : 'p', { class: 'choice-boss' + (missing || !plan.strong ? ' open' : ''), ...(missing && { onclick: () => handlers.onShowKeep() }) },
       el('img', { alt: '', src: spriteUrl(enemySpriteName(plan.boss)) }),
       el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights)),
-      el('span', {}, missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageNeed - plan.stage, plan.stageCost) : B.towers(plan.strong)))];
+      el('span', {}, B.armor(plan.armor, plan.weak, plan.hit) + ' ' + (missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageNeed - plan.stage, plan.stageCost) : B.towers(plan.strong))))];
     choice.replaceChildren(
       el('div', { class: 'choice-text' }, el('strong', {}, C.headline(special, c.sides.map(s => s.name), kinds)), el('span', {}, question)),
       el('button', { class: 'btn choice-secure' + (secure ? '' : ' done'), onclick: () => handlers.onSecure(weak.pathId) },
         icon(secure ? 'shield' : 'check'), el('span', { class: 'choice-label' }, el('b', {}, secure ? C.secure(weak.name) : C.holds(weak.name)), meter,
           el('small', {}, secure ? C.need(weak) : C.enough))),
-      ...(grow ? [el('button', { class: 'btn choice-grow' + (state.gold < grow.cost ? ' poor' : ''), onclick: () => handlers.onShowKeep() },
-        el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) }), el('span', { class: 'choice-label' }, el('b', {}, grow.name),
-          el('small', {}, C.grows(grow.unlock.name, grow.stage + 1, CONFIG.castle.stages.length)), el('small', {}, TEXT.gold(grow.cost))))] : []),
+      ...(step?.kind === 'house' ? [el('button', { class: 'btn choice-grow' + (state.gold < house.cost ? ' poor' : ''), 'data-step': 'house', onclick: () => handlers.onGrowHouse() },
+        el('img', { alt: '', src: spriteUrl(buildingSpriteName('house')) }), el('span', { class: 'choice-label' }, el('b', {}, C.house),
+          el('small', {}, C.houseGain(house.income) + (grow ? ' · ' + C.then(grow.name, grow.cost) : '')), el('small', {}, TEXT.gold(house.cost))))]
+        : grow ? [el('button', { class: 'btn choice-grow' + (state.gold < grow.cost ? ' poor' : ''), 'data-step': 'keep', onclick: () => handlers.onShowKeep() },
+          el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) }), el('span', { class: 'choice-label' }, el('b', {}, grow.name),
+            el('small', {}, C.grows(grow.unlock.name, grow.stage + 1, CONFIG.castle.stages.length)), el('small', {}, TEXT.gold(grow.cost))))] : []),
       ...bossRow);
   }
 

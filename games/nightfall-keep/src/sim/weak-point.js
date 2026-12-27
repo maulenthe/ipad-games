@@ -81,31 +81,32 @@ function walkers(state, path, counts) {
 }
 
 /** Seconds a kind stays under fire: at a wall longer than on an open road. An armoured boss walks slowly and then stands at the keep
- * until it falls: the towers have that long. */
+ * until it falls: the towers have that long (`bossStay`: measured against whole boss nights of the bots). */
 function underFire(state, type, held, late) {
   const e = CONFIG.enemies[type];
   const road = (held ? W.wallSeconds : W.seconds) + late;
   if (!e.armor) return road;
-  return road * CONFIG.enemies.raider.speed / e.speed + state.castle.maxHp / (e.damage * CONFIG.nights.keepDamage / e.interval);
+  return (road * CONFIG.enemies.raider.speed / e.speed + state.castle.maxHp / (e.damage * CONFIG.nights.keepDamage / e.interval)) * W.bossStay;
 }
 
-/** What one building costs from its level to level 3 along `path` (today's prices). */
-function costToTop(state, building, path) {
+/** What one building costs from its level to level `top` along `path` (today's prices). */
+function costToTop(state, building, path, top = 3) {
   let cost = 0;
   const b = { ...building, path: building.path ?? path };
-  while (b.level < 3) { cost += upgradeOptions(state, b)[0].cost; b.level++; }
+  while (b.level < top) { cost += upgradeOptions(state, b)[0].cost; b.level++; }
   return cost;
 }
 
 /** How well a side is protected tonight, 0..1: how long the enemy stays under fire, against the time towers and squads need to kill him.
  * Also what is missing: { protection, wall: the road has none, leak: kinds that walk around its wall, towers: how many more archer towers
- * it takes (at most `maxTowers`), cost: their gold }. Against armour only strong hits count: then `upgrades` towers on this road go to
- * level 3 first (`slot`: the first of them, `stage`: the keep stage that has to stand before), and new towers are counted at level 3.
+ * it takes (at most `maxTowers`), upgrades: how many towers on this road it raises (`slot`: the first of them), barracks: new ones, first: 'upgrade', 'tower' or 'barracks',
+ * whatever comes first (`next`: its gold), cost: the gold of all of it }. Level 3 is only planned once the keep allows it.
  * `tight` = false: the wall's open end cannot be closed today, the towers have to make up for it. */
 export function sideDefence(state, { pathId, counts }, tight = true) {
   const path = state.paths[pathId];
   const towers = towersOn(state, path);
-  const squads = state.troops.length * W.squads[state.wave.attacks.length > 1 ? 1 : 0]; // soldiers fall, and they cannot be everywhere
+  const share = W.squads[state.wave.attacks.length > 1 ? 1 : 0]; // soldiers fall, and they cannot be everywhere
+  let squads = state.troops.length * share;
   const walled = wallOn(state, path);
   const leak = walled ? walkers(state, path, counts) : [];
   const late = (state.wave.queue.findLast(q => q.pathId === pathId)?.t ?? 0) * W.spawnShare;
@@ -116,29 +117,65 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
     return sum;
   };
   const protection = Math.min(1, 1 / load(walled, leak));
-  const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, slot: null, cost: 0, stage: null };
+  const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, barracks: 0, slot: null, first: null, next: 0, cost: 0 };
   if (protection >= W.safe) return need;
-  const open = () => 1 / load(true, tight ? [] : leak) < W.safe; // the plan counts on a wall across the road, closed where it can be
+  // The plan counts on a wall across the road, closed where it can be. Step by step it takes what brings the most protection for its
+  // gold: a tower on this road one level up, or a new archer tower.
+  const rate = () => 1 / load(true, tight ? [] : leak);
   const armoured = Object.keys(counts).some(type => CONFIG.enemies[type].armor);
-  let fresh = CONFIG.buildings.archer; let price = CONFIG.buildings.archer.cost;
-  if (armoured) {
-    if (!hasUnlock(state, 'master')) need.stage = CONFIG.castle.stages.findIndex(s => s.unlock === 'master');
-    const master = { ...state, castle: { ...state.castle, stage: CONFIG.castle.stages.length - 1 } };
-    for (const tower of towers.filter(t => t.slot.building.level < 3).sort((a, b) => b.cover - a.cover)) {
-      if (!open()) break;
-      const b = tower.slot.building;
-      const top = b.path ?? Object.keys(CONFIG.upgrades[b.type])[0];
-      tower.def = buildingDef(b.type, 3, top);
-      need.upgrades++; need.cost += costToTop(master, b, top);
-      need.slot ??= tower.slot.id;
+  const master = hasUnlock(state, 'master');
+  // Against armour a new tower only counts at the highest level the keep allows today (level 1 hardly scratches it).
+  const first = Object.keys(CONFIG.upgrades.archer)[0];
+  const top = master ? 3 : 2;
+  const fresh = armoured ? buildingDef('archer', top, first) : CONFIG.buildings.archer;
+  const freshCost = CONFIG.buildings.archer.cost + (armoured ? costToTop(state, { type: 'archer', level: 1 }, first, top) : 0);
+  const planned = new Map(); // slot id → the level the plan raises it to
+  const barracks = state.slots.filter(s => s.building?.type === 'barracks').length;
+  let now = rate();
+  for (let i = 0; i < W.maxSteps && now < W.safe; i++) {
+    let best = null;
+    if (need.towers < W.maxTowers) {
+      towers.push({ def: fresh, cover: W.towerCover });
+      best = { worth: (rate() - now) / freshCost, cost: freshCost };
+      towers.pop();
     }
-    const top = Object.keys(CONFIG.upgrades.archer)[0];
-    fresh = buildingDef('archer', 3, top);
-    price += costToTop(master, { type: 'archer', level: 1 }, top);
-  }
-  while (need.towers < W.maxTowers && open()) {
-    towers.push({ def: fresh, cover: W.towerCover });
-    need.towers++; need.cost += price;
+    for (const tower of towers) {
+      if (!tower.slot) continue;
+      const b = tower.slot.building;
+      const level = planned.get(tower.slot.id) ?? b.level;
+      if (level >= 3 || (level === 2 && !master)) continue;
+      const path = b.path ?? Object.keys(CONFIG.upgrades[b.type])[0];
+      const def = tower.def;
+      tower.def = buildingDef(b.type, level + 1, path);
+      const gain = rate() - now;
+      tower.def = def;
+      const { cost } = upgradeOptions(state, { ...b, level, path })[0];
+      if (!best || gain / cost > best.worth) best = { worth: gain / cost, cost, tower, level: level + 1, path };
+    }
+    // A barracks brings a squad (once the keep allows it, up to the most squads).
+    const camp = CONFIG.buildings.barracks.cost;
+    if (hasUnlock(state, 'barracks') && barracks + need.barracks < CONFIG.troops.maxSquads) {
+      squads += CONFIG.troops.onBuild * share;
+      const worth = (rate() - now) / camp;
+      squads -= CONFIG.troops.onBuild * share;
+      if (!best || worth > best.worth) best = { worth, cost: camp, barracks: true };
+    }
+    if (!best || best.worth <= 0) break;
+    if (best.barracks) {
+      squads += CONFIG.troops.onBuild * share;
+      need.barracks++;
+    } else if (best.tower) {
+      if (!planned.has(best.tower.slot.id)) need.upgrades++;
+      planned.set(best.tower.slot.id, best.level);
+      best.tower.def = buildingDef(best.tower.slot.building.type, best.level, best.path);
+      need.slot ??= best.tower.slot.id;
+    } else {
+      towers.push({ def: fresh, cover: W.towerCover });
+      need.towers++;
+    }
+    if (!need.first) { need.first = best.barracks ? 'barracks' : best.tower ? 'upgrade' : 'tower'; need.next = best.cost; }
+    need.cost += best.cost;
+    now = rate();
   }
   return need;
 }

@@ -63,7 +63,7 @@ function audit(where) {
   }
   // The boxes over the map do not lie on each other.
   if (!modal) {
-    const boxes = ['#hud-resources', '.choice', '.guide', '.hud-right', '.build-bar', '.main-action', '.council-open', '.sheet', '.squad-hint', '.wall-confirm']
+    const boxes = ['#hud-resources', '.choice', '.guide', '.hud-right', '.build-bar', '.main-action', '.council-open', '.sheet', '.squad-hint', '.wall-confirm', '.boss-bar']
       .map(q => $(q)).filter(e => e && shown(e) && !e.classList.contains('away')).map(e => [e, e.getBoundingClientRect()]);
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const [a, ra] = boxes[i], [b, rb] = boxes[j];
@@ -208,6 +208,7 @@ export async function run(G) {
     await check('night 2');
     await click('[data-speed="next"]', at('night'));
     if (text('[data-speed="next"]') !== TEXT.hud.speed(2)) fail(at('night'), 'the speed button does not show the pace');
+    if (G.meta.pace !== 2) fail(at('night'), 'the chosen pace is not kept for the next start');
     G.away();
     await frame();
     if (G.speed !== 0 || !button(TEXT.next)) fail(at('background'), 'going to the background must pause the night behind the pause menu');
@@ -278,6 +279,14 @@ export async function run(G) {
     s.night = 12; s.wave = planNight(s, 12); s.gold = 1234;
     G.fit();
     await check('late morning');
+    // The boss ahead: the card says what his armour takes; a message never lies on a red attack sign.
+    if (!shown($('.choice-boss')) || !text('.choice-boss').includes(TEXT.enemies[s.wave.boss].name)) fail(at('late morning'), 'the boss morning does not say what the boss asks for');
+    G.ui.showTip(TEXT.tips.upgrade + ' ' + TEXT.tips.ruin);
+    await frame(); await frame();
+    const note = $('.toast').getBoundingClientRect(), signs = G.signBoxes();
+    for (let k = 0; k < signs.length; k += 4) if (signs[k] < note.right && signs[k + 2] > note.left && signs[k + 1] < note.bottom && signs[k + 3] > note.top) fail(at('late morning'), 'a message lies on an attack sign');
+    await check('late morning with a message');
+    G.ui.clearToast();
     await click('.main-action', at('late morning'));
     const section = s.slots.find(x => x.building?.type === 'palisade' && x.pathId != null);
     if (section) { const p = screen(section); await tap(p.x, p.y + 4); }
@@ -290,6 +299,16 @@ export async function run(G) {
     point('pointerdown', 600, 400, 3); point('pointermove', 900, 500, 3); point('pointermove', innerWidth + 40, innerHeight + 40, 3); point('pointercancel', innerWidth + 40, innerHeight + 40, 3);
     await frame();
     if (s.stats.built !== built || s.phase !== 'night') fail(at('late night'), 'stray fingers changed the game');
+    // The boss on the field: his life stands wide at the top; a tap on the keep sends the free squads there.
+    s.castle.hp = s.castle.maxHp = 99999;
+    for (let i = 0; i < 9000 && s.phase === 'night' && !s.enemies.some(e => CONFIG.enemies[e.type].boss); i++) G.tick(s, 1 / CONFIG.sim.tickRate);
+    await frame();
+    await check('boss on the field');
+    if (!shown($('.boss-bar')) || !text('.boss-bar').includes(TEXT.num(CONFIG.enemies[s.wave.boss].hp))) fail(at('boss'), 'the boss on the field has no life bar at the top');
+    const keep = screen({ x: 0, y: -30 });
+    await tap(keep.x, keep.y);
+    if (!s.slots.some(x => x.post === -1)) fail(at('boss'), 'a tap on the keep does not send the free squads there');
+    await check('squads at the keep');
 
     // --- The end, both ways, and the error screen -------------------------------------------------------------------------
     for (const [name, to] of [['lost', (x) => { x.phase = 'lost'; x.result = { side: 0, enemy: 'king', breach: true, defence: null }; }],
