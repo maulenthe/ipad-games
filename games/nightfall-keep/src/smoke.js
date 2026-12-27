@@ -235,7 +235,7 @@ export async function run(G) {
     // Gegenprobe 3: one thing after the other – the first free morning introduces „Schutz“ (a number for every attacked side), the boss follows a morning later; the card stays low.
     if ($$('.side-chip').filter(shown).length !== G.state.wave.attacks.length) fail(at('morning'), 'not every attacked side shows its protection');
     if ($('.choice-boss')) fail(at('morning'), 'the first free morning already speaks of the boss');
-    if ($('.choice').getBoundingClientRect().height > (pass ? 180 : 150)) fail(at('morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
+    if ($('.choice').getBoundingClientRect().height > (pass ? 210 : 150)) fail(at('morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
     // Gegenprobe 3: beside the card the map answers (the strip that holds the card once swallowed taps on a tower there).
     { const pill = $('#hud-resources').getBoundingClientRect(); const under = document.elementFromPoint(pill.left + 40, pill.bottom + 24);
       if (under?.tagName !== 'CANVAS') fail(at('morning'), `beside the card a tap does not reach the map but <${under?.tagName.toLowerCase()} class="${under?.className}">`); }

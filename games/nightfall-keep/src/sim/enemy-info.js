@@ -1,6 +1,8 @@
 // Idea list (12.12.): a tap on an enemy at night says what it is, what it does right now and which building answers it.
 import { CONFIG } from '../config.js';
 import { TEXT } from '../texts.js';
+import { isRoadBarrier } from './rules.js';
+import { goesAround } from './detour.js';
 
 /** The living enemy nearest to (x, y) within r, or null. */
 export function enemyAt(state, x, y, r) {
@@ -34,6 +36,9 @@ export function enemyInfo(state, e) {
   const def = CONFIG.enemies[e.type];
   const lines = [I.line(TEXT.enemies[e.type].name, Math.ceil(e.hp), Math.ceil(e.maxHp), doing(state, e))];
   if (def.armor) lines.push(TEXT.armor(def.armor));
-  if (TEXT.enemies[e.type].answer) lines.push(TEXT.enemies[e.type].answer);
+  // A kind that walks around short walls: when the wall ahead of it is long enough, the advice to lengthen it would be wrong.
+  const ahead = def.detour ? state.paths[e.pathId]?.walls.find(w => w.d >= e.d && isRoadBarrier(state.slots[w.slot].building)) : null;
+  if (ahead && !goesAround(ahead, def)) lines.push(I.held);
+  else if (TEXT.enemies[e.type].answer) lines.push(TEXT.enemies[e.type].answer);
   return lines;
 }

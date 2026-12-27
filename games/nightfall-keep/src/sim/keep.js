@@ -5,6 +5,15 @@ import { TEXT } from '../texts.js';
 
 const K = CONFIG.castle;
 
+/** True when (x, y) lies on the keep: its yard, or the picture of its stage standing up from it (a Festung is tall – a tap on its
+ * towers means the keep). */
+export function keepAt(state, x, y) {
+  const { castle, keepTap, keepFoot } = CONFIG.map;
+  if (Math.hypot(x, y + 30) <= castle.radius * 1.6) return true;
+  const [half, height] = keepTap[state.castle.stage];
+  return (x / half) ** 2 + ((y - (keepFoot - height / 2)) / (height / 2)) ** 2 <= 1;
+}
+
 /** Index of the keep's stage: 0 Holzturm … 4 Festung. */
 export function keepStage(state) {
   return state.castle.stage;

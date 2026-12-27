@@ -167,7 +167,7 @@ export function pairDots(state, type, spots, ignored = null) {
         // Road defences snap onto the road: only points on the road itself count.
         if (!site || Math.hypot(site.x - point.x, site.y - point.y) >= dotStep / 2 || distanceSquared(site, partner) > limit) continue;
         // A tower beside a wall belongs behind it: no dot recommends a place in front, where the enemy reaches it first.
-        if (CONFIG.buildings[type].range && ((partner.kind === 'wall' && !behindWall(point, partner)) || exposedTo(state, point))) continue;
+        if ((CONFIG.buildings[type].range && partner.kind === 'wall' && !behindWall(point, partner)) || (CONFIG.buildings[type].slot !== 'wall' && exposedTo(state, point))) continue;
         dots.push(point);
       }
     }

@@ -127,7 +127,7 @@ export function createSignPainter(ctx) {
     ctx.fillStyle = alpha(color, 0.12 + 0.06 * Math.sin(now * 3));
     ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.restore();
-    drawBadge(at.x, at.y + (above ? -1 : 1) * (radius + 16 / z), label, z, ink, color);
+    if (label) drawBadge(at.x, at.y + (above ? -1 : 1) * (radius + 16 / z), label, z, ink, color);
   }
 
   function drawArrow(pos, ux, uy, size) {

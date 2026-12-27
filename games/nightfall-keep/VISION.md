@@ -1,6 +1,14 @@
 # Nightfall Keep – Spezifikation
 
-> **Jede Zahl stimmt, jede Regel vorher (v0.158.0, 27.12., nach Gegenprobe 2) – gilt vor allem darunter.**
+> **Ein Rat, auf den Verlass ist (v0.159.0, 27.12., nach Gegenprobe 3) – gilt vor allem darunter.**
+>
+> - **Eine Schwelle:** Eine Seite hält ab 90 % Schutz. Balken, Startknopf und „Rat“ urteilen gleich: Solange eine Seite nicht hält und ihr Schritt bezahlbar ist, rät das Spiel zu diesem Schritt.
+> - **Karte des Morgens:** eine Zeile mit jeder angegriffenen Seite und ihrem Schutz, eine Reihe mit dem nächsten Schritt, Haus und Burg, eine Zeile zum Endgegner. Höchstens 150 px hoch. Sie zählt keine Gegner auf.
+> - **Vorschläge:** Türme hinter der Mauer mit dem meisten Schussfeld, Häuser abseits der Straßen. Wo Gegner vorbeikommen, warnt das Spiel und schlägt nichts vor.
+> - **Jeder Kauf, der schützen kann, zeigt vorher seine Wirkung auf den Schutz** – oder dass er nichts ändert.
+> - **Nacht:** Ein Tipp auf die Mauer oder ihr Schild schickt den Trupp, ein Tipp auf einen Gegner zeigt ihn, ein Tipp auf die Burg ruft die Trupps.
+
+> **Jede Zahl stimmt, jede Regel vorher (v0.158.0, 27.12., nach Gegenprobe 2) – darunter, wo v0.159 nichts anderes sagt.**
 >
 > - **Karte des Morgens:** links der nächste Schritt für die schwächste Seite mit Preis und Wirkung („Schutz 61 % → 78 %“), rechts Haus oder Markt und die nächste Stufe, je mit Preis. Kein Satz über das Gold. Ein „Rat“-Zeichen steht am Schritt, den das Spiel als Nächstes täte.
 > - **Endgegner:** Er kommt über die Straße der ersten Nacht. Seine Rüstung steht ab Nacht 3 in der Karte, seine Seite mit Schutz und nächstem Schritt ab vier Morgen vorher.

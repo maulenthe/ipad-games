@@ -2,6 +2,12 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-27 – v0.159.0, „Ein Rat, auf den Verlass ist“
+
+Kein Wert geändert (Kosten, Schaden, Leben, Gegner). Der Rat der Karte hat eine Schwelle: sichern, solange eine Seite unter 90 % steht (alt: bis 65 %, dann wachsen). Schätzung zählt Stufe und Weg der Kasernen. Bonus „Mauer daneben“ gilt entlang der ganzen Mauer. Schranken unverändert und grün.
+Wer dem Rat folgt (`cardBot`, 16 Seeds): Kronland Leicht 16 · Kronland Normal 16 · Graupass Normal 16 · Weidenfurt Normal 14 (v0.158: 14 · 13 · 10 · 15). Guter Bot, Normal: 14 · 16 · 15.
+Schutz gegen Verluste (Rat-Bot, 570 Nächte): ab 95 % blieb in 77 % der Nächte alles stehen, bei 90–95 % in 43 %; die Burg wurde ab 90 % nie getroffen.
+
 ## 2026-12-27 – v0.158.0, „Jede Zahl stimmt, jede Regel vorher“
 
 Kein Wert geändert (Kosten, Schaden, Leben, Gegner). Neue Regel: Der Endgegner kommt über die Straße der ersten Nacht (vorher ausgelost). Schranken unverändert und grün; der Test „Endlos“ nutzt Seed 1 statt 3 (andere Straßen; drei von acht Seeds überstehen Nacht 12, vorher wie nachher).
@@ -102,18 +108,3 @@ Versuch verworfen: Plünderer plündern in der Belagerung (wie die Vorhut). Sie 
 ## 2026-12-15 – v0.126.1, NK-155 Plan für den Ring (NK-Lead), Normal, Seeds 1–4
 
 `fortressBot` auf allen Karten. Festung geschlossen ab Nacht (vorher → jetzt): Furt 7/7/–/7 → 7/7/7/7 · Moor 8/–/–/– → 8/8/7/8 · Frostmark 7/–/–/– → 7/12/9/9 · Heide 10/10/10/10 → 8/8/8/8 · Nachtzinne –/9/7/– → 8/7/7/8 · Klippenwacht 7/6/4/4 (gleich) · Endlos –/10/10/9 → 10/10/10/9. Nächte ohne Plan: 89 → 1 (Nachtzinne Seed 1, Nacht 3: Lücke 16 px zwischen Mauerende und Haus, keine Mauer passt). Alle Kampagnen-Partien gewonnen.
-
-## 2026-12-14 – v0.126.0, Lohnt sich der Ring? (NK-Lead), Normal, Seeds 1/3/7/11
-
-`siegeBot` gegen `fortressBot` (= `villageBot`, ab Nacht 3 die Mauern aus `planRing`, solange das Gold reicht, dann der Rest von `siegeBot`). Wert: Ergebnis · tiefste Burg-LP · Festung geschlossen ab Nacht · Pfeile der Wachen (ganze Partie).
-
-| Karte | `siegeBot` (tiefste LP) | `fortressBot` |
-|---|---|---|
-| Graupass | 260 / 260 / 260 / 260 | 260 / 260 / 260 / 260 · ab N6–8 · 100–177 Pfeile |
-| Dornwald | 104 / 180 / 180 / 260 | 228 / 180 / 228 / 260 · ab N7–8 · 273–415 |
-| Frostmark | 212 / 232 / 232 / 226 | 260 / 260 / 260 / 232 · nur Seed 1 geschlossen (N7) |
-| Klippenwacht | 260 / 246 / 246 / 260 | 260 / 246 / 246 / 260 · ab N4–10 · 346–517 |
-| Nachtzinne | 260 / 32 / 260 / 260 | 260 / 32 / 260 / 260 · 3 von 4 ab N7–10 · 260–366 |
-| Kronland, Steinkrone, Heide, Furt, Moor | alle gewonnen | alle gewonnen, gleich oder besser; Kronland/Steinkrone kaum Pfeile (Türme töten vorher) |
-
-Befund: Vorher (v0.125) hat kein Bot einen Ring geschlossen; der Ring wirkte nur gegen Wölfe (Umwege). Jetzt verliert `fortressBot` nie und hält die Burg gleich gut oder besser (Dornwald, Frostmark deutlich). Der Ring kostet 50–100 Gold, also 2–4 Türme. Offen: `planRing` findet in 5 von 40 Partien keinen Weg (Häuser dicht am Ring, Straße quer zum Bogen) – dann zieht der Spieler die Lücke von Hand.

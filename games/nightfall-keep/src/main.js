@@ -8,7 +8,8 @@ import { rememberPositions } from './motion.js';
 import { applyAction, planWallPath } from './sim/actions.js';
 import { buildCostOf } from './sim/rules.js';
 import { morningChoice, sideName } from './sim/morning-choice.js';
-import { keepStage } from './sim/keep.js';
+import { keepAt, keepStage } from './sim/keep.js';
+import { morningIncome } from './sim/day.js';
 import { councilAfter } from './sim/council.js';
 import { nightTap } from './sim/night-tap.js';
 import { nightViewBounds, pointOnPath } from './sim/map.js';
@@ -116,7 +117,8 @@ function dispatch(action) {
   const step = currentStep();
   if (step && action.type !== 'skipNight') {
     const what = action.type === 'place' ? 'pick:' + action.building : action.type.startsWith('buildWall') ? 'pick:palisade' : action.type;
-    if (!guideAllows(step, what)) { nudge(what === 'startNight' ? TEXT.guide.wrong.night : TEXT.guide.wrong.build); return { ok: false }; }
+    // While the introduction only speaks, the one thing to do is „Weiter“.
+    if (!guideAllows(step, what)) { nudge(TALK.includes(step) ? TEXT.guide.wrong.talk : what === 'startNight' ? TEXT.guide.wrong.night : TEXT.guide.wrong.build); return { ok: false }; }
   }
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
@@ -460,7 +462,7 @@ function secureSide(side) {
   }
   cam.x = (front.x + out.x) / 2; cam.y = (front.y + out.y) / 2;
   clampCamera(cam);
-  mark(out.x, out.y, TEXT.signs.from(sideName(state, pathId)));
+  mark(out.x, out.y, ''); // the ring only: the red sign beside it names the side (a second label pushed that sign onto the wall)
   // The ghost stands even without the gold: ✓ then names what is missing.
   ghost(secureWallLine({ ...state, gold: Infinity }, pathId));
 }
@@ -509,7 +511,7 @@ function previewAt(w) {
   placement.blocked = check.reason ? { x: w.x, y: w.y, reason: check.reason } : null;
   placement.ground = siteBonus(terrainOf(state), placement.type, check.site?.x ?? w.x, check.site?.y ?? w.y);
   placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
-  placement.exposed = check.site && CONFIG.buildings[placement.type].range ? exposedTo(state, check.site) : null;
+  placement.exposed = check.site && CONFIG.buildings[placement.type].slot !== 'wall' ? exposedTo(state, check.site) : null;
   // A road defence shows before building whether enemies can walk around it.
   const blocksRoad = check.site?.kind === 'wall';
   placement.detours = blocksRoad && placement.slotId === null ? wallEffect(state, [check.site]) : null;
@@ -625,7 +627,7 @@ attachInput(canvas, {
     const s = slotAt(w.x, w.y);
     if (s) { selectSlot(s.id !== selectedSlot ? s.id : null); return; }
     selectSlot(null);
-    if (Math.hypot(w.x, w.y + 30) <= CONFIG.map.castle.radius * 1.6) ui.openKeep(state);
+    if (keepAt(state, w.x, w.y)) ui.openKeep(state);
   },
   onPanStart() { panning = true; },
   onPanEnd() { panning = false; },
@@ -710,7 +712,8 @@ let intelWave = null;
 let intelKey = '';
 let intel = null; // { choice, bare }
 function dayIntel() {
-  let key = state.troops.length + ':' + keepStage(state) + ':' + (state.council.decrees.armory ? 1 : 0) + ':';
+  // Every decree counts: gold per house, cheaper upgrades, stronger soldiers all change what the card says.
+  let key = state.troops.length + ':' + keepStage(state) + ':' + Object.keys(state.council.decrees).filter(id => state.council.decrees[id]).join() + ':';
   for (const s of state.slots) {
     const b = s.building;
     if (b && !b.ruined) key += s.id + b.type[0] + b.level + (b.path ?? '') + Math.round(s.x) + ';';
@@ -719,7 +722,7 @@ function dayIntel() {
     intelWave = state.wave; intelKey = key;
     // One voice: the start button warns of the side the card wants secured, with the card's number.
     const choice = morningChoice(state);
-    intel = { choice, bare: choice.weak.safe ? '' : TEXT.hud.weak(choice.weak.name, choice.weak.protection) };
+    intel = { choice, bare: choice.weak.safe ? '' : TEXT.hud.weak(choice.weak.name, choice.weak.protection), income: morningIncome(state) };
   }
   intel.safe ??= intel.choice.sides.filter(s => s.safe).map(s => s.pathId);
   return intel;
@@ -772,9 +775,9 @@ const loop = createLoop({
     updateGuide(t0 / 1000);
     const guide = currentStep();
     updateTips(t0 / 1000);
-    const { choice, bare, safe: safeSides } = day ? dayIntel() : { choice: null, bare: '', safe: null };
+    const { choice, bare, income, safe: safeSides } = day ? dayIntel() : { choice: null, bare: '', income: 0, safe: null };
     ui.setChoice(state, guide || placement || ui.isSheetOpen() || !started ? null : choice);
-    ui.update(state, { approach: lapse > 1.5, bare: guide ? '' : bare, placing: placement, guided: Boolean(guide),
+    ui.update(state, { approach: lapse > 1.5, bare: guide ? '' : bare, income: guide ? 0 : income, placing: placement, guided: Boolean(guide),
       picked: placement?.type ?? null, only: guide ? stepBuilding(guide) ?? 'none' : null, mayStart: !guide || guideAllows(guide, 'startNight') });
     updateAttackEdges(Boolean(guide));
     if (!panning) settleCamera(cam, Math.min(0.1, (t0 - frameAt) / 1000), CONFIG.camera.settle);

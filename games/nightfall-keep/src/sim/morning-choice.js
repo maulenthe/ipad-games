@@ -33,7 +33,7 @@ export const holds = (protection) => Math.round(protection * 100) >= Math.round(
 export function protectionAfter(state, attack, action) {
   const copy = structuredClone(state);
   copy.gold = 1e9;
-  return applyAction(copy, action).ok ? sideDefence(copy, attack).protection : null;
+  return applyAction(copy, action).ok ? sideDefence(copy, attack, true, false).protection : null;
 }
 
 /**
@@ -113,7 +113,6 @@ export function bossView(state) {
 export function houseSite(state) {
   const sites = [];
   const add = (site) => { if (site && !sites.some(s => Math.hypot(s.x - site.x, s.y - site.y) < 6)) sites.push(site); };
-  for (const road of state.paths) add(villageSite(state, 'house', pointOnPath(road, road.length - CONFIG.placement.houseRow)));
   const inside = CONFIG.placement.frontDistance - CONFIG.placement.spacing;
   // Between the roads, on three rings round the keep.
   for (const share of [0.55, 0.75, 0.95]) {
@@ -127,6 +126,8 @@ export function houseSite(state) {
       if (site && Math.hypot(site.x, site.y) < inside) add(site);
     }
   }
+  // A full village: the nearest free place at all (a long search, only when the rings found nothing).
+  if (!sites.length) add(villageSite(state, 'house', pointOnPath(state.paths[0], state.paths[0].length - CONFIG.placement.houseRow)));
   let best = null;
   for (const site of sites) {
     const rank = (besideRoad(state, site) ? -1000 : 0) + siteIncome(state, site) * 10 - Math.hypot(site.x, site.y) / 1000;

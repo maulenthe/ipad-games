@@ -306,6 +306,9 @@ export const CONFIG = {
     // (so about a fifth of the screen is fog at the stop, never the whole view).
     fog: { depth: 300, lead: 60, corner: 420, camera: 100 },
     castle: { radius: 44 },
+    // A tap on the keep counts on its whole picture, which grows with its stage: [half width, height from its foot] in world px
+    // (the pictures: theme.js keep.size; a test keeps both together).
+    keepTap: [[45, 165], [85, 160], [55, 205], [105, 222], [118, 232]], keepFoot: 40,
     entryDistance: 332, // road distance from the keep where the day preview marks the attack
     attackEntranceOffset: 30, // marker in front of the road entrance
     campBack: 48, // NK-115: the enemy camp stands this far down the road behind the marker; the night starts when the first enemy reaches it

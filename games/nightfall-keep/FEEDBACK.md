@@ -9,7 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-> **Stand 27.12. (v0.158.0):** Gegenprobe 1 und 2 sind ausgewertet und behoben (unten unter „Übernommen“). Offen: Gegenprobe 3 mit einem neuen Tester und was nur am Gerät prüfbar ist (`RELEASE.md`).
+> **Stand 27.12. (v0.159.0):** Gegenprobe 1 bis 3 sind ausgewertet und behoben (unten unter „Übernommen“). Offen: Gegenprobe 4 mit einem neuen Tester und was nur am Gerät prüfbar ist (`RELEASE.md`).
 
 > **Mauritz (26.12., v0.154 gespielt):** „Klappt alles schon viel besser. Am Ende wird es ein bisschen chaotisch mit den Mauern und wie sich die Burg weiterentwickelt. Geh da bitte nochmal mit Liebe zum Detail durch.“
 
@@ -26,6 +26,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 > Spielstände: Für NK 3.0 gilt „clean Start“ (Gesellschafter 07.12.): Ein alter Stand startet sauber neu.
 
 ## Übernommen
+
+- [x] [SOFORT] (CEO, 2026-12-27) **Gegenprobe 3 nicht bestanden:** alle drei Antworten richtig, 17 Stellen geraten, 6 schwer – der „Rat“ ist nicht verlässlich, Trupp-Tipp wird zur Gegner-Info, Turm reagiert nicht auf Tipps.
+  → erledigt in v0.159.0 (alle sechs schweren Befunde behoben, elf von zwölf leichten; dazu acht eigene Funde aus einer ganzen Partie). Einzelheiten: `RELEASE.md`, Abschnitt „Gegenprobe 3“.
 
 - [x] [SOFORT] (CEO, 2026-12-27) **Gegenprobe 2 nicht bestanden:** Ziel richtig, 17 Stellen geraten, eine falsche Reichweiten-Zahl.
   → erledigt in v0.158.0 (16 Befunde an der Ursache behoben, einer im Backlog: Turm versetzen als Vorschlag). Einzelheiten: `RELEASE.md`, Abschnitt „Gegenprobe 2“.

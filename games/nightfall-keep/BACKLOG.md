@@ -5,22 +5,22 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-- **Gegenprobe 3 (Release-Check):** ein neuer fremder Tester auf v0.158, nur Bilder und Finger. Befunde stehen danach in `RELEASE.md`.
-- **Aus Gegenprobe 2 offen:** „Turm versetzen“ als Vorschlag der Karte (7 Gold senkten beim Tester den Bedarf von 445 auf 303). Braucht einen eigenen Planer: Welcher Turm, wohin, mit welcher Wirkung.
+- **Gegenprobe 4 (Release-Check):** ein neuer fremder Tester auf v0.159, nur Bilder und Finger. Befunde stehen danach in `RELEASE.md`.
+- **Schutz und Mauern (eigenes Paket, Balance):** „Schutz“ schätzt, ob die Burg hält. Bei 90–95 % fällt in gut der Hälfte der Nächte trotzdem ein Gebäude, meist die Mauer (Messung in `RELEASE.md`, „Gegenprobe 3“). Eine Schätzung mit der Lebenszeit der Mauer habe ich probiert: Sie stimmt besser, aber der gute Bot gewinnt dann fast nie (er baut nach derselben Zahl). Braucht neue Schranken.
+- **Aus den Gegenproben offen:** „Turm versetzen“ als Vorschlag der Karte. · Ein Randpfeil kann kurz einen Preis auf dem Feld verdecken.
 - **Am Gerät offen** (`RELEASE.md`, Abschnitt „Am Gerät offen“): Bildrate in Nacht 12, sichere Ränder, Anruf und Sperre, Gefühl beim Mauer-Ziehen, Urteil von Mauritz zu Mauern und Burg.
 - **Nach dem Test:** NK-195 (b) Wer die Angriffsseite ignoriert, fällt auf vier Karten erst nach Nacht 5. · Kronrat: Eine Reihe allein ist für den Bot klar schwächer als mischen (B20).
 
-### Übergabenotiz (2026-12-27, v0.158.0 „Jede Zahl stimmt, jede Regel vorher“)
+### Übergabenotiz (2026-12-27, v0.159.0 „Ein Rat, auf den Verlass ist“)
 
-- **Gegenproben:** jeder Befund mit Ursache, Änderung und Beleg in `RELEASE.md` („Gegenprobe 2“, „Gegenprobe 1“); Tests `tests/gegenprobe2.test.js`, `tests/gegenprobe.test.js`.
-- **Karte des Morgens:** `sim/morning-choice.js` – `sideEntry` (nächster Schritt, Preis `next`, Wirkung `after`), `houseStep` (Haus oder Markt), `bossSide` (Seite des Endgegners, vier Morgen vorher), `advise` (Reihenfolge des Rats). Kein Satz über das Gold mehr. Anzeige: `ui.js setChoice`.
-- **Eine Quelle je Zahl:** Reichweite `synergies.js towerRange`, Gold eines Hauses `day.js houseIncome`, Teile eines Bonus `bonusParts`. Fenster, Karte und Sim lesen dieselbe Funktion.
-- **Endgegner:** kommt über `waves.js bossRoad` (Straße der ersten Nacht). Schutz gegen ihn geeicht (`threat.bossStay`).
-- **Schilder:** `ui.js coverRects` (Schild rückt darunter), `hideRects` (unter Fenster nicht gezeichnet, neben Eck-Knöpfen nach links). Beim Bauen keine Bonus-Schilder auf dem Feld: Zahlen stehen in der Leiste (`openPlacement`).
-- **Nacht:** Verluste `sim/night-events.js newLosses`, gebrochene Mauer `troops.js wallBroken`, Burg als Posten `KEEP_POST`.
-- **Kamera:** Jede Bewegung durch das Spiel gleitet (`main.js glideCamera`); der Finger bewegt sofort.
-- **Bot der Gegenproben:** `tests/helpers.js cardBot` folgt nur dem Rat der Karte; Szenen `card-4` … `card-12-end`.
-- **Stolperstein:** `#ui > *` gibt jedem Kind Tipps; Unsichtbares über der Karte braucht `pointer-events: none`.
+- **Gegenproben:** jeder Befund mit Ursache, Änderung und Beleg in `RELEASE.md` („Gegenprobe 3“, „2“, „1“); Tests `tests/gegenprobe3.test.js`, `gegenprobe2`, `gegenprobe`.
+- **Karte des Morgens:** `sim/morning-choice.js` – jede Seite trägt ihren Schritt samt `action`; `after` ist auf einer Kopie gerechnet (`protectionAfter`). `holds` ist die eine Schwelle, `advise` die Reihenfolge. `houseSite` und `weak-point.js secureTowerSite` wählen die Plätze. Anzeige: `ui.js setChoice` (höchstens 150 px hoch, Smoke prüft es).
+- **Wo Gegner vorbeikommen:** `sim/exposure.js` (`exposedTo`, `besideRoad`) – Warnung beim Bauen, kein Vorschlag dort, keine grünen Punkte dort.
+- **Tipps in der Nacht:** `sim/night-tap.js` – Trefferflächen (Schild der Mauer aus `renderer.squadSigns`, Mauer, Gegner, Burg über `keep.js keepAt`).
+- **Wirkung eines Kaufs:** `ui.js guardLine` (Fenster je Ausbau, Leiste beim Bauen).
+- **Eine Quelle je Zahl:** Reichweite `towerRange` / am Platz `siteRange`, Haus `houseIncome` / am Platz `siteIncome`, Morgen-Gold `morningIncome` (steht neben dem Gold).
+- **Stolperstein:** `#ui > *` gibt jedem Kind Tipps; ein Streifen über der Karte braucht `#ui > .x { pointer-events: none }` (so nahm `.hud-bar` Tipps auf Türme weg).
+- **Selbst spielen:** `scripts/play.mjs`, Bilder der letzten Partie in `scripts/out/play/nk159/`.
 
 ## Frühere Prüfpunkte
 

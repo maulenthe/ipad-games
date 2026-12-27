@@ -2,10 +2,10 @@
 import { CONFIG } from '../config.js';
 import { buildingDef, isRoadBarrier, upgradeOptions } from './rules.js';
 import { hasUnlock } from './keep.js';
-import { goesAround } from './detour.js';
+import { distToSegment, goesAround } from './detour.js';
 import { towerSites } from './placement.js';
 import { castleArrowDamage, hasDecree } from './council.js';
-import { siteRange, towerRange } from './synergies.js';
+import { behindWall, siteRange, towerRange } from './synergies.js';
 import { exposedTo } from './exposure.js';
 import { pointOnPath } from './map.js';
 import { enemyHpFactor } from './waves.js';
@@ -40,8 +40,12 @@ export function secureTowerSite(state, pathId) {
   if (!memo || memo.stamp !== stamp) siteMemo.set(state, memo = { stamp, sites: new Map() });
   if (memo.sites.has(pathId)) return memo.sites.get(pathId);
   const pts = roadSamples(state.paths[pathId]);
+  // Behind the wall means: on the keep's side of every wall across this road – or on the wall itself (its corner tower).
+  const walls = state.paths[pathId].walls.map(w => state.slots[w.slot]).filter(slot => isRoadBarrier(slot.building));
+  const onWall = (site, { wallLine: l }) => Boolean(l) && distToSegment(l.start.x, l.start.y, l.end.x, l.end.y, site.x, site.y) <= CONFIG.placement.wallShape.toCorner;
   let best = null;
   for (const site of towerSites(state, pathId)) {
+    if (!walls.every(wall => behindWall(site, wall) || onWall(site, wall))) continue;
     const cover = coverOf(pts, site, siteRange(state, 'archer', site));
     if (cover > (best?.cover ?? 0) && !exposedTo(state, site)) best = { ...site, cover };
   }
@@ -144,7 +148,7 @@ function costToTop(state, building, path, top = 3) {
  * whatever comes first (`next`: its gold, `after`: the protection it leads to), withWall: the protection once the wall stands
  * and is closed, cost: the gold of all of it }. Level 3 is only planned once the keep allows it.
  * `tight` = false: the wall's open end cannot be closed today, the towers have to make up for it. */
-export function sideDefence(state, { pathId, counts }, tight = true) {
+export function sideDefence(state, { pathId, counts }, tight = true, plan = true) {
   const path = state.paths[pathId];
   const towers = towersOn(state, path);
   const share = W.squads[state.wave.attacks.length > 1 ? 1 : 0]; // soldiers fall, and they cannot be everywhere
@@ -160,7 +164,7 @@ export function sideDefence(state, { pathId, counts }, tight = true) {
   };
   const protection = Math.min(1, 1 / load(walled, leak));
   const need = { protection, wall: !walled, leak, towers: 0, upgrades: 0, barracks: 0, slot: null, path: null, site: null, first: null, next: 0, after: protection, withWall: protection, cost: 0 };
-  if (protection >= W.safe) return need;
+  if (protection >= W.safe || !plan) return need; // `plan` = false: only how well the side holds as it stands (the plan costs a search for tower places)
   // The plan counts on a wall across the road, closed where it can be. Step by step it takes what brings the most protection for its
   // gold: a tower on this road one level up, or a new archer tower.
   const rate = () => 1 / load(true, tight ? [] : leak);

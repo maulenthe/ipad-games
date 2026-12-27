@@ -10,13 +10,13 @@ import { applyAction } from '../src/sim/actions.js';
 import { advise, bossSide, bossView, holds, houseSite, houseStep, morningChoice, protectionAfter } from '../src/sim/morning-choice.js';
 import { sideDefence, secureTowerSite } from '../src/sim/weak-point.js';
 import { besideRoad, exposedTo } from '../src/sim/exposure.js';
-import { siteIncome, siteRange, synergyBonus, towerRange } from '../src/sim/synergies.js';
+import { behindWall, siteIncome, siteRange, synergyBonus, towerRange } from '../src/sim/synergies.js';
 import { houseIncome } from '../src/sim/day.js';
 import { nightTap } from '../src/sim/night-tap.js';
 import { rebuildCostOf } from '../src/sim/rules.js';
 import { pointOnPath } from '../src/sim/map.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
-import { goesAround } from '../src/sim/detour.js';
+import { distToSegment, goesAround } from '../src/sim/detour.js';
 import { wallSections } from '../src/sim/troops.js';
 import { cardBot, cardStep, openAll, runNight } from './helpers.js';
 
@@ -94,6 +94,14 @@ test('finding 3: the card never proposes a tower where the enemies pass; the pla
       for (const side of [...c.sides, ...(c.boss ? [c.boss] : [])]) {
         if (side.step !== 'tower') continue;
         assert.equal(exposedTo(state, side.site), null, `${map} night ${state.night}: the proposed tower stands in the enemies' way`);
+        // Own find while playing: a place 80 px out before the wall, beside the enemy camp, passed the rule above by a hair.
+        for (const w of state.paths[side.pathId].walls) {
+          const slot = state.slots[w.slot];
+          if (!slot.building || slot.building.ruined) continue;
+          const l = slot.wallLine;
+          const on = l && distToSegment(l.start.x, l.start.y, l.end.x, l.end.y, side.site.x, side.site.y) <= CONFIG.placement.wallShape.toCorner;
+          assert.ok(on || behindWall(side.site, slot), `${map} night ${state.night}: the proposed tower stands before the wall`);
+        }
         assert.equal(side.next, CONFIG.buildings.archer.cost, 'a new tower costs what a tower costs');
       }
       bot.day(state);
@@ -222,4 +230,71 @@ test('findings 7, 12, 15, 16: words – the ring plan says that the finger can s
   assert.match(TEXT.sheet.barracksFree, /Höchstens fünf Trupps/);
   assert.match(TEXT.picker.sub(3), /Drei Sterne: Sieg, Burg über halbem Leben, kein Gebäude verloren\./);
   assert.match(TEXT.council.effects.perHouse, /Zusätzlich/);
+});
+
+// --- Found while playing a whole game ---------------------------------------------------------------------------------------------
+
+test('own find: a wolf before a wall that is long enough is not answered with "make the wall longer"', async () => {
+  const { enemyInfo } = await import('../src/sim/enemy-info.js');
+  const { secureWallLine } = await import('../src/sim/wall-line.js');
+  const state = createState(1, 'normal', 'short');
+  state.gold = 500;
+  const pathId = state.wave.attacks[0].pathId;
+  const wolf = { id: 1, type: 'wolf', hp: 19, maxHp: 19, pathId, d: 50, x: 0, y: 0 };
+  assert.ok(enemyInfo(state, wolf).includes(TEXT.enemies.wolf.answer), 'no wall: the advice stands');
+  const line = secureWallLine(state, pathId);
+  ok(state, { type: 'buildWallLine', start: line.start, end: line.end });
+  const wall = state.paths[pathId].walls[0];
+  const lines = enemyInfo(state, wolf);
+  if (goesAround(wall, CONFIG.enemies.wolf)) assert.ok(lines.includes(TEXT.enemies.wolf.answer));
+  else assert.deepEqual([lines.includes(TEXT.enemyCard.held), lines.includes(TEXT.enemies.wolf.answer)], [true, false]);
+});
+
+test('own finds: a second tap on „Weiter“ never lands on „Einführung überspringen“; a night started while the introduction speaks is answered with „Weiter“; the road mark carries no second label', () => {
+  const ui = source('src/ui.js');
+  assert.match(ui, /class: 'guide-buttons' \}, guideNext, guideSkip\)/);
+  assert.match(source('src/main.js'), /TALK\.includes\(step\) \? TEXT\.guide\.wrong\.talk/);
+  assert.match(TEXT.guide.wrong.talk, /Weiter/);
+  assert.match(source('src/main.js'), /mark\(out\.x, out\.y, ''\)/);
+});
+
+test('own find: the card is counted again after a decree (a house brings more with „Handelsrouten“ – the card said +7, the house brought +9)', () => {
+  assert.match(source('src/main.js'), /Object\.keys\(state\.council\.decrees\)\.filter\(id => state\.council\.decrees\[id\]\)\.join\(\)/);
+  const state = createState(1, 'normal', 'graupass');
+  const before = houseStep(state).income;
+  state.council.decrees.trade = true;
+  assert.equal(houseStep(state).income, before + CONFIG.council.nodes.trade.gold);
+});
+
+test('own find: a tap on the towers of a tall keep means the keep (the squads did not come when the Festung was tapped above its yard)', async () => {
+  const { keepAt } = await import('../src/sim/keep.js');
+  const { THEME } = await import('../src/theme.js');
+  const state = createState(1, 'normal', 'short');
+  const R = CONFIG.map.castle.radius;
+  for (let stage = 0; stage < CONFIG.castle.stages.length; stage++) {
+    state.castle.stage = stage;
+    const [half, height] = CONFIG.map.keepTap[stage];
+    const size = R * THEME.keep.size[stage], top = -size * THEME.keep.lift[stage] - size / 2;
+    // The tap area stays inside the picture …
+    assert.ok(half <= size / 2 && CONFIG.map.keepFoot - height >= top - 1, `stage ${stage}: the tap area is larger than the picture`);
+    // … and reaches up its towers and down to its yard.
+    assert.ok(keepAt(state, 0, CONFIG.map.keepFoot - height + 6) && keepAt(state, 0, 0) && keepAt(state, 0, -90));
+    assert.equal(keepAt(state, half + 30, -60), false);
+  }
+  state.castle.stage = 4;
+  state.troops.push({ id: 1, home: 0, x: 0, y: 0, hp: 1, maxHp: 1 });
+  assert.deepEqual(nightTap(state, 20, -150, CONFIG.map.tapRadius), { kind: 'keep' });
+});
+
+test('finding 18: the head bar says what the next morning brings – the sum of keep, houses and council that the morning pays', async () => {
+  const { morningIncome } = await import('../src/sim/day.js');
+  const state = createState(2, 'normal', 'short');
+  const bot = cardBot();
+  for (let i = 0; i < 4 && state.phase === 'day'; i++) {
+    bot.day(state);
+    const said = morningIncome(state), lost = state.stats.lost, before = state.stats.goldEarned;
+    runNight(state);
+    if (state.phase === 'day' && state.stats.lost === lost) assert.equal(state.stats.goldEarned - before, said, `night ${state.night - 1}`);
+  }
+  assert.match(source('src/ui.js'), /goldNext\.textContent = day && view\.income \? '\+' \+ fmt\(view\.income\) : ''/);
 });

@@ -11,7 +11,9 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Dorf** | Der freie Boden um die Burg, auf dem der Spieler baut. | Reich, Königreich |
 | **Burg** | Das Gebäude in der Mitte. Es wächst in fünf Stufen: Holzturm, Palisadenburg, Steinturm, Steinburg, Festung. Fällt ihr Leben auf null, ist die Partie verloren. | Bergfried (in Spieltexten), Hauptgebäude, Schloss, Basis |
 | **Angriffsseite** | Die Himmelsrichtung, aus der heute Nacht der Feind kommt. | Front, Lane |
-| **Schutz** | Balken: Wie gut hält diese Seite heute Nacht? | Verteidigungswert |
+| **Schutz** | Zahl in Prozent je angegriffener Seite: Wie gut hält sie heute Nacht? Ab 90 % hält sie. | Verteidigungswert |
+| **Rat** | Kleines Zeichen am Schritt, den das Spiel als Nächstes täte. | Empfehlung |
+| **Mana** | Vorrat des Burgsegens. | Segen-Vorrat |
 | **Trupp** | Die Soldaten einer Kaserne. Der Spieler schickt sie nachts an eine Mauer. | Einheit, Squad |
 | **Siedler** | Leute, die mit der Burg kommen und ihre Häuser selbst bauen. | NPC |
 | **Endgegner** | Der Gegner der letzten Nacht. Seine Rüstung schluckt schwache Treffer. | Boss |

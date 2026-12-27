@@ -3,6 +3,7 @@
 import { CONFIG } from '../config.js';
 import { enemyAt } from './enemy-info.js';
 import { sectionHit } from './troops.js';
+import { keepAt } from './keep.js';
 
 /**
  * { kind: 'wall', id: section } | { kind: 'enemy', enemy } | { kind: 'keep' } | null.
@@ -16,7 +17,9 @@ export function nightTap(state, x, y, reach, sign = null) {
   const wall = squads ? sectionHit(state, x, y + CONFIG.placement.wallLine.pieceReach / 2, reach) : null;
   const under = enemyAt(state, x, y, reach * CONFIG.map.enemyFirst);
   if (under && (!wall || Math.hypot(under.x - x, under.y - y) < wall.d)) return { kind: 'enemy', enemy: under };
-  if (squads && Math.hypot(x, y + 30) <= CONFIG.map.castle.radius * 1.6) return { kind: 'keep' };
+  // The finger right on a wall means the wall, also where the keep's tall picture stands behind it.
+  if (wall && wall.d <= reach * CONFIG.map.enemyFirst) return { kind: 'wall', id: wall.id };
+  if (squads && keepAt(state, x, y)) return { kind: 'keep' };
   if (wall) return { kind: 'wall', id: wall.id };
   const far = enemyAt(state, x, y, reach);
   return far ? { kind: 'enemy', enemy: far } : null;

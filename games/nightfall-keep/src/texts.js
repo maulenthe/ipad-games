@@ -209,7 +209,7 @@ export const TEXT = {
   ground: { hill: 'Hügel', range: 'Reichweite', forestEdge: 'am Waldrand', rocks: 'an den Felsen', ore: 'an einer Goldader' },
   // --- Head bar and the buttons below ---------------------------------------------------------------
   hud: {
-    gold: 'Gold', keep: 'Leben der Burg', night: 'Nacht', keepStage: (n, all) => `Leben der Burg. Stufe ${num(n)} von ${num(all)}.`, stage: (n, all) => `Stufe ${num(n)} von ${num(all)}`,
+    gold: 'Gold', goldNext: (n) => `Der nächste Morgen bringt ${gold(n)}.`, keep: 'Leben der Burg', night: 'Nacht', keepStage: (n, all) => `Leben der Burg. Stufe ${num(n)} von ${num(all)}.`, stage: (n, all) => `Stufe ${num(n)} von ${num(all)}`,
     nightOf: (n, all) => (all ? `Nacht ${num(n)} von ${num(all)}` : `Nacht ${num(n)}`),
     startNight: (n) => `Nacht ${num(n)} starten`, skipNight: 'Nacht vorspulen', showResult: 'Ergebnis zeigen',
     left: (n) => (n === 1 ? 'Noch 1 Gegner' : `Noch ${num(n)} Gegner`),
@@ -280,7 +280,7 @@ export const TEXT = {
   },
   enemyCard: {
     around: 'geht um deine Mauer herum', keep: 'greift die Burg an', troops: 'kämpft mit deinem Trupp', marches: 'zieht zur Burg',
-    hits: (name) => 'greift an: ' + name, building: 'Gebäude',
+    hits: (name) => 'greift an: ' + name, building: 'Gebäude', held: 'Deine Mauer ist lang genug: Er muss sie brechen.',
     line: (name, hp, max, doing) => `${name} · ${num(hp)} von ${num(max)} Leben · ${doing}`,
   },
 
@@ -307,12 +307,14 @@ export const TEXT = {
     // Before the place is chosen: what the tower does, and what a place can add (the dashed hills, the green dots at walls).
     placeTower: (damage, range, hill, wall) => `Schaden ${num(damage)}, Reichweite ${num(range)}.` + (hill ? ` Auf einem Hügel (gestrichelter Rand): Reichweite +${num(hill)}.` : '') + (wall ? ` An einer Mauer (grüne Punkte): +${num(wall)}.` : ''),
     towerHere: (damage, range, parts) => `Schaden ${num(damage)} · Reichweite ${num(range)}` + (parts.length ? ' (' + TEXT.sheet.within(parts).replace('Darin: ', '') + ')' : ''),
-    exposed: { road: 'Vor der Mauer: Gegner greifen ihn an, bevor die Mauer sie hält.', around: 'Am Weg um die Mauer: Wer herumgeht, greift ihn an.' },
+    exposed: { road: 'Vor der Mauer: Gegner greifen hier an, bevor die Mauer sie hält.', around: 'Am Weg um die Mauer: Wer herumgeht, greift hier an.' },
     // What a purchase does to the protection the card shows.
     guardGain: (side, before, after, boss) => `Schutz ${side}${boss ? ' gegen den Endgegner' : ''} ${pct(before)} → ${pct(after)}`,
     guardSame: (side, share) => `Schutz ${side} bleibt ${pct(share)}.`,
     houseHere: (income, here = true) => `Bringt${here ? ' hier' : ''} jeden Morgen ${gold(income)}.`,
+    houseDots: (amount) => `Grüne Punkte: Neben einem Hof bringt es ${num(amount)} mehr.`,
     barracksFree: `Der Platz ist frei wählbar: Der Trupp läuft nachts zu jeder Mauer. Höchstens ${word(C.troops.maxSquads)} Trupps.`,
+    barracksAny: 'Der Platz ist frei wählbar: Der Trupp läuft nachts zu jeder Mauer.',
     place: (desc) => desc + ' Tippe auf eine freie Stelle.',
     okWall: 'Der Haken baut die Mauer. Zieh neu, um sie zu ändern.', ok: 'Der Haken baut. Tippe woanders hin, um den Platz zu ändern.',
     tearDown: 'Lange auf eine Mauer drücken reißt sie ab.',
@@ -420,15 +422,15 @@ export const TEXT = {
       get plan() { return `Nacht ${word(nights)} bringt den ${TEXT.enemies[C.campaigns[C.guide.map].boss].name}: Baue die Burg vorher zur ${TEXT.stages.at(-1)} aus.`; },
       startNight2: 'Starte die zweite Nacht.',
     },
-    wrong: { build: 'Tippe erst auf das markierte Feld.', spot: 'Tippe auf den Kreis.', night: 'Baue erst, was die Einführung zeigt.' },
-    done: 'Einführung geschafft. Ab jetzt entscheidest du.',
+    wrong: { build: 'Tippe erst auf das markierte Feld.', spot: 'Tippe auf den Kreis.', night: 'Baue erst, was die Einführung zeigt.', talk: 'Tippe erst oben auf „Weiter“.' },
+    done: 'Einführung geschafft. Ab jetzt entscheidest du. Drei Sterne: Sieg, Burg über halbem Leben, kein Gebäude verloren.',
   },
   // One line when something appears for the first time.
   tips: {
     choice: `Schutz zeigt, wie gut eine Seite heute Nacht hält. Ab ${pct(C.threat.safe)} fallen die Angreifer, bevor sie zur Burg kommen. „Rat“ zeigt den nächsten Schritt.`,
     council: 'Jede Nacht bringt einen Kronpunkt. Im Kronrat machst du dein Dorf stärker.',
     special: 'Jede dritte Nacht ist besonders. Tippe nachts auf einen Gegner: Du siehst, was gegen ihn hilft.',
-    squad: 'Du hast einen Trupp. Tippe nachts auf eine Mauer: Er läuft hin.',
+    squad: 'Du hast einen Trupp. Der Schutz zählt ihn mit: Tippe nachts auf eine Mauer, er läuft hin.',
     twoSides: 'Heute kommen sie von zwei Seiten.',
     ruin: 'Ein Gebäude ist zerstört. Tippe auf die Ruine: Der Wiederaufbau ist billig.',
     upgrade: 'Tippe auf ein Gebäude: Du kannst es ausbauen.',

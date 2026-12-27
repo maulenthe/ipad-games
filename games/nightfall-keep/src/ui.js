@@ -42,12 +42,14 @@ const price = (text, cls = 'price') => el('span', { class: cls }, icon('coin'), 
 export function createUI(root, handlers) {
   // --- Head bar: gold, night, life of the keep; at night pause and speed; the menu -------------------
   const goldText = el('b', {}); const nightText = el('b', {}); const keepText = el('b', {});
+  // What the next morning brings as the village stands (houses, keep, council): one number, so nobody has to add it up.
+  const goldNext = el('small', { class: 'gold-next' });
   const keepMeter = el('i', { class: 'keep-meter' });
   // The way to the goal in words under the life bar: "Stufe 2 von 5" (Gegenprobe 2: five pips explained nothing).
   const keepPips = el('span', { class: 'keep-stage' });
   const nightBtn = el('button', { class: 'res', onclick: () => handlers.onNightReport(), 'aria-label': TEXT.hud.lastReport }, icon('moon'), nightText);
   const resPill = el('div', { class: 'pill resources', id: 'hud-resources' },
-    el('span', { class: 'res', 'aria-label': TEXT.hud.gold }, icon('coin'), goldText), nightBtn,
+    el('span', { class: 'res', 'aria-label': TEXT.hud.gold }, icon('coin'), goldText, goldNext), nightBtn,
     el('button', { class: 'res keep-res', onclick: () => handlers.onShowKeep(), 'aria-label': TEXT.hud.keep }, icon('keep'), keepText, el('span', { class: 'keep-bars' }, el('span', { class: 'keep-track' }, keepMeter), keepPips)));
   const pauseBtn = el('button', { class: 'btn speed', 'data-speed': '0', 'aria-label': TEXT.hud.pauseOn, onclick: () => handlers.onPause() }, icon('pause'));
   const speedBtn = el('button', { class: 'btn speed', 'data-speed': 'next', 'aria-label': TEXT.hud.speedLabel, onclick: () => handlers.onSpeedNext() }, '');
@@ -78,8 +80,10 @@ export function createUI(root, handlers) {
     const W = beside ? sheet.offsetLeft : root.clientWidth, H = root.clientHeight;
     toast.style.left = beside ? W / 2 + 'px' : ''; toast.style.maxWidth = beside ? Math.min(640, W - 32) + 'px' : '';
     const w = toast.offsetWidth, h = toast.offsetHeight;
-    const left = (W - w) / 2, tops = [H - THEME.toastBottom - h, hudBottom + 12];
-    for (let top = H - THEME.toastBottom - h - 32; top > hudBottom + 12; top -= 32) tops.push(top); // then upwards, step by step
+    // Over the low bar of the build tool the message stands above that bar, not half under it.
+    const floor = sheet.classList.contains('tool') && !sheet.classList.contains('hidden') ? Math.min(H - THEME.toastBottom, sheet.offsetTop - 12) : H - THEME.toastBottom;
+    const left = (W - w) / 2, tops = [floor - h, hudBottom + 12];
+    for (let top = floor - h - 32; top > hudBottom + 12; top -= 32) tops.push(top); // then upwards, step by step
     const hit = (top, x0, y0, x1, y1) => x0 < left + w + 8 && x1 > left - 8 && y0 < top + h + 8 && y1 > top - 8;
     const edges = attackEdges.classList.contains('hidden') ? [] : [...attackEdges.children].map(e => e.getBoundingClientRect());
     const free = (top) => {
@@ -87,10 +91,10 @@ export function createUI(root, handlers) {
       return !edges.some(r => hit(top, r.left, r.top, r.right, r.bottom));
     };
     const spot = Math.max(0, tops.findIndex(free));
-    const top = spot ? Math.round(tops[spot]) : -1;
+    const top = spot || floor !== H - THEME.toastBottom ? Math.round(tops[spot]) : -1;
     if (top === toastTop) return;
     toastTop = top;
-    toast.style.bottom = spot ? 'auto' : ''; toast.style.top = spot ? top + 'px' : '';
+    toast.style.bottom = top >= 0 ? 'auto' : ''; toast.style.top = top >= 0 ? top + 'px' : '';
   }
   function showToast(text, ms = 2200, tip = false) {
     toast.textContent = text;
@@ -376,6 +380,7 @@ export function createUI(root, handlers) {
         : def.range ? S.placeTower(def.damage, def.range, rule?.amount(terrainOf(state)) ?? 0, pair?.effect === 'range' ? pair.amount : 0)
           : S.place(type === 'house' ? S.houseHere(def.income + councilGoldPerHouse(state), false) : TEXT.buildings[type].desc)));
       if (type === 'barracks') lines.push(el('p', { class: 'opt-stat' }, S.barracksFree));
+      if (type === 'house' && placement.dots?.length) lines.push(el('p', { class: 'opt-stat' }, S.houseDots(CONFIG.synergies.bonuses.house.amount)));
       if (wall && state.slots.some(s => s.building?.type === 'palisade')) lines.push(el('p', { class: 'opt-stat' }, S.tearDown));
     } else {
       const keep = wallLine && placement.fortress;
@@ -396,6 +401,8 @@ export function createUI(root, handlers) {
         const line = guardLine(state, wallLine ? { type: 'buildWallLine', start: wallLine.start, end: wallLine.end } : { type: 'place', building: type, x: preview.x, y: preview.y });
         if (line) lines.push(line);
       }
+      // A barracks the card proposed may stand far from the side it is for: the place does not matter for that.
+      if (type === 'barracks' && slotId === null) lines.push(el('p', { class: 'opt-stat' }, S.barracksAny));
       for (const { beneficiary, rule } of links) if (!((def.range || type === 'house') && beneficiary === type)) lines.push(el('p', { class: 'opt-stat ground-on' }, S.forOther(TEXT.buildings[beneficiary].name, TEXT.synergy(rule))));
       if (!lines.length) lines.push(el('p', {}, wall ? S.okWall : S.ok));
     }
@@ -521,7 +528,7 @@ export function createUI(root, handlers) {
   const guideBar = el('i', {});
   const guideNext = el('button', { class: 'btn accent guide-next', onclick: () => handlers.onGuideNext() }, TEXT.next);
   const guideSkip = el('button', { class: 'btn guide-skip', onclick: () => handlers.onGuideSkip() }, TEXT.skipIntro);
-  guideBox.append(el('span', { class: 'guide-progress' }, guideBar), guideLine, el('div', { class: 'guide-buttons' }, guideSkip, guideNext));
+  guideBox.append(el('span', { class: 'guide-progress' }, guideBar), guideLine, el('div', { class: 'guide-buttons' }, guideNext, guideSkip)); // „überspringen“ keeps its place at the edge: a second tap on „Weiter“ never lands on it
   const ring = el('div', { class: 'guide-ring hidden' });
   const line = el('div', { class: 'guide-line hidden' });
   const finger = el('div', { class: 'guide-finger hidden' }, el('i', {}));
@@ -633,10 +640,12 @@ export function createUI(root, handlers) {
       const open = !sheet.classList.contains('hidden'); // a sheet stands where the council button is
       buildBar.classList.toggle('hidden', !day || placing);
       if (day && !placing) setBuildBar(state, view.picked, view.only);
-      const key = [state.gold, state.phase, state.night, hp, state.castle.maxHp, state.castle.stage, state.council.points, left, bossHp, view.approach, view.guided, view.mayStart, placing, open, free, squads, view.bare, Boolean(state.report)].join('|');
+      const key = [state.gold, state.phase, state.night, hp, state.castle.maxHp, state.castle.stage, state.council.points, left, bossHp, view.approach, view.guided, view.mayStart, placing, open, free, squads, view.bare, view.income, Boolean(state.report)].join('|');
       if (key === lastHud) return;
       lastHud = key;
       goldText.textContent = fmt(Math.floor(state.gold));
+      goldNext.textContent = day && view.income ? '+' + fmt(view.income) : '';
+      goldNext.title = day && view.income ? TEXT.hud.goldNext(view.income) : '';
       nightText.textContent = TEXT.hud.nightOf(state.night, lastNight(state));
       nightBtn.disabled = !day || !state.report || view.guided;
       keepText.textContent = fmt(hp);
