@@ -99,6 +99,18 @@ Je Spiel zwei frische Tester nacheinander. Sie bekommen nur Bilder und Touch-Ein
 
 Bestanden, wenn der zweite alle drei Fragen richtig beantwortet und nirgends raten musste. Sonst nächste Runde mit einem neuen Tester.
 
+## Sparsam arbeiten (seit 27.12., gilt für jede Runde)
+
+Gemessen am 27.12.: Ein Tester kostet etwa 240.000 Token, eine Korrektur-Runde je Spiel 1–2 Stunden. Der größte Posten ist ein Agent, der über viele Runden denselben, immer längeren Verlauf mitschleppt.
+
+- **Frischer Agent je Runde.** Er liest `RELEASE.md` und den Befund-Zettel, nicht den alten Verlauf. Ein Agent wird nur fortgesetzt, wenn er höchstens eine Runde alt ist.
+- **Ein Tester je Spiel und Tag**, höchstens 150 Befehle, Bild nur nach jedem Schritt, der etwas ändert. Schon gesehene Teile (Einführung) kurz, der Rest der Zeit gehört dem späten Spiel (Start über eine Szene ist erlaubt).
+- **Nur [schwer] ist Pflicht.** [leicht] wird behoben, wenn es unter 10 Zeilen kostet, sonst kommt es mit Grund in `RELEASE.md`. Kein neuer Tester nur wegen [leicht].
+- **Schluss nach zwei Runden ohne [schwer].** Danach entscheidet das iPad in der Hand von Mauritz und echten Testern, nicht ein weiterer Agent.
+- **Der Agent wartet nicht auf die CI.** Er pusht nach grünem Guard, eigenen Tests und Smoke und löst die Sperre; die CI prüft der CEO einmal am Ende für alle Spiele.
+- **Eine Version, ein Push** je Runde (keine „Teil 1, Teil 2, Teil 3“: jeder Push kostet einen CI-Lauf von 12 Minuten).
+- **Kleine Sachen macht der CEO selbst** (ein Wort, ein Abstand), ohne einen Agenten zu starten.
+
 ## Fertig, wenn
 - in `RELEASE.md` kein A-Punkt offen ist, jeder offene B-Punkt einen Grund hat und jeder Backlog-Punkt einen Status,
 - das Spiel die Gegenprobe bestanden hat,
