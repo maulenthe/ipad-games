@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.99.0 · 2026-12-27 · Bereit für Tester
+
+- **Der Morgen sagt ehrlich, was die Nacht kostet.** Unter „Schutz“ steht jetzt zum Beispiel „Burg hält · Mauer im Norden fällt wohl“. Das Spiel rechnet dafür die Nacht mit deinem Dorf durch, ohne Hilfe von dir. Schickst du nachts Trupps, kommt es besser. Eine Seite, an der etwas fällt, bekommt kein grünes Häkchen mehr.
+- **Die Karte des Morgens ist kürzer.** Drei Zeilen Text und eine Reihe Schritte. Der Endgegner steht in einer Zeile. Mauern im Norden bleiben sichtbar.
+- **Die drei Stern-Bedingungen stehen auch im Pause-Menü**, mit der Zahl der bisher verlorenen Gebäude.
+- **Nach einer Niederlage passt der Rat besser.** Hast du keine Kaserne, rät das Spiel zu einer, statt von einem Trupp zu sprechen.
+- **Sieg und Niederlage zeigen die ganze Burg**, nicht nur ihre Mitte.
+
+*(Die Zählung springt von 0.159 auf 0.99: Ab hier geht es auf die Version 1.0 zu.)*
+
 ## v0.159.0 · 2026-12-27 · Ein Rat, auf den Verlass ist
 
 - **Eine Schwelle, eine Stimme.** Hält eine Seite heute Nacht nicht (unter 90 %), rät das Spiel zuerst, sie zu sichern. Erst danach zu Haus und Burg. Balken, Startknopf und „Rat“ urteilen gleich.

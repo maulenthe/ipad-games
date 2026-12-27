@@ -75,7 +75,7 @@ button.res:disabled { opacity: 1; }
 }
 .choice-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 24px; line-height: 1.2; }
 .choice-head strong { font-size: calc(16px * var(--ts)); font-weight: 700; }
-.choice-head small, .choice-guard { font-size: calc(14px * var(--ts)); color: var(--muted); }
+.choice-guard { font-size: calc(14px * var(--ts)); color: var(--muted); }
 .side-chip { display: inline-flex; align-items: center; gap: 6px; font-size: calc(15px * var(--ts)); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .side-chip.bad { color: var(--danger); }
 .side-chip.good { color: var(--safe); }
@@ -83,11 +83,15 @@ button.res:disabled { opacity: 1; }
 .side-chip .guard-meter { width: 48px; margin: 0; }
 .side-chip.fair .guard-meter i { background: var(--accent); }
 .side-chip.good .guard-meter i { background: var(--safe); }
+/* What tonight will probably cost: one line, always there (it does not jump in once it is counted). */
+.choice .choice-verdict { margin: 0; font-size: calc(15px * var(--ts)); font-weight: 700; line-height: 1.25; }
+.choice-verdict.bad { color: var(--danger); }
+.choice-verdict.good { color: var(--safe); }
 .choice-row { display: flex; align-items: stretch; gap: 8px; }
-.choice .btn { position: relative; display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 8px; text-align: left; box-shadow: none; background: var(--field); }
-.choice .choice-secure { flex: 1.25 1 0; }
-.choice-pic { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; min-width: 28px; }
-.choice .choice-grow img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.choice .btn { position: relative; display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; text-align: left; box-shadow: none; background: var(--field); }
+.choice .choice-secure { flex: 1.15 1 0; }
+.choice-pic { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; min-width: 24px; }
+.choice .choice-grow img { width: 24px; height: 24px; object-fit: contain; flex: none; }
 /* The game's advice: the step it would take next carries a small mark and an accent rim. */
 .choice .btn.advised { border-color: var(--accent-text); box-shadow: 0 0 0 2px var(--accent); }
 .choice-tip { display: block; padding: 0 6px; border-radius: 9px; background: var(--accent); color: var(--text); font: 700 calc(13px * var(--ts)) var(--font); font-style: normal; line-height: 18px; vertical-align: 1px; }
@@ -103,16 +107,15 @@ button.res:disabled { opacity: 1; }
 .choice-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .choice-label b { font-size: calc(15px * var(--ts)); font-weight: 700; }
 .choice-label small { font-size: calc(14px * var(--ts)); font-weight: 400; color: var(--muted); line-height: 1.25; }
-/* The boss ahead: two lines under the row – when, from where and how his side would hold; then what his armour asks for. */
+/* The boss: one line under the row – when, from where, how his side would hold, what is still missing. */
 .choice-boss { display: flex; align-items: center; gap: 8px; margin: 0; padding-top: 6px; border-top: 1px solid var(--line);
   font-size: calc(14px * var(--ts)); line-height: 1.3; }
-.choice-boss > img { width: 28px; height: 28px; object-fit: contain; flex: none; }
-.choice-boss p { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; }
-.boss-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; }
-.boss-when b { font-weight: 700; }
-.choice-boss.open .boss-when b { color: var(--danger); }
+.choice-boss > img { width: 24px; height: 24px; object-fit: contain; flex: none; }
+.choice-boss p { flex: 1; min-width: 0; margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.choice-boss b { font-weight: 700; }
+.choice-boss.open b { color: var(--danger); }
 .choice-boss .side-chip { font-size: calc(14px * var(--ts)); }
-.boss-armor { color: var(--muted); }
+.boss-needs { color: var(--muted); }
 .guard-meter { display: block; height: 8px; margin: 2px 0; border-radius: 4px; overflow: hidden; background: var(--line); }
 .guard-meter i { display: block; height: 100%; transform-origin: left; background: var(--danger); }
 .guard-meter.fair i { background: var(--accent); }

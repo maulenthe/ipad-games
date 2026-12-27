@@ -9,7 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-> **Stand 27.12. (v0.159.0):** Gegenprobe 1 bis 3 sind ausgewertet und behoben (unten unter „Übernommen“). Offen: Gegenprobe 4 mit einem neuen Tester und was nur am Gerät prüfbar ist (`RELEASE.md`).
+> **Stand 27.12. (v0.99.0):** Auftrag v0.99.0 des CEO erledigt (`RELEASE.md`, „v0.99“). Gegenprobe 1 bis 3 sind ausgewertet und behoben (unten unter „Übernommen“). Offen: Gegenprobe 4 mit einem neuen Tester und was nur am Gerät prüfbar ist (`RELEASE.md`).
 
 > **Mauritz (26.12., v0.154 gespielt):** „Klappt alles schon viel besser. Am Ende wird es ein bisschen chaotisch mit den Mauern und wie sich die Burg weiterentwickelt. Geh da bitte nochmal mit Liebe zum Detail durch.“
 

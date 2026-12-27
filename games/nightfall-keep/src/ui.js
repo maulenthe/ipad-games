@@ -164,13 +164,22 @@ export function createUI(root, handlers) {
 
   // --- The morning's card: how each side holds tonight, the next step, what makes the village grow -------------------
   let choiceKey = '';
+  /** "Die Burg hält · Mauer im Westen fällt wohl": the keep first, then the first loss and how many more. */
+  function verdictText(state, { falls, keep, lost, count }) {
+    const C = TEXT.choice;
+    if (falls) return C.falls;
+    const first = lost[0];
+    return (keep < 0.995 ? C.keepHurt(Math.max(0.01, keep)) : C.keepHolds) + ' · ' + (!first ? C.noLoss
+      : C.loss(first.wall ? TEXT.buildings.palisade.name : buildingName(first.type, first.level, first.path), first.pathId == null ? TEXT.compass[first.side] : sideName(state, first.pathId), Math.max(count, lost.length) - 1));
+  }
   let lastChoice = null;
   /** `c` = morningChoice(state) or null (hidden). One line: tonight's sides, each with its protection. One row: the next step for
    * the weakest side with price and effect, beside it what makes the village grow. Below: the boss ahead, in one line. The red
-   * signs on the map count the enemies; the card does not repeat them. A price is red when the gold is short. */
-  function setChoice(state, c) {
+   * signs on the map count the enemies; the card does not repeat them. A price is red when the gold is short.
+   * `forecast` = what tonight will probably cost (sim/night-forecast.js), or null while it is still being counted. */
+  function setChoice(state, c, forecast = null) {
     const plan = c && bossPlan(state);
-    const key = c ? JSON.stringify([c, plan, state.gold, state.night]) : '';
+    const key = c ? JSON.stringify([c, plan, state.gold, state.night, forecast]) : '';
     lastChoice = c;
     if (key === choiceKey) return;
     choiceKey = key;
@@ -187,14 +196,17 @@ export function createUI(root, handlers) {
     const mark = (on, pic) => el('span', { class: 'choice-pic' }, pic, ...(on ? [el('i', { class: 'choice-tip' }, C.advice)] : []));
     const B = TEXT.bossPlan;
     const level = (side) => (side.safe ? 'good' : side.protection >= 0.4 ? 'fair' : 'bad');
-    // A side that holds carries a tick, an open one its bar.
-    const chip = (side) => el('span', { class: 'side-chip ' + level(side) }, ...(side.safe ? [icon('check')] : []), C.side(side.name, side.protection),
+    // A side that holds carries a tick, an open one its bar. Where something will probably fall there is no tick: "hält" would be only half the truth.
+    const loses = (side) => side.safe && Boolean(forecast?.lost.some(l => l.pathId === side.pathId));
+    const chip = (side) => el('span', { class: 'side-chip ' + (loses(side) ? 'fair' : level(side)) }, ...(side.safe && !loses(side) ? [icon('check')] : []), C.side(side.name, side.protection),
       ...(side.safe ? [] : [el('i', { class: 'guard-meter', 'aria-hidden': 'true' }, el('i', { style: `transform:scaleX(${Math.max(0.04, Math.min(1, side.protection)).toFixed(2)})` }))]));
     const bossNow = wave.boss ? c.sides.find(s => s.counts[wave.boss]) : null;
-    // A special night carries its name; the rule (from where a side holds) stands while a side is open.
-    const title = bossNow ? C.bossTonight(TEXT.enemies[wave.boss].name, bossNow.name) : wave.special ? TEXT.enemies[wave.special].night : null;
+    // A special night carries its name (the boss has his own line below).
+    const title = !bossNow && wave.special ? TEXT.enemies[wave.special].night : null;
     const head = el('div', { class: 'choice-head' }, ...(title ? [el('strong', {}, title)] : []), el('span', { class: 'choice-guard' }, C.guardWord),
-      ...[...c.sides].sort((a, b) => a.protection - b.protection).map(chip), ...(weak.safe ? [] : [el('small', {}, C.rule)]));
+      ...[...c.sides].sort((a, b) => a.protection - b.protection).map(chip));
+    // The honest half of „Schutz“: the keep may hold while a wall falls. Its line stays while it is counted, so the card does not jump.
+    const verdict = el('p', { class: 'choice-verdict' + (!forecast ? '' : forecast.falls ? ' bad' : forecast.count ? ' fair' : ' good'), role: 'status' }, forecast ? verdictText(state, forecast) : C.counting);
     // The next step for a side: its name and price, below it the protection it leads to.
     // An upgrade is named by where it leads (the window offers two ways): "Turm → Ballista", then "Ballista → Stufe 3".
     const stepName = (side) => {
@@ -203,7 +215,7 @@ export function createUI(root, handlers) {
       return b.level === 1 ? C.stepTo(C.tower, way) : C.stepTo(way, C.top);
     };
     // Below the step: the side it is for and what it does to its protection.
-    const stepLine = (side, ahead) => el('small', {}, side.step ? C.effect(ahead ? B.against(TEXT.enemies[plan.boss].name) : side.name, side.protection, side.after) : C.noStep);
+    const stepLine = (side, ahead) => el('small', {}, side.step ? C.effect(ahead ? TEXT.enemies[plan.boss].name : side.name, side.protection, side.after) : C.noStep);
     // One step to secure at a time: tonight's weakest open side; when tonight holds (or the advice is his side), the boss's side.
     const target = advice === 'boss' || (weak.safe && boss && !boss.safe) ? boss : weak.safe ? null : weak;
     const secureBtn = !target ? [] : [el('button', { class: 'btn choice-secure' + (target === boss ? ' choice-ahead' : '') + (advice === (target === boss ? 'boss' : 'secure') ? ' advised' : ''), onclick: () => handlers.onSecure(target) },
@@ -222,14 +234,14 @@ export function createUI(root, handlers) {
         mark(grows === 'keep', el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) })),
         el('span', { class: 'choice-label' }, el('span', { class: 'choice-step' }, el('b', {}, grow.name), cost(grow.cost)), el('small', {}, C.grows(grow.unlock.name)))));
     }
-    // The boss ahead, one line: when and from where, how his side would hold, what his armour takes and what is missing for level 3.
+    // The boss, one line: when and from where, how his side would hold, and what is missing for towers that hurt him.
     const missing = plan?.warn && plan.stage < plan.stageNeed;
     const bossRow = !plan?.warn ? [] : [el('div', { class: 'choice-boss' + (missing || !plan.strong ? ' open' : '') },
       el('img', { alt: '', src: spriteUrl(enemySpriteName(plan.boss)) }),
-      el('p', {}, el('span', { class: 'boss-when' }, el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights, boss?.name)),
-        ...(boss ? [el('span', { class: 'side-chip ' + level(boss) }, ...(boss.safe ? [icon('check')] : []), B.guard(boss.protection))] : [])),
-        el('span', { class: 'boss-armor' }, B.armor(plan.armor) + ' ' + (missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageCost) : B.towers(plan.strong)) + (plan.nights === 0 ? ' ' + B.walls : ''))))];
-    choice.replaceChildren(head, ...(secureBtn.length + rows.length ? [el('div', { class: 'choice-row' }, ...secureBtn, ...rows)] : []), ...bossRow);
+      el('p', {}, el('b', {}, B.when(TEXT.enemies[plan.boss].name, plan.nights, bossNow?.name)),
+        ...(boss ? [el('span', { class: 'side-chip ' + level(boss) }, ...(boss.safe ? [icon('check')] : []), C.side(boss.name, boss.protection))] : []),
+        el('span', { class: 'boss-needs' }, missing ? B.stage(TEXT.stages[plan.stageNeed], plan.stageCost) : B.towers(plan.strong))))];
+    choice.replaceChildren(head, verdict, ...(secureBtn.length + rows.length ? [el('div', { class: 'choice-row' }, ...secureBtn, ...rows)] : []), ...bossRow);
   }
 
   function showNightReport(report, opts) {

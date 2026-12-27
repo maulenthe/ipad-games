@@ -178,7 +178,7 @@ test('findings 8, 11, 14, 17: the card is one line of sides with their protectio
   const ui = source('src/ui.js');
   assert.match(ui, /c\.sides\]\.sort\(\(a, b\) => a\.protection - b\.protection\)\.map\(chip\)/, 'every attacked side shows its protection');
   assert.doesNotMatch(ui, /C\.headline|C\.enough|C\.total/);
-  assert.equal(TEXT.choice.bossTonight('Nachtkönig', 'Südosten'), 'Nachtkönig aus Südosten', 'only his side is named with him');
+  assert.equal(TEXT.bossPlan.when('Nachtkönig', 0, 'Südosten'), 'Nachtkönig heute Nacht aus Südosten', 'only his side is named with him');
   assert.match(TEXT.tips.choice, /^Schutz zeigt/);
   assert.equal(CONFIG.nights.bossWarn, 8);
 });

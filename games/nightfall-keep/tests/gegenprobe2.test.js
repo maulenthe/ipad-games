@@ -106,7 +106,6 @@ test('finding 3: the boss takes the road of the first night – his side is know
   }
   assert.equal(TEXT.choice.done, undefined, '"Alles ist gesichert" is gone: a side holds or it does not, each with its number');
   assert.equal(TEXT.bossPlan.when('Nachtkönig', 3, 'Südosten'), 'Nachtkönig in 3 Nächten aus Südosten');
-  assert.match(TEXT.bossPlan.guard(0.35), /^Schutz gegen ihn 35/);
 });
 
 test('finding 5: the ring is paid piece by piece – the bar names the piece and the whole, and the pieces add up to the price of the ring', () => {
@@ -251,7 +250,7 @@ test('findings 16–17: numbers before the purchase, words instead of unexplaine
   assert.equal(TEXT.hud.squadsFull(5), 'Voll: 5 Trupps');
   assert.match(TEXT.toast.keepGrown('Palisadenburg', 'Kaserne'), /Siedler bauen von selbst dazu\./);
   assert.equal(TEXT.signs.herd, undefined, 'the sheep sign said nothing a player could act on');
-  assert.match(TEXT.choice.rule, /hält ab 90/);
+  assert.match(TEXT.tips.choice, /Ab 90.% hält die Burg/);
   const render = source('src/render.js');
   assert.match(render, /drawFootprint\(ctx, terrain, far \? buildRadius\(state\) : 0/, 'the village edge only shows with its reason');
   assert.doesNotMatch(source('src/render-preview.js'), /'▲ '|'● '/, 'no bonus signs lie on the map while a place is chosen');

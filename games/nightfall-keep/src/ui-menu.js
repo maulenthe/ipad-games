@@ -42,9 +42,10 @@ export function createMenus(ui, handlers) {
 
   // --- Pause menu ----------------------------------------------------------------------------------
   function openPause() {
-    const { progress, playing } = handlers.sessionInfo();
+    const { progress, playing, lost } = handlers.sessionInfo();
     openPanel(panel('pause-panel',
       el('h2', {}, TEXT.pause), el('p', { class: 'muted' }, progress),
+      ...(playing && lost !== null ? [el('p', { class: 'muted' }, TEXT.pauseStars(lost))] : []),
       btn(TEXT.next, closeModal, true),
       ...(playing ? [btn(TEXT.restart, () => ask(TEXT.ask.restart, () => { closeModal(); handlers.onRestart(); }, openPause))] : []),
       btn(TEXT.pickMap, () => openPicker(openPause)),
@@ -165,7 +166,7 @@ export function createMenus(ui, handlers) {
       if (c.enemy != null && c.side != null) {
         const boss = CONFIG.enemies[c.enemy].boss;
         lines.push(el('p', { class: 'end-why' }, E.why[c.cause](boss ? TEXT.enemies[c.enemy].name : TEXT.enemies[c.enemy].plural, TEXT.compass[c.side])),
-          el('p', { class: 'end-advice' }, E.advice[c.cause]));
+          el('p', { class: 'end-advice' }, E.advice[c.cause === 'breach' && !state.slots.some(s => s.building?.type === 'barracks') ? 'breachAlone' : c.cause]));
       }
       if (c.towers > 0) lines.push(el('p', { class: 'muted' }, (c.cause === 'bossTowers' ? E.unusedStrong : E.unused)(c.gold, c.towers)));
       else if (c.points > 0) lines.push(el('p', { class: 'muted' }, E.unusedPoints(c.points)));

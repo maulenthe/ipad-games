@@ -98,13 +98,15 @@ function paintMenu(canvas, outcome, castle, diorama) {
     return;
   }
   if (castle?.naturalWidth) {
+    // At the end of a game the picture is a low strip (style.css .end-art shows its middle): the whole keep fits into it.
+    const size = outcome ? 108 : 178, top = outcome ? 36 : -3;
     // A fallen keep stands dark, its windows out.
-    if (outcome !== 'lost') { ctx.drawImage(castle, 216 - 89, 86 - 89, 178, 178); return; }
+    if (outcome !== 'lost') { ctx.drawImage(castle, 216 - size / 2, top, size, size); return; }
     const dark = document.createElement('canvas'); dark.width = dark.height = 356;
     const d = dark.getContext('2d');
     d.drawImage(castle, 0, 0, 356, 356);
     d.globalCompositeOperation = 'source-atop'; d.fillStyle = alpha(night.bg, 0.72); d.fillRect(0, 0, 356, 356);
-    ctx.drawImage(dark, 216 - 89, 86 - 89, 178, 178);
+    ctx.drawImage(dark, 216 - size / 2, top, size, size);
     return;
   }
   ctx.fillStyle = night.stone;

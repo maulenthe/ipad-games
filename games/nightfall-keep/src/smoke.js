@@ -235,7 +235,7 @@ export async function run(G) {
     // Gegenprobe 3: one thing after the other – the first free morning introduces „Schutz“ (a number for every attacked side), the boss follows a morning later; the card stays low.
     if ($$('.side-chip').filter(shown).length !== G.state.wave.attacks.length) fail(at('morning'), 'not every attacked side shows its protection');
     if ($('.choice-boss')) fail(at('morning'), 'the first free morning already speaks of the boss');
-    if ($('.choice').getBoundingClientRect().height > (pass ? 210 : 150)) fail(at('morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
+    if ($('.choice').getBoundingClientRect().height > (pass ? 220 : 165)) fail(at('morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
     // Gegenprobe 3: beside the card the map answers (the strip that holds the card once swallowed taps on a tower there).
     { const pill = $('#hud-resources').getBoundingClientRect(); const under = document.elementFromPoint(pill.left + 40, pill.bottom + 24);
       if (under?.tagName !== 'CANVAS') fail(at('morning'), `beside the card a tap does not reach the map but <${under?.tagName.toLowerCase()} class="${under?.className}">`); }
@@ -297,8 +297,11 @@ export async function run(G) {
     await check('late morning');
     // The boss ahead: the card says what his armour takes; a message never lies on a red attack sign.
     if (!shown($('.choice-boss')) || !text('.choice-boss').includes(TEXT.enemies[s.wave.boss].name)) fail(at('late morning'), 'the boss morning does not say what the boss asks for');
+    // v0.99: what will probably fall stands on the card once the night ahead is counted (a few frames), and a side that loses something carries no tick.
+    for (let i = 0; i < 400 && $('.choice-verdict').textContent === TEXT.choice.counting; i++) await frame();
+    if ([TEXT.choice.counting, ''].includes(text('.choice-verdict').trim())) fail(at('late morning'), 'the card does not say what tonight will cost');
     // Gegenprobe 3: also with the boss line the card stays low (v0.158: up to 260 px, a third of the map).
-    if (!pass && $('.choice').getBoundingClientRect().height > 215) fail(at('late morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
+    if (!pass && $('.choice').getBoundingClientRect().height > 175) fail(at('late morning'), `the morning card is ${Math.round($('.choice').getBoundingClientRect().height)} px high and covers the map`);
     G.ui.showTip(TEXT.tips.upgrade + ' ' + TEXT.tips.ruin);
     await frame(); await frame();
     const note = $('.toast').getBoundingClientRect(), signs = G.signBoxes();

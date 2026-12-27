@@ -7,6 +7,7 @@ import { createState, easeLapse, step, timeLapse } from './sim/state.js';
 import { rememberPositions } from './motion.js';
 import { applyAction, planWallPath } from './sim/actions.js';
 import { buildCostOf } from './sim/rules.js';
+import { runForecast, startForecast } from './sim/night-forecast.js';
 import { morningChoice, sideName } from './sim/morning-choice.js';
 import { keepAt, keepStage } from './sim/keep.js';
 import { morningIncome } from './sim/day.js';
@@ -220,7 +221,7 @@ const handlers = {
   onIntro: startIntro,
   sessionInfo: () => {
     const playing = started && (state.phase === 'day' || state.phase === 'night');
-    return { started, canResume: playing, playing, fresh: !started && !meta.runs, campaign: state.campaign, difficulty: state.difficulty,
+    return { started, canResume: playing, playing, lost: state.campaign === 'endless' ? null : state.stats.lost, fresh: !started && !meta.runs, campaign: state.campaign, difficulty: state.difficulty,
       progress: started ? TEXT.pauseSub(TEXT.maps[state.campaign].name, TEXT.hud.nightOf(state.night, lastNight(state))) + (state.intro ? '' : ' · ' + TEXT.difficulty[state.difficulty].name) : '',
       records: meta.records, unlocked: (id) => campaignUnlocked(meta, id), notice };
   },
@@ -710,22 +711,33 @@ function onPhaseChange(prev) {
 let roadFocus = null;
 let intelWave = null;
 let intelKey = '';
-let intel = null; // { choice, bare }
+let intel = null; // { choice, bare, income, job: the forecast still running, forecast: what tonight will probably cost, safe }
 function dayIntel() {
   // Every decree counts: gold per house, cheaper upgrades, stronger soldiers all change what the card says.
   let key = state.troops.length + ':' + keepStage(state) + ':' + Object.keys(state.council.decrees).filter(id => state.council.decrees[id]).join() + ':';
   for (const s of state.slots) {
     const b = s.building;
-    if (b && !b.ruined) key += s.id + b.type[0] + b.level + (b.path ?? '') + Math.round(s.x) + ';';
+    if (b && !b.ruined) key += s.id + b.type[0] + b.level + (b.path ?? '') + Math.round(s.x) + (s.post ?? '') + ';';
   }
   if (intelWave !== state.wave || intelKey !== key) {
     intelWave = state.wave; intelKey = key;
     // One voice: the start button warns of the side the card wants secured, with the card's number.
     const choice = morningChoice(state);
-    intel = { choice, bare: choice.weak.safe ? '' : TEXT.hud.weak(choice.weak.name, choice.weak.protection), income: morningIncome(state) };
+    intel = { choice, bare: choice.weak.safe ? '' : TEXT.hud.weak(choice.weak.name, choice.weak.protection), income: morningIncome(state), job: null, forecast: null, safe: choice.sides.filter(s => s.safe).map(s => s.pathId) };
   }
-  intel.safe ??= intel.choice.sides.filter(s => s.safe).map(s => s.pathId);
   return intel;
+}
+
+/** Counts tonight's losses in short slices while the card shows (a late night takes some tenths of a second in all). */
+function countForecast(day) {
+  if (day.forecast || day.job === false) return;
+  day.job ??= startForecast(state) ?? false;
+  const until = performance.now() + CONFIG.nights.forecastMs;
+  while (day.job && !day.forecast && performance.now() < until) day.forecast = runForecast(day.job, 4);
+  if (!day.forecast) return;
+  day.job = false;
+  // On the map too: a side where something will probably fall is not called safe.
+  day.safe = day.safe.filter(id => !day.forecast.lost.some(l => l.pathId === id));
 }
 
 let attackEdges = [];
@@ -775,8 +787,11 @@ const loop = createLoop({
     updateGuide(t0 / 1000);
     const guide = currentStep();
     updateTips(t0 / 1000);
-    const { choice, bare, income, safe: safeSides } = day ? dayIntel() : { choice: null, bare: '', income: 0, safe: null };
-    ui.setChoice(state, guide || placement || ui.isSheetOpen() || !started ? null : choice);
+    const today = day ? dayIntel() : { choice: null, bare: '', income: 0, safe: null, forecast: null };
+    const showCard = day && !guide && !placement && !ui.isSheetOpen() && started;
+    if (showCard) countForecast(today);
+    const { choice, bare, income, safe: safeSides } = today;
+    ui.setChoice(state, showCard ? choice : null, today.forecast);
     ui.update(state, { approach: lapse > 1.5, bare: guide ? '' : bare, income: guide ? 0 : income, placing: placement, guided: Boolean(guide),
       picked: placement?.type ?? null, only: guide ? stepBuilding(guide) ?? 'none' : null, mayStart: !guide || guideAllows(guide, 'startNight') });
     updateAttackEdges(Boolean(guide));

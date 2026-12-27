@@ -178,6 +178,7 @@ export default {
   // ---- A game: early, middle, late; day and night; every window
   ...villages,
   // Gegenprobe 1: the last nights of a player who follows the card, step by step by touch.
+  'card-3': async (page) => { await card(page, 3); await settle(page); },
   'card-4': async (page) => { await card(page, 4); await settle(page); },
   'card-8': async (page) => { await card(page, 8); await settle(page); },
   'card-10': async (page) => { await card(page, 10); await settle(page); },
@@ -187,7 +188,7 @@ export default {
   'card-12': async (page) => { await card(page, 12); await settle(page); },
   // How high the morning card stands (it must not cover the map): prints its height on the first free morning and on a late one.
   cardSize: async (page) => {
-    for (const night of [3, 4, 8, 10]) { await card(page, night); await settle(page); console.log('night', night, 'card px', await page.evaluate(() => Math.round(document.querySelector('.choice').getBoundingClientRect().height))); }
+    for (const night of [3, 4, 8, 10, 11]) { await card(page, night); await settle(page); console.log('night', night, 'card px', await page.evaluate(() => Math.round(document.querySelector('.choice').getBoundingClientRect().height))); }
   },
   // A tower's window by day: every upgrade says what it does to the protection the card shows.
   towerSheet: async (page) => {

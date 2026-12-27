@@ -51,16 +51,16 @@ test('finding 1: from four mornings before the boss the plan says what his armou
   assert.deepEqual([plan.nights, plan.warn, plan.stage < plan.stageNeed], [CONFIG.nights.bossWarn, true, true]);
   assert.equal(CONFIG.nights.bossWarn, 8, 'from night 4 of 12 (Gegenprobe 2: night 8 was too late; Gegenprobe 3: not everything at once on the first free morning)');
   state.night = 8; plan = bossPlan(state);
-  const row = TEXT.bossPlan.when(TEXT.enemies.king.name, plan.nights) + ' ' + TEXT.bossPlan.armor(plan.armor) + ' ' + TEXT.bossPlan.stage(TEXT.stages[plan.stageNeed], plan.stageCost);
-  for (const part of ['Nachtkönig in 4 Nächten', 'Rüstung 10', 'Stufe 3', 'Festung fehlt', '435 Gold']) assert.ok(row.includes(part), `${part} in "${row}"`);
+  const row = TEXT.bossPlan.when(TEXT.enemies.king.name, plan.nights) + ' ' + TEXT.armor(plan.armor) + ' ' + TEXT.bossPlan.stage(TEXT.stages[plan.stageNeed], plan.stageCost);
+  for (const part of ['Nachtkönig in 4 Nächten', 'verliert 10 Schaden', 'bis Festung', '435 Gold']) assert.ok(row.includes(part), `${part} in "${row}"`);
   // With the Festung and a tower on level 3 the row counts them.
   openAll(state);
   const tower = place(state, 'archer', { x: 120, y: 120 });
   tower.building.level = 3; tower.building.path = 'longbow';
   plan = bossPlan(state);
   assert.deepEqual([plan.stage, plan.strong, plan.towers], [plan.stageNeed, 1, 1]);
-  assert.deepEqual([TEXT.bossPlan.towers(1), TEXT.bossPlan.towers(3)], ['Du hast davon einen.', 'Du hast davon 3.']);
-  assert.match(TEXT.bossPlan.towers(0), /noch keinen/);
+  assert.deepEqual([TEXT.bossPlan.towers(1), TEXT.bossPlan.towers(3)], ['Türme auf Stufe 3: 1', 'Türme auf Stufe 3: 3']);
+  assert.match(TEXT.bossPlan.towers(0), /noch keiner/);
   assert.equal(dueTip({ ...state, wave: { ...state.wave, boss: 'king' } }, ['twoSides', 'special', 'newRoad', 'ruin', 'council', 'choice', 'squad', 'upgrade']), null, 'the row says it every morning: no one-time tip');
 });
 

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.159.0',
+  version: '0.99.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -541,6 +541,7 @@ export const CONFIG = {
     keepDamage: 1.3,
     bossSweep: 46, bossTroopDamage: 1.5, // v0.155: an Endgegner hits every soldier this close to his target, this much harder
     starCastleShare: 0.5,
+    forecastMs: 5, // most time per frame for running tonight ahead (the morning card's „was fällt wohl“)
     skipSafetySeconds: 900,
     approach: { preludeSteps: 10, // preludeSteps (NK-115): time lapse until the first enemy reaches its camp
       rise: 0.5, fall: 0.25 }, // seconds: the clock speeds up this slowly and slows down this fast (no jumps between speeds)

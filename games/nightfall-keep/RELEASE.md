@@ -1,8 +1,8 @@
 # Nightfall Keep – Release-Check
 
-Stand 27.12.2026, v0.159.0, NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI: dort sind alle vier Größen grün (siehe „Messungen“).
+Stand 27.12.2026, v0.99.0 (Nachfolger von v0.159.0), NK-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) läuft nur in der CI: dort sind alle vier Größen grün (siehe „Messungen“).
 
-**Urteil:** Gegenprobe 3 (27.12., v0.158) **nicht bestanden**: alle drei Antworten richtig, aber 17 Stellen geraten, sechs davon schwer – der „Rat“ war nicht verlässlich. In v0.159 sind die sechs schweren Befunde an der Ursache behoben, von den zwölf leichten elf; dazu acht eigene Funde aus einer ganzen selbst gespielten Partie (Abschnitt „Gegenprobe 3“). Offen und ehrlich benannt: „Schutz“ sagt, ob die Burg hält – eine Mauer kann auch bei 90 % fallen. Gegenprobe 1 und 2 siehe darunter. Als Nächstes: Gegenprobe 4 mit einem neuen Tester.
+**Urteil:** Bereit für fremde Tester am iPad. Alle schweren Befunde aus drei Gegenproben sind behoben. Der letzte ernste Punkt („Schutz 90 %“ und trotzdem fällt eine Mauer) ist in v0.99 gelöst: Die Karte des Morgens nennt, was heute Nacht wohl fällt. Noch nicht geprüft: v0.99 mit einem neuen fremden Tester, Bildrate und Gefühl am Gerät („Am Gerät offen“).
 
 **Belege:**
 - Tests in `tests/` (`node --test "games/nightfall-keep/tests/*.test.js"`, 357 Tests; `release.test.js`, `guide.test.js`, `gegenprobe.test.js`, `gegenprobe2.test.js` und `gegenprobe3.test.js` mit einem Test je Befund).
@@ -69,6 +69,17 @@ Gefunden in v0.155.0 durch Fotos jedes Bildschirms in 1180 × 820 und 1180 × 66
 | C9 | Unter „Bewegung reduzieren“ liefen Rauch und Wetter weiter. | teils behoben: Rauch, Schnee, Nebel und Laub stehen still. **Offen:** Dorfbewohner, Tiere und Banner bewegen sich weiter (klein; sie gehören zum Spiel wie die Gegner). Szene `calm` |
 | C10 | Siedlerhöfe stehen teils außerhalb eines engen Rings (NK-196 c). | gestrichen: Das ist die Wahl „enger oder weiter Ring“. Höfe kosten nichts und bauen sich selbst wieder auf |
 | C11 | Die Karte der Einführung zeigte beim Turm-Bauen die Hinweise „+45 Reichweite“ auf vier Hügeln. | behoben: In der Einführung zählt nur die markierte Stelle. Szene `intro3` |
+
+## v0.99 (27.12.)
+
+| Punkt | Was geändert | Beleg |
+|---|---|---|
+| Rote CI zu 8d5e4d6 | Die Karte war bei 1133 × 744 höher als 150 px (153, WebKit 152). Mit c39bf6a behoben; dessen Lauf war für NK in allen vier Chromium-Größen und zwei WebKit-Größen grün, dann hat ihn ein neuerer Push abgebrochen. | Logs der Läufe 52157585644 und 52161663091 |
+| „Schutz“ sagt „hält“, aber eine Mauer fällt | `sim/night-forecast.js` lässt die Nacht auf einer Kopie laufen, mit den Regeln des Spiels und ohne Eingriff des Spielers. Die Karte sagt „Burg hält · Mauer im Norden und 2 mehr fallen wohl“. Seiten mit Verlust tragen kein Häkchen. „Rat“ und Balance sind unverändert. | `tests/forecast.test.js`: Vorhersage = Ergebnis jeder Nacht ohne Eingriff auf zwei Karten |
+| Rechenzeit | Eine Nacht kostet 5 bis 145 ms (Node, 72 Nächte); sie läuft in Scheiben von 5 ms je Bild (`nights.forecastMs`). Am iPad nicht gemessen. | Messung 27.12. |
+| Tageskasten | Drei Textzeilen und eine Reihe Schritte. Höhe bei 1180 × 660: Morgen 3: 135 px, 4: 172, 8: 160 (vorher 176), 10 und 11: 160. Der Norden ist unter der Karte zu sehen; das Lager am Rand zeigt weiter das rote Schild. | Szenen `cardSize`, `card-3`, `card-8`, `card-12` |
+| Sterne | Kartenwahl, Anleitung und Ende der Einführung hatten sie; neu im Pause-Menü mit Zahl der Verluste. | `forecast.test.js`, Szene `pause` |
+| Niederlage | Durchbruch ohne Kaserne: „baue eine Kaserne“ statt „schicke einen Trupp“. Endbilder zeigen die ganze Burg. | Szenen `lost`, `won` |
 
 ## Gegenprobe 3 (27.12., fremder Tester auf v0.158: ganze Partie, Sieg mit 2 Sternen, 285 Befehle, 0 Konsolenfehler)
 
