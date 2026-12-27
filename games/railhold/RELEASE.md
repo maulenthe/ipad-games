@@ -215,7 +215,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 - **Bildzeit, letzter Angriff** (64 Feinde, 12 Türme, Szene `perf`): Rechenzeit je Bild Median 1,0 ms, 95 % unter 3,3 ms, längstes Bild 3,5 ms, 60 Bilder je Sekunde bei 1180 × 820. Bei 1366 × 1024 mit doppelter Schärfe Median 0,8 ms, aber nur 49 Bilder je Sekunde: Die Software-Grafik des Bau-Rechners füllt die Fläche langsamer, die Messung der Rechenzeit sieht das nicht.
 - **Speicher über 30 Minuten Spielzeit** (Szene `soak`, jeder zweite Schritt wird gezeichnet): 0 min 1,45 MB · 5 min 2,29 · 10 min 2,43 · 15 min 2,67 · 20 min 2,64 · 25 min 2,70 · 30 min 2,72 MB (nach erzwungener Bereinigung). 121 DOM-Knoten durchgehend. Eine Partie gewonnen, die zweite in Angriff 12. Ab Minute 15 wächst der Speicher um 0,05 MB in 15 Minuten.
 - **Start bis bedienbar:** 148 ms bis zum tippbaren Titel, Titelbild nach 203 ms (lokaler Server, Szene `startTime`). Bis die sechs Bilder geladen sind, zeichnet der Code das Tal selbst.
-- **WebKit (CI):** v0.3.0: Lauf 52046548607, `railhold` in allen vier Größen grün, in Chromium und WebKit. v0.4.0: siehe Bericht zum Push.
+- **WebKit (CI):** v0.3.0: Lauf 52046548607, `railhold` in allen vier Größen grün, in Chromium und WebKit. v0.4.0: Lauf 52120107645, 2.481 Tests grün, `railhold` in allen vier Größen grün, in Chromium und WebKit, je auch in der Härteprüfung.
 
 ## Balance-Änderungen (alt → neu)
 
