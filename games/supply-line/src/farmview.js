@@ -145,13 +145,14 @@ function roundRect(g, x, y, w, h, r) {
 }
 
 /** AC1: fill, furrows (not on clover), then the hedges with light dot and shadow. */
-export function drawFields(g, map, T, f, shadow, tips) {
+export function drawFields(g, map, T, f, shadow, tips, land = null) {
   for (const p of fieldPlots(map, f, tips)) {
     const x = p.col * T;
     const y = p.row * T;
     const w = p.w * T;
     const h = p.h * T;
     const tone = f.tones[p.tone];
+    if (land) { land.crop(x, y, w, h, tone, p.across); drawHedges(g, p, x, y, w, h, T, f.hedge, shadow, land); continue; }
     g.fillStyle = tone.color;
     roundRect(g, x, y, w, h, f.radius * T);
     g.fill();
@@ -170,7 +171,7 @@ export function drawFields(g, map, T, f, shadow, tips) {
 }
 
 /** AD3: bushes along each hedge side (no gate at the corner of an L), a tree at the open end, shadow first. */
-function drawHedges(g, p, x, y, w, h, T, H, shadow) {
+function drawHedges(g, p, x, y, w, h, T, H, shadow, land = null) {
   const L = p.hedges.length === 2;
   const bushes = [];
   const trees = [];
@@ -198,6 +199,7 @@ function drawHedges(g, p, x, y, w, h, T, H, shadow) {
     trees.push(at(treeAtEnd ? a1 : a0));
     bands.push([...at(a0), ...at(a1)]);
   }
+  if (land) { land.hedges(bands, trees); return; }
   const R = H.tree;
   const d = R.size * T;
   // the band under the bushes: one green body, the bushes are its crowns (shadow first, the body after all shadows)
@@ -228,11 +230,12 @@ function drawHedges(g, p, x, y, w, h, T, H, shadow) {
 }
 
 /** AC3: the spoil tip – a cone from above, light and shade flank, a ridge, a cast shadow, a rail track, grass tufts. */
-export function drawTips(g, map, T, f, shadow, tips, hidden) {
+export function drawTips(g, map, T, f, shadow, tips, hidden, land = null) {
   tips.forEach(({ col, row }, i) => {
     if (hidden?.has(i)) return;
     const cx = (col + 0.5) * T;
     const cy = (row + 0.5) * T;
+    if (land) { land.tip(cx, cy); return; }
     const rx = (f.size / 2) * T;
     const ry = rx * f.oval;
     g.fillStyle = shadow; // the highest thing on the plate: its shadow falls furthest to the bottom right
@@ -322,10 +325,11 @@ export function pastureRects(map, f) {
 }
 
 /** AE2: the pasture – fill, grass tufts, an L of dry-stone wall with a gate at one free end and boulders. */
-export function drawPastures(g, map, T, f, shadow) {
+export function drawPastures(g, map, T, f, shadow, fillA = 1) {
   for (const p of pastureRects(map, f)) {
     const [x, y, w, h] = [p.x * T, p.y * T, p.w * T, p.h * T];
     g.fillStyle = f.tones[0].color;
+    g.globalAlpha = fillA;
     roundRect(g, x, y, w, h, f.radius * T);
     g.fill();
     // tufts: 3 short strokes, one tuft per `tuft.every` tile², kept a little inside the rim

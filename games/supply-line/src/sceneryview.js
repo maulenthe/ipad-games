@@ -3,6 +3,7 @@
 // Their place is fixed from the map id (a view hash, not rng.js). The bodies go into the terrain cache (render.js);
 // a piece under a building is left out. The windows are drawn every frame: dark outside the net light, lit inside –
 // a new light circle switches them on one by one from the inside out.
+import { landOf, windowSpot } from './landart.js';
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { TERRAIN } from './sim/map.js';
@@ -127,15 +128,16 @@ function coveredBy(p, buildings) {
  * The piece bodies (terrain cache, world px). hidden = Set of piece indices under a building. trail: draw only the trail
  * poles (they stand on the glacier, so they come after it) instead of everything else.
  */
-export function drawScenery(g, map, T, hidden, trail = false) {
+export function drawScenery(g, map, T, hidden, trail = false, land = null) {
   const C = THEME.scenery;
   const L = sceneryColours(map.look ?? map.biome);
+  const painted = (p) => land !== null && land.piece(p, true); // a painted sprite stands here (landart.js)
   g.save();
   if (L.shadow) { // day plate: the same pieces once in the shadow colour, offset to the bottom right
     const sh = { body: L.shadow, roof: L.shadow, line: L.shadow, cast: L.drop }; // cast: the pole casts its shadow (ART AG2)
     g.strokeStyle = sh.line;
     g.translate(L.drop[0] * T, L.drop[1] * T);
-    sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i) && !!p.trail === trail) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }, p); });
+    sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i) && !!p.trail === trail && !painted(p)) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }, p); });
     g.translate(-L.drop[0] * T, -L.drop[1] * T);
   }
   g.lineWidth = C.outlineW;
@@ -144,6 +146,7 @@ export function drawScenery(g, map, T, hidden, trail = false) {
   const Cw = L.windowDark ? { ...C, windowDark: L.windowDark } : C; // ART Q1: dark windows by day
   sceneryOf(map).forEach((p, i) => {
     if (hidden?.has(i) || !!p.trail !== trail) return;
+    if (painted(p)) { land.piece(p); return; }
     const x = p.col * T, y = p.row * T;
     piece[p.kind](g, x, y, T, L, Cw, p);
   });
@@ -345,11 +348,13 @@ export function createWindows() {
       fresh.sort((a, b) => d(a) - d(b)).forEach((i, k) => on.set(i, now + k * S.windowStep));
     }
     const ws = S.window * T;
+    const spot = landOf(map.look); // painted houses: the lamp burns in the painted window
     for (const [i, t0] of on) {
       if (now < t0) continue;
       const p = pieces[i];
-      const cx = p.col * T + T / 2;
-      const cy = p.row * T + T * 0.45 + 0.4 * T * 0.35 + ws / 2;
+      const at = spot ? windowSpot(p) : null;
+      const cx = (p.col + (at ? at[0] : 0.5)) * T;
+      const cy = at ? (p.row + at[1]) * T : p.row * T + T * 0.45 + 0.4 * T * 0.35 + ws / 2;
       ctx.globalAlpha = C.glowA;
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(cx, cy, S.glow * T, 0, TAU); ctx.fill();
@@ -375,8 +380,9 @@ export function createWindows() {
           else signs.push({ x: p.col * T + T / 2, y: p.row * T + T * 0.2, a: Math.min(1, left / R.signFade) });
         }
         const k = Math.min(1, (now - homeOn.get(p.group)) / R.fade);
-        const cx = p.col * T + T / 2;
-        const cy = p.row * T + T * 0.45 + 0.4 * T * 0.35 + ws / 2;
+        const at = spot ? windowSpot(p) : null;
+        const cx = (p.col + (at ? at[0] : 0.5)) * T;
+        const cy = at ? (p.row + at[1]) * T : p.row * T + T * 0.45 + 0.4 * T * 0.35 + ws / 2;
         if (!on.has(i) || now < on.get(i)) {
           ctx.globalAlpha = R.windowA * k;
           ctx.fillStyle = THEME.held.dot;
@@ -388,7 +394,7 @@ export function createWindows() {
         ctx.beginPath();
         const w = R.bed * T;
         const by = p.row * T + T * 0.92;
-        for (let j = 0; j < 3; j++) { const bx = cx - w / 2 + (j * w) / 2; ctx.moveTo(bx, by); ctx.lineTo(bx, by - T * R.bedH); }
+        for (let j = 0; j < 3; j++) { const bx = p.col * T + T / 2 - w / 2 + (j * w) / 2; ctx.moveTo(bx, by); ctx.lineTo(bx, by - T * R.bedH); }
         ctx.stroke();
       });
     }

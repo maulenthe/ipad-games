@@ -126,7 +126,7 @@ export function drawWinterPathEdge(g, lines, T, ground) {
 
 /** Two wheel tracks 0.18 tiles beside the middle of the path (ART B3.1), drawn after the path fill. */
 // ART AE1: the gravel way of chapter II by day uses the same two tracks with its own values (K).
-export function drawWinterTracks(g, lines, T, path, K = W.tracks) {
+export function drawWinterTracks(g, lines, T, path, K = W.tracks, fill = path) { // fill: the painted road (landart.js)
   const stroke = (pts, w, color) => {
     g.strokeStyle = color;
     g.lineWidth = w;
@@ -140,7 +140,7 @@ export function drawWinterTracks(g, lines, T, path, K = W.tracks) {
   const track = mixHex(path, K.color, K.alpha);
   // A wide stroke in track colour, then a slightly narrower one in path colour: two lines remain at ±off.
   for (const pts of lines) stroke(pts, K.off * 2 * T + K.width, track);
-  for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, path);
+  for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, fill);
   g.lineCap = 'butt';
 }
 

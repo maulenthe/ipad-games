@@ -1,5 +1,7 @@
 import { drawTable, drawBoardRing, drawPlate, plateText } from './boardview.js';
 import { drawBiomeLive } from './biomeview.js';
+import { landOf } from './landart.js';
+import { createLandLive } from './landlive.js';
 import { drawWinterLive } from './winterview.js';
 import { createNetLight, duskFactor } from './netlight.js';
 import { createShiftLight } from './shiftview.js';
@@ -180,6 +182,7 @@ export function createRenderer(canvas) {
   let shiftNow = null; // this frame's shift look
   let dpr = 1;
   const terrainCache = createTerrainCache(); // terrain and board bitmaps (terraincache.js)
+  const landLive = createLandLive(ctx);
   const ground = createGroundCache({ ctx, terrainCache, netLight, applyCamera }); // lit terrain + screen ground
   const drawWindows = createWindows(); // ART P3: windows light up inside the net light
   const pennants = createPennants(); // ART AG2: the pennants on the Gletscher poles wave
@@ -990,13 +993,14 @@ export function createRenderer(canvas) {
     const gk = lk && `${lk}|${cam.x}|${cam.y}|${cam.zoom}|${ctx.canvas.width}|${ctx.canvas.height}|${plate}|${boardLayer?.width ?? 0}`;
     const c = ground.begin(gk, lk, cam, dpr);
     if (c) {
-      drawTable(c, cam, T, dpr, applyCamera, map);
+      drawTable(c, cam, T, dpr, applyCamera, map, landOf(map.look)?.wood(c, T));
       c.imageSmoothingEnabled = true;
       if (boardLayer) drawBoardRing(c, boardLayer, map, T); // the terrain covers the middle (D3 Leistung)
       drawPlate(c, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
       ground.end(ground.drawLit(c, state, map, T, scale, now, !!view.showNet, !!view.tool, shift, lk), gk, cam, dpr);
     }
     drawPathArrows(map, T, view.arrows ?? 1);
+    landLive(terrainCache.canvas(scale)?.live, state, T, cam, dpr, now, cull); // trees, hedges, water, clouds, building shadows
     const dusk = biomeOf(map.look ?? map.biome).light;
     const dark = view.showNet ? 0 : darknessOf(dusk, shiftNow.calm ? 1 : duskFactor(dusk.duskA, shiftNow.dusk));
     frontLight.draw(ctx, state, T, now, cam.zoom, dark); // ART M2: on the ground, under pieces and enemies

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.377.0 – 2026-12-27 · Lebendige Landschaft
+- **Die Karte ist jetzt gemalt:** Wiese aus Streugras, gepflügte Äcker, Lehmwege, tiefes Wasser, Bauernhäuser mit Ziegeldach, Erz- und Kohlehaufen. Alles sieht aus wie eine Modellbahn-Platte. Das gilt für alle Karten: Kohlerevier, Küste und Gebirge, Winterfront.
+- **Die Bäume wiegen sich im Wind,** jeder für sich. Hecken bewegen sich mit, Wasser glänzt, ab und zu zieht ein Wolkenschatten über das Land.
+- **Mehr Tiefe:** Bäume, Häuser und deine Gebäude werfen weiche Schatten. Die Platte liegt in einem Holzrahmen mit Messingecken.
+- Wer am iPad „Bewegung reduzieren“ einschaltet, sieht dieselbe Landschaft ohne Bewegung.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.376.1 – 2026-12-20 · Gegenprobe als neuer Spieler: schlanker
 - **Das rote Zeichen ist kleiner und sitzt höher:** 24 statt 30 Pixel, knapp über dem Gebäude. Vorher verdeckte es in der Übersicht fast den ganzen Turm. Die Tippfläche bleibt gleich groß.
 - Geprüft auf dem Kohlental als neuer Spieler: Zum Start steht nichts Neues im Bild. Der Auftrag kommt ab Welle 2 als eine Zeile. „Fehlt gerade“ steht nur da, wenn etwas fehlt.

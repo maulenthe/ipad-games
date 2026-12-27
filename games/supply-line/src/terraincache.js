@@ -7,6 +7,7 @@ import { clearingOf, clearingKey } from './fieldart.js';
 import { sceneryCover } from './sceneryview.js';
 import { tipCover } from './farmview.js';
 import { biomeOf } from './theme.js';
+import { landOf } from './landart.js';
 import { CONFIG } from './config.js';
 import { TERRAIN_SCALES, buildTerrainLayer } from './terrainview.js';
 import { TERRAIN, TERRAIN_NAMES } from './sim/map.js';
@@ -18,6 +19,7 @@ export function createTerrainCache() {
   let terrain = {}; // scale -> canvas
   let key = null; // map id + unused fields + thaw + clearing of the cached terrain layer
   let state0 = null;
+  let painted0 = false;
   let mapId = null;
   let thaw = 0;
   let clear = 0;
@@ -41,8 +43,10 @@ export function createTerrainCache() {
     // Map 12 „Eisgang“: 0–2 the ice cracks before the thaw (crackStage), 3 the ice broke – open water.
     const thawNow = state.thawed ? 3 : crackStage(state);
     // Unused fields depend on map and rules only (fixed per match): check again for a new state or map.
-    if (state0 !== state || mapId !== state.mapId || thaw !== thawNow || clear !== clearNow) {
+    const painted = landOf(map.look) !== null; // the pictures may arrive after the first frame
+    if (painted !== painted0 || state0 !== state || mapId !== state.mapId || thaw !== thawNow || clear !== clearNow) {
       state0 = state;
+      painted0 = painted;
       mapId = state.mapId;
       thaw = thawNow;
       clear = clearNow;
@@ -50,7 +54,7 @@ export function createTerrainCache() {
       hidden = new Set(pieceKey.split(',').filter(Boolean).map(Number));
       tipsHidden = new Set((tipKey ?? '').split(',').filter(Boolean).map(Number));
       const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
-      const k = `${state.mapId}|${[...unused].join(',')}|${thawNow}|${clearNow}`;
+      const k = `${state.mapId}|${[...unused].join(',')}|${thawNow}|${clearNow}|${painted ? 1 : 0}`;
       if (key !== k) {
         freeLayers(terrain); terrain = {}; key = k; unusedSet = unused;
         const fields = mapFields(map);
@@ -74,8 +78,10 @@ export function createTerrainCache() {
     },
     /** [canvas, scale] of the board layer (edge, shadow, brackets) of the map. */
     boardAt(map, mapIdNow, T, wantScale) {
-      if (boardKey !== mapIdNow) { freeLayers(board); board = {}; boardKey = mapIdNow; }
-      return layerAt(board, wantScale, (s) => buildBoardLayer(map, T, s));
+      const land = landOf(map.look);
+      const bk = `${mapIdNow}|${land ? 1 : 0}`;
+      if (boardKey !== bk) { freeLayers(board); board = {}; boardKey = bk; }
+      return layerAt(board, wantScale, (s) => buildBoardLayer(map, T, s, land));
     },
     /** The terrain canvas at a scale already built (groundcache.js drawLit), or undefined. */
     canvas(scale) { return terrain[scale]; },

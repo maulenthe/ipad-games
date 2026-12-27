@@ -119,7 +119,7 @@ const BIOMES = {
     // no glow (it turned into a mustard spot), a light haze outside instead of dusk (never darken by day), the path
     // outside keeps half of it (pathShare: you see enemies coming), small soft-light lamp pools at HQ and depots.
     // ART AC2 (14.12.): haze 0.30 → 0.18 (at 0.30 houses and water outside turned milky), water keeps half of it.
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#d8dccb', duskA: 0.18, pathShare: 0.5, waterShare: 0.5,
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#d8dccb', duskA: 0.12, pathShare: 0.5, waterShare: 0.5,
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     // ART AC1 „Äcker und Hecken“ (farmview.js, sizes and gaps in tiles): fields within ±5 L* of the ground, furrows
     // ≤ 0.15 alpha (more flickers when panning), ≤ 35 % of the ground, never 2 tiles near path, water or a resource.
@@ -161,7 +161,7 @@ const BIOMES = {
     feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: null, layer: 'rgba(255,255,255,0.06)',
       edgeLight: 'rgba(255,255,255,0.30)', edgeShade: 'rgba(30,40,45,0.14)', drop: 0.07,
       light: 'rgba(255,255,255,0.16)', shade: 'rgba(30,40,45,0.18)' }, // ART AF2: the dome gets its roundness
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.12, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#27302c', plate: '#9ea592', // raw site plate a step darker than the rock
@@ -177,7 +177,7 @@ const BIOMES = {
     ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
     terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#3f7a92', 'rgba(244,241,232,0.5)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
     feature: { ...DOMES, max: 2, rings: 0, gap: 0.5, light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.12, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#27302c', plate: '#9ea592',
@@ -349,7 +349,8 @@ FIELD_ART.day = {
 // POLISH 5 (QA 06.12.: zoomed out the table read as black): warm walnut, darker than every ground, visible grain.
 const BOARD = {
   table: '#1e160f', grain: '#33271b', grainGap: 3, grainWave: 0.1, grainLen: 4,
-  edge: { width: 0.22, color: '#2a2118', brass: '#d4a24c', brassA: 0.4, dark: '#000000', darkA: 0.35 },
+  edge: { width: 0.5, // 27.12.: a real frame (0.22 before)
+    color: '#2a2118', brass: '#d4a24c', brassA: 0.4, dark: '#000000', darkA: 0.35 },
   shadow: { dx: 0.14, dy: 0.18, color: 'rgba(0,0,0,0.45)', blur: 10 },
   bracket: { len: 0.55, width: 0.09, color: '#d4a24c', light: '#ffd36b', lightA: 0.5, screw: 0.06, screwColor: '#1a1f1c' },
   plate: { w: 3, h: 0.56, color: '#d4a24c', text: '#1a1f1c', font: 0.3, shadow: 'rgba(0,0,0,0.35)', minPx: 11 }, // B5.4 asks 2.4 × 0.5: too small at zoom 0.6; text ≥ minPx on screen (POLISH 5)

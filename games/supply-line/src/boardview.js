@@ -22,7 +22,7 @@ export function plateText(mapId, rules) {
  * The table under everything (grain lines in world space). D3 Leistung: only where the board does not cover it –
  * with `map`, the solid board edge rect (minus one screen pixel) is cut out, and a view inside it draws no table.
  */
-export function drawTable(ctx, cam, T, dpr, applyCamera, map = null) {
+export function drawTable(ctx, cam, T, dpr, applyCamera, map = null, wood = null) { // wood: painted table (landart.js)
   const B = THEME.board;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   applyCamera(ctx, cam, dpr);
@@ -42,6 +42,13 @@ export function drawTable(ctx, cam, T, dpr, applyCamera, map = null) {
   }
   ctx.fillStyle = B.table;
   ctx.fillRect(x0 - px, y0 - px, x1 - x0 + 2 * px, y1 - y0 + 2 * px);
+  if (wood) {
+    ctx.fillStyle = wood;
+    ctx.globalAlpha = 0.4;
+    ctx.fillRect(x0 - px, y0 - px, x1 - x0 + 2 * px, y1 - y0 + 2 * px);
+    ctx.restore();
+    return;
+  }
   const gap = B.grainGap * T;
   const step = T;
   const start = Math.floor(x0 / step) * step;
@@ -89,7 +96,7 @@ export function drawBoardRing(ctx, layer, map, T) {
  * Board edge, its shadow on the table and 4 brass corner brackets as a canvas of
  * (map + 2 × BOARD_MARGIN tiles) × scale; draw it at (−BOARD_MARGIN·T, −BOARD_MARGIN·T).
  */
-export function buildBoardLayer(map, T, scale) {
+export function buildBoardLayer(map, T, scale, land = null) {
   const B = THEME.board;
   const E = B.edge;
   const m = BOARD_MARGIN * T;
@@ -114,6 +121,7 @@ export function buildBoardLayer(map, T, scale) {
   g.restore();
   g.fillStyle = E.color;
   g.fillRect(-e, -e, W + 2 * e, H + 2 * e);
+  if (land) { land.frame(g, W, H, e, T); return c; }
   // brass strip top and left, a dark line bottom and right (1 px)
   const px = 1 / scale;
   g.fillStyle = tint(E.brass, E.brassA);

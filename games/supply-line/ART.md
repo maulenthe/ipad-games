@@ -236,6 +236,14 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 - **Farbe:** Pulver-Violett `#b48ae0` (`THEME.goods.powder`, `THEME.chain.G`; ΔE ≥ 20 zu allen Ketten und zu Messing, `chain-colors.test.js`). **Ware:** kleines Fass mit zwei dunklen Reifen. **Pulvermühle:** Halle mit Fass-Zeichen.
 - **Kanone:** runder Sockel, Kupfer-Lafette, ein langes dunkles Rohr mit hellem Mündungsring, ein violettes Band am Verschluss (die Munitionsfarbe als einziger Akzent). Kaliber I: dickeres Rohr. Drill II: längeres Rohr, III: zweites Band. **Schuss:** dunkle Kugel fliegt gerade bis ans Ende der Reichweite, dahinter eine blasse violette Spur, 0,22 s.
 
+### AQ. Gemalte Modellbahn-Landschaft (Gesellschafter, 27.12.; gebaut in v0.377.0, `src/landart.js`, `src/landlive.js`, Werte `src/land-theme.js`)
+- **Leitbild:** Das Land sieht aus wie eine gemalte Modellbahn-Platte im Holzrahmen mit Messingecken: Streugras, Schaumstoff-Bäume, Holzzäune. Vorbild: `assets/probe-messingkueste-gemalt.png`. AQ ersetzt für Boden, Wald, Äcker, Hecken, Halden, Wasser und Rahmen die flachen Formen aus B4–B6, AC, AD3, AE und Q. Lage und Maße bleiben (Regeln der alten Kapitel).
+- **Bausteine statt Kartenbild:** kachelbare Texturen und freigestellte Objekte. Das Spiel setzt jede Karte selbst zusammen, auf das Feld genau. Neue Karten sind ohne neues Bild gemalt.
+- **Wertordnung:** Land mittelhell und gedämpft, Weg dunkel und glatt, Gebäude mit dunklem Körper und hellem Zeichen, Gegner und Waren am klarsten. Keine Einzelbäume auf der freien Wiese (ein Baum heißt Holz), nur an Hecken.
+- **Licht:** von links oben. Alles Hohe wirft einen weichen Schatten nach rechts unten, der Weg liegt etwas tiefer als die Wiese, der Rahmen steht höher als das Land.
+- **Bewegung:** Bäume neigen sich um höchstens 7,5 % ihrer Höhe, jeder für sich, eine Böe läuft über die Karte. Wasser glänzt langsam. Alle 70 s zieht ein Wolkenschatten (17 %). „Bewegung reduzieren“ schaltet alles davon ab.
+- **Herkunft:** 13 Bilder von Gemini, 27.12.2026 (`assets/land-*.png`, Wünsche in `requests-art.json`). Spieldateien `land-*.webp` baut `assets/build-land.py` (Farbe, Kacheln, Atlas; keins über 400 KB). Fehlt ein Bild, zeichnet das Spiel flach wie vorher.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Farbe | Hex |
