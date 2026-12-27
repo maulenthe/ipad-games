@@ -194,5 +194,60 @@
   "refs": [
    "probe-messingkueste-gemalt.png"
   ]
+ },
+ {
+  "name": "look-a-papier",
+  "provider": "gemini",
+  "aspect": "3:2",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "ref-messingkueste.png"
+  ],
+  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: a handmade cut-paper diorama. Every element is a layer of thick coloured craft paper with visible fibres and slightly uneven scissor cuts; layers cast soft real shadows on each other; trees are curled paper tufts, water is glossy blue tissue paper, the road is a strip of brown kraft paper. Photographed from above on a wooden table in soft daylight. Warm, tactile, charming."
+ },
+ {
+  "name": "look-b-aquarell",
+  "provider": "gemini",
+  "aspect": "3:2",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "ref-messingkueste.png"
+  ],
+  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: an old hand-drawn campaign map in ink and watercolour on cream paper. Loose brown pen outlines with a slightly shaky hand, soft watercolour washes that bleed a little over the lines, tiny hatched trees, hand-inked field furrows, a compass rose, coffee-stain paper texture and worn fold lines. Muted greens, ochre, sepia and a soft blue wash for the water."
+ },
+ {
+  "name": "look-c-miniatur",
+  "provider": "gemini",
+  "aspect": "3:2",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "ref-messingkueste.png"
+  ],
+  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: a real hand-built model railway miniature photographed with a tilt-shift lens from a steep angle of about 55 degrees, so everything has real height. Static-grass meadows, tiny foam trees, plaster rocks, resin water with reflections, miniature farmhouses with red roofs, a gravel road. Strong shallow depth of field, warm golden-hour light with long soft shadows. Looks like a photo of a physical miniature."
+ },
+ {
+  "name": "look-d-lowpoly",
+  "provider": "gemini",
+  "aspect": "3:2",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "ref-messingkueste.png"
+  ],
+  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: bright low-poly 3D, isometric view at 45 degrees. Faceted terrain in clean flat-shaded polygons, chunky stylised trees made of a few green polyhedra, crisp water plane with white foam edge, small blocky houses, a tan road with clear edges. Soft ambient occlusion, sunny cheerful palette, slight vignette. Like a polished indie game screenshot."
+ },
+ {
+  "name": "look-e-nacht",
+  "provider": "gemini",
+  "aspect": "3:2",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "ref-messingkueste.png"
+  ],
+  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: a moody night board in linocut print style. Deep blue-black ground, bold carved shapes with visible gouge marks and slightly misregistered ink, only four inks: night blue, moss green, warm brass and signal red. Fields as carved stripe patterns, trees as round stamped clusters, water as flowing carved lines with moon glints, the road as a pale band, a few windows glowing warm brass. Graphic, bold, unmistakable."
  }
 ]
