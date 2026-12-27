@@ -216,5 +216,16 @@
   "refs": [
    "look-b-aquarell.png"
   ]
+ },
+ {
+  "name": "map-towers",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Exactly 9 separate drawings in a strict 3 by 3 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Seen EXACTLY FROM STRAIGHT ABOVE (top view, no perspective), every weapon points exactly UP to the top of the picture and is mirror-symmetric to its vertical axis, thick bold shapes, no wheels, no base plate. Row 1: heavy crossbow with a wide bow and a loaded bolt; short fat mortar barrel with a wide round mouth; flame thrower with two round fuel tanks and a long nozzle. Row 2: tesla coil seen from above: concentric copper windings around a ball; anti-aircraft gun with two thin parallel barrels; long heavy cannon barrel with reinforcing rings. Row 3: acid sprayer with a round glass bulb and a short funnel nozzle; an empty round stone gun platform with a ring of stones around its edge; an empty round wooden railway turntable with a small lantern in its middle.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
  }
 ]
