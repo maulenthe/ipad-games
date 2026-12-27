@@ -1,6 +1,6 @@
 # Hub Tycoon – Release-Check
 
-Stand 27.12.2026, v0.89.0 (nach Gegenprobe 3), Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52102136764 zu v0.88.0 (Commit 43b5b00), 2.460 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.89.0 (nach Gegenprobe 3), Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52139893471 zu v0.89.0 (Commit 6111501), 2.483 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
 
 **Urteil:** Kein A-Punkt offen. Ein B-Punkt offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Drei Gegenproben nicht bestanden (v0.86.0, v0.87.0, v0.88.0); in der dritten waren Ziel, Handgriffe und Geld richtig, 19 Stellen geraten. Alle Befunde der drei Proben sind behoben (Abschnitte „Gegenprobe 1“ bis „Gegenprobe 3“), dazu 17 eigene aus einer ganzen Partie von Hand. Offen ist die Gegenprobe 4 mit einem neuen Tester.
 
@@ -284,7 +284,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 - **Bildzeit**, Level 6 spät, jeder Flughafen mit 18 Wartenden, 11 Flugzeuge: Median 1,9 ms, 95 % unter 2,7 ms (1180 × 820); bei 1366 × 1024 mit doppelter Schärfe Median 0,8 ms, 95 % unter 4,2 ms. Budget für 60 Bilder je Sekunde: 16,7 ms. Szene `perf`.
 - **Speicher über 30 Minuten Spielzeit** (Bot spielt Level um Level durch die echte Schleife): 0 min 1,17 MB · 5 min 1,61 · 10 min 1,79 · 15 min 1,80 · 20 min 1,92 · 25 min 1,96 · 30 min 1,98 MB (nach erzwungener Bereinigung). 80 bis 99 DOM-Knoten. Acht Level beendet. Der Zuwachs sind Zeichen-Bilder, die einmal je Stadtname und Zahl entstehen. Szene `soak`.
 - **Start:** Seite geladen nach 155 ms, Gemälde (369 KB) nach 33 ms (lokaler Server, Szene `start`).
-- **WebKit (CI):** Läufe 52005995353 (Zwischenstand), 52031322686 (v0.86.0), 52064558777 (v0.87.0) und 52102136764 (v0.88.0): `hub-tycoon` in allen vier Größen grün, in Chromium und in WebKit, mit Härteprüfung. Kein WebKit-Fehler gefunden.
+- **WebKit (CI):** Läufe 52005995353 (Zwischenstand), 52031322686 (v0.86.0), 52064558777 (v0.87.0), 52102136764 (v0.88.0) und 52139893471 (v0.89.0): `hub-tycoon` in allen vier Größen grün, in Chromium und in WebKit, mit Härteprüfung. Kein WebKit-Fehler gefunden.
 
 ## Balance-Änderungen (alt → neu)
 
