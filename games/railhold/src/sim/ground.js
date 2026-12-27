@@ -59,7 +59,8 @@ export function blocked(s, x, y) {
 export function judge(s, ware, x, y) {
   const c = CONFIG.towers[ware], hill = !!hillAt(s, x, y), range = c.range * (hill ? CONFIG.towers.hill : 1), cover = coverage(x, y, range);
   const len = Object.values(cover).reduce((a, v) => a + v, 0), why = blocked(s, x, y) || (len < 30 ? 'far' : '');
-  return { x, y, hill, range, cover, hits: Math.round(len / CONFIG.enemies.runner.speed * c.rate), risk: roadGap(x, y) < CONFIG.reach, why, ok: !why };
+  const risk = roadGap(x, y) < CONFIG.reach;
+  return { x, y, hill, range, cover, hits: Math.round(len / CONFIG.enemies.runner.speed * c.rate * (risk ? CONFIG.towers.near : 1)), risk, why, ok: !why };
 }
 
 /** The finger is broad: pull the tower to the top of a hill, or to the nearest allowed place close by. */

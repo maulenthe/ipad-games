@@ -1,118 +1,173 @@
-// DOM above the canvas: journey bar, tray, tickets (1 of 2), title and end. Writes only on change.
+// DOM above the canvas: head (next attack, journey), the one line that speaks, the bar with prices, the sheet of a
+// tapped tower, and the big sheets (title, pause, question, special choice, end). Writes only on change.
+// Every tap target carries data-act: main.js gets act(name, arg), the smoke test measures them.
 import { CONFIG } from './config.js';
-import { TEXT } from './text.js';
+import { TEXT, num } from './text.js';
 import { icon } from './render.js';
 import { canvas, engine } from './paint.js';
-import { price, sellPrice, station, upPrice } from './sim/state.js';
+import { price, station } from './sim/state.js';
+import { towerSheet } from './show.js';
+import { createManual } from './manual.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const dpr = Math.min(2, window.devicePixelRatio || 1);
-function picture(w, h, paint) { const c = canvas(w * dpr, h * dpr), g = c.getContext('2d'); c.style.width = `${w}px`; c.style.height = `${h}px`; g.scale(dpr, dpr); paint(g, w, h); return c; }
+/** A small canvas picture inside a plain block, so no layout ever depends on the canvas itself. */
+export function picture(w, h, paint) {
+  const box = el('span', 'pic'), c = canvas(w * dpr, h * dpr), g = c.getContext('2d');
+  box.style.width = `${w}px`; box.style.height = `${h}px`; g.scale(dpr, dpr); paint(g, w, h); box.append(c);
+  return box;
+}
+const coin = () => picture(16, 18, (g) => icon(g, 'sack', 8, 9, 0.46));
 
-export function createUi(root, on) {
-  const bar = el('div', 'bar'), clock = el('b', 'clock'), way = el('div', 'way'), marker = el('div', 'marker');
-  const stops = Array.from({ length: CONFIG.waves.count }, () => { const d = el('i'); if ((way.childElementCount + 1) % CONFIG.special.every === 0 && way.childElementCount + 1 < CONFIG.waves.count) d.className = 'fork'; way.append(d); return d; });
+export function createUi(root, act, view) {
+  const button = (name, text, cls = 'text', arg) => { const b = el('button', cls, text); b.dataset.act = name; if (arg !== undefined) b.dataset.arg = arg; return b; };
+
+  // Head: which attack comes when, and the journey through all of them. Every fifth stop is a fork (special choice).
+  const bar = el('div', 'bar'), when = el('b', 'when'), clock = el('span', 'clock'), way = el('div', 'way'), marker = el('div', 'marker');
+  const stops = Array.from({ length: CONFIG.waves.count }, (_, i) => { const d = el('i'); if ((i + 1) % CONFIG.special.every === 0 && i + 1 < CONFIG.waves.count) d.className = 'fork'; way.append(d); return d; });
   marker.append(picture(34, 24, (g) => engine(g, 17, 11, 0, 'bolt', 0.95)));
-  way.append(marker);
-  bar.append(clock, way);
-  const ctl = el('div', 'ctl'), fresh = el('button', 'text'), speed = el('button', 'round'), pause = el('button', 'round');
-  fresh.textContent = TEXT.fresh; speed.setAttribute('aria-label', TEXT.speed); pause.setAttribute('aria-label', TEXT.pause);
-  ctl.append(fresh, speed, pause);
-  // The bar: the purse, then five things with their price.
+  way.append(marker); bar.append(when, clock, way);
+  const ctl = el('div', 'ctl'), speed = button('speed', '', 'round'), menu = button('menu', '', 'round');
+  speed.setAttribute('aria-label', TEXT.speed); menu.setAttribute('aria-label', TEXT.pause); menu.dataset.icon = 'pause';
+  ctl.append(speed, menu);
+
+  // The one line that speaks: a step of the intro, a tip, or the reason why something did not work.
+  const say = el('div', 'say'), words = el('p'), skip = button('skip', TEXT.skip);
+  say.append(words, skip);
+
+  // The bar: the purse, then five things with name and price.
   const tray = el('div', 'tray'), slots = {}, purse = el('div', 'purse'), gold = el('b');
-  purse.append(picture(30, 34, (g) => icon(g, 'sack', 15, 17, 0.8)), gold); purse.setAttribute('aria-label', TEXT.gold); tray.append(purse);
+  const have = el('div'); have.append(el('small', '', TEXT.gold), gold);
+  purse.append(picture(30, 34, (g) => icon(g, 'sack', 15, 17, 0.8)), have); tray.append(purse);
   for (const k of ['bolt', 'shell', 'line', 'train', 'wagon']) {
-    const b = el('button', 'slot'), n = el('b');
-    b.append(picture(50, 48, (g) => (CONFIG.wares[k] ? icon(g, `ware${k}`, 25, 24, 1.1) : icon(g, k, 25, 24, 0.95))), n);
-    b.setAttribute('aria-label', TEXT.buy[k]);
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); on.lift(k, e); });
-    slots[k] = { b, n }; tray.append(b);
+    const b = button('lift', undefined, 'slot', k), n = el('b'), cost = el('span', 'cost'), text = el('div'), art = picture(46, 46, (g) => (CONFIG.wares[k] ? icon(g, `ware${k}`, 23, 23, 1.05) : icon(g, k, 23, 23, 0.9)));
+    cost.append(coin(), n); text.append(el('small', '', TEXT.buy[k]), cost); b.append(art, text);
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); act('lift', k, e); });
+    slots[k] = { b, n, art }; tray.append(b);
   }
-  const cut = el('button', 'cut', TEXT.remove), toast = el('div', 'toast'), sheet = el('div', 'sheet'), title = el('div', 'title');
-  const tools = el('div', 'tools'), up = el('button'), sell = el('button'), upCost = el('b'), sellGain = el('b');
-  const coin = () => picture(18, 20, (g) => icon(g, 'sack', 9, 10, 0.5));
-  up.append(TEXT.up, coin(), upCost); sell.append(TEXT.sell, coin(), sellGain); tools.append(up, sell);
-  up.onclick = on.up; sell.onclick = on.sell;
-  const first = el('p'); title.append(el('h1', '', TEXT.title), first);
-  root.append(bar, ctl, tray, cut, tools, toast, title, sheet);
+
+  // A tapped line, a tapped tower.
+  const cut = button('cut', TEXT.remove, 'cut');
+  const tools = el('div', 'tools'), name = el('h3'), vals = el('p'), row = el('div', 'row'), up = button('up'), sell = button('sell'), upCost = el('b'), sellGain = el('b'), lack = el('p', 'lack');
+  up.append(TEXT.up, coin(), upCost); sell.append(TEXT.sell, coin(), sellGain); row.append(up, sell); tools.append(name, vals, row, lack);
+
+  const sheet = el('div', 'sheet');
+  root.append(bar, ctl, say, tray, cut, tools, sheet);
+  const manual = createManual(sheet, view, button);
+
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (b && b.dataset.act !== 'lift' && !b.disabled) act(b.dataset.act, b.dataset.arg);
+  });
+
   const seen = new Map();
   const set = (key, v, f) => { if (seen.get(key) !== v) { seen.set(key, v); f(v); } };
-  let sure = 0, toastTimer = 0, open = null;
-
-  pause.onclick = on.pause; speed.onclick = on.speed; cut.onclick = on.cut;
-  fresh.onclick = () => { if (Date.now() < sure) { sure = 0; fresh.textContent = TEXT.fresh; on.fresh(); } else { sure = Date.now() + 3500; fresh.textContent = TEXT.sure; setTimeout(() => { if (Date.now() >= sure) fresh.textContent = TEXT.fresh; }, 3600); } };
-
-  function button(text, f, main) { const b = el('button', main ? 'main' : 'text', text); b.onclick = f; return b; }
+  let toastTimer = 0, toast = '', open = null, shownGold = 0;
 
   function card(kind, i) { // low cards at the foot of the screen: the map above shows both places
-    const b = el('button', 'card'), [name, line] = TEXT.special[kind], text = el('div');
-    text.append(el('h2', '', name), el('p', '', line)); b.append(el('i', '', String(i + 1)), text);
-    b.onclick = () => on.reward(i);
+    const b = button('reward', undefined, 'card', i), [title, line] = TEXT.special[kind], text = el('div');
+    text.append(el('h2', '', title), el('p', '', line)); b.append(el('i', '', String(i + 1)), text);
     return b;
   }
+  function panel(...kids) { const box = el('div', 'panel'); box.append(...kids.filter(Boolean)); return box; }
 
-  function sheetFor(state, resume) {
-    const key = resume ? 'resume' : state.phase;
+  /** Builds the big sheet. `key` names it: title, menu, ask:<what>, manual, reward, won, lost, or '' for none. */
+  function sheetFor(key, s, ui) {
     if (key === open) return;
-    open = key; sheet.replaceChildren(); sheet.className = `sheet ${key}`;
-    title.classList.toggle('on', key === 'intro');
-    if (key === 'reward') {
-      sheet.append(card(state.offer[0], 0), card(state.offer[1], 1));
-    } else if (key === 'resume') {
-      const box = el('div', 'panel'); box.append(el('h1', '', TEXT.title), el('p', '', TEXT.held(state.wave)), button(TEXT.resume, on.resume, true), button(TEXT.fresh, on.fresh));
-      sheet.append(box);
-    } else if (key === 'won' || key === 'lost') {
-      const box = el('div', 'panel');
-      box.append(el('h1', '', TEXT[key]), el('p', '', key === 'won' ? TEXT.wonWhy(state.gate) : TEXT.lostWhy(state.stats.why)));
-      if (key === 'lost') box.append(el('p', 'small', TEXT.held(Math.max(0, state.wave - 1))));
-      box.append(button(TEXT.again, on.fresh, true)); sheet.append(box);
-    } else return;
-    requestAnimationFrame(() => sheet.classList.add('on'));
+    open = key; sheet.replaceChildren(); sheet.className = `sheet ${key.split(':')[0]}`;
+    if (!key) return;
+    if (key === 'title') {
+      const saved = ui.saved;
+      sheet.append(panel(el('h1', '', TEXT.title), el('p', 'lead', TEXT.tagline), ui.note && el('p', 'note', ui.note), saved && el('p', 'small', TEXT.saved(s)),
+        button(saved ? 'resume' : 'play', saved ? TEXT.resume : TEXT.play, 'main'), saved && button('fresh', TEXT.fresh), button('manual', TEXT.manual)), el('p', 'ver', TEXT.version));
+    } else if (key === 'menu') {
+      const m = TEXT.menu;
+      sheet.append(panel(el('h2', '', m.title), button('go', m.go, 'main'), button('restart', m.restart), button('intro', m.intro), button('manual', m.manual), button('home', m.home), el('p', 'ver', TEXT.version)));
+    } else if (key.startsWith('ask:')) {
+      const what = key.slice(4), [title, line, yes] = TEXT.ask[what];
+      sheet.append(panel(el('h2', '', title), el('p', 'lead', line), button('yes', yes, 'main', what), button('no', TEXT.ask.back)));
+    } else if (key === 'error') sheet.append(panel(el('h2', '', TEXT.errorTitle), el('p', 'lead', ui.note), button('reload', TEXT.reload, 'main')));
+    else if (key === 'manual') manual.open();
+    else if (key === 'reward') sheet.append(card(s.offer[0], 0), card(s.offer[1], 1));
+    else if (key === 'won' || key === 'lost') {
+      const stats = el('div', 'stats');
+      for (const [n, label] of TEXT.stats(s)) { const d = el('div'); d.append(el('b', '', n), el('small', '', label)); stats.append(d); }
+      sheet.append(panel(el('h1', '', TEXT[key]), el('p', 'lead', key === 'won' ? TEXT.wonWhy(s) : TEXT.lostWhy(s.stats.why)), key === 'lost' && el('p', 'advice', TEXT.advice(s.stats.why)), stats,
+        button('again', TEXT.again, 'main'), button('home', TEXT.home)));
+    }
+    void sheet.offsetWidth; sheet.classList.add('on'); // the sheet fades in from where it stands
   }
 
-  let shownGold = 0;
+  const drawSlot = (k, sp) => { // the painted tower in its slot
+    const c = slots[k].art.firstChild, g = c.getContext('2d'), w = c.width * 1.55;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
+    g.drawImage(sp[k].c, c.width / 2 - w / 2, c.height * 0.93 - w * 0.78, w, w);
+  };
+
   return {
+    manual,
     /** Tower pictures for the bar, once the painted sheets are there. */
-    setSprites(sp) { for (const k of ['bolt', 'shell']) { const c = slots[k].b.querySelector('canvas'), g = c.getContext('2d'), q = 1.5 * dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; const w = 84 * q / 2 * 1.32; g.drawImage(sp[k].c, c.width / 2 - w / 2, c.height * 0.94 - w * 0.82, w, w); } },
+    setSprites(sp) { drawSlot('bolt', sp); drawSlot('shell', sp); },
     setTitleArt(img) { sheet.style.setProperty('--art', `url("${img.src}")`); sheet.dataset.art = '1'; },
+    /** A short answer in the speaking line: why something did not work. The slot of that thing shakes. */
     toast(text, kind) {
-      toast.textContent = text; toast.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('on'), 1500);
+      toast = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast = ''; }, 2200);
       const b = slots[kind]?.b; if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
     },
-    update(s, ui, hand, view) {
-      if (!view.slotX) { const b = slots.bolt.b.getBoundingClientRect(); view.slotX = b.x + b.width / 2; } // where the guiding finger starts
-      sheetFor(s, ui.resume);
-      const live = (s.phase === 'play' || s.phase === 'intro') && !ui.resume;
-      set('live', live, (v) => root.classList.toggle('live', v));
-      set('intro', s.phase === 'intro', (v) => root.classList.toggle('intro', v));
+    /** The short answer has been read. */
+    hush() { toast = ''; clearTimeout(toastTimer); },
+    update(s, ui, hand, guide) {
+      const v = view.view;
+      if (!v.slotX) { const b = slots.bolt.b.getBoundingClientRect(); v.slotX = b.x + b.width / 2; } // where the guiding finger starts
+      const key = ui.sheet || (s.phase === 'won' || s.phase === 'lost' || s.phase === 'reward' ? s.phase : '');
+      sheetFor(key, s, ui);
+      const live = !ui.sheet && (s.phase === 'play' || s.phase === 'intro' || s.phase === 'reward');
+      set('live', live, (x) => root.classList.toggle('live', x));
+      set('quiet', s.phase !== 'play', (x) => root.classList.toggle('quiet', x)); // no clock before the first line and during the special choice
+      set('choice', s.phase === 'reward', (x) => root.classList.toggle('choice', x)); // the two cards lie where the bar is
+
+      // The speaking line: reason > step of the intro > special choice > tip.
+      const step = guide.step, line = !live ? '' : toast || (step ? TEXT.guide[step] : s.phase === 'reward' ? TEXT.reward : guide.tip ? TEXT.tips[guide.tip] : '');
+      set('say', line, (x) => { if (x) words.textContent = x; say.classList.toggle('on', !!x); root.classList.toggle('speaks', !!x); });
+      set('sayKind', toast ? 'why' : guide.bold ? 'bold' : '', (x) => { say.dataset.kind = x; });
+      set('skip', live && !toast && !!step, (x) => { skip.hidden = !x; });
+      set('mark', live && step === 'gold' ? 'purse' : '', (x) => purse.classList.toggle('mark', x === 'purse'));
+
+      const last = s.wave >= CONFIG.waves.count;
+      set('when', last ? TEXT.lastAttack : TEXT.attack(s.wave + 1), (x) => { when.textContent = x; });
       const left = Math.max(0, Math.ceil(s.waveAt - s.t));
-      set('clock', s.wave < CONFIG.waves.count ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '', (v) => { clock.textContent = v; });
-      set('soon', left <= 10 && s.wave < CONFIG.waves.count, (v) => clock.classList.toggle('soon', v));
-      set('wave', s.wave, (v) => stops.forEach((d, i) => d.classList.toggle('past', i < v)));
+      set('clock', last ? '' : TEXT.inTime(left), (x) => { clock.textContent = x; });
+      set('soon', left <= 10 && !last, (x) => clock.classList.toggle('soon', x));
+      set('wave', s.wave, (x) => stops.forEach((d, i) => d.classList.toggle('past', i < x)));
       const W = CONFIG.waves, span = s.wave === 0 ? s.t / W.first - 1 : s.wave - (s.waveAt - s.t) / W.every;
-      set('way', Math.round(Math.max(-0.7, Math.min(W.count - 1, span)) * 40) / 40, (v) => { marker.style.transform = `translateX(${v * 24}px)`; });
-      set('first', s.towers.length ? 1 : 0, (v) => { first.textContent = TEXT.first[v]; });
-      set('gold', Math.floor(s.gold), (v) => { gold.textContent = v; if (v > shownGold + 2) { purse.classList.remove('bump'); void purse.offsetWidth; purse.classList.add('bump'); } shownGold = v; });
+      set('way', Math.round(Math.max(-0.7, Math.min(W.count - 1, span)) * 40) / 40, (x) => { marker.style.transform = `translateX(${x * 20}px)`; });
+
+      set('gold', Math.floor(s.gold), (x) => { gold.textContent = num(x); if (x > shownGold + 2) { purse.classList.remove('bump'); void purse.offsetWidth; purse.classList.add('bump'); } shownGold = x; });
       for (const k in slots) {
         const shut = k === 'shell' && !s.depots.some((d) => d.ware === 'shell'), spare = k === 'line' ? s.freeLines : s.tray[k] || 0, cost = price(s, k);
-        set(k, shut ? '' : spare ? `${spare}×` : cost, (v) => { slots[k].n.textContent = v; slots[k].b.classList.toggle('spare', spare > 0); slots[k].b.hidden = shut; });
-        set(`${k}?`, !shut && s.gold >= cost, (v) => slots[k].b.classList.toggle('none', !v));
+        set(k, shut ? '' : spare ? TEXT.free(spare) : num(cost), (x) => { slots[k].n.textContent = x; slots[k].b.classList.toggle('spare', spare > 0); slots[k].b.hidden = shut; });
+        set(`${k}?`, !shut && s.gold >= cost, (x) => slots[k].b.classList.toggle('none', !x));
       }
-      set('armed', hand.armed, (v) => { for (const k in slots) slots[k].b.classList.toggle('armed', k === v); });
-      set('pause', ui.paused, (v) => { root.classList.toggle('paused', v); pause.dataset.icon = v ? 'go' : 'pause'; pause.setAttribute('aria-label', v ? TEXT.go : TEXT.pause); });
-      set('speed', ui.speed, (v) => { speed.textContent = `${v}×`; });
-      const l = hand.selected && s.lines.find((x) => x.id === hand.selected);
-      set('cut', l ? l.id : 0, (v) => cut.classList.toggle('on', !!v));
-      const t = hand.picked && s.phase === 'play' ? station(s, hand.picked) : null;
-      set('tools', t ? t.id : 0, (v) => tools.classList.toggle('on', !!v));
+      set('armed', hand.armed, (x) => { for (const k in slots) slots[k].b.classList.toggle('armed', k === x); });
+      set('speed', ui.speed, (x) => { speed.textContent = `${x}×`; });
+
+      const l = live && hand.selected && s.lines.find((x) => x.id === hand.selected);
+      set('cut', l ? l.id : 0, (x) => cut.classList.toggle('on', !!x));
+      if (l) { hand.handle(l, cutAt); set('cutAt', `${Math.round(Math.max(96, Math.min(v.w - 96, v.ox + cutAt.x * v.k)))}px, ${Math.round(Math.max(64, Math.min(v.h - 130, v.oy + cutAt.y * v.k + 22)))}px`, (x) => { cut.style.transform = `translate(${x}) translateX(-50%)`; }); }
+
+      const t = live && hand.picked && s.phase === 'play' ? station(s, hand.picked) : null;
+      set('tools', t ? t.id : 0, (x) => tools.classList.toggle('on', !!x));
       if (t) {
-        const max = t.level >= CONFIG.towers.maxLevel, below = view.oy + (t.y + 118) * view.k < view.h - 70;
-        set('upCost', max ? 0 : upPrice(t), (v) => { upCost.textContent = v; up.hidden = !v; });
-        set('upOk', s.gold >= upPrice(t), (v) => up.classList.toggle('none', !v));
-        set('sellGain', sellPrice(t), (v) => { sellGain.textContent = `+${v}`; });
-        set('toolsAt', `${Math.round(Math.max(150, Math.min(view.w - 150, view.ox + t.x * view.k)))}px, ${Math.round(view.oy + (t.y + (below ? 46 : -112)) * view.k)}px`, (v) => { tools.style.transform = `translate(${v}) translateX(-50%)`; });
+        const info = towerSheet(s, t), h = tools.offsetHeight || 150, w = tools.offsetWidth || 320;
+        set('toolName', info.title, (x) => { name.textContent = x; });
+        set('toolVals', info.vals.join(' · '), (x) => { vals.textContent = x; });
+        set('upCost', info.up, (x) => { upCost.textContent = num(x); up.hidden = !x; });
+        set('upOk', !info.lack, (x) => up.classList.toggle('none', !x));
+        set('lack', !info.up ? TEXT.full : info.lack ? TEXT.noGold(info.lack) : '', (x) => { lack.textContent = x; lack.hidden = !x; });
+        set('sellGain', info.sell, (x) => { sellGain.textContent = TEXT.plus(x); });
+        const below = v.oy + (t.y + 52) * v.k + h < v.h - 76, y = below ? v.oy + (t.y + 52) * v.k : v.oy + (t.y - 70) * v.k - h;
+        set('toolsAt', `${Math.round(Math.max(8, Math.min(v.w - w - 8, v.ox + t.x * v.k - w / 2)))}px, ${Math.round(Math.max(60, y))}px`, (x) => { tools.style.transform = `translate(${x})`; });
       }
-      if (l) { hand.handle(l, cutAt); set('cutAt', `${Math.round(Math.max(90, Math.min(view.w - 90, view.ox + cutAt.x * view.k)))}px, ${Math.round(Math.min(view.h - 60, view.oy + cutAt.y * view.k + 22))}px`, (v) => { cut.style.transform = `translate(${v}) translateX(-50%)`; }); }
     },
   };
 }

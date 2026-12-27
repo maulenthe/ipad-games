@@ -1,6 +1,6 @@
 // All numbers of Railhold. World units = CSS px at 1180 x 660 (iPad Safari with tab bar).
 export const CONFIG = {
-  version: '0.2.0',
+  version: '0.3.0',
   slug: 'railhold',
   tickRate: 30,
   world: { w: 1180, h: 660 },
@@ -56,6 +56,7 @@ export const CONFIG = {
     bolt: { range: 116, damage: 9, rate: 2.6, stock: 30, price: 50, hp: 30 },
     shell: { range: 140, damage: 22, rate: 1, stock: 12, splash: 48, flight: 0.7, price: 80, hp: 45 },
     hill: 1.35, // range on a hill
+    near: 1.3, // shots per second next to the road (within `reach`)
     grow: 11, // every tower makes the next one dearer
     refund: 0.6,
     warn: 0.42, // share of stock where the tower calls for goods
@@ -78,7 +79,23 @@ export const CONFIG = {
   maxEnemies: 200,
 
   waves: { first: 42, every: 54, count: 20, scouts: 3, hpGrow: 0.12, hpLate: 0.04, startCount: 3, countGrow: 1, main: 0.6, side: 0.38, pay: 60 },
+  // The first game: an intro by doing. `mark` = what the finger or the ring points at, `time` = seconds for a step
+  // that only shows something (the others wait for the player). The sentences are TEXT.guide in text.js.
+  guide: {
+    nudge: 8, // seconds without the asked move: the step shows itself again, bolder
+    gate: 12, // the gate cannot fall below this while the intro runs
+    ease: { hp: 0.8, until: 8 }, // enemies of the first attacks are weaker in the first game
+    steps: [
+      { id: 'goal', mark: 'gate', time: 5 }, { id: 'tower', mark: 'slot' }, { id: 'line', mark: 'depot' }, { id: 'fire', mark: 'tower' },
+      { id: 'mill', mark: 'yard' }, { id: 'gold', mark: 'purse' }, { id: 'buy', mark: 'slot' }, { id: 'link', mark: 'end' },
+      { id: 'foe', mark: 'arrow', time: 7 }, { id: 'raid', mark: 'mine', time: 7 }, { id: 'end', mark: 'gate', time: 8 },
+    ],
+  },
+  // One line when something new shows up, once per player. `time` = seconds on the screen.
+  tips: { time: 8, order: ['raid', 'hungry', 'up', 'brute', 'shell', 'swarm'] },
+
   // Every fifth attack: one of two things that change the valley.
   special: { every: 5, kinds: ['gold', 'marsh', 'clear', 'depot'] },
-  marsh: { road: 'se', x: 1010, y: 540, rx: 105, ry: 40, slow: 0.65 },
+  depot2: { lines: 1, trains: 2, wagons: 0 },
+  marsh: { road: 'se', x: 1010, y: 540, rx: 105, ry: 40, slow: 0.5 },
 };

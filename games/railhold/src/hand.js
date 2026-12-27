@@ -57,9 +57,13 @@ export function createHand({ get, fx, changed, hint }) {
     const at = find(x, y, 42);
     tapped = at?.id ?? null;
     if (!grab && at && at.id[0] !== 'd') grab = [...s.lines].reverse().find((l) => l.stops.at(-1) === at.id) || null;
-    if (grab) { take(grab, 'end'); if (at && at.id === grab.stops.at(-1)) { block = at.id; h.tip.x = at.x; h.tip.y = at.y; h.snapped = at.id; } return; }
+    if (grab) { // the end of a line. Its last stop stays on it while the finger crosses it on the way to somewhere else
+      take(grab, 'end'); block = grab.stops.at(-1);
+      if (at && at.id === block) { h.tip.x = at.x; h.tip.y = at.y; h.snapped = at.id; }
+      return;
+    }
     if (at && at.id[0] === 'd') {
-      if (s.lines.length >= CONFIG.line.max || s.gold < price(s, 'line')) { hint(s.lines.length >= CONFIG.line.max ? TEXT.noLine : TEXT.noGold, 'line'); pickLeg(x, y); return; }
+      if (s.lines.length >= CONFIG.line.max || s.gold < price(s, 'line')) { hint(s.lines.length >= CONFIG.line.max ? TEXT.noLine : TEXT.noGold(Math.ceil(price(s, 'line') - s.gold)), 'line'); pickLeg(x, y); return; }
       h.mode = 'new'; h.line = 0; h.ware = at.ware; h.stops = [at.id]; block = at.id; h.snapped = at.id; h.tip.x = at.x; h.tip.y = at.y;
       fx.pop(at.id); return;
     }
@@ -178,14 +182,15 @@ export function createHand({ get, fx, changed, hint }) {
       if (!moved && startY > CONFIG.world.h - 70) { h.armed = ware; return; } // a tap on the bar arms it, the next tap sets it
       if (spot?.ok && ok({ type: 'build', ware, x: spot.x, y: spot.y })) return;
       if (spot) fx.back(ware, spot.x, spot.y);
-      if (spot && spot.why !== 'edge') hint(TEXT.why[spot.why] ?? TEXT.noGold, ware);
+      if (spot && spot.why !== 'edge') hint(TEXT.why[spot.why] ?? TEXT.noGold(Math.ceil(price(s, ware) - s.gold)), ware);
       return;
     }
     if (mode === 'token') {
       const kind = h.token; h.token = null;
-      if (h.target && ok({ type: 'drop', kind, target: h.target })) h.armed = null;
+      const l = h.target && lineOf(h.target);
+      if (l && ok({ type: 'drop', kind, target: l.id })) h.armed = null;
       else if (!moved) h.armed = kind; // a tap on the tray arms it, the next tap places it
-      else hint(TEXT.noFit, kind);
+      else hint(!l ? TEXT.noFit : kind === 'train' && l.trains.length >= CONFIG.train.maxTrains ? TEXT.noTrain : kind === 'wagon' && l.trains.every((t) => t.wagons >= CONFIG.train.maxWagons) ? TEXT.noWagon : TEXT.noGold(Math.ceil(price(s, kind) - s.gold)), kind);
       h.target = null;
       return;
     }
@@ -193,7 +198,7 @@ export function createHand({ get, fx, changed, hint }) {
     h.selected = 0;
     let done = false;
     if (mode === 'back') { if (h.joined) done = ok(h.line ? { type: 'route', line: h.line, stops: joinedStops() } : { type: 'line', stops: joinedStops() }); }
-    else if (!h.line) { if (h.stops.length > 1) done = ok({ type: 'line', stops: h.stops }); }
+    else if (!h.line) { if (h.stops.length > 1) { done = ok({ type: 'line', stops: h.stops }); if (!done && s.phase === 'intro') hint(TEXT.firstLine); } }
     else if (h.stops.join() !== before) done = ok({ type: 'route', line: h.line, stops: h.stops });
     if (!h.snapped) letGo(mode, done);
     h.snapped = null;

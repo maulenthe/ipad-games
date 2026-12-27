@@ -1,4 +1,6 @@
 // Short effects on the canvas: what just happened. Lives only in the renderer, never in the sim state.
+import { TEXT } from './text.js';
+
 const MAX = 220;
 
 export function createFx() {
@@ -22,7 +24,7 @@ export function createFx() {
         else if (e.k === 'give' || e.k === 'load') add('give', e.x, e.y, 0.5, e.a);
         else if (e.k === 'wake') { add('ring', e.x, e.y, 0.6, e.a, 80); const t = state.towers.find((q) => q.x === e.x && q.y === e.y); if (t) pops.set(t.id, { t: 0, v: 1.6 }); }
         else if (e.k === 'take') { pops.set(state.yards.find((q) => q.kind === e.a)?.id, { t: 0, v: 0.8 }); add('sacks', e.x, e.y, 0.5, e.b); }
-        else if (e.k === 'gold') add('plus', e.x, e.y - 30, 1.3, `+${Math.round(e.a)}`);
+        else if (e.k === 'gold') add('plus', e.x, e.y - 30, 1.3, TEXT.plus(e.a));
         else if (e.k === 'broken') { add('smoke', e.x, e.y, 1.2); pops.set(e.a, { t: 0, v: -1.4 }); }
         else if (e.k === 'mend') { const t = [...state.towers, ...state.yards].find((q) => q.x === e.x && q.y === e.y); if (t) pops.set(t.id, { t: 0, v: 1.6 }); add('glow', e.x, e.y, 0.6); }
         else if (e.k === 'yard') { add('glow', e.x, e.y, 0.9); pops.set(`y${e.a}`, { t: 0, v: 1, rise: true }); }

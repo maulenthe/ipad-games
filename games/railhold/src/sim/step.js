@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { ROADS, coverage } from './ground.js';
 import { sample } from './route.js';
-import { cargoMax, damageOf, emit, goodsShare, hpMax, openDepot, rangeOf, station, stockMax } from './state.js';
+import { cargoMax, damageOf, emit, goodsShare, hpMax, openDepot, rangeOf, rateOf, station, stockMax } from './state.js';
 import { planWave, startWave } from './waves.js';
 
 const DT = 1 / CONFIG.tickRate;
@@ -117,6 +117,7 @@ function moveEnemies(s) {
     if (e.d >= ROADS[e.road].len) {
       s.enemies.splice(i, 1);
       s.gate -= c.hurt;
+      if (s.guide) s.gate = Math.max(CONFIG.guide.gate, s.gate); // the intro cannot be lost
       s.stats.leak[e.road] = (s.stats.leak[e.road] || 0) + c.hurt;
       emit(s, 'hurt', CONFIG.gate.x, CONFIG.gate.y, e.road);
       continue;
@@ -148,7 +149,7 @@ function fire(s, t) {
   }
   if (!first) return;
   const bx = first._x, by = first._y;
-  t.stock--; t.cool = 1 / c.rate;
+  t.stock--; t.cool = 1 / rateOf(t);
   t.aim = Math.atan2(by - t.y, bx - t.x);
   if (t.ware === 'bolt') { emit(s, 'bolt', t.x, t.y, bx, by); hit(s, first, damageOf(t)); return; }
   enemyAt(first, first.d + speedOf(s, first) * c.flight, P);

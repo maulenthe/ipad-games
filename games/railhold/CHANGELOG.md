@@ -1,5 +1,18 @@
 # Changelog Railhold
 
+## v0.3.0 – 2026-12-27 – Testreif
+- **Einführung zum Mitmachen:** Die erste Partie zeigt dir Schritt für Schritt, was du tust: Turm setzen, Linie ziehen, Gold holen, kaufen, Gefahr, Sieg und Niederlage. Ein Finger zeigt die Bewegung. Wartest du 8 Sekunden, zeigt er sie deutlicher. Du kannst die Einführung überspringen und im Menü neu starten. In der Einführung fällt das Tor nicht, und die erste Partie ist leichter.
+- **Titel und Menü:** Spielen, Weiterspielen, Neue Partie, „So spielst du“, Version. Pause öffnet das Menü. Neu starten fragt nach.
+- **„So spielst du“:** fünf Karten mit Bildern aus dem Spiel und ein Nachschlagen für jedes Ding, jeden Ort, jeden Feind und jedes Zeichen.
+- **Zahlen, die jeder versteht:** Über dem Finger steht jetzt „Bolzen je Turm 123 → 31/min“ und „Gold 0 → 31/min“. Was dort steht, kommt auch an. Die Leiste nennt jedes Ding beim Namen.
+- **Turm antippen:** Du siehst vor dem Kauf, was der Ausbau bringt und was er kostet. Fehlt Gold, steht da, wie viel.
+- **Türme am Weg lohnen sich:** Sie schießen 30 % öfter. Der Feind greift sie dafür an.
+- **Weg fluten** bremst den Feind jetzt wirklich auf die Hälfte.
+- **Hinweise beim ersten Mal:** Feuer, leerer Turm, Ausbau, Gehörnter, Granaten, Schwärmer.
+- **Ende der Partie:** Grund, ein Rat und drei Zahlen. Eine neue Partie startet mit einem Tipp.
+- **Sicher:** Geht die App in den Hintergrund, pausiert das Spiel. Ein beschädigter Spielstand startet eine neue Partie statt einer Fehlermeldung. Partien aus v0.2 laufen weiter.
+- Neues App-Icon aus dem Spiel. Das Ende einer Linie über ihren letzten Turm zu ziehen, nimmt ihn nicht mehr von der Linie.
+
 ## v0.2.0 – 2026-12-26 – Dein Tal
 - **Du setzt die Türme.** Zieh einen Turm aus der Leiste auf die Karte. Du siehst Reichweite, getroffenes Wegstück und Treffer, bevor du loslässt. Hügel geben mehr Reichweite. Nah am Weg trifft er öfter, aber der Feind schlägt zu.
 - **Dieselben Züge holen Gold.** Häng Mühle, Sägewerk oder Mine an eine Linie. Jeder Halt bekommt den gleichen Platz im Zug: mehr Gold, weniger Munition. Über dem Finger stehen beide Zahlen, zum Beispiel „6 → 24 s“ und „0 → 29/min“.

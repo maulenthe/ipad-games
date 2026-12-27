@@ -1,7 +1,7 @@
 // Players for the balance limits in FEEDBACK.md (v0.2): "warten" (one tower, one line), "tuerme" (no yards ever),
 // "wirt" (yards, trains, one tower) and "gut" (mixes). Options let a test forbid places: { yards, hills }.
 import { CONFIG } from '../src/config.js';
-import { newGame, station, price, upPrice, yieldOf, headway } from '../src/sim/state.js';
+import { newGame, station, price, upPrice, yieldOf } from '../src/sim/state.js';
 import { applyAction as act } from '../src/sim/actions.js';
 import { step } from '../src/sim/step.js';
 import { blocked, judge, ROAD_IDS } from '../src/sim/ground.js';
@@ -39,7 +39,7 @@ function defence(s) {
   const d = Object.fromEntries(ROAD_IDS.map((r) => [r, 0]));
   for (const t of s.towers) {
     const j = judge({ ...s, towers: [] }, t.ware, t.x, t.y), c = CONFIG.towers[t.ware];
-    for (const r in j.cover) d[r] += j.cover[r] * c.damage * c.rate * (c.splash ? 2 : 1) * levels(t) * (t.stock > 2 ? 1 : 0.6);
+    for (const r in j.cover) d[r] += j.cover[r] * c.damage * c.rate * (t.near ? CONFIG.towers.near : 1) * (c.splash ? 2 : 1) * levels(t) * (t.stock > 2 ? 1 : 0.6);
   }
   return d;
 }
@@ -50,7 +50,7 @@ function bestSpot(s, ware, want, opt) {
     let v = 0;
     for (const r in j.cover) v += j.cover[r] * (want[r] ?? 0.3);
     const d = Math.min(...s.depots.filter((q) => q.ware === ware).map((q) => Math.hypot(q.x - j.x, q.y - j.y)));
-    v *= (j.risk ? opt.riskWeight ?? 0.8 : 1) * (1 - d / 1400);
+    v *= (j.risk ? (opt.riskWeight ?? 0.8) * CONFIG.towers.near : 1) * (1 - d / 1400);
     if (v > score) { score = v; best = j; }
   }
   return best;
@@ -75,7 +75,10 @@ function firstMove(s, opt) {
   act(s, { type: 'build', ware: 'bolt', x: j.x, y: j.y });
   act(s, { type: 'line', stops: ['d0', s.towers[0].id] });
 }
-const pickSpecial = (s, rank) => act(s, { type: 'reward', pick: rank.indexOf(s.offer[0]) <= rank.indexOf(s.offer[1]) ? 0 : 1 });
+const pickSpecial = (s, rank, ban = []) => { // `ban`: never taken while the other one is allowed
+  const [a, b] = s.offer, free = [a, b].filter((k) => !ban.includes(k));
+  return act(s, { type: 'reward', pick: free.length === 1 ? s.offer.indexOf(free[0]) : rank.indexOf(a) <= rank.indexOf(b) ? 0 : 1 });
+};
 
 function supply(s) { // more trains or wagons where the towers wait longest
   const l = s.lines.filter((x) => x.stops.some((q) => q[0] === 't')).sort((a, b) => bring(s, b).sec - bring(s, a).sec)[0];
@@ -138,8 +141,8 @@ const BOTS = {
   },
   gut(s, opt) {
     if (s.phase === 'intro') firstMove(s, opt);
-    if (s.phase === 'reward') pickSpecial(s, opt.special ?? ['gold', 'marsh', 'clear', 'depot']);
-    if (s.depots.some((d) => d.id === 'd2') && !s.lines.some((l) => l.stops[0] === 'd2')) moveEast(s);
+    if (s.phase === 'reward') pickSpecial(s, opt.special ?? ['gold', 'marsh', 'clear', 'depot'], opt.ban);
+    if (!opt.noMove && s.depots.some((d) => d.id === 'd2') && !s.lines.some((l) => l.stops[0] === 'd2')) moveEast(s);
     for (const t of s.towers) if (!linked(s, t.id)) connect(s, t.id, t.ware);
     // Economy grows with the towers: a yard after the first, third and fifth tower.
     const yards = yardsOf(s, opt), have = yards.filter((y) => linked(s, y.id)).length;
@@ -154,6 +157,7 @@ const BOTS = {
 /** Plays a whole game; the bot acts every `every` seconds. */
 export function play(bot, seed, every = { warten: 1, tuerme: 5, wirt: 5, gut: 5 }[bot], until = 30 * 60, opt = {}) {
   const s = newGame(seed), n = Math.round(every * CONFIG.tickRate);
+  for (const k of opt.valley ?? []) s.valley[k] = true; // measurements: the valley starts changed
   for (let i = 0; i < until * CONFIG.tickRate && s.phase !== 'won' && s.phase !== 'lost'; i++) {
     if (i % n === 0 || s.phase === 'reward') BOTS[bot](s, opt);
     step(s); s._ev.length = 0;

@@ -3,12 +3,14 @@ import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { buildPath } from './route.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
-export function newGame(seed = 1) {
+/** `guide` = the first game: the intro runs (the gate cannot fall while it does) and the first attacks are weaker. */
+export function newGame(seed = 1, guide = false) {
   const s = {
     saveVersion: SAVE_VERSION, seed, rng: seedRng(seed), nextId: 1,
     t: 0, phase: 'intro', // intro (waits for tower and line) | play | reward | won | lost
+    guide, easy: guide,
     gate: CONFIG.gate.hp, gold: CONFIG.start.gold,
     depots: [], towers: [], yards: [], lines: [], enemies: [], shells: [], spawns: [],
     freeLines: CONFIG.line.start, tray: { train: 0, wagon: 0 }, bought: { line: 0, train: 0, wagon: 0 },
@@ -49,6 +51,8 @@ export const lineWare = (s, line) => station(s, line.stops[0]).ware;
 export const stockMax = (t) => Math.round(CONFIG.towers[t.ware].stock * CONFIG.towers.up.stock ** (t.level - 1));
 export const rangeOf = (t) => CONFIG.towers[t.ware].range * (t.hill ? CONFIG.towers.hill : 1) * CONFIG.towers.up.range ** (t.level - 1);
 export const damageOf = (t) => CONFIG.towers[t.ware].damage * CONFIG.towers.up.damage ** (t.level - 1);
+/** Shots per second. A tower next to the road fires faster: the enemy is right in front of it. */
+export const rateOf = (t) => CONFIG.towers[t.ware].rate * (t.near ? CONFIG.towers.near : 1);
 export const cargoMax = (tr) => CONFIG.train.cargo + tr.wagons * CONFIG.train.wagon;
 export const hpMax = (x) => (x.ware ? CONFIG.towers[x.ware].hp * (1 + 0.5 * (x.level - 1)) : CONFIG.yards[x.kind].hp);
 
@@ -88,20 +92,29 @@ export function rebuild(s) {
   }
 }
 
-/** Seconds from one visit of the first train to the next, for a path of this length and number of stops. */
-export function headway(len, stops, trains = 1) {
+/** Seconds one train needs for the way out and back: driving, loading at the depot, one short halt at each stop. */
+export function lapOf(len, stops) {
   const c = CONFIG.train;
-  return (2 * len / c.speed + 2 * (stops - 1) * c.dwell + c.load) / trains;
+  return 2 * len / c.speed + c.load + (stops - 1) * c.dwell;
 }
 
 /**
- * What a line brings: `sec` = seconds until each of its towers got one full engine load (Infinity without towers),
- * `gold` = gold per minute. Used by the label under the finger and by the bots.
+ * What a line brings per minute, by the rules of `arrive` in step.js: `goods` = units of its ware for each tower,
+ * `gold` = gold that comes home. `sec` = seconds until a tower got one engine load (the bots think in it).
+ * Used by the label above the finger, the manual and the bots.
  */
 export function yieldOf(s, stops, len, trains = 1, wagons = 0) {
-  const lap = headway(len, stops.length, trains), n = stops.length - 1, share = goodsShare(stops), towers = Math.round(share * n);
-  const cap = CONFIG.train.cargo + CONFIG.train.wagon * wagons / trains;
-  let gold = 0;
-  for (const id of stops) if (id[0] === 'y') { const y = CONFIG.yards[station(s, id).kind]; gold += Math.min(60 / y.every, 60 / lap * cap / n) * y.value; }
-  return { sec: towers ? lap * n * CONFIG.train.cargo / cap : Infinity, gold };
+  const c = CONFIG.train, n = stops.length - 1, share = goodsShare(stops), towers = Math.round(share * n), lap = lapOf(len, stops.length);
+  let goods = 0, gold = 0;
+  for (let i = 0; i < trains; i++) { // wagons go to the shortest train first
+    const cap = c.cargo + c.wagon * (Math.floor(wagons / trains) + (i < wagons % trains ? 1 : 0)), out = Math.round(cap * share);
+    let room = cap - out;
+    goods += out;
+    for (const id of stops) if (id[0] === 'y') { // the first yard on the way fills its sacks first
+      const y = CONFIG.yards[station(s, id).kind], take = Math.min(room, CONFIG.yard.stock, lap / trains / y.every);
+      room -= take; gold += take * y.value;
+    }
+  }
+  goods = towers ? goods / towers * 60 / lap : 0;
+  return { goods, gold: gold * 60 / lap, sec: goods ? c.cargo * 60 / goods : Infinity };
 }

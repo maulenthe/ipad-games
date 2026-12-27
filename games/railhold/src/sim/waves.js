@@ -32,7 +32,7 @@ export const groupSize = (g) => g.runner + g.swarm + g.brute;
 
 /** Puts the planned attack into the spawn list: small loose packs with gaps. */
 export function startWave(s) {
-  const p = s.plan;
+  const p = s.plan, e = CONFIG.guide.ease, hp = p.hp * (s.easy && p.n <= e.until ? e.hp : 1);
   for (const g of p.groups) {
     let t = s.t + random(s) * 1.5;
     const list = [];
@@ -40,7 +40,7 @@ export function startWave(s) {
     for (let i = 0; i < g.swarm; i++) list.push('swarm');
     for (let i = 0; i < g.brute; i++) list.splice(randInt(s, 1, list.length), 0, 'brute');
     for (const kind of list) {
-      s.spawns.push({ t, road: g.road, kind, hp: p.hp });
+      s.spawns.push({ t, road: g.road, kind, hp });
       t += kind === 'swarm' ? 0.28 : kind === 'brute' ? 1.6 : 0.75;
     }
   }

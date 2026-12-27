@@ -47,7 +47,7 @@ const DO = {
     if (!s.depots.some((d) => d.ware === a.ware)) return false;
     const at = judge(s, a.ware, a.x, a.y), cost = price(s, a.ware);
     if (!at.ok || !pay(s, a.ware)) return false;
-    const t = { id: `t${s.nextId++}`, ware: a.ware, x: a.x, y: a.y, hill: at.hill, stock: 0, level: 1, cool: 0, aim: 0, hp: c.hp, down: false, paid: cost };
+    const t = { id: `t${s.nextId++}`, ware: a.ware, x: a.x, y: a.y, hill: at.hill, near: at.risk, stock: 0, level: 1, cool: 0, aim: 0, hp: c.hp, down: false, paid: cost };
     s.towers.push(t);
     emit(s, 'tower', t.x, t.y, t.ware);
     // Set right onto a track of its ware: the line stops here from now on.
@@ -122,12 +122,17 @@ const DO = {
     emit(s, 'line', 0, 0, l.id);
     return true;
   },
+  guide(s, a) { // the intro ends (done or skipped): from now on the gate can fall
+    if (a.on !== false || !s.guide) return false;
+    s.guide = false;
+    return true;
+  },
   reward(s, a) {
     const kind = s.phase === 'reward' && s.offer?.[a.pick];
     if (!kind) return false;
     s.valley[kind] = true; s.offer = null; s.phase = 'play';
     if (kind === 'gold') openYard(s, 'gold');
-    if (kind === 'depot') { openDepot(s, 'd2'); s.freeLines++; s.tray.train += 2; } // with a line and two trains of its own
+    if (kind === 'depot') { const c = CONFIG.depot2; openDepot(s, 'd2'); s.freeLines += c.lines; s.tray.train += c.trains; s.tray.wagon += c.wagons; } // it comes with lines and rolling stock of its own
     emit(s, 'valley', 0, 0, kind);
     return true;
   },
@@ -135,6 +140,6 @@ const DO = {
 
 export function applyAction(s, a) {
   if (!a || !Object.hasOwn(DO, a.type) || s.phase === 'won' || s.phase === 'lost') return false;
-  if (s.phase === 'reward' && a.type !== 'reward') return false;
+  if (s.phase === 'reward' && a.type !== 'reward' && a.type !== 'guide') return false;
   return DO[a.type](s, a);
 }
