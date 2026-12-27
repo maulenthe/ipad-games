@@ -293,17 +293,17 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const sea = map.day ? THEME.coastArt.depthDay : THEME.coastArt.depth; // ART Y step 3: the sea by day
   const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
   // „Gemalte Modellbahn-Landschaft“ (27.12.): the painted kit of this look, or null while its pictures load (flat look)
-  const land = landOf(map.look)?.begin(g, map, T, TERRAIN_SCALE) ?? null;
+  const land = landOf(map.look ?? map.biome)?.begin(g, map, T, TERRAIN_SCALE) ?? null;
   const groundFill = land ? land.ground : biome.ground;
   g.fillStyle = groundFill;
   g.fillRect(0, 0, W, H);
   if (land) land.blotches(); else drawGroundPatches(g, map, T, unused, biome);
-  if (map.look === 'mountainDay') { g.globalAlpha = land?.look.plateauA ?? 1; drawPlateau(g, map, T); g.globalAlpha = 1; } // ART AJ1: the stone plateau above the slope
-  drawBiomeFeature(g, map, T, unused, land && biome.feature?.kind === 'domes' ? { ...biome, feature: { ...biome.feature, layer: null, rings: 0 } } : biome); // painted: a soft rise, no rings
+  if (map.look === 'mountainDay') { g.globalAlpha = land ? 0.35 : 1; drawPlateau(g, map, T); g.globalAlpha = 1; } // ART AJ1: the stone plateau above the slope
+  if (!land) drawBiomeFeature(g, map, T, unused, biome);
   const tips = tipSpots(map, biome.tip); // ART AC: farmland and a spoil tip outside the network (chapter I by day)
   drawFields(g, map, T, biome.fields, biome.shadow, tips, land);
   if (tips.length) drawTips(g, map, T, biome.tip, biome.shadow, tips, tipsHidden, land);
-  drawPastures(g, map, T, biome.pasture, biome.shadow, land?.look.pastureA); // ART AE2: pasture behind dry-stone walls (coast by day)
+  drawPastures(g, map, T, biome.pasture, biome.shadow, land ? 0.3 : 1); // ART AE2: pasture behind dry-stone walls (coast by day)
 
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water', [TERRAIN.bridge]: 'bridge',
@@ -320,16 +320,17 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge') || (kind === 'water' && coast)) continue;
-      g.fillStyle = kind === 'water' && river && land ? land.look.water.deep : kind === 'water' && river ? (winter && !dayWater ? R.openDeep : R.deep) // ART B6.2
+      if (kind === 'water' && river && land) continue; // land.water()
+      g.fillStyle = kind === 'water' && river ? (winter && !dayWater ? R.openDeep : R.deep) // ART B6.2
         : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
   }
   if (coast) {
-    drawSeaDepth(g, map, T, sea); // AB1
+    if (land) land.water(); else drawSeaDepth(g, map, T, sea); // AB1
     drawSaltGarden(g, map, T); // ART AH: the lagoon of Salzküste is a salt garden
-    drawGlints(g, map, T); // AB2
-  }
+    if (!land) drawGlints(g, map, T); // AB2
+  } else if (land && !ice) land.water();
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
@@ -345,17 +346,16 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
       g.globalAlpha = 1;
     }
   }
-  if (land && !ice) land.water();
   // ART B6.1: soft shores over the wave marks, under bridges, scree and the canopy (winter: after the ice).
   // Land circles take the ground colour: a field keeps its own soft edge (B5.1) a little inside its tile.
   const landColour = () => groundFill;
-  const waterColour = () => (coast ? sea[0] : land ? land.look.water.rim : (biome.terrain.water ?? THEME.terrain.water)[0]);
+  const waterColour = () => (land ? land.look.rim : coast ? sea[0] : (biome.terrain.water ?? THEME.terrain.water)[0]);
   // ART Y2/Y5 by day: a sand beach with still foam (coast), a narrow gravel bank (river)
   const D = map.day && !winter ? (coast ? THEME.shoreArt.coastDay : THEME.shoreArt.riverDay) : null;
   const dayShore = D ? { band: D.band, bandW: D.bandW, ...(D.foam ? { arc: { color: D.foam, alpha: D.foamA, w: D.foamW, gap: D.foamGap } } : {}) } : {};
   if (!winter) {
     drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null,
-      rim: river && land ? land.look.water.rim : river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null, ...dayShore, ...(land && !coast ? { band: land.look.water.band, bandW: land.look.water.bandW } : {}) });
+      rim: land ? null : river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null, ...dayShore, ...(land ? { band: land.look.ink, bandW: 0.07, pebble: null, arc: { color: land.look.ink, alpha: 0.4, w: 1, gap: 0.1 } } : {}) });
   }
   drawMarram(g, map, T, biome.marram); // ART AE3: marram grass on the land side of the beach (coast by day)
   for (let r = 0; r < map.rows; r++) {
@@ -390,10 +390,9 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     drawStumps(g, spots, T);
   }
   drawTerraces(g, map, T); // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – the steps of the open pit
-  if (!winter) drawSlopes(g, map, T); // winter: the slope is a glacier (ART B6.4, winterview.js)
-  if (land) land.grain();
+  if (!winter) drawSlopes(g, map, T, land); // winter: the slope is a glacier (ART B6.4, winterview.js)
   drawScenery(g, map, T, hidden, false, land);
-  if (land) land.crownShadows(); // ART P3: model scenery on free ground (pieces under a building left out)
+  // ART P3: model scenery on free ground (pieces under a building left out)
 
   // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.
   g.strokeStyle = tint(biome.grid ?? THEME.gridLight.color, THEME.gridLight.out);
@@ -402,12 +401,12 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   for (let col = 0; col <= map.cols; col++) { g.moveTo(col * T, 0); g.lineTo(col * T, H); }
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
-  drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
+  drawBiomeStatic(g, map, T, land); // ART B2: beach, quay, lighthouse / ridge, fences, peak
   if (coast) {
     drawQuayShade(g, map, T); // ART AB3: the quay wall has height
     drawBarges(g, map, T); // ART AB4: barges at the quay
   }
-  if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }, cracks); // ART B3.2 + B6.1: ice, soft snow shore
+  if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }, cracks, land); // ART B3.2 + B6.1: ice, soft snow shore
   if (map.trail) drawScenery(g, map, T, hidden, true); // QA-Spaß 15.12.: the poles of the way over the glacier
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
@@ -421,6 +420,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
     g.stroke();
   };
+  if (land) land.way(); // look „Die Feldkarte“: two ink lines with a sepia wash
+  else {
   const gravel = biome.gravel; // ART AE1: chapter II by day – a gravel way with a stone curb, tracks and grains
   if (winter) drawWinterPathEdge(g, map.lines, T, biome.ground); // ART B3.1: ragged snow edge
   else if (gravel) {
@@ -430,19 +431,15 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     g.restore();
     for (const pts of map.lines) line(pts, w, gravel.curb);
   } else for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
-  for (const pts of map.lines) line(pts, T * 0.82, land ? land.look.pathShade : biome.path);
-  if (land) { // the way lies in the ground: its top and left edge throw a shadow onto it
-    g.save(); g.translate(T * 0.03, T * 0.035);
-    for (const pts of map.lines) line(pts, T * 0.76, land.road);
-    g.restore();
-  }
+  for (const pts of map.lines) line(pts, T * 0.82, biome.path);
   // ART B3.1: frozen clay with two wheel tracks; AE1/AL1/AM1 by day with the way's own tracks
   if (gravel?.tracks.second) drawSledTracks(g, map, T, biome.path, gravel.tracks); // ART AN: chapter III by day
-  else if (winter || gravel) drawWinterTracks(g, map.lines, T, biome.path, gravel?.tracks, land?.road);
+  else if (winter || gravel) drawWinterTracks(g, map.lines, T, biome.path, gravel?.tracks);
   if (gravel) {
     drawGravel(g, map, T, gravel);
     if (gravel.tuft) drawTufts(g, map, T, gravel);
     if (gravel.wall) drawSnowWall(g, map, T, gravel.wall); // ART AM2
+  }
   }
   // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk. The cache
   // holds them at their quiet strength (ART R1.1); drawPathArrows lays the rest over them while the road is not still.

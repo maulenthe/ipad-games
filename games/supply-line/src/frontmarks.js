@@ -24,7 +24,7 @@ export function createFrontMarks(ctx, { zoom, gapPill }) {
     ctx.textBaseline = 'middle';
     const h = Math.max(T * 0.36, CONFIG.gateSign.labelPx / cam.zoom) * 0.6;
     // ART Y (13.12.): by day the light name gets a dark halo – it stands on meadow and on water.
-    const halo = map.day ? THEME.pierHalo : null;
+    const halo = THEME.pierHalo;
     if (halo) { ctx.strokeStyle = halo.color; ctx.lineWidth = halo.w / cam.zoom; ctx.lineJoin = 'round'; }
     map.piers.forEach((p, route) => {
       if (signRoutes?.includes(route)) return;

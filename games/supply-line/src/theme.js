@@ -11,7 +11,7 @@
 // light: Netzlicht (ART B, layer 3) – glow inside the network (additive), dusk outside, both with their opacity.
 // A2 (Art 04.12.): path L* 23–27 in every biome, edge = path + 6; glowA keeps the lit ground ≤ ground + 6 L*.
 // plan: campaign map plan (drawMapPlan) – ground, forest, field, water in the biome, path/HQ/gates as everywhere.
-const BASE_PLAN = { ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', water: '#2f6b80' };
+const BASE_PLAN = { ground: '#efe2c2', forest: '#b4c886', field: '#c9bfa9', water: '#9fc4d2' };
 
 // ART U1 (Art 09.12.) „Ein Berg ist eine Form, kein Muster“: chapter II has at most `max` domes instead of scattered
 // rings – a free 3 × 3 ground area whose centre is ≥ 2 tiles from path, bridge and water (domeSpots in terrainview.js),
@@ -77,7 +77,7 @@ const BIOMES = {
     feature: { ...DOMES, max: 2, rings: 2, gap: 0.5 },
     light: { glow: '#e6f0ff', glowA: 0.019, dusk: '#0a0e12', duskA: 0.12 }, // U4: glow 0.03 → 0.019 keeps the plate ≥ 8 L* above
     shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
-    plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
+    plan: { ground: '#e4e4d8', forest: '#a6bd92', field: '#c9bfa9', water: '#9fc4d2' },
   },
   // Chapter II, mountain side: the same chapter palette, rockier ground, up to 3 domes with 4 rings. ART U4.
   mountain: {
@@ -86,7 +86,7 @@ const BIOMES = {
     feature: { ...DOMES, max: 3, rings: 4, gap: 0.35 },
     light: { glow: '#e6f0ff', glowA: 0.019, dusk: '#0a0e12', duskA: 0.12 }, // U4: glow 0.03 → 0.019 keeps the plate ≥ 8 L* above
     shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
-    plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
+    plan: { ground: '#e4e4d8', forest: '#a6bd92', field: '#c9bfa9', water: '#9fc4d2' },
   },
   // Chapter III (from map 11), ART B3 „Kalte Nacht, warme Lampen“: snow by night, ice instead of water, no patches
   // (ART B3.1: patches read as camouflage; coast and mountain drop them too). The net light tints the snow warm
@@ -104,7 +104,7 @@ const BIOMES = {
     factory: { light: '#ffc87a', glowMul: 1.25, smoke: '#dfe6ee', lifeMul: 1.3 },
     snowEdge: { color: 'rgba(223,230,238,0.45)', width: 2 },
     shadow: 'rgba(0,0,0,0.40)', smoke: '#dfe6ee',
-    plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
+    plan: { ground: '#e6edf3', forest: '#b9cdd6', field: '#c9bfa9', water: '#9fc4d2' },
   },
   // Optik-Probe „helle Platte“ (CEO 08.12., only the maps in CONFIG.dayPlate): chapter I by day – a warm meadow, an
   // earth path (contrast ground : path ≥ 3:1, tested), dark pieces read on light ground, soft shadows to the bottom
@@ -119,7 +119,7 @@ const BIOMES = {
     // no glow (it turned into a mustard spot), a light haze outside instead of dusk (never darken by day), the path
     // outside keeps half of it (pathShare: you see enemies coming), small soft-light lamp pools at HQ and depots.
     // ART AC2 (14.12.): haze 0.30 → 0.18 (at 0.30 houses and water outside turned milky), water keeps half of it.
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#d8dccb', duskA: 0.12, pathShare: 0.5, waterShare: 0.5,
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#ecdfc0', duskA: 0.18, pathShare: 0.5, waterShare: 0.5,
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     // ART AC1 „Äcker und Hecken“ (farmview.js, sizes and gaps in tiles): fields within ±5 L* of the ground, furrows
     // ≤ 0.15 alpha (more flickers when panning), ≤ 35 % of the ground, never 2 tiles near path, water or a resource.
@@ -161,12 +161,12 @@ const BIOMES = {
     feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: null, layer: 'rgba(255,255,255,0.06)',
       edgeLight: 'rgba(255,255,255,0.30)', edgeShade: 'rgba(30,40,45,0.14)', drop: 0.07,
       light: 'rgba(255,255,255,0.16)', shade: 'rgba(30,40,45,0.18)' }, // ART AF2: the dome gets its roundness
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.12, pathShare: 0.5, waterShare: 0.5, // ART AC2
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#27302c', plate: '#9ea592', // raw site plate a step darker than the rock
     shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
-    plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
+    plan: { ground: '#e4e4d8', forest: '#a6bd92', field: '#c9bfa9', water: '#9fc4d2' },
     deck: { fill: '#6b5539', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(30,40,45,0.28)' }, // ART AD1
 
     gravel: GRAVEL,
@@ -177,12 +177,12 @@ const BIOMES = {
     ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
     terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#3f7a92', 'rgba(244,241,232,0.5)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
     feature: { ...DOMES, max: 2, rings: 0, gap: 0.5, light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.12, pathShare: 0.5, waterShare: 0.5, // ART AC2
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#27302c', plate: '#9ea592',
     shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
-    plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
+    plan: { ground: '#e4e4d8', forest: '#a6bd92', field: '#c9bfa9', water: '#9fc4d2' },
     // ART AE2 „Weiden mit Trockenmauer“ (farmview.js pastureRects, sizes in tiles): ≤ 5 plots ≥ 3 × 3 on plain ground,
     // ≤ 35 % of it, outside 3 tiles around the HQ, a dry-stone L (also along the lane, 0.5 tiles from it), a gate, boulders.
     // No sheep and no white (white is salt, Q3).
@@ -209,7 +209,7 @@ const BIOMES = {
     pathEdge: 'rgba(241,244,246,0.6)',
     terrain: { forest: ['#6f8580', '#4d6660'], water: ['#a9c3d6', 'rgba(93,116,135,0.5)'] },
     feature: { kind: 'drifts', color: 'rgba(255,255,255,0.35)', lee: null, share: 0.06, len: [1.5, 1.5], width: 2 }, // Q3: no lee line
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#a9b5c3', duskA: 0.30, pathShare: 0.5,
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#9fb0c8', duskA: 0.28, pathShare: 0.5,
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' },
       // POLISH (Art 15.12.): lightA 0.55 → 0.25 – on the glacier ice the seam was 1.61 : 1, a net of white arcs.
       // ART AG1 (15.12.): the edge is a snow edge, not a fence – light seam inside (lightW px, lightIn tiles in), shadow
@@ -224,7 +224,7 @@ const BIOMES = {
     snowEdge: { color: 'rgba(255,255,255,0.75)', width: 2 },
     grid: '#2f3a48', plate: '#a7b1bd', // raw site plate a step darker than the snow
     shadow: 'rgba(40,55,90,0.28)', smoke: '#6a6660',
-    plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
+    plan: { ground: '#e6edf3', forest: '#b9cdd6', field: '#c9bfa9', water: '#9fc4d2' },
     // ART AD1: chapter III deck a cooler brown with a snow edge on top (tiles, opacity)
     deck: { fill: '#6b5c4c', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(40,55,90,0.28)',
       snow: { color: '#f1f4f6', a: 0.7, h: 0.05 } },
@@ -346,14 +346,13 @@ FIELD_ART.day = {
 };
 
 // ART B5.4 the model board: a dark table outside the map, a wooden edge with brass, corner brackets, a chapter plate.
-// POLISH 5 (QA 06.12.: zoomed out the table read as black): warm walnut, darker than every ground, visible grain.
+// Look „Die Feldkarte“ (28.12.): the sheet lies on a warm table; its free edge carries the drawn map frame.
 const BOARD = {
-  table: '#1e160f', grain: '#33271b', grainGap: 3, grainWave: 0.1, grainLen: 4,
-  edge: { width: 0.5, // 27.12.: a real frame (0.22 before)
-    color: '#2a2118', brass: '#d4a24c', brassA: 0.4, dark: '#000000', darkA: 0.35 },
-  shadow: { dx: 0.14, dy: 0.18, color: 'rgba(0,0,0,0.45)', blur: 10 },
-  bracket: { len: 0.55, width: 0.09, color: '#d4a24c', light: '#ffd36b', lightA: 0.5, screw: 0.06, screwColor: '#1a1f1c' },
-  plate: { w: 3, h: 0.56, color: '#d4a24c', text: '#1a1f1c', font: 0.3, shadow: 'rgba(0,0,0,0.35)', minPx: 11 }, // B5.4 asks 2.4 × 0.5: too small at zoom 0.6; text ≥ minPx on screen (POLISH 5)
+  table: '#a88a5e', woodA: 0.4, grain: '#8a6f48', grainGap: 3, grainWave: 0.1, grainLen: 4,
+  edge: { width: 0.8, color: '#efe2c2', brass: '#8f641c', brassA: 0.4, dark: '#3a281a', darkA: 0.35 },
+  shadow: { dx: 0.14, dy: 0.18, color: 'rgba(58,40,26,0.45)', blur: 10 },
+  bracket: { len: 0.55, width: 0.09, color: '#8f641c', light: '#3a281a', lightA: 0.5, screw: 0.06, screwColor: '#1a1f1c' },
+  plate: { w: 3, h: 0.56, color: '#fbf4e0', text: '#33231a', font: 0.3, shadow: 'rgba(0,0,0,0.35)', minPx: 11 }, // B5.4 asks 2.4 × 0.5: too small at zoom 0.6; text ≥ minPx on screen (POLISH 5)
 };
 
 export const THEME = {
@@ -365,84 +364,84 @@ export const THEME = {
   fieldArt: FIELD_ART,
   board: BOARD,
   // --- Palette (ART.md) ---------------------------------------------------
-  bg: '#121613', // outside the map, boot colour (index.html uses the same value)
+  bg: '#d8c49b', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
   grid: 'rgba(232,239,233,0.06)',
   // ART B4.4 Raster nur im Licht (all biomes): baked into the terrain @ out, raised to lit inside the network light,
   // to build everywhere while a building is being placed (opacities of `color`).
-  gridLight: { color: '#e8efe9', out: 0.02, lit: 0.05, build: 0.06 },
+  gridLight: { color: '#422f1f', out: 0.02, lit: 0.05, build: 0.06 },
   path: '#4a3a2a', // ART A2: the enemy path is a quiet dark lane (L* 23–27), never the brightest surface
   pathEdge: '#5c4a36',
   // SL-028: quiet chevrons along the path (direction to the gate), together 0.16. ART R1.1: after a held wave only the
   // quiet part stays (the cache) until the next wave starts; the loud part lies over it (0.065 + 0.102 ≈ 0.16).
-  pathArrow: { quiet: 'rgba(241,237,228,0.065)', loud: 'rgba(241,237,228,0.102)', width: 0.07 },
+  pathArrow: { quiet: 'rgba(58,40,26,0.42)', loud: 'rgba(58,40,26,0.34)', width: 0.06 },
   // Probe Luftweg (Frostsee): the air route off the lanes – dashed line flowing to the exit (screen px), flyer rhombs
   // every `every` tiles (size in tiles). ART V: signal red @ 0.45, the enemies' way, not brass (brass is the player's).
   // Stronger while air enemies are on the map.
-  airway: { line: '#d9604c', glyph: '#d9604c', alpha: 0.45, alphaWave: 0.65, width: 2.5, dash: 8, gap: 6, flow: 14,
+  airway: { line: '#8c3a2c', glyph: '#8c3a2c', alpha: 0.45, alphaWave: 0.65, width: 2.5, dash: 8, gap: 6, flow: 14,
     every: 2.4, size: 0.42,
     // Luftweg-Abdeckung (QA-Spaß 05.12.): where a supplied flak reaches the air route it glows warm (halo + core, screen
     // px); a flak without shrapnel or network marks its stretch in red dashes; the build preview adds a pulsing light line.
-    cover: { core: '#ffd27a', halo: 'rgba(255,190,90,0.28)', coreW: 3.5, haloW: 11, dry: '#e5604f', dryW: 3, dryDash: 4, dryGap: 5,
-      gain: '#fff3d6', gainW: 5, pulse: 2.2,
+    cover: { core: '#a57412', halo: 'rgba(165,107,18,0.28)', coreW: 3.5, haloW: 11, dry: '#923225', dryW: 3, dryDash: 4, dryGap: 5,
+      gain: '#a57a12', gainW: 5, pulse: 2.2,
       // ART X2 (12.12.): by day (CONFIG.dayPlate) gold reads as a brass line of the player's network. A supplied stretch is
       // a solid red line with dark crosses every `every` tiles (size = cross Ø in tiles, screen px widths); the preview
       // pulses its crosses between lo and hi. No gold, brass or patina on the air route by day. By night the gold stays.
-      day: { line: 'rgba(217,96,76,0.55)', lineW: 2.5, cross: 'rgba(42,47,44,0.75)', crossW: 2, every: 0.6, size: 0.22, lo: 0.4, hi: 0.9 } } },
-  brass: '#d4a24c',
-  brassDark: '#8a6a2e',
-  copper: '#c8743c',
+      day: { line: 'rgba(140,58,44,0.55)', lineW: 2.5, cross: 'rgba(231,217,185,0.75)', crossW: 2, every: 0.6, size: 0.22, lo: 0.4, hi: 0.9 } } },
+  brass: '#8f641c',
+  brassDark: '#6e4d18',
+  copper: '#a5532a',
   copperDark: '#7d4626',
-  steam: '#f1ede4',
-  ok: '#7fbf9a', // network / patina green
-  danger: '#e5604f',
-  warn: '#f2b84b',
-  idle: '#f39a4a', // QA 2026-11-30: unused gold while lives are missing (HUD, wave report, end screen)
-  gold: '#ffd36b',
-  research: '#7fd1c4',
+  steam: '#412e1f',
+  ok: '#3f6d4e', // network / patina green
+  danger: '#a8342a',
+  warn: '#96610f',
+  idle: '#9c4f14', // QA 2026-11-30: unused gold while lives are missing (HUD, wave report, end screen)
+  gold: '#8a5a0c',
+  research: '#2c6f68',
 
   // --- Neutrals -------------------------------------------------------------
-  steel: '#59616b',
-  steelDark: '#363b42',
-  steelLight: '#c9cdd2',
-  ink: '#1a1a1a',
-  outline: 'rgba(0,0,0,0.45)',
-  shade: 'rgba(0,0,0,0.65)',
-  gaugeTrack: 'rgba(241,237,228,0.22)', // Art 2026-11-30: empty part of the tower ammo bar, visible on dark ground
-  gaugeRim: 'rgba(0,0,0,0.85)',
-  panel: 'rgba(22,27,24,0.94)',
-  panelSolid: '#161b18', // QA 2026-12-02: the building panel covers the map fully (no map text shines through)
-  panelLine: '#2c342f',
-  text: '#f1ede4',
-  muted: '#9aa39c',
-  field: '#0b0e0c',
+  steel: '#b9a57e',
+  steelDark: '#d9c9a4',
+  steelLight: '#6b543c',
+  ink: '#3a281a',
+  outline: 'rgba(58,40,26,0.9)',
+  shade: 'rgba(58,40,26,0.65)',
+  gaugeTrack: 'rgba(246,236,212,0.95)', // Art 2026-11-30: empty part of the tower ammo bar, visible on dark ground
+  gaugeRim: '#3a281a',
+  panel: 'rgba(247,238,215,0.97)',
+  panelSolid: '#f7eed7', // QA 2026-12-02: the building panel covers the map fully (no map text shines through)
+  panelLine: '#b49a6c',
+  text: '#33231a',
+  muted: '#69513a',
+  field: '#fdf7e6',
 
   // --- Overlays ---------------------------------------------------------------
-  netFill: 'rgba(127,191,154,0.09)',
-  netRing: 'rgba(212,162,76,0.55)',
+  netFill: 'rgba(67,116,88,0.09)',
+  netRing: 'rgba(137,104,47,0.55)',
   // SL-050 network view: depot links – idle (quiet), flowing (brass), locked by the player (grey, dashed).
-  link: 'rgba(212,162,76,0.30)',
-  linkFlow: '#d4a24c',
-  linkLocked: 'rgba(154,163,156,0.75)',
-  valid: 'rgba(127,191,154,0.28)',
-  validEdge: 'rgba(127,191,154,0.8)',
-  range: 'rgba(241,237,228,0.10)',
-  rangeEdge: 'rgba(241,237,228,0.6)',
+  link: 'rgba(137,104,47,0.3)',
+  linkFlow: '#89682f',
+  linkLocked: 'rgba(96,74,53,0.75)',
+  valid: 'rgba(67,116,88,0.28)',
+  validEdge: 'rgba(67,116,88,0.8)',
+  range: 'rgba(65,46,31,0.1)',
+  rangeEdge: 'rgba(65,46,31,0.6)',
   // Placement preview at the finger (SL-018): invalid tile = signal red, valid = the range colours.
-  ghostBad: 'rgba(229,96,79,0.16)',
-  ghostBadEdge: 'rgba(229,96,79,0.85)',
-  load: { ok: '#7fbf9a', busy: '#f2b84b', full: '#e5604f' },
+  ghostBad: 'rgba(146,50,37,0.16)',
+  ghostBadEdge: 'rgba(146,50,37,0.85)',
+  load: { ok: '#437458', busy: '#9b6f1c', full: '#923225' },
   // SL-023 network planning: tiles a new depot adds, suggestion markers, supply route of a tower.
-  netNew: 'rgba(127,191,154,0.30)',
-  netNewEdge: 'rgba(127,191,154,0.7)',
-  suggest: '#ffd36b',
-  suggestFill: 'rgba(255,211,107,0.16)',
-  route: 'rgba(241,237,228,0.85)',
+  netNew: 'rgba(67,116,88,0.3)',
+  netNewEdge: 'rgba(67,116,88,0.7)',
+  suggest: '#a57a12',
+  suggestFill: 'rgba(165,122,18,0.16)',
+  route: 'rgba(65,46,31,0.85)',
 
   // QA 2026-12-01: campaign map plan – few, clear colours (path light, gates red, HQ gold, water blue).
   plan: {
-    ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', water: '#2f6b80', path: '#e2cfa8',
-    bridge: '#d4a24c', hq: '#ffd36b', hqRim: '#121613', gate: '#e5604f', gateRim: '#f1ede4',
+    ground: '#efe2c2', forest: '#b4c886', field: '#c9bfa9', water: '#9fc4d2', path: '#8a5f36',
+    bridge: '#89682f', hq: '#8a5a0c', hqRim: '#3a281a', gate: '#923225', gateRim: '#3a281a',
   },
 
   // --- Content colours --------------------------------------------------------
@@ -461,19 +460,19 @@ export const THEME = {
     patchDark: 'rgba(0,0,0,0.03)',
   },
   goods: {
-    wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',
-    grenades: '#5b6068', oil: '#1e1e22', fireoil: '#f08a3c', copper: '#c8743c', coils: '#e0a06a',
-    salt: '#ece6d6', acid: '#b5cf3c', // chain E (ART D3: the acid colour is the accent of the acid sprayer)
-    gas: '#8fc3e0', flak: '#9aa35e', // chain F (ART D3: the olive shell is the accent of the flak)
-    powder: '#b48ae0', // chain G (20.12.): powder violet-grey, the accent of the cannon
+    wood: '#8b5e3c', bolts: '#816336', ore: '#8b8172', coal: '#3a332e', iron: '#7d8790',
+    grenades: '#5b6068', oil: '#2f2a2a', fireoil: '#9b531d', copper: '#a75f2f', coils: '#8c582c',
+    salt: '#f1ead8', acid: '#a9bb38', // chain E (ART D3: the acid colour is the accent of the acid sprayer)
+    gas: '#326885', flak: '#81884e', // chain F (ART D3: the olive shell is the accent of the flak)
+    powder: '#7a539f', // chain G (20.12.): powder violet-grey, the accent of the cannon
   },
   // Goods icons (src/icons.js) and carrier tokens on the map.
   icons: {
-    woodEnd: '#d8b07a', steel: '#c9ced6', fletch: '#c0473a', stoneLight: '#b9bcc3', oreFleck: '#d9a05a',
-    coalLight: '#6a6a72', ironLight: '#e8ebf0', copperLight: '#f0b27a', fuse: '#8b5e3c', spark: '#ffd36b',
-    oilEdge: '#5a5f6a', oilSheen: '#6f7a8c', glass: 'rgba(220,235,240,0.55)', core: '#3e434b',
-    token: '#1f2522',
-    fxHot: '#e8a04a', fxCool: '#7fd1c4', // effect icons: damage / fire rate, range
+    woodEnd: '#846234', steel: '#8a939b', fletch: '#a53d32', stoneLight: '#b5aa98', oreFleck: '#8a612e',
+    coalLight: '#7b736b', ironLight: '#b7c0c7', copperLight: '#965921', fuse: '#8b5e3c', spark: '#a57a12',
+    oilEdge: '#9a835e', oilSheen: '#9a835e', glass: 'rgba(68,49,33,0.55)', core: '#5a4a3a',
+    token: '#f7eed7',
+    fxHot: '#956123', fxCool: '#397e73', // effect icons: damage / fire rate, range
   },
   buildings: {
     wood: '#6e4a2c', // sawmill body
@@ -519,59 +518,59 @@ export const THEME = {
     sapper: { body: '#8e6bb8', core: '#e2d1f2', plate: '#2a1f38' },
     jammer: { body: '#8e6bb8', core: '#e2d1f2' }, // Störsender: circle with an antenna
   },
-  bolt: '#bfe6ff',
-  signal: 'rgba(127,209,196,0.55)',
-  service: 'rgba(212,162,76,0.75)', // Wartungshalle radius and links to the towers it maintains (SL-014)
-  boltCore: '#ffffff',
-  heal: 'rgba(127,191,154,0.5)',
-  shieldRing: '#7fc4e8',
-  shieldFill: 'rgba(127,196,232,0.18)',
-  fire: '#f08a3c',
+  bolt: '#126ca5',
+  signal: 'rgba(57,126,115,0.55)',
+  service: 'rgba(137,104,47,0.75)', // Wartungshalle radius and links to the towers it maintains (SL-014)
+  boltCore: '#3a281a',
+  heal: 'rgba(67,116,88,0.5)',
+  shieldRing: '#296c8f',
+  shieldFill: 'rgba(41,108,143,0.18)',
+  fire: '#9b531d',
   // ART Z1: map text signs – one pill form, the edge tells the meaning (♥/gate, lack and tips, good, info)
-  sign: { fill: '#1a1f1c', fillAlpha: 0.9, text: '#f1ede4', loss: '#e5604f', lack: '#f08a3c', tip: '#f08a3c', good: '#7fbf9a', info: '#d4a24c' },
-  fireCore: '#ffd36b',
-  puddle: 'rgba(240,138,60,0.35)',
-  shell: '#2a2d31',
-  blast: 'rgba(240,138,60,0.85)',
-  minRange: 'rgba(229,96,79,0.10)',
-  minRangeEdge: 'rgba(229,96,79,0.55)',
-  locked: 'rgba(0,0,0,0.55)',
-  hp: '#7fbf9a',
-  flash: '#f1ede4', // ART F3: a hit mixes the body 50 % with steam white, never pure white
+  sign: { fill: '#f9f1dc', fillAlpha: 0.96, text: '#33231a', loss: '#a8342a', lack: '#9b531d', tip: '#9b531d', good: '#437458', info: '#89682f' },
+  fireCore: '#a57a12',
+  puddle: 'rgba(155,83,29,0.35)',
+  shell: '#3a281a',
+  blast: 'rgba(155,83,29,0.85)',
+  minRange: 'rgba(146,50,37,0.1)',
+  minRangeEdge: 'rgba(146,50,37,0.55)',
+  locked: 'rgba(58,40,26,0.55)',
+  hp: '#437458',
+  flash: '#fdf7e6', // ART F3: a hit mixes the body 50 % with steam white, never pure white
   // ART F „Kämpfe mit Uhrwerk-Gefühl“ (src/fxview.js): bolt, sparks, gears, impact, flames, acid, tesla arc.
   fx: {
-    bolt: '#ffd36b', spark: '#ffd36b', gear: '#d4a24c', gearRim: '#7a5a22', impact: '#f08a3c', splinter: '#5b6068',
-    scorch: '#000000', shell: '#1a1a1a', shellRim: '#c8743c', steam: '#f1ede4',
-    jumpOutline: 'rgba(14,18,16,0.85)', // Ernte 07.12.: outline of the forecast pop „+5 ♥“ (forecastjump.js)
-    flames: ['#ffd36b', '#f08a3c', '#e5604f'], acid: '#b5cf3c', acidInk: '#1f2a12', arc: '#e6f0ff', netZap: '#a27bc9',
+    bolt: '#3a281a', spark: '#5a2d1c', gear: '#89682f', gearRim: '#7a5a22', impact: '#a8421c', splinter: '#9a835e',
+    scorch: '#3a281a', shell: '#3a281a', shellRim: '#a75f2f', steam: '#a59a8a',
+    jumpOutline: 'rgba(249,241,220,0.95)', // Ernte 07.12.: outline of the forecast pop „+5 ♥“ (forecastjump.js)
+    flames: ['#d98a1e', '#c2561c', '#a8342a'], acid: '#95ac2a', acidInk: '#3a281a', arc: '#1f6399', netZap: '#a27bc9',
     // ART B3.5 Luftkampf: olive burst ring (= blast radius), dark burst puff, gold tracer and muzzle flash
-    flakRing: '#9aa35e', flakPuff: '#3a3a36', tracer: '#ffd36b', muzzle: '#ffd36b',
+    flakRing: '#81884e', flakPuff: '#5a4a3a', tracer: '#3a281a', muzzle: '#a57a12',
     // ART M2 „Licht an der Front“ (frontlight.js, blend 'lighter'), Art decision 16.12.: one muzzle ≈ +8 L* on the dark
     // ground; cap = the summed alpha at a spot centre that keeps every pixel ≤ +14 L* (tested in front-light.test.js).
     front: { muzzle: { color: '#ffc87a', alpha: 0.08 }, cap: 0.135 },
     // ART T „Panzer spricht“: ricochet and bounce mark (night / day), the Kratzer sparks by day (Q2)
-    rico: '#c9cdd2', ricoDay: '#4a5058', sparkDay: '#e07a2c',
+    rico: '#4e3a28', ricoDay: '#9a835e', sparkDay: '#bb601b',
     slowSmoke: 0.35, // alpha of the smoke around slowed enemies (a biome may set its own smokeA, ART W3)
   },
   // ART E3.3 Boss-Auftritt: heavy shadow, metal rim (only bosses have one), leviathan crest, colossus plates, eye glow.
   // Sizes in tiles unless noted; rim/outline in world px.
   boss: {
-    shadow: { dx: 0.10, dy: 0.16, scale: 1.1, color: '#000000', alpha: 0.35 },
-    outline: '#1a1f1c', outlineW: 1.5,
-    rim: { colossus: { color: '#c8743c', w: 2 }, leviathan: { color: '#d4a24c', w: 3 } },
-    crest: { spikes: 3, height: 0.16, spread: 0.34, base: 0.26, color: '#d4a24c' }, // spread/base × body radius
-    plates: { color: '#c9cdd2', w: 1.5, rows: [-0.5, -0.12, 0.26] }, // colossus: 3 plates across, rows × body radius
+    shadow: { dx: 0.10, dy: 0.16, scale: 1.1, color: '#3a281a', alpha: 0.35 },
+    outline: '#3a281a', outlineW: 1.5,
+    rim: { colossus: { color: '#a75f2f', w: 2 }, leviathan: { color: '#89682f', w: 3 } },
+    crest: { spikes: 3, height: 0.16, spread: 0.34, base: 0.26, color: '#89682f' }, // spread/base × body radius
+    plates: { color: '#4e3a28', w: 1.5, rows: [-0.5, -0.12, 0.26] }, // colossus: 3 plates across, rows × body radius
     eye: { r: 0.2, alpha: [0.20, 0.35] }, // glow radius in tiles (Ø 0.4), pulses with the step
-    dust: '#ffffff', // E3.2: the path colour is lightened towards this for the dust ring
-    print: '#000000', // E3.3 footprints (alpha: CONFIG.anim.boss.printAlpha)
-    steam: { colossus: '#f1ede4', leviathan: '#2a2a2a' }, // E3.3: white steam / dark smoke
+    dust: '#3a281a', // E3.2: the path colour is lightened towards this for the dust ring
+    print: '#3a281a', // E3.3 footprints (alpha: CONFIG.anim.boss.printAlpha)
+    steam: { colossus: '#a59a8a', leviathan: '#5a4a3a' }, // E3.3: white steam / dark smoke
   },
-  shadow: 'rgba(0,0,0,0.28)', // ground shadow under buildings (SL-020)
-  reserveSpent: 'rgba(20,24,22,0.55)', // SL-055 map 8: grey veil over a worked-out resource field
-  hqGlow: 'rgba(212,162,76,0.16)', // warm light around the HQ
-  hqGlowEnd: 'rgba(212,162,76,0)',
-  window: '#f6c878', // lit windows
-  gate: { stone: '#4d5450', stoneLight: '#6b726d', bars: '#2a2e2b', sign: '#1f2522' }, // exit gate (QA, SL-025)
+  shadow: 'rgba(58,40,26,0.28)', // ground shadow under buildings (SL-020)
+  reserveSpent: 'rgba(58,40,26,0.55)', // SL-055 map 8: grey veil over a worked-out resource field
+  hqGlow: 'rgba(137,104,47,0.16)', // warm light around the HQ
+  hqGlowEnd: 'rgba(137,104,47,0)',
+  window: '#e0a437', // lit windows
+  gate: { stone: '#cdb78d', stoneLight: '#e6d6b1', bars: '#3a281a', sign: '#f9f1dc' }, // exit gate (QA, SL-025)
   // ART AE4 „Die Festung am Tor“ (only maps with `fortress`, by day; tiles): per gate a crenellated wall across the lane
   // (`reach` beyond the lane's edge, `thick` deep), open over the lane with two pillars, a round tower with a still brass
   // flag at each end; a low wall (`low`) joins the gates along the map edge. Terrain, not a building: L* 50–62, no red.
@@ -581,12 +580,13 @@ export const THEME = {
     low: 0.2, shadow: [0.08, 0.10] },
 
   // --- Type & lines -----------------------------------------------------------
-  font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+  font: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif', // titles, numbers and map labels
+  fontText: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif', // running text
   lineWidth: 2, // world px (ART.md)
   radius: 6, // world px
 
   // ART R1 „Die Welle ist gehalten“ (heldfx.js): light dots and the ring on every reached piece; coins in the HUD.
-  held: { dot: '#ffd36b', ring: '#ffd36b', coin: '#d4a24c', coinRim: '#8a6a2c', plus: '#7fbf9a', bedDay: '#6a8a4a', bedNight: '#2b3f32' },
+  held: { dot: '#a57a12', ring: '#a57a12', coin: '#89682f', coinRim: '#8a6a2c', plus: '#437458', bedDay: '#6a8a4a', bedNight: '#e3d4b3' },
 
   // --- DOM-only tints (CSS custom properties) -----------------------------------
   css: {
@@ -596,49 +596,49 @@ export const THEME = {
     'fs-micro': '12px',
     'space-1': '4px', 'space-2': '8px', 'space-3': '12px', 'space-4': '16px', 'space-5': '24px', 'space-6': '32px',
     'radius-s': '6px', 'radius-m': '12px', 'radius-l': '16px', 'radius-round': '999px',
-    'hud-fade': 'rgba(18,22,19,0.85)',
-    'hud-fade-end': 'rgba(18,22,19,0)',
-    scrim: 'rgba(0,0,0,0.5)',
+    'hud-fade': 'rgba(247,238,215,0.97)',
+    'hud-fade-end': 'rgba(247,238,215,0.90)',
+    scrim: 'rgba(58,40,26,0.45)',
     // ART O1 (Art 07.12.): the dim around the tutorial finder in the dusk colour of the coal biome (light.dusk #0c0f0d)
     // @ 0.20 instead of black @ 0.38 – the plate stays an evening, not a night (ground outside the finder ≥ L* 7).
-    'spot-dim': 'rgba(12,15,13,0.20)', // tutorial spotlight: everything outside the focus
+    'spot-dim': 'rgba(58,40,26,0.2)', // tutorial spotlight: everything outside the focus
     // ART H4: the tutorial finder (brass corners, a light pool), the coach card with a row of signal lamps
-    'spot-arm': '#ffd36b', 'spot-pool': 'rgba(255,217,160,0.10)', 'coach-bg': 'rgba(22,27,24,0.96)', 'coach-disc': '#161b18',
-    'lamp-off': '#3a4049', 'lamp-glow': 'rgba(255,211,107,0.4)', 'coach-count': '#9aa39c', 'coach-ink': '#1a1f1c',
-    subtle: 'rgba(255,255,255,0.04)',
-    hairline: 'rgba(255,255,255,0.06)',
-    'brass-tint': 'rgba(212,162,76,0.16)',
-    'brass-tint-strong': 'rgba(212,162,76,0.38)',
+    'spot-arm': '#8a5a0c', 'spot-pool': 'rgba(165,106,18,0.1)', 'coach-bg': 'rgba(249,241,220,0.98)', 'coach-disc': '#f3e6c8',
+    'lamp-off': '#e1d1ae', 'lamp-glow': 'rgba(165,122,18,0.4)', 'coach-count': '#604a35', 'coach-ink': '#fdf7e6',
+    subtle: 'rgba(58,40,26,0.04)',
+    hairline: 'rgba(58,40,26,0.06)',
+    'brass-tint': 'rgba(137,104,47,0.16)',
+    'brass-tint-strong': 'rgba(137,104,47,0.38)',
     // 05.12. target mode „Netz“: violet of the net enemies (ART.md E1, enemies.saboteur) on the panel button.
     // ART E3.1 boss bar: panel, red edge, HP track, the damage of the last 0.6 s as a light rest.
-    'boss-bg': 'rgba(22,27,24,0.92)', 'boss-bar': 'rgba(22,27,24,0.66)', // POLISH 2 (CEO 05.12.): the bar lets buildings show through
-    'boss-line': 'rgba(229,96,79,0.6)', 'boss-track': 'rgba(0,0,0,0.5)', 'boss-trail': '#f2a08f',
+    'boss-bg': 'rgba(249,241,220,0.96)', 'boss-bar': 'rgba(249,241,220,0.82)', // POLISH 2 (CEO 05.12.): the bar lets buildings show through
+    'boss-line': 'rgba(146,50,37,0.6)', 'boss-track': 'rgba(58,40,26,0.2)', 'boss-trail': '#963622',
     // ART H3.1 end stage: gradient #161b18 @ 0.95 → 0, subline #f1ede4 @ 0.75, star outline, missed star, glow, sparks.
-    'stage-shade': 'rgba(22,27,24,0.95)', 'stage-shade-end': 'rgba(22,27,24,0)', 'stage-sub': 'rgba(241,237,228,0.75)',
-    'stage-star-edge': '#1a1f1c', 'stage-star-off': 'rgba(241,237,228,0.25)', 'stage-glow': 'rgba(255,217,160,0.25)',
-    'stage-spark': '#ffd36b', 'stage-lose-line': 'rgba(229,96,79,0.6)',
-    'boss-vig': 'rgba(229,96,79,0.10)', // E3.2: red edge vignette when a boss enters (≤ 0.12)
-    'net-text': '#c9b3e6', 'net-line': '#8e6bb8', 'net-tint': 'rgba(142,107,184,0.18)', 'net-text-on': '#e2d1f2',
-    'research-tint': 'rgba(127,209,196,0.18)',
-    'gold-ring': '#b8862e',
+    'stage-shade': 'rgba(247,238,215,0.97)', 'stage-shade-end': 'rgba(247,238,215,0)', 'stage-sub': 'rgba(65,46,31,0.75)',
+    'stage-star-edge': '#3a281a', 'stage-star-off': 'rgba(65,46,31,0.25)', 'stage-glow': 'rgba(165,106,18,0.25)',
+    'stage-spark': '#a57a12', 'stage-lose-line': 'rgba(146,50,37,0.6)',
+    'boss-vig': 'rgba(146,50,37,0.10)', // E3.2: red edge vignette when a boss enters (≤ 0.12)
+    'net-text': '#573781', 'net-line': '#594276', 'net-tint': 'rgba(89,66,118,0.18)', 'net-text-on': '#493524',
+    'research-tint': 'rgba(57,126,115,0.18)',
+    'gold-ring': '#ab7d2b',
     'coin-rim': '#8a6a2c', // ART R1.4: the coins of a held wave (fill --brass, text „+N“ --good)
-    'title-shade': 'rgba(12,15,13,0.92)', // main menu: dark side behind the buttons
-    'title-shade-end': 'rgba(12,15,13,0)',
-    'title-shade-mid': 'rgba(12,15,13,0.80)', // ART H2.5: the gradient over the chapter picture (0.92 → 0.80 → 0 at 58 %)
-    'net-label-shadow': '#000000', // SLC-022 campaign net: map names stay readable on the chapter pictures
-    'camp-stage': '#0c0f0d', 'camp-bar': '#161b18', 'camp-edge': '#2c342f', // ART H2.1: full-screen campaign
-    'gold-glow': 'rgba(240,192,90,0.25)', // next node of an upgrade tree
-    'gold-glow-soft': 'rgba(240,192,90,0.08)',
-    'hurt-glow': 'rgba(229,96,79,0.35)', // alarm: red edge flash, marker halo
-    'front-glow': 'rgba(229,96,79,0.25)', // SL-025: banner "Front bricht" (pulse)
-    'front-glow-soft': 'rgba(229,96,79,0.12)',
-    'rest-glow': 'rgba(214,170,90,0.28)', // QA-Spaß 07.12.: tempo button offers „Rest 3×“ (pulse)
-    'rest-glow-soft': 'rgba(214,170,90,0.12)',
-    'hurt-glow-soft': 'rgba(229,96,79,0.12)',
-    ink: '#1a1a1a', // SL-030: text and tick on the gold ✓ button
-    'lock-disc': 'rgba(16,20,18,0.82)', // Art 2026-12-01: dark disc under the lock on a locked campaign card
-    'ink-line': 'rgba(0,0,0,0.4)',
-    'drop-shadow': 'rgba(0,0,0,0.45)',
+    'title-shade': 'rgba(244,234,210,0.96)', // main menu: dark side behind the buttons
+    'title-shade-end': 'rgba(244,234,210,0)',
+    'title-shade-mid': 'rgba(244,234,210,0.82)', // ART H2.5: the gradient over the chapter picture (0.92 → 0.80 → 0 at 58 %)
+    'net-label-shadow': '#f6ecd4', // SLC-022 campaign net: map names stay readable on the chapter pictures
+    'camp-stage': '#f1e6cc', 'camp-bar': '#ede1c5', 'camp-edge': '#e5d7b7', // ART H2.1: full-screen campaign
+    'gold-glow': 'rgba(153,114,31,0.25)', // next node of an upgrade tree
+    'gold-glow-soft': 'rgba(153,114,31,0.08)',
+    'hurt-glow': 'rgba(146,50,37,0.35)', // alarm: red edge flash, marker halo
+    'front-glow': 'rgba(146,50,37,0.25)', // SL-025: banner "Front bricht" (pulse)
+    'front-glow-soft': 'rgba(146,50,37,0.12)',
+    'rest-glow': 'rgba(136,105,48,0.28)', // QA-Spaß 07.12.: tempo button offers „Rest 3×“ (pulse)
+    'rest-glow-soft': 'rgba(136,105,48,0.12)',
+    'hurt-glow-soft': 'rgba(146,50,37,0.12)',
+    ink: '#fdf7e6', // SL-030: text and tick on the gold ✓ button
+    'lock-disc': 'rgba(249,241,220,0.92)', // Art 2026-12-01: dark disc under the lock on a locked campaign card
+    'ink-line': 'rgba(58,40,26,0.4)',
+    'drop-shadow': 'rgba(58,40,26,0.28)',
   },
 };
 
@@ -647,14 +647,14 @@ export const THEME = {
 THEME.deckInk = { steelLight: '#dcdcd4', steel: '#dcdcd4', steelDark: '#b9b9b0', brass: '#d4a24c', copper: '#d4a24c',
   copperDark: '#a87e38', brassDark: '#a87e38', ink: '#2a2f2c' };
 THEME.deckIdleA = 0.55; // ART AD1 / A3: the sign of a site without work, the deck stays
-THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06,
+THEME.socket = { plate: '#f3e6c8', gearPlate: '#ead9b2', rim: '#3a281a', lampA: 0.9, glowA: 0.06,
   // SLC-017 Meisterstück, ART J2: wreath Ø `dia` tiles, `width` wide, `points` star points (`point` long, `pointW` wide)
   // under the weapon. Weapon in brass: steel/iron parts → `brass`, highlights → `edge` (lit) or brass (no ammo), dark
   // parts → `deep`, parts that were brass → `light`. Glow Ø `glow.r` × 2 under the tower (only with ammo, not under
   // `glow.minZoom`); without ammo the wreath @ `dryA`. buy = the moment of purchase (ring Ø from → to, life s, 8 sparks).
-  master: { ring: '#f2c14e', dia: 1.02, width: 0.06, points: 8, point: 0.08, pointW: 0.045,
-    brass: '#d4a24c', edge: '#e9bf66', deep: '#8a6a2e', light: '#ffd36b', dryA: 0.5,
-    glow: { r: 0.65, color: '#ffd36b', alpha: 0.10, minZoom: 0.7 },
+  master: { ring: '#c08a1e', dia: 1.02, width: 0.06, points: 8, point: 0.08, pointW: 0.045,
+    brass: '#c9942f', edge: '#e0b452', deep: '#8a5f1c', light: '#d9a43a', dryA: 0.5,
+    glow: { r: 0.65, color: '#a57a12', alpha: 0.10, minZoom: 0.7 },
     buy: { from: 0.3, to: 0.7, life: 0.5, alpha: 0.6, sparks: 8, spark: 0.18 } } };
 // ART J1 „Die lange Schicht“ (endless, src/shiftview.js): one light per shift of 10 endless waves. dusk/light = factors on
 // the biome dusk (outside, at most duskMax) and the network glow (inside); vignette = screen edge in vigColor (alpha, px);
@@ -701,9 +701,9 @@ THEME.shoreArt = {
   coastDay: { band: '#cbbf9a', bandW: 0.15, foam: '#f4f1e8', foamA: 0.5, foamW: 2, foamGap: 0.1 },
 };
 // ART Y (13.12.): pier names by day – a dark halo (screen px) under the light text, on meadow and on water.
-THEME.pierHalo = { color: 'rgba(26,31,28,0.85)', w: 3.5 };
+THEME.pierHalo = { color: 'rgba(249,241,220,0.95)', w: 3.5 };
 // ART D2: crossbow parts – magazine box of path B.
-THEME.magazine = '#5b6068';
+THEME.magazine = '#cbb891';
 // ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,
 // lighthouse; mountain: rock ridge, avalanche fence, peak. Sizes in tiles.
 THEME.coastArt = {
@@ -834,7 +834,7 @@ THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // colour of the biome (biome.light.glow), drawn @ lampA over the dark fill so it stays at L* ≤ 85 (A1).
 THEME.role = {
   node: {
-    ring: '#d4a24c', fill: '#1f2522', r: 0.31, ringW: 4 / 48, offRingA: 0.6,
+    ring: '#c9942f', fill: '#1f2522', r: 0.31, ringW: 4 / 48, offRingA: 0.6,
     lampR: 0.10, lampA: 0.85, off: '#3a2d20', glowR: 0.35, glowA: 0.18, flareA: 0.26, glowMax: 0.30,
     ring2R: 0.38, ring2W: 1.5 / 48, ring2A: 0.7, glow2R: 0.425, rivet: '#f1ede4', rivetR: 0.025,
     symbolR: 0.15, topLampR: 0.05, shadowR: 0.33, shadowOff: 0.04,
@@ -844,16 +844,16 @@ THEME.role = {
   },
   // I1 Werkhalle (processing): body 0.84 × 0.64 flush with the tile bottom, saw-tooth roof 3 × 0.28 wide, 0.12 high
   // (steep side right, teeth in the chain colour), chimney 0.10 × 0.22 at the right corner, feature Ø ≤ 0.34 on the front.
-  hall: { body: '#2f353b', w: 0.84, h: 0.64, tooth: 0.12, chimneyW: 0.10, chimneyH: 0.22, feature: 0.34,
-    chainA: 0.85, idleA: 0.45, roof: '#252a2f' },
+  hall: { body: '#e4d6b5', w: 0.84, h: 0.64, tooth: 0.12, chimneyW: 0.10, chimneyH: 0.22, feature: 0.34,
+    chainA: 0.85, idleA: 0.45, roof: '#e8dabb' },
   // Probe „Werk mit Weiche“ (ART S4, tiles per stage): Tempo makes the hall wider (one more roof tooth each), Sparwerk
   // raises the chimney and gives it a copper band.
   factoryWay: { wider: 0.08, higher: 0.15, band: 0.035 },
   // I1 Rohstoff: a flat plate 0.80 × 0.80 (radius 0.08), the field pattern stays visible at the edge; chain band
   // 0.06 high at its lower edge.
-  raw: { plate: 0.80, radius: 0.08, lift: 8, band: 0.06, bandA: 0.70, rim: '#1a1f1c', shadowOff: 0.04 },
+  raw: { plate: 0.80, radius: 0.08, lift: 8, band: 0.06, bandA: 0.70, rim: '#3a281a', shadowOff: 0.04 },
   // I2 chain dot on the tower socket (bottom left), Ø 0.12, 1 px outline.
-  dot: { r: 0.06, rim: '#1a1f1c', at: 0.36 },
+  dot: { r: 0.06, rim: '#3a281a', at: 0.36 },
   // ART X1 (12.12., only maps in CONFIG.dayPlate): „Ein Haus hat ein Dach und eine Wand.“ A wall strip `wall` tiles
   // high at the bottom of the body (the roof above it is that much shorter), a roof edge top and left at roof +edge L*.
   // Material per role (roof / wall); the raw plate only gets a lower lip (`lip` tiles, rim @ lipA): it lies flat.
@@ -872,12 +872,12 @@ THEME.role = {
 // frost (K2): rime caps (cap thick, from capFrom of the slope), snow band, 3 icicles (iceW × iceL at iceAt of the
 // body width), smoke rises at smokeRise × speed.
 THEME.factory = {
-  prio: { badge: 0.38, star: 0.24, at: -0.36, fill: '#161b18', gold: '#ffd36b', rimW: 1.5, frameW: 2, frameA: 0.55,
+  prio: { badge: 0.38, star: 0.24, at: -0.36, fill: '#ede1c5', gold: '#a57a12', rimW: 1.5, frameW: 2, frameA: 0.55,
     gap: 0.04, radius: 0.08, pop: 0.25, shrink: 0.2, popFrom: 0.7, popPeak: 1.1, dot: 0.16, dotA: 0.8, ride: 0.8, minZoom: 0.7 },
-  frost: { rime: '#dfe6ee', rimeA: 0.6, cap: 0.035, capFrom: 0.45, band: 0.05, bandA: 0.35, ice: '#c9d3dc', iceA: 0.55,
+  frost: { rime: '#443121', rimeA: 0.6, cap: 0.035, capFrom: 0.45, band: 0.05, bandA: 0.35, ice: '#4c3927', iceA: 0.55,
     iceW: 0.05, iceL: 0.08, iceAt: [0.18, 0.42, 0.66], smokeRise: 0.6 },
 };
-THEME.chain = { A: '#e8c8a0', B: '#8a94a4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e', G: '#b48ae0' };
+THEME.chain = { A: '#dcae66', B: '#838993', C: '#d9702c', D: '#4d94c4', E: '#a9bb38', F: '#7f8a4c', G: '#9a70bf' };
 // SLC-022 Feldzug-Karte, values from ART.md H2 (Art 05.12., 13:37) – the campaign is a model railway board.
 // node = ring box in px (THEME.role.node.r × node = ring radius); pad = room for the chapter title (top) and the map
 // names (bottom); picA/picLocked = title picture opacity (locked also grey); shade = dark veil, vignette = edge of every
@@ -888,25 +888,25 @@ THEME.chain = { A: '#e8c8a0', B: '#8a94a4', C: '#f08a3c', D: '#5fb0f0', E: '#b5c
 // grow = s a new track needs after a victory. H2.4 rings: lamp Ø per chapter light, glow Ø, ring3 = second ring of a map
 // with 3 stars, flag = HQ flag on the next map. H2.2 names: size, outline.
 THEME.campaignNet = {
-  node: 52, pad: { top: 64, bottom: 68 }, picA: 0.40, picLocked: 0.22, picGrey: 0.6, shade: 'rgba(12,15,13,0.40)',
-  vignette: '#0c0f0d', vignetteA: 0.5, seam: 'rgba(212,162,76,0.25)',
-  dot: { color: '#f1ede4', a: 0.18, w: 2, gap: 10 },
-  path: { color: '#f1ede4', a: 0.28, w: 2, dash: [6, 7] },
-  rail: { color: '#d4a24c', a: 0.85, w: 1.5, gauge: 5 }, sleeper: { color: '#5a4632', len: 7, w: 2, step: 9 },
+  ground: '#efe2c2', node: 52, pad: { top: 64, bottom: 68 }, picA: 0.95, picLocked: 0.5, picGrey: 0.6, shade: 'rgba(246,236,212,0.12)',
+  vignette: '#f1e6cc', vignetteA: 0.5, seam: 'rgba(137,104,47,0.25)',
+  dot: { color: '#412e1f', a: 0.18, w: 2, gap: 10 },
+  path: { color: '#412e1f', a: 0.28, w: 2, dash: [6, 7] },
+  rail: { color: '#89682f', a: 0.85, w: 1.5, gauge: 5 }, sleeper: { color: '#6b543c', len: 7, w: 2, step: 9 },
   band: { w: 3, a: 0.85, offerA: 0.5 }, arrow: 9,
-  portal: { w: 14, h: 10, fill: '#3a4049', rim: '#d4a24c', rimW: 1.5, gap: 6 },
-  train: { loco: '#c8743c', locoW: 12, locoH: 8, radius: 2, chimney: '#1a1f1c', chimneyR: 1.5, wagonW: 9, wagonH: 7,
+  portal: { w: 14, h: 10, fill: '#6b543c', rim: '#89682f', rimW: 1.5, gap: 6 },
+  train: { loco: '#a75f2f', locoW: 12, locoH: 8, radius: 2, chimney: '#3a281a', chimneyR: 1.5, wagonW: 9, wagonH: 7,
     gap: 2, run: 3.0, hold: 0.8, holdGlowA: 0.26, still: 0.6,
-    badge: { r: 12, icon: 18, dy: -17, fill: '#1a1f1c', rimW: 2 } },
+    badge: { r: 12, icon: 18, dy: -17, fill: '#ecdfc2', rimW: 2 } },
   // SL-070: the kit sign beside every delivery line (tap = pick it). at = share of the line from the giving ring, off = px
   // beside the line (rail half + sign radius), r = sign radius, node = button box of a ring (px from its centre).
   tag: { at: 0.5, off: 30, r: 22, node: { w: 96, top: -28, bottom: 56 } },
   grow: 0.8,
-  lamps: ['#ffd9a0', '#e6f0ff', '#ffc87a'], lampR: 8, lampOff: '#3a2d20', glowR: 48, glowA: 0.32,
-  ring3: { r: 31, w: 1.5, color: '#d4a24c', a: 0.7 }, picked: 1.15, lockedA: 0.5,
-  flag: { color: '#d4a24c', mast: '#f1ede4', w: 10, h: 7, mastH: 14 },
-  name: { size: 14, pickedSize: 15, color: '#f1ede4', picked: '#d4a24c', outline: '#0c0f0d', outlineA: 0.85, outlineW: 4,
-    lockedA: 0.55, dy: 31, starSize: 11, starDy: 46, starOff: 'rgba(241,237,228,0.45)', otherA: 0.6 },
+  lamps: ['#c98a1e', '#4d94c4', '#c98a1e'], lampR: 8, lampOff: '#b9a57e', glowR: 48, glowA: 0.32,
+  ring3: { r: 31, w: 1.5, color: '#89682f', a: 0.7 }, picked: 1.15, lockedA: 0.5,
+  flag: { color: '#89682f', mast: '#412e1f', w: 10, h: 7, mastH: 14 },
+  name: { size: 14, pickedSize: 15, color: '#412e1f', picked: '#89682f', outline: '#f1e6cc', outlineA: 0.85, outlineW: 4,
+    lockedA: 0.55, dy: 31, starSize: 11, starDy: 46, starOff: 'rgba(65,46,31,0.45)', otherA: 0.6 },
 };
 
 /** Writes the theme as CSS custom properties (--bg, --panel, ...) onto an element. */
@@ -914,7 +914,7 @@ export function applyTheme(el) {
   const vars = {
     bg: THEME.bg, panel: THEME.panel, 'panel-solid': THEME.panelSolid, line: THEME.panelLine, text: THEME.text, muted: THEME.muted,
     accent: THEME.brass, brass: THEME.brass, steam: THEME.steam, copper: THEME.copper, good: THEME.ok, warn: THEME.warn, idle: THEME.idle,
-    danger: THEME.danger, gold: THEME.gold, research: THEME.research, field: THEME.field, font: THEME.font,
+    danger: THEME.danger, gold: THEME.gold, research: THEME.research, field: THEME.field, font: THEME.font, 'font-text': THEME.fontText,
     ...THEME.css,
   };
   for (const [k, v] of Object.entries(THEME.chain)) vars[`chain-${k.toLowerCase()}`] = v; // ART I2: --chain-a … --chain-f
@@ -950,16 +950,16 @@ export function mixHex(base, top, k) {
 
 // Depot store (v0.238): the small bar under a depot – dark track, brass fill; `w`/`h` in tiles, at least `minPx` high.
 // hqTop: the HQ bar starts under its plate („HQ II“ ends at 1.06 of the piece).
-THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04, hqTop: 1.1 };
+THEME.depotStore = { track: 'rgba(249,241,220,0.95)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04, hqTop: 1.1 };
 // ART S (09.12.): a way shows on the piece – „weiter wächst nach außen, stärker nach innen und oben“. Sizes in tiles.
 // Leitstelle / Umschlag grow outwards (mast, arms, rail ring; switch tongues), Zeughaus / Arsenal inwards and up
 // (crates, merlons, shield; crates in the ring). Under `detailZoom` only the silhouette (mast, merlons, tongues).
 THEME.branch = {
   minZoom: 0.35, detailZoom: 0.6,
-  crate: '#d09a5c', crateEdge: '#3a2716', band: THEME.brass,
-  mast: { w: 0.08, h: 0.55, lamp: 0.14, arm: 0.3, armW: 2, cone: 40, coneLen: 0.8, coneCol: '#ffd36b', coneA: 0.10, turn: 4, busy: 0.05 },
+  crate: '#d0a468', crateEdge: '#3a281a', band: THEME.brass,
+  mast: { w: 0.08, h: 0.55, lamp: 0.14, arm: 0.3, armW: 2, cone: 40, coneLen: 0.8, coneCol: '#a57a12', coneA: 0.10, turn: 4, busy: 0.05 },
   rail: { r: 1.25, w: 2, a: 0.55, tongue: 0.25 },
-  stack: 0.2, merlon: { n: 5, w: 0.14, h: 0.10 }, shield: { d: 0.3, cross: '#f1ede4' },
+  stack: 0.2, merlon: { n: 5, w: 0.14, h: 0.10 }, shield: { d: 0.3, cross: '#412e1f' },
   notch: { size: 0.10, w: 2, max: 3, gap: 0.06 },
   tongue: { len: 0.22, w: 3, stop: 0.08 },
   box: { size: 0.15, at: 0.145, lift: 0.03 },

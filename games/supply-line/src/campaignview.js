@@ -217,7 +217,7 @@ function drawFields(ctx, w, h, locked, redraw) {
     const x = fw * k;
     ctx.save();
     ctx.beginPath(); ctx.rect(x, 0, fw, h); ctx.clip();
-    ctx.fillStyle = biomeOf(c.biome).ground;
+    ctx.fillStyle = v.ground;
     ctx.fillRect(x, 0, fw, h);
     const img = picture(c.net ?? c.image, redraw);
     if (img) {

@@ -35,7 +35,8 @@ test('map plan: picture big enough and colours clearly apart', () => {
     const n = parseInt(hex.slice(1), 16);
     return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
   };
-  assert.ok(lum(C.path) - lum(C.ground) > 120, 'path light on dark ground');
-  assert.ok(lum(C.hq) - lum(C.ground) > 120, 'HQ gold on dark ground');
-  for (const k of ['forest', 'field', 'water']) assert.ok(lum(C.path) > lum(C[k]) + 80, `path brighter than ${k}`);
+  // look „Die Feldkarte“ (28.12.): a paper plan – way and HQ are the dark signs on it (before: light on dark)
+  assert.ok(lum(C.ground) - lum(C.path) > 110, 'path dark on paper');
+  assert.ok(lum(C.ground) - lum(C.hq) > 110, 'HQ dark on paper');
+  for (const k of ['forest', 'field', 'water']) assert.ok(lum(C.path) < lum(C[k]) - 70, `path darker than ${k}`);
 });

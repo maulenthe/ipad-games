@@ -6,7 +6,7 @@ import { CONFIG } from './config.js';
 import { chapterOf } from './campaignview.js';
 
 const TAU = Math.PI * 2;
-export const BOARD_MARGIN = 1; // tiles of cache around the map (edge 0.22 + shadow 0.18 + blur)
+export const BOARD_MARGIN = 1.25; // tiles of cache around the map (edge 0.22 + shadow 0.18 + blur)
 const BOARD_OVERLAP = 0.1; // tiles the board strips reach under the opaque terrain (drawBoardRing)
 
 /** Text of the chapter plate: „II · SALZKÜSTE“, '' outside the campaign or for a map without chapter. */
@@ -44,7 +44,8 @@ export function drawTable(ctx, cam, T, dpr, applyCamera, map = null, wood = null
   ctx.fillRect(x0 - px, y0 - px, x1 - x0 + 2 * px, y1 - y0 + 2 * px);
   if (wood) {
     ctx.fillStyle = wood;
-    ctx.globalAlpha = 0.4;
+    ctx.globalAlpha = B.woodA;
+    ctx.globalCompositeOperation = 'soft-light';
     ctx.fillRect(x0 - px, y0 - px, x1 - x0 + 2 * px, y1 - y0 + 2 * px);
     ctx.restore();
     return;
@@ -120,7 +121,7 @@ export function buildBoardLayer(map, T, scale, land = null) {
   g.fillRect(-e, -e, W + 2 * e, H + 2 * e);
   g.restore();
   g.fillStyle = E.color;
-  g.fillRect(-e, -e, W + 2 * e, H + 2 * e);
+  if (!land) g.fillRect(-e, -e, W + 2 * e, H + 2 * e);
   if (land) { land.frame(g, W, H, e, T); return c; }
   // brass strip top and left, a dark line bottom and right (1 px)
   const px = 1 / scale;

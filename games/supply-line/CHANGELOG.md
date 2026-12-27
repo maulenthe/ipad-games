@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.378.0 – 2026-12-28 · Die Feldkarte
+- **Das ganze Spiel ist jetzt eine alte, von Hand gezeichnete Karte:** Tusche und Aquarell auf cremefarbenem Papier, mit Knicken, Flecken, Kompassrose und gezeichnetem Rahmen. Jedes Kapitel hat sein eigenes Papier: warm im Kohlerevier, kühl am Gebirge, fast weiß im Winter. Die Polarnacht spielt auf dunkelblauem Papier im Lampenschein.
+- **Der Weg der Gegner** ist eine breite Sepia-Straße mit zwei Tuschelinien. Du findest ihn sofort.
+- **Alle Gebäude, Türme und Gegner sind neu gezeichnet.** Hallen und Türme tragen die Farbe ihrer Kette. Gegner sind rote oder violette Aufzieh-Figuren mit hellem Rand.
+- **Turm-Stufen liest du am Sockel:** Rote Dreiecke links zählen Pfad A, blaue Punkte rechts Pfad B.
+- **Leisten, Fenster, Menü und Kampagne** sind aus Papier, mit neuen gezeichneten Kapitelbildern.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.377.0 – 2026-12-27 · Lebendige Landschaft
 - **Die Karte ist jetzt gemalt:** Wiese aus Streugras, gepflügte Äcker, Lehmwege, tiefes Wasser, Bauernhäuser mit Ziegeldach, Erz- und Kohlehaufen. Alles sieht aus wie eine Modellbahn-Platte. Das gilt für alle Karten: Kohlerevier, Küste und Gebirge, Winterfront.
 - **Die Bäume wiegen sich im Wind,** jeder für sich. Hecken bewegen sich mit, Wasser glänzt, ab und zu zieht ein Wolkenschatten über das Land.

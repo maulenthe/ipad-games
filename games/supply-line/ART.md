@@ -1,92 +1,37 @@
 # Supply Line – Gestaltung (Art Direction)
 
-**Leitbild (ab 2026-12-03): „Lebendiges Netz – eine Modellbahn in Messing. Das Netz bringt das Licht.“** Details und Regeln für die Karte: „Art Bible 2.0“ (direkt unten).
-Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD und Panels (Abschnitte ab „Palette“). Auf der Karte gilt bei Widerspruch die Art Bible 2.0.
+**Leitbild (Gesellschafter, 28.12.2026): „Die Feldkarte“ – das ganze Spiel ist eine alte, von Hand gezeichnete Feldkarte in Tusche und Aquarell auf cremefarbenem Papier.** Vorlage: `assets/look-b-aquarell.png`. Ersetzt „Lebendiges Netz“ (03.12.) und die gemalte Modellbahn (27.12.); Volltext der alten Kapitel A und B: Git-Historie vor v0.378.0. Kapitel weiter unten gelten nur noch für Lage, Maße und Verhalten; Farben und Material regelt „Die Feldkarte“.
 
-## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
+## Die Feldkarte (ab v0.378.0)
 
-Stand 17.12., 19:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, Z, AN; AH, AI, AJ, AK, AL, AM gebaut).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
-**Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
-Nächster Lauf (07:37): Prüfe AN am Bild, sobald gebaut (Prüfung AN); sonst die leere Schneefläche von Kapitel III bei Start-Zoom (Frostsee, Eisgang: ≈ 60 % ohne Merkmal) – lebt sie, ohne unruhig zu werden?
-**Empfehlung Art zur Optik-Wahl (09.12., 07:37): Tag.** Gleicher Bau, Kohlental W9: Bei Tag liest man Wald, Pfad, Szenerie, Türme und Gegner sofort; bei Nacht sind rund zwei Drittel der Platte schwarz, die Szenerie (P3) und der Wald außerhalb des Netzes verschwinden. Bergpass W10 bei Nacht: Schiefer, Höhenlinien und Hang dunkel auf dunkel – genau Mauritz' „noch sehr hässlich“. Das Leitbild bleibt: Bei Tag bringt das Netz die Farbe (Q), Licht bleibt für Kapitel III und das Endlos (M2).
-Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
-Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
+Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`). Werte: `src/land-theme.js` (Karte, Zeichen), `src/theme.js` (Oberfläche, Effekte).
 
-### A. Leitbild und Grundregeln
+### A. Grundregeln
+1. **Wertordnung (kräftig → leise):** Gegner und Warnungen > Feindweg > Gebäude und Türme > Netzlinien > Rohstoffe > Land. Bricht ein Effekt diese Reihenfolge, ist er falsch.
+2. **Tusche führt, Farbe folgt:** Jede Form hat eine Sepia-Linie (`#3a281a`), leicht zittrig. Die Lavierung läuft beim Land ein wenig über die Linie. Kein Verlauf, kein Glanz, kein Schlagschatten; Tiefe kommt aus Schraffur.
+3. **Eine Farbe je Rolle:** Rot bis Violett gehört dem Gegner (Violett greift das Netz an). Hallen und Türme tragen ihre Kettenfarbe (`THEME.chain`), Rohstoff-Gebäude die Farbe ihres Stoffs, das HQ Ziegelrot-Orange. Figuren und Gebäude haben einen hellen Papierrand, damit sie überall klar stehen.
+4. **Das Zittern ist fest:** Jede Abweichung kommt aus `tileHash`. Dieselbe Karte ist immer dieselbe Zeichnung. Der Weg weicht höchstens 0,03 Felder ab.
+5. **Zustand:** Ein Werk ohne Arbeit ist blasser. Turm-Stufen: Messingring (I), Zahnkranz (II), Lampe (III), Kranz (IV); dazu eine Marke je Stufe, rotes Dreieck links = Pfad A, blauer Punkt rechts = Pfad B.
+6. **Bewegung (sparsam):** Bäume neigen sich ≤ 3,5 % ihrer Höhe, Licht-Striche auf dem Wasser, alle 80 s ein Wolkenschatten (14 %). „Bewegung reduzieren“ schaltet das ab. Höchstens 40 bewegte Effekt-Teile.
 
-**Schärfung des Leitbilds (Art, 03.12.):** Die Karte liegt im Dämmerlicht. **Licht gibt es nur, wo dein Netz reicht.** Jedes Depot ist eine Lampe,
-jede Verbindung ein Weg, der mit dem Verkehr zum Gleis wächst. Gründe: (1) Das Netz ist der Kern des Spiels und wird der schönste, hellste Teil des Bildes.
-(2) Die Netzreichweite ist ohne Netz-Ansicht lesbar: hell = versorgt. (3) Netz-Gegner haben eine sichtbare Wirkung: Wo der Saboteur kappt, geht das Licht aus.
-(4) Die drei Biome unterscheiden sich vor allem durch Licht und wenige Farben, nicht durch mehr Details.
+**Ebenen (unten → oben):** Papier und Land mit Weg (Cache) · Netzlicht · Bäume, Wasser-Striche, Wolke · Feld-Schilder · Netzlinien · Gebäude und Türme · Träger · Rauch · Gegner, Geschosse, Treffer · Markierungen und Schilder.
 
-Regeln (prüfbar am Screenshot 1180×820, Zoom 1):
-1. **Helligkeit (hell → dunkel):** Gegner und Warnungen > Träger und Güter > Gebäude und Türme > Netz-Wege > Gegner-Pfad > Boden im Netzlicht > Boden außerhalb. Bricht ein Effekt diese Reihenfolge, ist er falsch.
-2. **Pfad ≠ Weg:** Der Gegner-Pfad ist ein breites, mattes Band in Erdtönen. Netz-Wege sind schmale Metall-Linien (Messing, Kupfer). Nie dieselbe Farbe für beides.
-3. **Bewegung = Information:** Ein Gebäude ohne Arbeit steht still und ist dunkel. Nur was arbeitet, dreht, raucht oder leuchtet.
-4. **Unruhe-Budget je Bildschirm:** höchstens 40 bewegte Effekt-Teile (jede Rauchwolke, jeder Funke zählt) plus ein Wetter-Effekt. Ist das Budget voll, fällt zuerst Wetter weg, dann Rauch. Träger, Gegner und Treffer fallen nie weg.
-5. **Canvas zuerst:** Alles auf der Karte wird mit Canvas gezeichnet (scharf bei jedem Zoom, drehbar). Bild-Dateien nur für Titelbilder, Menü und App-Symbol.
+### B. Papier und Lavierung je Kapitel
+| | I Kohlerevier | II Küste und Gebirge | III Winterfront | Polarnacht |
+|---|---|---|---|---|
+| Papier | Creme mit Flecken | kühler, leicht grau | fast weiß, blaue Schatten | dunkelblau getönt |
+| Land | Wiesengrün, Ocker | Graugrün, Graublau | blasses Blau | Nachtblau, warme Lampenkreise |
+| Weg | Sepia | Sepia, matter | Graubraun | heller als der Boden |
+| Zeichen | Laubbäume, Äcker mit Furchen, Hecken | Tannen, Bergstriche am Hang, Bergkette | Schneetannen, Hütten, Lok | wie III |
 
-**Ebenen (unten → oben):**
-1. Boden des Bioms und Gelände (Wald, Felder, Wasser, Höhenlinien, Deko) – Cache (`buildTerrainLayer`).
-2. Gegner-Pfad – Cache.
-3. Netzlicht (abdunkeln außerhalb, Schein innen) – eigener Cache, neu nur bei Netz-Änderung.
-4. Feld-Schilder (über dem Licht, damit man Rohstoffe immer findet).
-5. Netz-Wege (Pfad, Karrenweg, Gleis) – Cache, neu bei Stufen-Wechsel; nur das Wachsen ist live.
-6. Schlagschatten von Gebäuden und Türmen.
-7. Gebäude und Türme mit Licht im Takt.
-8. Träger (Kiepe, Lore, Zug).
-9. Rauch, Dampf, Funken.
-10. Gegner, Geschosse, Treffer.
-11. Wetter (Bildschirm-Raum, über der Karte, unter dem HUD).
-12. Markierungen (Warnschild, Tor-Schilder, Netz-Ansicht, Geist, Auswahl).
+Um die Karte läuft ein gezeichneter Rahmen mit Maßstab-Band, eine Kompassrose liegt auf dem größten freien Platz (Druck auf dem Papier, man kann darauf bauen).
 
-**A2 Helligkeits-Leiter in Zahlen (Art, 04.12., 14:00).** Regel 1 als Messwert: Helligkeit L* (CIELAB), gemessen am Screenshot 1180 × 820, Zoom 1, ohne Effekte.
-Befund Hafenfestung W11 (v0.130.0): Boden im Netzlicht L* 27 = Turmsockel `#3a4049` L* 27 – Türme und Werkstätten trennt nur noch ihr Schatten. Der Pfad im Licht hat L* 43 und ist die hellste große Fläche der Karte (heller als jeder Gebäudekörper, L* 27–35). Bei 6 Pfaden wie auf Karte 10 bestimmt der Pfad das Bild, nicht das Netz.
+### C. Oberfläche
+Cremefarbene Flächen (`#f7eed7`), Sepia-Text (`#33231a`), dünne Rahmen, Akzente Ocker `#8a5a0c` und Rot `#a8342a`. Text ≥ 4,5 : 1 (`land.test.js`). Titel, Zahlen, Knöpfe und Kartenschilder in `ui-serif` (New York am iPad), Fließtext in der Systemschrift. Keine Großbuchstaben-Zeilen, kein Leuchten.
 
-| Ebene | L* | Werte je Biom (I · II · III) |
-|---|---|---|
-| Boden außerhalb des Netzes (gedämmert) | 8–12 | aus B, unverändert |
-| Boden im Netzlicht | höchstens Biom-Boden + 6 | ≤ 18 · ≤ 20 · ≤ 24 |
-| Gegner-Pfad, Fläche (im Licht und außerhalb gleich) | 23–27 | `#4a3a2a` · `#433e36` · `#403b38` |
-| Gegner-Pfad, Rand und Pfeile | Fläche + 6 | Rand `#5c4a36` · `#55503f` · Schneerand wie B |
-| Gebäude- und Sockelkörper | 27–36, immer ≥ Pfad und ≥ Boden im Licht + 8 | Farben bleiben |
-| Kupfer, Messing, Güter, Gegner, Warnungen | ≥ 55 | Farben bleiben |
+### D. Bilder und Herkunft
+17 Bilder von Gemini, 28.12.2026 (`assets/map-*.png`, `chapter-*-karte.png`; Wünsche in `requests-art.json`). `assets/build-map.py` baut daraus die Spieldateien (`*.webp`, keine über 400 KB). Die Zeichen sind reine Tusche auf Papier; die Farbe legt das Spiel darüber (`src/signs.js`). Linien, Weg, Furchen, Ufer und Rahmen zeichnet das Spiel selbst (`src/landart.js`). Fehlt ein Bild, zeichnet das Spiel seine alten flachen Formen.
 
-- **Netzlicht hellt den Pfad nicht auf.** Der Schein (B „Netzlicht“) spart die Pfad-Felder aus, wie heute schon das Abdunkeln (`pathShare`). Der Pfad bleibt so eine ruhige, gleich dunkle Bahn; das Licht liegt auf dem Land des Spielers.
-- **Kantenlicht** an jedem Gebäude und Turm: 1 px Linie oben und links auf der Kontur, `#f1ede4` @ 0,14 (Licht kommt von oben links). Es trennt jeden Körper vom Boden, auch wo der Schatten auf dunklem Grund verschwindet. Im Sockel-Vorrender (D1) mitzeichnen, kostet nichts pro Frame.
-- **Prüfung (automatisch möglich):** Pixel an 5 festen Stellen je Karte messen (Boden außen, Boden im Licht, Pfad, Sockel, Werkstatt). Alle Werte in ihrer Zeile; Sockel − Boden im Licht ≥ 8.
-
-**Schatten:** Licht kommt in allen Biomen von oben links. Gebäude und Türme werfen einen Schlagschatten mit Versatz (+0,06 | +0,08) Felder in der Biom-Schattenfarbe,
-weich bis höchstens 4 px. Leistung: je Gebäudetyp einmal vorrendern, nicht pro Frame mit `shadowBlur`.
-
-### B. Biome je Kapitel
-
-Messing, Kupfer, Patina, Signalrot, alle Güterfarben und alle HUD-Farben bleiben in jedem Biom gleich (Wiedererkennung). Ein Biom ändert nur die Zeilen unten.
-Daten: `THEME.biomes.{coal, coast, winter}`; jede Karte nennt ihr Biom in `CONFIG.maps.<id>.biome` (Karten 1–5 = `coal`).
-
-| Rolle | I Kohlerevier (Karten 1–5) | II Küste und Gebirge (6–10) | III Winterfront (11–15) |
-|---|---|---|---|
-| Stimmung | Abend, Lampenlicht, Kohlestaub | kühler Tag, Wind, klare Sicht | Nacht, Schnee, Kälte |
-| Boden | `#1b211d` (wie bisher) | Schiefer `#1d2429` | Schnee bei Nacht `#262d36` |
-| Boden-Flecken (höchstens ±3 % Helligkeit) | `#20271f` | Gras `#222b2a`, Fels `#2a3036` | Wehen `#303845` |
-| Gegner-Pfad / Rand | `#5a4632` / `#6e573f` | Schotter `#5b5448` / `#6f675a` | gefrorener Lehm `#4a4440` / Schneerand `#8a96a3` @ 0,35 |
-| Wald (Fläche / Baum) | `#2b3f32` / `#3b5a45` | Kiefer `#263a35` / `#35514a` | `#2c3a3a` / `#35514a` mit Schneekappe `#c9d3dc` @ 0,5 |
-| Wasser (Fläche / Welle) | `#14262b` / `#2b4a52` | Meer `#132a33` / Gischt `#f1ede4` @ 0,28 | Eis `#2f3c48` / Risse `#8a96a3` @ 0,4 |
-| Biom-Merkmal (nur Deko auf leeren Feldern, höchstens 6 % der Felder) | Halden: flache Hügel `#23262a`, 3 Kohle-Punkte `#3a3a3f` | **Höhenlinien** `#e8efe9` @ 0,07, 1 px; Linien-Abstand zeigt die Steigung (eng = steil) | Schneewehen: weiche Bögen `#3a4452`, 2 px |
-| Netzlicht innen (additiv) | `#ffd9a0` @ 0,07 | `#e6f0ff` @ 0,04 | `#ffc87a` @ 0,10 |
-| Abdunkeln außerhalb des Netzes | `#0c0f0d` @ 0,30 | `#0a0e12` @ 0,18 | `#06080c` @ 0,45 |
-| Schlagschatten | `#000000` @ 0,35 | `#0a0e12` @ 0,28 | `#000000` @ 0,40 |
-| Rauch und Dampf | `#f1ede4` | `#f1ede4` | `#dfe6ee` |
-| Wetter (Kurzform, Details in G) | Kohlestaub-Dunst | Nebelbänke, Gischt an der Küste | Schneefall; Sturm nur in Bosswellen |
-
-**Netzlicht (Ebene 3):** Je Depot und HQ ein weicher Kreis mit Radius = Netzradius + 0,5 Felder, Rand weich über 0,75 Felder. Innen: Schein der Biom-Farbe,
-zur Mitte hin stärker. Außerhalb aller Kreise: Abdunkeln laut Tabelle; der Gegner-Pfad und die Tore außerhalb nur mit der halben Deckkraft (man sieht Gegner kommen).
-Neues Depot: Der Lichtkreis wächst in 0,6 s (ease-out) – das ist der Moment „das Netz bringt Licht“. Leistung: Maske als Offscreen-Canvas mit 12 px je Feld,
-weich hochskaliert; ein wachsender Kreis wird live gezeichnet, bis er fertig ist, dann in den Cache übernommen.
-**Grenze:** Abdunkeln nie stärker als in der Tabelle. Feld-Schilder, Gegner, Tor-Schilder und Warnungen liegen immer über dem Licht.
-Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzfläche).
-
-**Wetter (Kurzform):** raus (Gesellschafter 07.12., v0.270.0); Text in `ART_ARCHIV.md` (G).
 ### Gebaute Kapitel (Text in `ART_ARCHIV.md`)
 B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · R Die Welle ist gehalten (v0.267.0–v0.270.0) · S Die Weiche zeigt sich am Stück (v0.276.0) · P Bauen hat Wirkung (v0.246.0–v0.247.0, Prüfung P offen) · T Panzer spricht (v0.284.0, Prüfung T offen) · V Flieger als Segler (v0.292.0) · U1, U2, U4 Gebirge mit Relief (v0.293.0) · W1, W2, W4 Wintertag (v0.293.19–v0.300.0, W-Text und Prüfungen im Archiv) · X Modellhäuser und Flak-Sperre bei Tag (v0.302.0–v0.303.0) · Y Tag auf allen Karten (v0.316.0–v0.321.0) · AA Das Netz bei Tag: Pfad, Damm, Gleis (v0.324.0, AA3 bleibt Regel) · AB Wasser bei Tag (v0.328.0–v0.329.0) · AC Kohlerevier bei Tag: Äcker, Hecken, Halde (v0.340.0) · AD Die Mitte bei Tag: Holzdeck, Gusseisen, Halde mit Höhe (v0.342.0–v0.343.0) · W3 Schnee-Hauch (v0.344.0) · AE Küste bei Tag: Schotter, Weiden, Festung (v0.348.0, Prüfung 15.12. bestanden mit Rest) · AF Gebirge bei Tag (v0.353.0–v0.354.0, Rest in `POLISH.md`) · AG Schnee bei Tag: Schneekante, Wimpel-Knopf (v0.357.0–v0.358.0, Prüfung 15.12., 19:37 bestanden mit Rest) · Audio und alter Tutorial-Ablauf.
 Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von dort, steht das im neuen Kapitel („ersetzt B2 …“).
@@ -235,33 +180,6 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 ### AP. Kette G: Pulver und Kanone (SL-Lead, 20.12., v0.376.0)
 - **Farbe:** Pulver-Violett `#b48ae0` (`THEME.goods.powder`, `THEME.chain.G`; ΔE ≥ 20 zu allen Ketten und zu Messing, `chain-colors.test.js`). **Ware:** kleines Fass mit zwei dunklen Reifen. **Pulvermühle:** Halle mit Fass-Zeichen.
 - **Kanone:** runder Sockel, Kupfer-Lafette, ein langes dunkles Rohr mit hellem Mündungsring, ein violettes Band am Verschluss (die Munitionsfarbe als einziger Akzent). Kaliber I: dickeres Rohr. Drill II: längeres Rohr, III: zweites Band. **Schuss:** dunkle Kugel fliegt gerade bis ans Ende der Reichweite, dahinter eine blasse violette Spur, 0,22 s.
-
-### AQ. Gemalte Modellbahn-Landschaft (Gesellschafter, 27.12.; gebaut in v0.377.0, `src/landart.js`, `src/landlive.js`, Werte `src/land-theme.js`)
-- **Leitbild:** Das Land sieht aus wie eine gemalte Modellbahn-Platte im Holzrahmen mit Messingecken: Streugras, Schaumstoff-Bäume, Holzzäune. Vorbild: `assets/probe-messingkueste-gemalt.png`. AQ ersetzt für Boden, Wald, Äcker, Hecken, Halden, Wasser und Rahmen die flachen Formen aus B4–B6, AC, AD3, AE und Q. Lage und Maße bleiben (Regeln der alten Kapitel).
-- **Bausteine statt Kartenbild:** kachelbare Texturen und freigestellte Objekte. Das Spiel setzt jede Karte selbst zusammen, auf das Feld genau. Neue Karten sind ohne neues Bild gemalt.
-- **Wertordnung:** Land mittelhell und gedämpft, Weg dunkel und glatt, Gebäude mit dunklem Körper und hellem Zeichen, Gegner und Waren am klarsten. Keine Einzelbäume auf der freien Wiese (ein Baum heißt Holz), nur an Hecken.
-- **Licht:** von links oben. Alles Hohe wirft einen weichen Schatten nach rechts unten, der Weg liegt etwas tiefer als die Wiese, der Rahmen steht höher als das Land.
-- **Bewegung:** Bäume neigen sich um höchstens 7,5 % ihrer Höhe, jeder für sich, eine Böe läuft über die Karte. Wasser glänzt langsam. Alle 70 s zieht ein Wolkenschatten (17 %). „Bewegung reduzieren“ schaltet alles davon ab.
-- **Herkunft:** 13 Bilder von Gemini, 27.12.2026 (`assets/land-*.png`, Wünsche in `requests-art.json`). Spieldateien `land-*.webp` baut `assets/build-land.py` (Farbe, Kacheln, Atlas; keins über 400 KB). Fehlt ein Bild, zeichnet das Spiel flach wie vorher.
-
-## Palette (`src/theme.js`)
-
-| Rolle | Farbe | Hex |
-|---|---|---|
-| Boden | dunkles Olivgrau | `#1b211d` |
-| Gitter/Blaupause-Linien | gedämpftes Graugrün, 6 % Deckkraft | `#e8efe9` @ 0.06 |
-| Pfad | warmes Lehmbraun, leise Pfeile (›) alle 2,5 Felder in Laufrichtung zum Tor, keine Mittellinie (seit v0.43.0) | `#5a4632` (Rand `#6e573f`, Pfeile `#f1ede4` @ 0.16) |
-| Akzent 1 – Messing | Türme, Auswahl, Gold | `#d4a24c` |
-| Akzent 2 – Kupfer | Fabriken, Leitungen | `#c8743c` |
-| Dampfweiß | Texte, Dampf | `#f1ede4` |
-| Netz/OK | Patinagrün | `#7fbf9a` |
-| Gefahr | Signalrot | `#e5604f` |
-| Panels | `#161b18` @ 0.94, Rand `#2c342f` | |
-
-**Probe „Tag“ (v0.248.0):** Die gültigen Tag-Werte stehen in Art Bible Q (08.12., 13:37); die vorläufigen Werte aus v0.248.0 gelten nur noch für Wald, Wasser, Erz und Kohle (in Q3 übernommen).
-
-Güterfarben: Holz `#8b5e3c`, Bolzen `#d9b98a`, Erz `#8d8f96`, Kohle `#3a3a3f`, Eisen `#b8bcc4`, Granaten `#5b6068`,
-Öl `#1e1e22` (heller Rand), Brandöl `#f08a3c`, Kupfer `#c8743c`, Spulen `#e0a06a`.
 
 ## Formen und Details
 

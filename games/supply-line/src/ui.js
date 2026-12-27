@@ -876,6 +876,7 @@ export function createUI(root, handlers) {
   const mark = el('img', { class: 'title-mark', src: CONFIG.brand.mark, alt: '' });
   mark.style.borderRadius = `${CONFIG.brand.radius * 100}%`;
   mark.addEventListener('error', () => { mark.classList.add('hidden'); emblem.classList.remove('hidden'); });
+  mark.classList.add('hidden'); emblem.classList.remove('hidden'); // the app icon is still the old look (BACKLOG)
   const title = el('div', { class: 'title hidden' });
   root.append(title);
   let titleOpen = false;

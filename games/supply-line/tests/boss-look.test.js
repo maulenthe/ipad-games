@@ -158,7 +158,7 @@ test('a fallen boss leaves a scorch mark of 1.2 tiles; a runner none', async () 
 test('the vignette and the pointers never swallow taps meant for the map; vignette ≤ 0.12', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /#ui > \.boss-vig \{ pointer-events: none; \}|#ui > \.boss-vig[ ,][^{]*\{ pointer-events: none; \}/);
-  const a = Number(/rgba\(229,96,79,([\d.]+)\)/.exec(THEME.css['boss-vig'])[1]);
+  const a = Number(/^rgba\(\d+,\d+,\d+,([\d.]+)\)$/.exec(THEME.css['boss-vig'])[1]);
   assert.ok(a <= 0.12);
   assert.match(css, /\.gate-sign\.boss-in \{ animation: gate-boss \.6s ease-in-out 2; \}/);
 });

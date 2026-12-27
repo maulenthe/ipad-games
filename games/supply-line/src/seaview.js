@@ -76,8 +76,6 @@ export function drawSeaDepth(g, map, T, ladder) {
     for (let c = 0; c < map.cols; c++) if (map.terrainAt(c, r) === TERRAIN.water) g.rect(c * T, r * T, T, T);
   }
   g.clip();
-  g.fillStyle = ladder[2]; // Safari without canvas memory: the sea stays one even colour
-  g.fillRect(0, 0, map.cols * T, map.rows * T);
   const F = depthField(map);
   const aux = document.createElement('canvas');
   aux.width = F.w;
@@ -98,6 +96,9 @@ export function drawSeaDepth(g, map, T, ladder) {
     g.imageSmoothingQuality = 'high';
     g.drawImage(aux, 0, 0, map.cols * T, map.rows * T);
     aux.width = aux.height = 0; // free the helper at once (canvasmem.js)
+  } else { // Safari without canvas memory: the sea stays one even colour
+    g.fillStyle = ladder[2];
+    g.fillRect(0, 0, map.cols * T, map.rows * T);
   }
   g.restore();
 }

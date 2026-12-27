@@ -11,13 +11,15 @@
 .hidden { display: none !important; }
 html, body {
   margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
-  font: var(--fs-body)/1.4 var(--font);
+  font: var(--fs-body)/1.4 var(--font-text);
   -webkit-font-smoothing: antialiased;
   -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
+/* Look „Die Feldkarte“ (28.12.): titles, numbers and signs in the serif of the map, running text in the system font. */
+h1, h2, h3, h4, b, strong, .goal, .res, .hud-bar { font-family: var(--font); }
 canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: auto; }
@@ -430,7 +432,7 @@ textarea {
 .btn.prio { min-height: 44px; min-width: 52px; padding: var(--space-1) var(--space-2); display: grid; place-items: center; gap: 0; line-height: 1; }
 .btn.prio .star { font-size: var(--fs-headline); }
 .btn.prio small { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0; } /* Art 2026-12-02: ≥ 13 px */
-.ctl-label { margin-top: var(--space-2); color: var(--muted); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .04em; }
+.ctl-label { margin-top: var(--space-2); color: var(--muted); font-size: var(--fs-label); }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); margin-top: var(--space-1); }
 .seg.two { grid-template-columns: repeat(2, 1fr); gap: var(--space-2); } /* SL-014: Wartungshalle modes */
 .seg.two .seg-btn { font-size: var(--fs-body); }
@@ -484,7 +486,7 @@ textarea {
 .tlinks path { fill: none; stroke: var(--muted); stroke-width: 2; opacity: .5; }
 .tlinks path.done { stroke: var(--good); opacity: .9; }
 .tbranch { position: relative; display: flex; flex-direction: column; padding: var(--space-2) var(--space-1) var(--space-1); border-radius: var(--radius-l); background: var(--subtle); }
-.tbranch h3 { margin: 0 0 var(--space-1); text-align: center; font-size: var(--fs-label); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.tbranch h3 { margin: 0 0 var(--space-1); text-align: center; font-size: var(--fs-label); color: var(--muted); }
 .trow { display: flex; justify-content: center; gap: var(--space-1); min-height: 104px; align-items: flex-start; }
 .trow + .trow { margin-top: var(--space-5); }
 .tnode {
@@ -510,7 +512,7 @@ textarea {
 .tnode.repeat .disc .lvl { background: var(--research); border-color: var(--research); color: var(--panel); }
 /* Probe „Forschung mit Weiche“: the two sides of a switch with „oder“ between them; the closed side fades. */
 .tor { align-self: center; margin: 0 -2px var(--space-6); padding: var(--space-1) var(--space-2); border-radius: var(--radius-m); border: 1.5px solid var(--brass); color: var(--brass);
-  font-size: var(--fs-micro); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--panel); }
+  font-size: var(--fs-micro); font-weight: 700; background: var(--panel); }
 /* Weiche on every map (05.12.): three nodes and „oder“ in one branch column – narrower nodes, „oder“ over the gap. */
 .trow.tight { gap: var(--space-1); }
 .trow.tight .tnode { width: 84px; }
@@ -565,7 +567,7 @@ textarea {
 @keyframes boss-to-bar { to { opacity: 0; transform: translateX(-50%) scale(.72, .5); } }
 @keyframes boss-in { from { opacity: 0; transform: translateX(-50%) scale(.7); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 .bc-txt { display: flex; flex-direction: column; gap: var(--space-1); }
-.bc-tag { color: var(--danger); font-size: var(--fs-micro); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.bc-tag { color: var(--danger); font-size: var(--fs-micro); font-weight: 800; }
 .bc-txt b { font-size: var(--fs-title); color: var(--text); }
 .bc-facts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .bc-facts i { font-style: normal; font-size: var(--fs-micro); padding: var(--space-1) var(--space-2); border-radius: var(--radius-s); background: var(--subtle); color: var(--muted); }
@@ -574,7 +576,7 @@ textarea {
 /* QA 2026-12-02: the badge stays in the name cell (wraps under the name when the cell is narrow). */
 .preview .chip .nm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
 .preview .chip .new { font-style: normal; font-size: var(--fs-micro); font-weight: 800; line-height: 16px; padding: 0 var(--space-2);
-  border-radius: var(--radius-s); background: var(--gold); color: var(--bg); text-transform: uppercase; letter-spacing: .05em; }
+  border-radius: var(--radius-s); background: var(--gold); color: var(--bg); }
 .preview .chip .new.boss-tag { background: var(--danger); color: var(--text); }
 /* Clean-Pass 2026-12-03 (QA): traits and counter of a new type, one line under its row (aligned with the name). */
 .preview .new-line { padding-left: var(--space-6); margin-top: -2px; color: var(--gold); font-size: var(--fs-label); line-height: 1.3; }
@@ -610,7 +612,7 @@ textarea {
   max-width: var(--preview-max, 340px); box-sizing: border-box;
 }
 .preview.hidden { display: none; }
-.preview-label { color: var(--muted); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .04em; }
+.preview-label { color: var(--muted); font-size: var(--fs-micro); }
 .chip { display: flex; align-items: center; gap: var(--space-2); }
 .chip span { flex: 1; }
 .chip b { font-variant-numeric: tabular-nums; }
@@ -1048,7 +1050,7 @@ textarea {
 .end-tile span.sub { font-size: var(--fs-label); font-weight: 600; color: var(--text); }
 .end-tile.none b, .end-tile.none span.sub { color: var(--muted); }
 .end-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
-.panel.end h3 { margin: var(--space-2) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.panel.end h3 { margin: var(--space-2) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; color: var(--muted); }
 .end-row { display: grid; grid-template-columns: 28px 76px 1fr auto; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font-size: var(--fs-body); }
 .end-row .name { white-space: nowrap; }
 .end-row b { font-variant-numeric: tabular-nums; text-align: right; min-width: 96px; }
@@ -1118,7 +1120,7 @@ textarea {
 .camp-net { position: relative; margin: var(--space-2) 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
 .camp-net .net-canvas { position: absolute; left: 0; top: 0; display: block; }
 .net-ch { position: absolute; top: 0; display: flex; flex-direction: column; gap: 0; padding: var(--space-2) var(--space-4); pointer-events: none; }
-.net-ch .ch-no { font-size: var(--fs-micro); font-weight: 700; letter-spacing: .08em; color: var(--brass); }
+.net-ch .ch-no { font-size: var(--fs-micro); font-weight: 700; color: var(--brass); }
 .net-ch .ch-name { font-size: var(--fs-body); font-weight: 700; color: var(--steam); line-height: 1.15; }
 .net-ch .ch-line { font-size: var(--fs-micro); color: color-mix(in srgb, var(--steam) 72%, transparent); }
 .net-ch.locked .ch-name { color: color-mix(in srgb, var(--steam) 60%, transparent); }
@@ -1236,7 +1238,7 @@ textarea {
 .stars i.on { opacity: 1; }
 .stars i.on { color: var(--gold); }
 .card-stars { font-size: var(--fs-title); line-height: 1; min-height: 22px; }
-.map-no { font-size: var(--fs-label); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.map-no { font-size: var(--fs-label); color: var(--muted); }
 .map-card.locked .map-pic { opacity: .35; filter: grayscale(1); }
 .map-card.locked b, .map-card.locked .blurb { color: var(--muted); }
 .map-card.locked .rec { color: var(--warn); }
@@ -1429,7 +1431,7 @@ textarea {
 /* QA 2026-12-01: guide with chain rows and icon points; the ✕ stays visible while the panel scrolls. */
 .panel.help { width: min(680px, 94vw); position: relative; }
 .panel.help .help-x { position: sticky; top: 0; float: right; margin: -8px -8px 0 var(--space-2); z-index: 1; }
-.panel.help .help-h { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.panel.help .help-h { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; color: var(--muted); }
 .chain-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 .chain-name { width: 64px; flex: none; display: flex; flex-direction: column; }
 .chain-name b { font-size: var(--fs-body); font-weight: 600; }
@@ -1463,7 +1465,7 @@ textarea {
   font: var(--fs-body) var(--font); touch-action: manipulation; animation: fadein .2s ease-out;
 }
 .preview-mini.hidden { display: none; }
-.preview-mini b { color: var(--muted); font-size: var(--fs-micro); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.preview-mini b { color: var(--muted); font-size: var(--fs-micro); font-weight: 600; }
 .preview-mini .cnt { font-variant-numeric: tabular-nums; }
 .preview-mini .mboss { color: var(--danger); font-weight: 700; }
 .preview-mini .mnew { color: var(--gold); font-weight: 700; flex: none; }

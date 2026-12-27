@@ -55,7 +55,9 @@ test('day palette: light ground, path ≥ 3:1, pieces and walkers readable', () 
   const D = biomeOf('day');
   assert.ok(lum(D.ground) > lum(THEME.biomes.coal.ground) * 4, 'the ground is clearly lighter than at night');
   assert.ok(contrast(D.ground, D.path) >= 3, 'ground : path ≥ 3:1');
-  assert.ok(contrast(D.ground, THEME.steelDark) >= 3, 'tower bodies on the meadow');
+  // look „Die Feldkarte“ (28.12.): a tower is a paper disc – its ink rim carries it on the meadow, not a dark body
+  assert.ok(contrast(D.ground, THEME.socket.rim) >= 5, 'tower rims on the meadow');
+  assert.ok(contrast(THEME.socket.plate, THEME.socket.rim) >= 7, 'rim : disc');
   for (const k of ['runner', 'swarm', 'beetle', 'shield', 'healer']) {
     assert.ok(contrast(THEME.enemies[k].body, D.path) >= 2, `${k} on the path`);
   }

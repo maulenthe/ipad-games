@@ -1,13 +1,13 @@
-// What moves on the painted landscape (landart.js): crowns and hedges lean in the wind, water glints, a cloud shadow
-// crosses now and then, buildings throw a soft shadow. Drawn every frame on the resting ground bitmap, no allocation.
-// „Bewegung reduzieren“ of the system: the trees stand still, no cloud, no glints.
+// What moves on the field map (landart.js): trees lean a little in the wind, light strokes breathe on the water, a cloud
+// tints the paper now and then. Drawn every frame on the resting ground bitmap, no allocation.
+// „Bewegung reduzieren“ of the system: the trees stand still, no cloud, no strokes.
 import { LAND } from './land-theme.js';
-import { CELL, CROWN, HEDGE, mipFor } from './landart.js';
-import { CONFIG } from './config.js';
+import { CROWN } from './landart.js';
+import { CELL, mipFor } from './signs.js';
 
 const TAU = Math.PI * 2;
 
-/** Lean of a crown at time t (share of its height, −lean … lean): its own swing times the gust that crosses the map. */
+/** Lean of a tree at time t (share of its height, −lean … lean): its own swing times the gust that crosses the map. */
 export function leanAt(t, x, phase) {
   const W = LAND.sway;
   const gust = 0.45 + 0.55 * Math.sin(t * TAU * 0.09 - x * 0.0045);
@@ -19,18 +19,6 @@ export function cloudAt(t) {
   const C = LAND.cloud;
   const s = t % C.period;
   return s < C.cross ? s / C.cross : -1;
-}
-
-function softBox() { // one soft dark square for every building
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.shadowColor = LAND.building.color;
-  g.shadowBlur = 12;
-  g.shadowOffsetX = 100;
-  g.fillRect(-86, 14, 36, 36);
-  return c;
 }
 
 function cloudBitmap() {
@@ -58,7 +46,7 @@ function glintBitmap() { // a short brush stroke of light
   s.addColorStop(0.5, LAND.water.glint[1]);
   s.addColorStop(1, LAND.water.glint[0]);
   g.strokeStyle = s;
-  g.lineWidth = 2.5;
+  g.lineWidth = 3;
   g.lineCap = 'round';
   g.beginPath(); g.moveTo(3, 8); g.quadraticCurveTo(32, 1, 61, 7); g.stroke();
   return c;
@@ -66,7 +54,6 @@ function glintBitmap() { // a short brush stroke of light
 
 export function createLandLive(ctx) {
   const calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  let box = null;
   let cloud = null;
   let glint = null;
 
@@ -84,7 +71,7 @@ export function createLandLive(ctx) {
         const x = G[i];
         const y = G[i + 1];
         if (x < cull.x0 - T || x > cull.x1 + T || y < cull.y0 || y > cull.y1) continue;
-        const p = now * 0.55 + G[i + 3];
+        const p = now * 0.45 + G[i + 3];
         const a = Math.sin(p);
         if (a <= 0.05) continue;
         const len = G[i + 2];
@@ -92,46 +79,18 @@ export function createLandLive(ctx) {
         ctx.drawImage(glint, x - len / 2 + Math.cos(p) * -0.12 * T, y, len, len * 0.19);
       }
     }
-
-    const B = LAND.building;
-    box ??= softBox();
-    if (box) {
-      ctx.globalAlpha = B.alpha;
-      for (const b of state.buildings) {
-        const s = (CONFIG.buildings[b.type]?.size ?? 1) * T;
-        const x = b.col * T;
-        const y = b.row * T;
-        if (x + 2 * s < cull.x0 || x - s > cull.x1 || y + 2 * s < cull.y0 || y - s > cull.y1) continue;
-        const g = s * (1 + B.grow) * 1.5;
-        ctx.drawImage(box, x + s / 2 - g / 2 + B.dx * T, y + s / 2 - g / 2 + B.dy * T, g, g);
-      }
-    }
     ctx.globalAlpha = 1;
 
-    const L = live.crowns;
-    const { mips } = live.sprites;
+    const L = live.trees;
     for (let i = 0; i < L.length; i += CROWN) {
       const x = L[i];
       const y = L[i + 1];
       const s = L[i + 2];
-      const reach = L[i + 5] || s;
-      if (x + reach < cull.x0 || x - reach > cull.x1 || y + reach < cull.y0 || y - reach > cull.y1) continue;
-      const cell = L[i + 3];
-      const lean = still ? 0 : leanAt(now, x, L[i + 4]);
-      if (cell >= 0) { // leans around its foot: the top moves, the trunk stays
-        const m = mipFor(s * k);
-        const c = CELL >> m;
-        ctx.setTransform(k, 0, -lean * k, k, ox + x * k, oy + y * k);
-        ctx.drawImage(mips[m], (cell % 4) * c, (cell >> 2) * c, c, c, -s / 2, -s * 0.92, s, s);
-      } else { // a hedge breathes across its length
-        const m = mipFor(s * 2 * k);
-        const q = 1 / (1 << m);
-        const len = L[i + 5];
-        const o = lean * s * 0.8;
-        if (L[i + 6]) ctx.setTransform(0, -k, k, 0, ox + (x + o) * k, oy + y * k);
-        else ctx.setTransform(k, 0, 0, k, ox + x * k, oy + (y + o) * k);
-        ctx.drawImage(mips[m], 0, HEDGE.y * q, HEDGE.w * q, HEDGE.h * q, -len / 2, -s / 2, len, s);
-      }
+      if (x + s < cull.x0 || x - s > cull.x1 || y < cull.y0 || y - s > cull.y1) continue;
+      const lean = still ? 0 : leanAt(now, x, L[i + 4]); // around its foot: the top moves, the trunk stays
+      const m = mipFor(s * k);
+      ctx.setTransform(k, 0, -lean * k, k, ox + x * k, oy + y * k);
+      ctx.drawImage(live.signs[L[i + 3]].mips[m], 0, 0, CELL >> m, CELL >> m, -s / 2, -s * 0.95, s, s);
     }
     ctx.setTransform(k, 0, 0, k, ox, oy);
 
@@ -141,7 +100,7 @@ export function createLandLive(ctx) {
       const span = state.world.cols + C.w;
       const n = Math.floor(now / C.period); // every cloud takes its own row
       const row = ((n * 0.618) % 1) * state.world.rows * 0.7 - 1;
-      ctx.globalAlpha = C.alpha / 0.55; // over the frame too: the light of the room changes
+      ctx.globalAlpha = C.alpha / 0.55;
       ctx.drawImage(cloud, (at * span - C.w) * T, (row + at * 3) * T, C.w * T, C.h * T);
       ctx.globalAlpha = 1;
     }

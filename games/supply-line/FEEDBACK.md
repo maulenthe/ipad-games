@@ -50,6 +50,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-28) **Die Feldkarte:** das ganze Spiel als Tusche- und Aquarell-Landkarte (Look B) → erledigt in v0.378.0
+
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-27) **Lebendige Landschaft:** gemalte Spielfläche mit bewegten Bäumen und Schatten → erledigt in v0.377.0
 
 - [x] [SOFORT] (Gesellschafter, 2026-12-20) **Schwerer: zu viel Gold, zu wenig Gefahr.** Miss mit den Bots alle Karten auf Normal. Ziel: Der Hauptbot gewinnt knapp (höchstens ein Drittel der ♥ übrig), der passive Bot verliert vor der Hälfte, am Ende liegen nie mehr als 150 Gold ungenutzt. Senke Einkommen oder erhöhe Druck über `config.js`. Bot-Tests anpassen und als Schranke behalten. → erledigt in v0.375.0 für 13 von 15 Karten (Druck je Karte auf Normal, Hauptbot ≤ 7 ♥, passiv verliert in W3–W4, Schranke `hard.test.js`, Messung `BALANCE.md` 20.12.). Offen → BACKLOG „Ideen“: Rostfluss und Ausgeschöpft haben kein Band; Bergpass und Nordlager lassen Gold liegen; Eisern ohne Faktor.

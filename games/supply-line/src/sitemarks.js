@@ -7,6 +7,7 @@ import { def, centerOf, netRadius } from './sim/network.js';
 import { towerStats, towerRange } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { rawKind } from './hallview.js';
+import { piecesReady, drawPieceGround } from './pieceview.js';
 
 const TAU = Math.PI * 2;
 export const ROMAN_TIER = ['', 'I', 'II', 'III'];
@@ -18,6 +19,7 @@ export const ROMAN_TIER = ['', 'I', 'II', 'III'];
 export function drawShadow(ctx, b, x, y, s, pose, ring) {
   const d = def(b.type);
   ctx.globalAlpha = pose ? pose.shadowA : 1;
+  if (!ring && piecesReady()) { drawPieceGround(ctx, x, y, s, !!d.tower); return; }
   ctx.fillStyle = THEME.shadow;
   ctx.beginPath();
   if (ring) {

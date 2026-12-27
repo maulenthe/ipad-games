@@ -75,6 +75,8 @@ import { createMapFocus } from './mapfocus.js';
 import { createNeedFlow } from './needflow.js';
 import { createOrderLine, orderModel, rewardText } from './orderline.js';
 import { createAirLesson, airAhead } from './airlesson.js';
+import { PICTURES } from './landart.js';
+import { whenPictures } from './signs.js';
 import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
@@ -144,6 +146,7 @@ const cam = createCamera({
   bounds: { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T },
 });
 
+await whenPictures(PICTURES, 4000); // the ink signs are also the icons of bars and windows
 const renderer = createRenderer(canvas);
 const camView = createCamView(cam, { now: () => ({ state, selectedId }) }); // Code-Umbau Scheibe 8
 const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, revealSelection, revealAir, glideTo, stepGlide, startIntro } = camView;

@@ -152,7 +152,7 @@ export function drawFields(g, map, T, f, shadow, tips, land = null) {
     const w = p.w * T;
     const h = p.h * T;
     const tone = f.tones[p.tone];
-    if (land) { land.crop(x, y, w, h, tone, p.across); drawHedges(g, p, x, y, w, h, T, f.hedge, shadow, land); continue; }
+    if (land) { land.crop(x, y, w, h, p.tone, p.across); drawHedges(g, p, x, y, w, h, T, f.hedge, shadow, land); continue; }
     g.fillStyle = tone.color;
     roundRect(g, x, y, w, h, f.radius * T);
     g.fill();

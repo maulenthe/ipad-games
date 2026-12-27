@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.377.0',
+  version: '0.378.0',
 };
 
 export const CONFIG = {
@@ -1018,12 +1018,12 @@ export const CONFIG = {
     // H1 (Art 04.12., ART.md „Kapitel in der Kampagne“): one head per chapter over its map cards. first = first map of
     // the chapter (it runs until the next chapter's first map; null = no maps yet, „Kommt bald“), image = title picture
     // in assets/ (loads when the head comes into view), biome = ground colour while the picture is missing.
-    // net = the same picture small (768 × 512 WebP, ≈ 20 kB) for the field of the campaign net (SLC-022 Scheibe 2).
-    // menu = the same picture 1536 × 1024 (WebP 75 %, ≤ 150 kB) as the stage of the main menu (ART H2.5).
+    // net = field of the campaign net, menu = stage of the main menu, won = end of a chapter: the same drawn picture
+    // (1536 × 1024 WebP ≤ 150 kB, net 768 × 512) since the look „Die Feldkarte“ (28.12.).
     chapters: [
-      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', net: 'assets/chapter-1-kohlerevier-net.webp', menu: 'assets/chapter-1-kohlerevier-menu.webp', won: 'assets/chapter-1-won.webp', biome: 'coal' },
-      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge-v2.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', menu: 'assets/chapter-2-kueste-gebirge-menu.webp', won: 'assets/chapter-2-won.webp', biome: 'coast' },
-      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', net: 'assets/chapter-3-winterfront-net.webp', menu: 'assets/chapter-3-winterfront-menu.webp', won: 'assets/chapter-3-won.webp', biome: 'winter' },
+      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-karte-menu.webp', net: 'assets/chapter-1-karte-net.webp', menu: 'assets/chapter-1-karte-menu.webp', won: 'assets/chapter-1-karte-menu.webp', biome: 'coal' },
+      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-karte-menu.webp', net: 'assets/chapter-2-karte-net.webp', menu: 'assets/chapter-2-karte-menu.webp', won: 'assets/chapter-2-karte-menu.webp', biome: 'coast' },
+      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-karte-menu.webp', net: 'assets/chapter-3-karte-net.webp', menu: 'assets/chapter-3-karte-menu.webp', won: 'assets/chapter-3-karte-menu.webp', biome: 'winter' },
     ],
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).

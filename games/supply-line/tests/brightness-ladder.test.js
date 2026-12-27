@@ -64,14 +64,16 @@ test('every used biome: dusk 8–12, lit ground ≤ ground + 6 and ≤ chapter c
   }
 });
 
-test('path is a quiet lane: L* 23–27, edge about path + 6, never brighter than a socket', () => {
+// Look „Die Feldkarte“ (28.12.): the socket is a paper disc with an ink rim, no iron plate (before: L* 27–36).
+test('path is a quiet lane: L* 23–27, edge about path + 6; a socket is paper, far lighter than it, with an ink rim', () => {
   const plate = lstar(rgb(THEME.socket.plate));
-  assert.ok(plate >= 27 && plate <= 36, `plate ${plate.toFixed(1)}`);
+  assert.ok(plate >= 85, `plate ${plate.toFixed(1)}`);
+  assert.ok(plate - lstar(rgb(THEME.socket.rim)) >= 60, 'the rim is ink');
   for (const name of [...used, 'winter']) {
     const b = THEME.biomes[name];
     const path = lstar(rgb(b.path));
     assert.ok(path >= 23 && path <= 27, `${name} path ${path.toFixed(1)}`);
-    assert.ok(plate >= path, name);
+    assert.ok(plate - path >= 55, name);
     if (b.pathEdge.startsWith('#')) {
       const d = lstar(rgb(b.pathEdge)) - path;
       assert.ok(d >= 4 && d <= 9, `${name} edge +${d.toFixed(1)}`);

@@ -126,7 +126,7 @@ export function drawWinterPathEdge(g, lines, T, ground) {
 
 /** Two wheel tracks 0.18 tiles beside the middle of the path (ART B3.1), drawn after the path fill. */
 // ART AE1: the gravel way of chapter II by day uses the same two tracks with its own values (K).
-export function drawWinterTracks(g, lines, T, path, K = W.tracks, fill = path) { // fill: the painted road (landart.js)
+export function drawWinterTracks(g, lines, T, path, K = W.tracks) {
   const stroke = (pts, w, color) => {
     g.strokeStyle = color;
     g.lineWidth = w;
@@ -140,7 +140,7 @@ export function drawWinterTracks(g, lines, T, path, K = W.tracks, fill = path) {
   const track = mixHex(path, K.color, K.alpha);
   // A wide stroke in track colour, then a slightly narrower one in path colour: two lines remain at ±off.
   for (const pts of lines) stroke(pts, K.off * 2 * T + K.width, track);
-  for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, fill);
+  for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, path);
   g.lineCap = 'butt';
 }
 
@@ -282,9 +282,10 @@ export function drawSledTracks(g, map, T, path, K) {
 }
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */
-export function drawWinterStatic(g, map, T, ground, open = false, colours = null, cracks = 0) {
+export function drawWinterStatic(g, map, T, ground, open = false, colours = null, cracks = 0, land = null) {
   drawFences(g, map, T);
-  drawLoco(g, map, T);
+  const mark = landmarkOf(map);
+  if (land && mark?.kind === 'loco') land.landmark('loco', mark); else drawLoco(g, map, T);
   if (map.slopes?.length) drawGlacier(g, map, T, ground); // map 13 „Gletscher“: the slope is a glacier
   const I = W.ice;
   const ice = [];
@@ -296,7 +297,8 @@ export function drawWinterStatic(g, map, T, ground, open = false, colours = null
   const iceFill = biomeOf(map.look ?? map.biome).terrain.water[0];
   const iceColour = open ? W.open.water : map.thaw != null ? mixHex(iceFill, I.pale.fill, I.pale.alpha) : iceFill;
   drawShores(g, map, T, { ground, landColour: colours?.landColour ?? (() => ground), waterColour: () => iceColour,
-    arc: (!open && W.iceArc) || THEME.shoreArt.snowArc,
+    ...(land ? { band: land.look.ink, bandW: 0.07 } : {}),
+    arc: land ? { color: land.look.ink, alpha: 0.4, w: 1, gap: 0.1 } : (!open && W.iceArc) || THEME.shoreArt.snowArc,
     rim: open ? W.open.water : null });
   if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
 }

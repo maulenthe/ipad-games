@@ -348,7 +348,7 @@ export function createWindows() {
       fresh.sort((a, b) => d(a) - d(b)).forEach((i, k) => on.set(i, now + k * S.windowStep));
     }
     const ws = S.window * T;
-    const spot = landOf(map.look); // painted houses: the lamp burns in the painted window
+    const spot = landOf(map.look ?? map.biome); // painted houses: the lamp burns in the painted window
     for (const [i, t0] of on) {
       if (now < t0) continue;
       const p = pieces[i];

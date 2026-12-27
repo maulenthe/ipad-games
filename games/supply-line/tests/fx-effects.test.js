@@ -100,9 +100,11 @@ test('Weicher Rauch: ohne Canvas ein Ersatzkreis, Deckkraft danach wie vorher', 
   assert.equal(ctx.calls.fill, 1, 'unsichtbar = nichts zeichnen');
 });
 
-test('Farben nach ART F', () => {
-  assert.equal(THEME.fx.bolt, '#ffd36b');
-  assert.equal(THEME.fx.gear, '#d4a24c');
-  assert.equal(THEME.fx.impact, '#f08a3c');
-  assert.equal(THEME.flash, '#f1ede4', 'Treffer mischt mit Dampfweiß, nie reines Weiß');
+// Look „Die Feldkarte“ (28.12.): Geschosse und Spritzer sind Tinte auf Papier, vorher Gold auf dunklem Grund.
+test('Farben nach ART F: Tinte, auf dem Papier deutlich zu sehen', () => {
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const paper = lum(THEME.board.edge.color) + 0.05;
+  for (const k of ['bolt', 'spark', 'gear', 'impact', 'tracer']) assert.ok(paper / (lum(THEME.fx[k]) + 0.05) >= 3, `${k} auf Papier ≥ 3 : 1`);
+  assert.ok(lum(THEME.flash) > 0.9 && THEME.flash !== '#ffffff', 'Treffer mischt mit Papierweiß, nie reines Weiß');
 });

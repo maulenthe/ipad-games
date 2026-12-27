@@ -98,20 +98,21 @@ test('B5.4: the chapter plate reads „II · SALZKÜSTE“, only in the campaign
   assert.equal(plateText('polarnacht', 'campaign'), 'III · POLARNACHT');
   assert.equal(plateText('salzkueste', 'classic'), '');
   const B = THEME.board;
-  assert.ok(hexL(B.table) < hexL(THEME.biomes.coal.ground), 'the table is darker than the ground');
+  // look „Die Feldkarte“ (28.12.): the sheet lies on a warm table – clearly darker than the paper, never black
+  assert.ok(hexL(B.edge.color) - hexL(B.table) >= 25, 'the table is darker than the paper');
 });
 
-test('POLISH 5: the chapter plate text keeps ≥ 11 px on screen at every zoom; the table stays darker than every ground', () => {
+test('POLISH 5: the chapter plate text keeps ≥ 11 px on screen at every zoom; the table stays darker than the paper of every chapter', () => {
   const T = CONFIG.world.tile;
   const P = THEME.board.plate;
   for (const zoom of [0.3, 0.42, 0.6, 1, 2]) {
     assert.ok(P.font * T * zoom * plateGrow(T, zoom) >= P.minPx - 1e-9, `zoom ${zoom}`);
   }
   assert.equal(plateGrow(T, 1), 1, 'no growth at zoom 1');
-  for (const name of ['coal', 'coast', 'mountain', 'winter']) {
+  for (const name of ['day', 'mountainDay', 'coastDay', 'winterDay']) {
     assert.ok(hexL(THEME.board.table) < hexL(THEME.biomes[name].ground), `table darker than ${name}`);
   }
-  assert.ok(hexL(THEME.board.grain) - hexL(THEME.board.table) >= 5, 'the grain is visible on the table');
+  assert.ok(Math.abs(hexL(THEME.board.grain) - hexL(THEME.board.table)) >= 5, 'the grain is visible on the table');
 });
 
 test('POLISH 5: the glacier stays ≤ the path in L*, its arcs are ≥ 2 px at zoom 1', () => {

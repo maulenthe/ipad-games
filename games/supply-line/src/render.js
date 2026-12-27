@@ -1,6 +1,7 @@
 import { drawTable, drawBoardRing, drawPlate, plateText } from './boardview.js';
 import { drawBiomeLive } from './biomeview.js';
 import { landOf } from './landart.js';
+import { setSignScale, drawSign } from './signs.js';
 import { createLandLive } from './landlive.js';
 import { drawWinterLive } from './winterview.js';
 import { createNetLight, duskFactor } from './netlight.js';
@@ -86,6 +87,7 @@ const CULL_MARGIN = 1.5; // tiles around the view in which buildings still draw 
  */
 export function drawEmblem(ctx, size, t) {
   const s = size;
+  if (drawSign(ctx, 'rose', '', s / 2, s / 2, s)) return; // look „Die Feldkarte“: the compass rose of the map
   ctx.save();
   ctx.fillStyle = THEME.steelDark;
   ctx.beginPath(); ctx.arc(s / 2, s / 2, s * 0.47, 0, TAU); ctx.fill();
@@ -972,6 +974,7 @@ export function createRenderer(canvas) {
     kickSize = kickGain(cam.zoom);
     setBuildingLook({ kickSize });
     const want = cam.zoom * dpr;
+    setSignScale(want);
     beginStamps(want, (cam.viewW / 2 - cam.x * cam.zoom) * dpr, (cam.viewH / 2 - cam.y * cam.zoom) * dpr);
     cull.x0 = cam.x - cam.viewW / 2 / cam.zoom;
     cull.x1 = cam.x + cam.viewW / 2 / cam.zoom;
@@ -993,7 +996,7 @@ export function createRenderer(canvas) {
     const gk = lk && `${lk}|${cam.x}|${cam.y}|${cam.zoom}|${ctx.canvas.width}|${ctx.canvas.height}|${plate}|${boardLayer?.width ?? 0}`;
     const c = ground.begin(gk, lk, cam, dpr);
     if (c) {
-      drawTable(c, cam, T, dpr, applyCamera, map, landOf(map.look)?.wood(c, T));
+      drawTable(c, cam, T, dpr, applyCamera, map, landOf(map.look ?? map.biome)?.wood(c, T));
       c.imageSmoothingEnabled = true;
       if (boardLayer) drawBoardRing(c, boardLayer, map, T); // the terrain covers the middle (D3 Leistung)
       drawPlate(c, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen

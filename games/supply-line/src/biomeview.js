@@ -67,7 +67,7 @@ function bandRect(g, e, depth, T) {
   g.fillRect(x * T, y * T, w * T, h * T);
 }
 
-function drawCoastStatic(g, map, T) {
+function drawCoastStatic(g, map, T, land) {
   const C = THEME.coastArt;
   // ART B6.1: the beach is a soft shore now (shoreview.js, before the grid); here only the quay wall stays straight.
   const { quay } = shoreEdges(map);
@@ -96,7 +96,8 @@ function drawCoastStatic(g, map, T) {
     g.beginPath(); g.arc(x * T, y * T, C.bollardR * T * 0.5, 0, TAU); g.fill();
   }
   const mark = landmarkOf(map);
-  if (mark?.kind === 'lighthouse') {
+  if (mark?.kind === 'lighthouse' && land) land.landmark('lighthouse', mark);
+  else if (mark?.kind === 'lighthouse') {
     const L = C.tower;
     const cx = (mark.col + 0.5) * T;
     const cy = (mark.row + 0.5) * T;
@@ -116,12 +117,13 @@ function drawCoastStatic(g, map, T) {
   }
 }
 
-function drawMountainStatic(g, map, T) {
+function drawMountainStatic(g, map, T, land) {
   // The slope (hachures, top edge, avalanche fences) is drawn by slopeview.js (ART U2).
   // ART U3 „Das Massiv“: the peak gets two neighbours from the same drawing (left and right, smaller, raised = behind).
   // The whole chain stays on the peak's tiles (no build field), so the main peak shrinks to `main` of the block.
   const mark = landmarkOf(map);
   if (mark?.kind !== 'peak') return;
+  if (land) { land.landmark('peak', mark); return; }
   const A = THEME.mountainArt.massif;
   const B = mark.w * T;
   const x0 = mark.col * T;
@@ -174,9 +176,9 @@ function drawPeak(g, x, y, s, shadow, M = THEME.mountainArt) {
 }
 
 /** Static biome features in the terrain layer (after fields and slopes, before grid and paths). */
-export function drawBiomeStatic(g, map, T) {
-  if (map.biome === 'coast') drawCoastStatic(g, map, T);
-  else if (map.biome === 'mountain') drawMountainStatic(g, map, T);
+export function drawBiomeStatic(g, map, T, land = null) {
+  if (map.biome === 'coast') drawCoastStatic(g, map, T, land);
+  else if (map.biome === 'mountain') drawMountainStatic(g, map, T, land);
 }
 
 // --- live (each frame) ---------------------------------------------------------------------------------------

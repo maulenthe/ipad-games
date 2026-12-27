@@ -1,32 +1,65 @@
-// Values of the painted landscape („Gemalte Modellbahn-Landschaft“, Gesellschafter 27.12.; ART.md AQ). View only.
-// Sizes in tiles. Pictures: assets/land-*.webp, built by assets/build-land.py.
+// Values of the look „Die Feldkarte“ (Gesellschafter 28.12.; ART.md): paper, washes, ink. View only.
+// Sizes in tiles. Pictures: assets/map-*.webp, built by assets/build-map.py.
+const INK = '#3a281a';
+
+/** How a sign gets its colour (src/signs.js; px of the 192 px cell, shares). */
+export const SIGN_LOOK = { rim: '#fbf4e0', rimW: 5, spill: 0.45, spillX: 5, spillY: 4, thin: 'rgba(0,0,0,0.55)' };
+
+const GREEN = '#b9c98a';
 const DAY = {
-  texture: 'land-meadow', textureTiles: 8, blot: ['rgba(170,132,66,0.42)', 'rgba(48,70,28,0.40)', 'rgba(176,178,98,0.30)'], blots: 0.1,
-  trees: [0, 1, 2, 3, 0, 1], hedgeTree: 1, treeK: 1.75, wood: [4, 4, 4], earth: 'rgba(122,92,52,0.42)',
-  water: { deep: '#2b6273', rim: '#3a7685', band: '#7c6844', bandW: 0.16 }, pathShade: '#2a1d12', fieldA: { forest: 0.22, ore: 0.5, copper: 0.5, coal: 0.55 }, grainA: 0,
+  white: 0, paper: null, // white laid over the sheet first, then a colour multiplied over the sheet
+  blot: ['#c3cf93', '#dcc58c', '#b7c98f'], blots: 0.045, blotA: 0.42,
+  patch: { forest: '#a9bf78', ore: '#c9bfa9', copper: '#d9b08c', coal: '#b3aca4', oil: '#b0a698' }, patchA: 0.62, fieldA: 0.12,
+  trees: ['tree', 'tree', 'treePair', 'treeTall'], tree: '#9db96c', treeK: 1.7, wood: [3, 4, 4], hedge: '#b4c886',
+  sea: ['#94bdce', '#b0d0da', '#c3dce1', '#d0e4e4'], rim: '#b0d0da',
+  road: '#bd9464', roadPaper: '#ecdcb6', spill: '#a97f4e',
+  crops: ['#ecd29a', '#d3dda9', '#efdcae'], ink: INK,
+  heap: { ore: '#d8cfbd', copper: '#dc8f5e' }, mark: { peak: '#b4bfc6', loco: '#c4ccd4', lighthouse: '#e6a794' },
+  piece: { house: '#e2ab86', hut: '#cda87c', cart: '#e3c983', boat: '#cda87c', boulder: '#cfc7b4', wall: '#d3cab6', woodpile: '#d4a874', heap: '#bdb3a2' },
 };
-const STONE = { ...DAY, texture: 'land-heath', blot: ['rgba(140,110,66,0.34)', 'rgba(60,78,52,0.32)', 'rgba(200,196,168,0.28)'],
-  trees: [4, 4, 5], treeK: 2.5, wood: [3, 4, 4], earth: 'rgba(104,92,70,0.40)', pathShade: '#211c16', plateauA: 0.5, grainA: 0.55 };
+const ROCK = { ...DAY, paper: '#f3f2ec', white: 0.18, blot: ['#bcc6c2', '#c9cfae', '#b5c2c6'],
+  patch: { ...DAY.patch, forest: '#9db69a' }, trees: ['pine', 'pinePair', 'pine'], tree: '#a3bd9c', treeK: 2.35, road: '#b2906a' };
+const SNOW = { ...ROCK, paper: '#f4f8fc', white: 0.62, blot: ['#c3d5ea', '#d3e1ef', '#c9d8ec'], blotA: 0.4, trees: ['snowPine', 'snowPinePair', 'snowPine'], tree: '#c3d6dc',
+  patch: { ...DAY.patch, forest: '#b9cdd6' }, sea: ['#9fc4d8', '#b6d4e2', '#c6dfe9', '#d2e7ee'], rim: '#b6d4e2', road: '#a98f76', roadPaper: '#ece4d4', spill: '#93a4bb',
+  piece: { ...DAY.piece, snowhut: '#d3b89c', tent: '#e0c896', sled: '#d4b48a', fishrack: '#cbb08c', cairn: '#c6c9cc', snowfence: '#cdb596', woodpile: '#d0ac80' } };
 export const LAND = {
   looks: {
     day: DAY,
-    mountainDay: STONE,
-    coastDay: { ...STONE, grainA: 0.3, sea: 'rgba(18,62,78,0.38)', pastureA: 0.3 },
-    winterDay: { ...STONE, texture: 'land-snow', textureTiles: 9, blot: ['rgba(120,142,176,0.14)', 'rgba(255,255,255,0.25)'], trees: [6, 7, 6], treeK: 1.9, earth: 'rgba(120,136,160,0.30)', grainA: 0.35,
-      fieldA: { ...DAY.fieldA, forest: 0.4 } },
+    mountainDay: ROCK,
+    coastDay: { ...ROCK, paper: '#f3efe2', blot: ['#c6cf9c', '#dccb98', '#bccbb0'], patch: { ...DAY.patch, forest: '#a6bd92' } },
+    winterDay: SNOW,
+    // Polarnacht: the same sheet at night – dark tinted paper, the lamps lay warm circles on it
+    winter: { ...SNOW, white: 0.2, paper: '#67748f', blotA: 0.3, blot: ['#7d90b4', '#8ea0bd', '#76889f'], patchA: 0.4, tree: '#aebfd0', road: '#aba08d', roadPaper: '#cfc6b6', spill: '#54607a' },
   },
-  heaps: { copper: 8, coal: 9, ore: 11 }, heapSize: 1.12,
-  // scenery kind → [cell, size]; every other kind keeps its drawing
-  pieces: { house: [12, 1.15], hut: [13, 1.0], fence: [14, 1.25], cart: [15, 0.8], boulder: [10, 0.6], rockhead: [10, 1.25], wall: [11, 0.9] },
-  windows: { house: [0.3, 0.8], hut: [0.29, 0.73] }, // the painted window (tile)
-  hedge: { w: 0.42, tree: 0.72 },
-  tip: { size: 2.3, top: 1.35 },
-  crop: { tiles: 6, green: 'rgba(86,112,42,0.58)', edge: 'rgba(60,44,20,0.35)' },
-  shadow: { color: '#141a10', alpha: 0.42, near: 0.09, far: 0.2 }, // two soft copies of the outline towards the bottom right
-  frame: { light: 'rgba(255,226,170,0.30)', gleam: 'rgba(255,226,170,0.05)', soft: 'rgba(0,0,0,0.08)', shade: 'rgba(0,0,0,0.45)',
-    cast: ['rgba(12,10,6,0.5)', 'rgba(12,10,6,0)'], corner: 1.35 },
-  sway: { lean: 0.075, gust: 0.32, cross: 0.55 }, // lean = how far the top moves (share of the height)
-  water: { share: 0.4, len: [0.5, 1.1], alpha: 0.34, glint: ['rgba(236,246,244,0)', 'rgba(236,246,244,1)'] },
-  cloud: { period: 70, cross: 46, w: 17, h: 11, alpha: 0.17, color: ['rgba(16,24,40,0.55)', 'rgba(16,24,40,0)'] }, // seconds, tiles
-  building: { color: '#0c0f08', grow: 0.26, dx: 0.13, dy: 0.17, alpha: 0.42 },
+  heapSize: 1.02,
+  // scenery kind → [sign, size]; every other kind keeps its drawing
+  pieces: { house: ['house', 1.05], hut: ['hut', 0.9], fence: ['fence', 1.0], cart: ['cart', 0.9], boulder: ['boulder', 0.6], rockhead: ['boulder', 1.05], wall: ['wall', 1.0],
+    boat: ['boat', 0.95], woodpile: ['woodpile', 0.85], snowhut: ['snowhut', 1.05], tent: ['tent', 1.0], sled: ['sled', 0.95], fishrack: ['fishrack', 0.95],
+    cairn: ['cairn', 0.85], snowfence: ['snowfence', 0.95] },
+  windows: { house: [0.24, 0.66], hut: [0.33, 0.62], snowhut: [0.27, 0.66], tent: [0.33, 0.62] }, // where the lamp burns in the drawn house (tile)
+  hedgeTree: 0.62, white: '#ffffff',
+  tip: 2.3,
+  marks: { peak: 1.55, loco: 1.35, lighthouse: 1.7 }, // landmark signs, × their block
+  rose: { size: 3.8, alpha: 0.72, clear: 2 },
+  furrow: { gap: 0.3, w: 1.1, a: 0.62 },
+  way: { w: 0.8, ink: 0.045, bend: 0.32, wobble: 0.022, step: 0.7, rut: 0.16 },
+  grain: 0.5, washTiles: 9,
+  border: { gap: 0.1, band: 0.13, reach: 0.72 }, // map frame: thin line, scale band, thin line on the free paper edge
+  table: { color: '#a98c60', a: 0.55 },
+  sway: { lean: 0.035, gust: 0.28, cross: 0.5 }, // lean = how far the top moves (share of the height)
+  water: { share: 0.34, len: [0.35, 0.7], alpha: 0.6, glint: ['rgba(250,244,226,0)', 'rgba(250,244,226,1)'] },
+  cloud: { period: 80, cross: 52, w: 17, h: 11, alpha: 0.14, color: ['rgba(96,72,44,0.55)', 'rgba(96,72,44,0)'] }, // seconds, tiles
+};
+
+/** Washes of the player's buildings and towers and of the enemies (towers and halls: THEME.chain). */
+export const PIECE = {
+  building: { sawmill: '#cf9f62', mine: '#b9ae99', colliery: '#a29b95', coppermine: '#d28d60', pump: '#b0a08e', saline: '#a4ccd6', gaswell: '#9fc6d8',
+    lab: '#86bfb2', hq: '#dc8a58' },
+  size: { hq: 1.1, sawmill: 1.12, saline: 1.12 }, sizeOf: 1.08, idleA: 0.62,
+  weapon: { crossbow: 0.82, mortar: 0.66, flamer: 0.82, tesla: 0.7, flak: 0.84, cannon: 0.94, acidSprayer: 0.76 },
+  base: '#e8d5ab', weaponWash: '#fbf4e0', master: '#e8b940', grow: 0.05, recoil: 0.07, ink: INK, pip: { a: '#c23a28', b: '#2f7f8c', r: 0.045 },
+  foe: { runner: '#dc4a30', swarm: '#e8802e', beetle: '#c4402c', shield: '#c23f58', flyer: '#dc4a30', healer: '#eb9a86', airship: '#cf5436', convoy: '#d2a05e',
+    jammer: '#a274ca', saboteur: '#a274ca', sapper: '#a274ca', colossus: '#c03c2a', leviathan: '#a8385c' },
+  foeK: 3.7, foeSize: { swarm: 4.2, flyer: 4.4, airship: 3.9, convoy: 3.4, colossus: 3.0, leviathan: 2.9, healer: 3.5 },
+  ground: 'rgba(58,40,26,0.20)',
 };

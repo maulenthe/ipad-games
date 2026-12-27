@@ -7,6 +7,7 @@ import { drawHall, hallFeature, hallKind, chainsOf, rawKind, drawRawPlate, liftL
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { stamp } from './stamp.js';
+import { drawBuildingSign, drawTowerSign } from './pieceview.js';
 import { towerStats } from './sim/towers.js';
 import { kickGain } from './lod.js';
 
@@ -319,7 +320,7 @@ function serviceSymbol(ctx, cx, cy, k, rot, mode) {
   gear(ctx, cx, cy, k, 8, THEME.brass, rot);
   ctx.fillStyle = THEME.role.node.fill;
   ctx.beginPath(); ctx.arc(cx, cy, k * 0.55, 0, TAU); ctx.fill();
-  ctx.strokeStyle = THEME.steam;
+  ctx.strokeStyle = THEME.role.node.rivet;
   ctx.lineWidth = Math.max(1, k * 0.16);
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -352,12 +353,19 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
   masterPaint(false);
 }
 
+const NO_UPS = [0, 0];
 function drawShape(ctx, type, x, y, s, b, time, aim) {
   const m = s * 0.1;
   const cx = x + s / 2;
   const cy = y + s / 2;
   const R = THEME.radius * (s / 48);
   skipBody = false;
+  // look „Die Feldkarte“: ink signs with one wash per role (pieceview.js); the shapes below stay until the pictures are in
+  if (b?.branch == null || type === 'hq') {
+    const works = !b || type === 'hq' || (hallKind(type) ? b.working && b.status === 'working' : !!b.working);
+    if (drawBuildingSign(ctx, type, x, y, s, b ? chainMap : null, works)) return;
+  }
+  if (drawTowerSign(ctx, type, x, y, s, b?.ups ?? NO_UPS, aim ?? (b ? b.aim : -Math.PI / 2), towerKick, socketLamp, masterDry)) return;
   let T = THEME; // ART AD1: a raw site on its plank deck draws its sign light on dark
   if (rawKind(type)) {
     // ART I1/I2: flat plate (ground + 8 L*) with the chain band; the feature on top is the old shape without its body

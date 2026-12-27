@@ -54,8 +54,8 @@ function topEdge(map, [c0, r0, w, h], T) {
  * ART U2 „Der Hang als Bergstriche“ (terrain cache): the ground tilts (lighter at the top edge, darker at the bottom),
  * wedge hachures down the fall line – no line on the top edge, no fences (QA-Spaß 13.12.: they read as a ruler with "]").
  */
-export function drawSlopes(g, map, T) {
-  if (map.day) { // ART AF1: by day the slope is a rock edge with scree – no wedges
+export function drawSlopes(g, map, T, land = null) {
+  if (map.day && !land) { // the field map draws every slope with hachures, like old maps // ART AF1: by day the slope is a rock edge with scree – no wedges
     for (const rect of map.slopes ?? []) drawSlopeDay(g, map, rect, T, THEME.slopeArtDay);
     return;
   }
@@ -75,9 +75,9 @@ export function drawSlopes(g, map, T) {
     // hachures as wedges in `fadeSteps` bands: `wedge` tiles wide at their top, a point downhill (QA-Spaß 13.12.: thin
     // strokes under a line on the top edge read as a ruler); full at the top edge, `fade` × the alpha at the bottom edge
     const half = (H.wedge / 2) * T;
-    g.fillStyle = H.color;
+    g.fillStyle = land ? land.look.ink : H.color;
     for (let b = 0; b < H.fadeSteps; b++) {
-      g.globalAlpha = 1 - ((1 - H.fade) * b) / (H.fadeSteps - 1);
+      g.globalAlpha = (land ? 0.62 : 1) * (1 - ((1 - H.fade) * b) / (H.fadeSteps - 1));
       g.beginPath();
       eachHachure(map, rect, T, (x0, y0, x1, y1, u) => {
         if (Math.min(H.fadeSteps - 1, Math.floor(u * H.fadeSteps)) !== b) return;

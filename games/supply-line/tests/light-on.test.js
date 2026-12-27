@@ -8,9 +8,10 @@ import { lightSources, lightsOn } from '../src/netlight.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
 
-test('O1: the dim around the tutorial finder is the coal dusk @ 0.20, not black @ 0.38', () => {
+// Look „Die Feldkarte“ (28.12.): the dim is sepia ink over the sheet (before: the coal dusk).
+test('O1: the dim around the tutorial finder is sepia ink @ 0.20, not black @ 0.38', () => {
   const css = readFileSync(new URL('../src/theme.js', import.meta.url), 'utf8');
-  assert.match(css, /'spot-dim': 'rgba\(12,15,13,0\.20\)'/);
+  assert.match(css, /'spot-dim': 'rgba\(58,40,26,0\.20?\)'/);
   assert.equal(THEME.biomes.coal.light.dusk, '#0c0f0d', 'the same colour as the coal dusk');
 });
 

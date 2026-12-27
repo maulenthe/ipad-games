@@ -4,6 +4,7 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { stamp } from './stamp.js';
+import { drawFoeSign } from './pieceview.js';
 
 const TAU = Math.PI * 2;
 
@@ -332,7 +333,9 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
   const c = THEME.enemies[type];
   ctx.strokeStyle = THEME.outline;
   ctx.lineWidth = Math.max(1.5, r * 0.15);
-  if (STILL.has(type)) {
+  if (!singed && drawFoeSign(ctx, type, x, y, r, phase, type === 'convoy' || type === 'airship' ? shipDir : 1, shadow)) {
+    // look „Die Feldkarte“: an ink figure with a red or violet wash; the shapes below stay until the pictures are in
+  } else if (STILL.has(type)) {
     if (type === 'swarm') { // wings behind the body
       const w = r * (1.1 + Math.sin(phase * 30) * 0.25);
       ctx.fillStyle = c.wing;

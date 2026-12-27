@@ -43,7 +43,7 @@ export function createTerrainCache() {
     // Map 12 „Eisgang“: 0–2 the ice cracks before the thaw (crackStage), 3 the ice broke – open water.
     const thawNow = state.thawed ? 3 : crackStage(state);
     // Unused fields depend on map and rules only (fixed per match): check again for a new state or map.
-    const painted = landOf(map.look) !== null; // the pictures may arrive after the first frame
+    const painted = landOf(map.look ?? map.biome) !== null; // the pictures may arrive after the first frame
     if (painted !== painted0 || state0 !== state || mapId !== state.mapId || thaw !== thawNow || clear !== clearNow) {
       state0 = state;
       painted0 = painted;
@@ -78,7 +78,7 @@ export function createTerrainCache() {
     },
     /** [canvas, scale] of the board layer (edge, shadow, brackets) of the map. */
     boardAt(map, mapIdNow, T, wantScale) {
-      const land = landOf(map.look);
+      const land = landOf(map.look ?? map.biome);
       const bk = `${mapIdNow}|${land ? 1 : 0}`;
       if (boardKey !== bk) { freeLayers(board); board = {}; boardKey = bk; }
       return layerAt(board, wantScale, (s) => buildBoardLayer(map, T, s, land));
