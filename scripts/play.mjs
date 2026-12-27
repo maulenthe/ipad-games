@@ -119,7 +119,7 @@ async function daemon() {
       for (let i = 1; i <= steps; i++) { await touch('touchMove', finger.x + (x - finger.x) * i / steps, finger.y + (y - finger.y) * i / steps); await run(ms / steps); }
       finger = { x, y };
     },
-    async up() { await touch('touchEnd'); finger = null; await run(60); },
+    async up() { await page.waitForTimeout(150); await touch('touchEnd'); finger = null; await run(60); },   // same real pause as in tap: the tap after a drag counts
     async drag({ x, y, x2, y2, ms = 400, hold }) { await ops.down({ x, y }); await ops.move({ x: x2, y: y2, ms }); if (!hold) await ops.up(); },
     async run({ ms = 1000 }) { await run(ms); },
     async shot() {},
