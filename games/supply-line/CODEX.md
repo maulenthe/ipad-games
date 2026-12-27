@@ -14,6 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- D2 Wellenlisten vorbereitet: Falsch typisierte Projektile, Spawn-Einträge, Minen, Pfützen und Effekte verdecken kein lesbares Backup. Inhaltliche Validierung einzelner Objekte bleibt offen.
 - 14.12. · D2 Folge: Ungültige Einträge in Gegner- und Trägerlisten verdecken nach Migration keine lesbare Sicherung. Die Prüfung kontrolliert die Eintragstypen, nicht deren vollständige Felder.
 - 16.12. · D3 Scheibe 4 (SL-Lead, gemessen, nicht gebaut): Gedrehte Turm-Stempel und zugeschnittene Stempel bringen im Container nichts (Gebäude 4,7 ms bleiben). D3 ruht bis zu einer iPad-Messung.
 - 16.12. · D3 (SL-Lead, v0.359.8): Fester Gegner-Körper als Stempel (`enemyview.js` `drawStill`). Eisenkessel W15 DPR 2 Zoom 1: Gegner 2,5 → 1,3 ms je Bild. Rest: Gebäude ≈ 4 ms, Boden ≈ 1,8 ms.
