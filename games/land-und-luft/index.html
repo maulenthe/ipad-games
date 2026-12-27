@@ -1,37 +1,29 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Land & Luft</title>
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land &amp; Luft · Spieleauswahl</title>
+<link rel="icon" href="data:,">
+<script src="../../gate.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f1e4;color:#203e38;font:16px/1.35 system-ui;--ink:#174b41;--gold:#ffce70}
-body.air{--ink:#193f57;color:#193f57}
-button{color:inherit;font:inherit;font-weight:650;border:0;border-radius:11px;background:#eae5d7;padding:10px 13px;min-height:46px;cursor:pointer;touch-action:manipulation}
-button:active{transform:translateY(2px)}button:disabled{opacity:.55;cursor:default}
-header,footer,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
-header,footer{background:var(--ink);color:white;padding:10px 16px}
-header button,footer button{background:#ffffff17}
-h1,h2,h3{font-family:Georgia,serif;margin:0;line-height:1.15}h1{font-size:clamp(20px,2.4vw,36px)}h2{font-size:28px;margin:6px 0 12px}h3{font-size:21px}
-small{display:block;font:600 13px/1.45 system-ui;opacity:.82}
-#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
-main{display:grid;grid-template-columns:1fr clamp(300px,29vw,425px);min-height:0}
-#map{position:relative;background-size:100% 100%;overflow:hidden;isolation:isolate}
-aside{overflow:auto;padding:17px}
-article{background:#fffdf6;padding:13px;border:1px solid #dedacc;border-radius:14px;margin:10px 0}
-p{margin:8px 0 12px}
-aside button,dialog button{width:100%;margin-top:7px}
-.primary,.on{background:var(--gold);color:#322913}
-aside .primary,dialog .primary{background:var(--ink);color:white}
-footer button{flex:1;padding:8px 3px}
-#note{position:absolute;bottom:2%;left:3%;max-width:94%;background:#fffbed;color:#273d37;padding:10px 15px;border-radius:12px;box-shadow:0 3px 14px #20190044;pointer-events:none}
-.pin,.plot{position:absolute;box-shadow:0 3px 6px #37230b55}
-.pin{transform:translate(-50%,-50%);background:#fff9e9ee;font-size:14px}
-.plot{border:2px solid #fff9;border-radius:10%;background:#3c381322;color:white;padding:0}
-.plot span{display:inline-block;background:#243829e6;padding:5px 10px;border-radius:10px;font-size:14px}
-.selected{outline:4px solid #ffce58;z-index:2}
-.plot svg{position:absolute;width:38%;height:55%;left:0;bottom:0;filter:drop-shadow(2px 3px 2px #3217)}
-dialog{border:none;border-radius:22px;background:#fff9ec;color:inherit;width:min(430px,93%);padding:24px}
-dialog::backdrop{background:#122b38aa}
-progress{accent-color:var(--ink);width:100%}
-.jet{position:absolute;width:17%;filter:drop-shadow(3px 8px 3px #16263755)}
-@media(max-width:850px){body{font-size:14px}header{padding:6px}main{grid-template-columns:1fr 270px}aside{padding:9px}.pin,.plot span{font-size:12px;padding:4px}}
-@media(orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:49% 1fr}header{flex-wrap:wrap}footer{flex-wrap:wrap}footer button{font-size:13px}h1{font-size:18px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f2df;color:#1c3e3b;font:17px system-ui;min-height:100dvh;display:grid;place-items:center}
+main{width:min(1080px,93vw);padding:24px 0}
+h1,h2{font-family:Georgia,serif;margin:0 0 14px}
+h1{font-size:clamp(36px,6vw,82px);letter-spacing:-.04em}
+h2{font-size:clamp(23px,3vw,34px)}
+section{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr))}
+a{background:#fffdf7;color:inherit;text-decoration:none;box-shadow:0 5px 25px #3e31181f;border-radius:20px;overflow:hidden}
+img{width:100%;height:clamp(130px,34vh,330px);object-fit:cover;object-position:50% 20%;display:block}
+article{padding:22px}strong{background:#205545;color:white;border-radius:10px;padding:12px 18px;display:inline-block}a+ a strong{background:#163957}
 </style>
-<div id="app"><header></header><main><div id="map"></div><aside></aside></main><footer></footer></div><dialog></dialog>
-<script src="sim.js"></script><script src="play.js"></script></html>
+<main><h1>Land &amp; Luft</h1>
+<section>
+<a href="../sonnenhof/"><img src="../sonnenhof/landscape.png" alt=""><article><h2>Sonnenhof</h2><p>Bestelle deine Felder und baue deinen Fuhrpark aus.</p><strong>Zum Bauernhof →</strong></article></a>
+<a href="../rheinflughafen/"><img src="../rheinflughafen/landscape.png" alt=""><article><h2>Rheinflughafen</h2><p>Gewinne neue Linien und führe deinen Flughafen.</p><strong>Zum Flughafen →</strong></article></a>
+</section></main>
+<script>
+if(location.hash==='#hof') location.replace('../sonnenhof/')
+if(location.hash==='#flug') location.replace('../rheinflughafen/')
+</script>
+</html>
