@@ -109,7 +109,9 @@ async function daemon() {
     return path;
   }
   const ops = {
-    async tap({ x, y, ms = 500 }) { await touch('touchStart', x, y); await run(60); await touch('touchEnd'); finger = null; await run(ms); },
+    // 150 ms of real time before lifting: under the frozen clock the browser otherwise
+    // drops the click of the first tap after a drag (measured in the HT blind test).
+    async tap({ x, y, ms = 500 }) { await touch('touchStart', x, y); await run(60); await page.waitForTimeout(150); await touch('touchEnd'); finger = null; await run(ms); },
     async down({ x, y }) { await touch('touchStart', x, y); finger = { x, y }; await run(30); },
     async move({ x, y, ms = 120 }) {
       if (!finger) throw new Error('Kein Finger auf dem Schirm: erst "down".');
