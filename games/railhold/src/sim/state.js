@@ -104,7 +104,7 @@ export function rebuild(s) {
 }
 
 /** Seconds one train needs for the way out and back: driving, loading at the depot, one short halt at each stop. */
-function lapOf(len, stops) {
+export function lapOf(len, stops) {
   const c = CONFIG.train;
   return 2 * len / c.speed + c.load + (stops - 1) * c.dwell;
 }

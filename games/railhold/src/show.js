@@ -9,17 +9,18 @@ export const BAD = '#B3261E';
 
 /**
  * Rows of the label above the finger while a line is drawn or a train is carried: [icon, words, number, colour].
- * `info` = { from, to, what, cost, next, halts } with results of yieldOf (from = null for a new line), `what` = line, train
- * or wagon, `next` = price of the next one, `halts` = stops before and after. `ware` = ware of the line.
+ * `info` = { from, to, what, cost, next, halts, lost } with results of yieldOf (from = null for a new line), `what` = line, train
+ * or wagon, `next` = price of the next one, `halts` = stops before and after, `lost` = a stop that would lose its line. `ware` = ware of the line.
  */
 export function lineRows(info, ware) {
   if (!info) return [];
-  const rows = [], was = info.from;
-  const row = (icon, words, a, b) => { if (a || b) rows.push([icon, words, was && a !== b ? TEXT.change(a, b) : TEXT.perMinute(b), !was || a === b ? '' : b > a ? GOOD : BAD]); };
+  const rows = [], was = info.from, good = info.lost ? '' : GOOD; // never green while a stop is cut off
+  if (info.lost) rows.push(['no', TEXT.loses(info.lost), '', BAD]);
+  const row = (icon, words, a, b) => { if (a || b) rows.push([icon, words, was && a !== b ? TEXT.change(a, b) : TEXT.perMinute(b), !was || a === b ? '' : b > a ? good : BAD]); };
   if (info.halts && was && info.halts[0] !== info.halts[1]) rows.push(['line', TEXT.halts, TEXT.fromTo(info.halts[0], info.halts[1]), '']); // a stop joins or leaves: say which
   row(`ware${ware}`, TEXT.perTower(ware), was ? Math.round(was.goods) : 0, Math.round(info.to.goods));
   row('sack', TEXT.gold, was ? Math.round(was.gold) : 0, Math.round(info.to.gold));
-  if (info.what !== 'line' || !was) rows.push([info.what, TEXT.priceOf[info.what], TEXT.cost(info.cost, info.next), '']);
+  if (info.what !== 'line' || !was) rows.push([info.what, TEXT.priceOf[info.what], TEXT.cost(info.cost, info.next, info.what), '']);
   return rows;
 }
 

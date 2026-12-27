@@ -1,5 +1,14 @@
 # Changelog Railhold
 
+## v0.99.0 – Was der Finger zeigt, gilt (27.12.2026)
+- **Kein Turm verliert still seine Linie.** Eine Linie weiterziehen löst nie einen alten Halt, auch nicht über das Depot hinweg. Löst du selbst einen Halt, leuchtet er rot und das Schild sagt „Turm verliert Anschluss“.
+- **Unmögliches ist schon beim Ziehen rot** und nennt den Grund: fünfter Zug, vierter Wagen, falsches Depot, vergebene Mine.
+- **Zug, Wagen und Turm hängen immer gleich weit über dem Finger.** Es gilt, worauf das Symbol zeigt; die Linie oder der Platz darunter leuchtet.
+- **Besondere Wahl in zwei Schritten:** Karte antippen, dann „Nehmen“.
+- Ab 300 Gold schlägt das Spiel einmal vor, einen Turm auszubauen.
+- „Turm ist leer“ kommt erst, wenn ein ganzer Umlauf ihn nicht gefüllt hat.
+- Schilder sagen „nächster: 61“ statt „danach 61“. Goldmeldungen am Depot zählen zusammen. Das Tempo bleibt nach dem Neuladen.
+
 ## v0.4.0 – 2026-12-27 – Nach der ersten Gegenprobe
 - **Ein Ertragsort hängt an nur einer Linie.** So stimmt jede Gold-Zahl über dem Finger. Eine zweite Linie sagt dir, dass der Ort vergeben ist.
 - **Abbrechen:** Solange etwas an deinem Finger hängt, steht unten „Hier loslassen: abbrechen“.

@@ -73,7 +73,7 @@ test('Label above the finger: before → after, worse in red, better in green, t
   assert.ok(b.goods < a.goods && b.gold > a.gold); assert.notEqual(rows[1][3], rows[2][3]); assert.equal(rows.length, 3, 'changing a line costs nothing: no price row');
   assert.equal(lineRows({ from: a, to: a, what: 'line', cost: 0, next: 0, halts: [1, 1] }, 'bolt')[0][3], '', 'no change, no colour');
   s.freeLines = 0; const cost = price(s, 'line'), next = priceNext(s, 'line'), g = s.gold;
-  assert.deepEqual(lineRows({ from: null, to: a, what: 'line', cost, next }, 'bolt').at(-1).slice(1, 3), ['Neue Linie mit Zug', `−${cost} Gold, danach ${next}`]);
+  assert.deepEqual(lineRows({ from: null, to: a, what: 'line', cost, next }, 'bolt').at(-1).slice(1, 3), ['Neue Linie mit Zug', `−${cost} Gold, nächste: ${next}`]);
   assert.ok(act(s, { type: 'line', stops: ['d0', 'ysaw'] })); assert.equal(g - s.gold, cost, 'the price shown is the price paid'); assert.equal(price(s, 'line'), next, 'and the next one costs what the label said');
   assert.equal(s.lines.at(-1).trains.length, 1, 'a new line brings its train');
   assert.deepEqual(lineRows(null, 'bolt'), []);
@@ -266,10 +266,10 @@ test('Saves: the save of v0.2 loads and plays on; a broken save falls back to th
   saver.save(a); assert.equal(saver.crashed(), false); assert.ok(store.has('test:save')); assert.equal(saver.crashed(), true); assert.equal(store.has('test:save'), false);
   saver.save(a); assert.equal(saver.crashed(), false); saver.healthy(); assert.equal(saver.crashed(), false, 'a game that ran in between starts the count again');
   // The memory of the player survives nonsense.
-  store.set('test:meta', '{"guided":true,"tips":{"raid":true}}'); assert.deepEqual(saver.meta(), { guided: true, tips: { raid: true } });
-  store.set('test:meta', 'x'); assert.deepEqual(saver.meta(), { guided: false, tips: {} });
+  store.set('test:meta', '{"guided":true,"tips":{"raid":true}}'); assert.deepEqual(saver.meta(), { guided: true, tips: { raid: true }, speed: 1 });
+  saver.keep({ guided: true, tips: {}, speed: 2 }); assert.equal(saver.meta().speed, 2, 'the pace of the player outlives a reload'); store.set('test:meta', 'x'); assert.deepEqual(saver.meta(), { guided: false, tips: {}, speed: 1 });
   globalThis.localStorage = { getItem() { throw new Error('private'); }, setItem() { throw new Error('full'); }, removeItem() { throw new Error('private'); } };
-  const shut = createSaver('test'); shut.save(a); assert.equal(shut.load(), null); assert.equal(shut.crashed(), false); assert.deepEqual(shut.meta(), { guided: false, tips: {} });
+  const shut = createSaver('test'); shut.save(a); assert.equal(shut.load(), null); assert.equal(shut.crashed(), false); assert.deepEqual(shut.meta(), { guided: false, tips: {}, speed: 1 });
   delete globalThis.localStorage;
 });
 
@@ -342,7 +342,7 @@ test('Every purchase shows the price after it: tower, line, train and wagon cost
   for (const stops of [['d0', s.towers[0].id], ['d0', s.towers[1].id], ['d0', 'ymill'], ['d0', 'ysaw']]) { const next = priceNext(s, 'line'); assert.ok(act(s, { type: 'line', stops })); assert.equal(price(s, 'line'), next, `line ${stops}`); }
   s.tray.train = 2;
   for (const kind of ['train', 'train', 'train', 'wagon', 'wagon']) { const next = priceNext(s, kind); assert.ok(act(s, { type: 'drop', kind, target: s.lines[kind === 'train' ? 0 : 1].id })); assert.equal(price(s, kind), next, kind); }
-  assert.equal(TEXT.cost(61, 72), '−61 Gold, danach 72'); assert.equal(TEXT.cost(0, 110), 'frei, danach 110 Gold'); assert.equal(TEXT.cost(0, 0), 'frei');
+  assert.equal(TEXT.cost(61, 72), '−61 Gold, nächster: 72'); assert.equal(TEXT.cost(0, 110, 'line'), 'frei, nächste: 110 Gold'); assert.equal(TEXT.cost(0, 0), 'frei');
 });
 
 test('A tower at a track hangs on that line at once, and the label says so before; a place kept free says why', () => {

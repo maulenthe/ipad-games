@@ -67,7 +67,7 @@ small { display: block; font-size: 13px; font-weight: 600; line-height: 1.2; col
 .slot.none > .pic { opacity: .45; } .slot.none b { color: var(--red); }
 .slot.spare b { color: var(--green); } .slot.spare .cost .pic { display: none; }
 .slot.armed { box-shadow: 0 0 0 4px var(--saffron); }
-.slot.shake { animation: shake 280ms var(--out); }
+.slot.shake, .lack.shake { animation: shake 280ms var(--out); }
 @keyframes shake { 25% { transform: translateX(-7px); } 60% { transform: translateX(5px); } }
 
 #ui:not(.live) .bar, #ui:not(.live) .tray, #ui:not(.live) .ctl, #ui:not(.live) .say, #ui:not(.live) .tools, #ui:not(.live) .drop, #ui.choice .tray { opacity: 0; }
@@ -122,6 +122,10 @@ h2 { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1
 .card { display: flex; align-items: center; gap: 14px; flex: 0 1 440px; min-height: 84px; padding: 8px 18px 8px 14px; text-align: left; background: var(--paper); border-radius: 8px; transform: translateY(20px); transition: transform 260ms var(--out); }
 .sheet.on .card { transform: none; pointer-events: auto; }
 .sheet.on .card:active { transform: scale(.97); transition-duration: 120ms; }
+.card.picked { box-shadow: 0 0 0 4px var(--ink); }
+.sheet.on .card.picked { transform: translateY(-10px); }
+.take { flex: none; min-width: 128px; min-height: 84px; padding: 0 22px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 20px; font-weight: 600; pointer-events: auto; }
+.take:disabled { background: var(--paper); color: var(--soft); }
 .card i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: inherit; font-size: 21px; font-weight: 700; }
 .card h2 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
 .card p { font-size: 15px; line-height: 1.3; color: var(--soft); }
@@ -162,5 +166,5 @@ h2 { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 1ms !important; }
   .card, .say, .tools { transform: none; }
-  .purse.bump, .slot.shake { animation: none; }
+  .purse.bump, .slot.shake, .lack.shake { animation: none; }
 }

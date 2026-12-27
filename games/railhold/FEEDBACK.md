@@ -10,6 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [SOFORT] (CEO, 2026-12-27) **v0.99.0 – Befunde der Gegenprobe 2:** Halt fällt nie still weg, Unmögliches beim Ziehen rot, eine Regel am Finger, Talwahl mit „Nehmen“, Spannung messen, leichte Punkte. → erledigt in v0.99.0 (`RELEASE.md`, Abschnitt „v0.99“)
 - [x] [SOFORT] (CEO, 2026-12-27) **v0.4.0 – Korrektur-Runde nach Gegenprobe 1.** 15 Befunde des Testers rh-t1 (falsche Gold-Vorschau bei geteilter Mine, zwei teure Fehltipps, Sprung in Angriff 18 ohne Warnung, 14 Stellen geraten) an der Ursache beheben. → erledigt in v0.4.0 (`RELEASE.md`, Abschnitt „Gegenprobe 1“)
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-27) **v0.3.0 „Testreif“ – EIN Paket.** Das Spiel geht über TestFlight an Leute, die es nicht kennen. Jeder versteht es ohne Hilfe, spielt eine ganze Partie ohne Fehler, und jede Zahl stimmt. Maßstab `docs/RELEASE_CHECK.md`: Titel und Menü, Einführung nach den Tutorial-Regeln, „So spielst du“ mit Nachschlagen, Zahlen mit Quelle und Test, Spielstand von v0.2 als Testdatei, Härteprüfung, Icon. Schwächen „Zweites Depot“ und „Türme am Weg“ mit 64 Startwerten belegen. Keine neuen Systeme. → erledigt in v0.3.0 (Befunde und Belege in `RELEASE.md`; offen: Gegenprobe)
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.2.0 „Dein Tal“ – EIN Paket.** Railhold bekommt eine eigene Seele: Du baust Türme selbst, und dieselben Züge, die Munition bringen, holen auch das Geld. `VISION.md` anpassen (diese Vorgabe schlägt Regel 5 und 7).

@@ -91,7 +91,7 @@ export function createUi(root, act, view) {
       sheet.append(panel(el('h2', '', title), el('p', 'lead', line), button('yes', yes, 'main', what), button('no', TEXT.ask.back)));
     } else if (key === 'error') sheet.append(panel(el('h2', '', TEXT.errorTitle), el('p', 'lead', ui.note), button('reload', TEXT.reload, 'main')));
     else if (key === 'manual') manual.open();
-    else if (key === 'reward') sheet.append(card(s.offer[0], 0), card(s.offer[1], 1));
+    else if (key === 'reward') { const take = button('take', TEXT.take, 'take'); take.disabled = true; sheet.append(card(s.offer[0], 0), card(s.offer[1], 1), take); }
     else if (key === 'won' || key === 'lost') {
       const stats = el('div', 'stats');
       for (const [n, label] of TEXT.stats(s)) { const d = el('div'); d.append(el('b', '', n), el('small', '', label)); stats.append(d); }
@@ -117,6 +117,8 @@ export function createUi(root, act, view) {
       toast = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast = ''; }, 2200);
       const b = slots[kind]?.b; if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
     },
+    /** The sheet of the tower says no: the line with the missing gold shakes. */
+    refuse() { lack.classList.remove('shake'); void lack.offsetWidth; lack.classList.add('shake'); },
     /** The short answer has been read. */
     hush() { toast = ''; clearTimeout(toastTimer); },
     /** Is this point of the screen on the bar (where a carried thing is given up)? */
@@ -126,6 +128,7 @@ export function createUi(root, act, view) {
       if (!v.slotX) { const b = slots.bolt.b.getBoundingClientRect(); v.slotX = b.x + b.width / 2; } // where the guiding finger starts
       const key = ui.sheet || (s.phase === 'won' || s.phase === 'lost' || s.phase === 'reward' ? s.phase : '');
       sheetFor(key, s, ui);
+      set('pick', key === 'reward' ? ui.pick : -2, (x) => { if (x > -2) { sheet.querySelectorAll('.card').forEach((c, i) => c.classList.toggle('picked', i === x)); sheet.querySelector('.take').disabled = x < 0; } });
       const live = !ui.sheet && (s.phase === 'play' || s.phase === 'intro' || s.phase === 'reward');
       set('live', live, (x) => root.classList.toggle('live', x));
       set('quiet', s.phase !== 'play', (x) => root.classList.toggle('quiet', x)); // no clock before the first line and during the special choice

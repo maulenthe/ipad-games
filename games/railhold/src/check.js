@@ -222,20 +222,22 @@ export function installSmoke(g) {
       check('biggest numbers');
       g.state.bought.train = 0; g.state.bought.wagon = 0; g.state.bought.line = 0;
 
-      // Special choice: two cards, each with what it changes. A tap takes it.
+      // Special choice: two cards, each with what it changes. A tap chooses, „Nehmen“ takes it.
       const s = g.state;
       for (const offer of [['gold', 'marsh'], ['clear', 'depot']]) {
         s.offer = offer; s.phase = 'reward'; g.hud.hush(); g.frame(0); g.frame(0);
         if ($$('.sheet .card').length !== 2 || said() !== TEXT.reward) fail('The special choice needs two cards and its line');
         check(`special choice ${offer.join(' or ')}`);
-        tap('reward', 1);
-        if (s.phase !== 'reward') fail('The special choice must not take a tap in the moment it opens');
+        const chosen = () => g.ui.pick, taps = () => { tap('reward', 1); return chosen(); };
+        if (taps() !== -1) fail('The special choice must not take a tap in the moment it opens');
         window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 9 })); // a finger that was on its way lies on the picture
-        frames(CONFIG.choiceWait + 0.1); tap('reward', 1);
-        if (s.phase !== 'reward') fail('The special choice must wait until no finger lies on the picture');
+        frames(CONFIG.choiceWait + 0.1);
+        if (taps() !== -1) fail('The special choice must wait until no finger lies on the picture');
         if (offer[0] === 'gold') window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 })); else frames(CONFIG.choiceMax); // it lifts – or it was lost: the choice never locks
-        g.frame(0.05); tap('reward', 1); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 }));
-        if (s.phase !== 'play' || !s.valley[offer[1]]) fail('A tap on a card must take that change');
+        g.frame(0.05); taps(); g.frame(0);
+        if (s.phase !== 'reward' || chosen() !== 1 || $$('.card.picked').length !== 1 || $('.take').disabled) fail('A tap on a card must only choose it');
+        check(`special choice ${offer[1]} chosen`); tap('take'); window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 }));
+        if (s.phase !== 'play' || !s.valley[offer[1]]) fail('„Nehmen“ must take the chosen change');
       }
 
       // Lost: reason, advice, numbers of this game, one tap to the next game.

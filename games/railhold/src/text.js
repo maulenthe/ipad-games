@@ -70,6 +70,7 @@ export const TEXT = {
     hungry: 'Ein Turm ist leer: Zieh einen Zug oder Wagen auf seine Linie.',
     tough: 'Die Feinde werden mit jedem Angriff zäher: Oben steht das Leben eines Läufers.',
     up: 'Tipp einen Turm an: Ein Ausbau macht ihn stärker.',
+    rich: 'Viel Gold übrig: Tipp diesen Turm an und bau ihn aus.',
     brute: 'Im nächsten Angriff kommt ein Gehörnter: Er hält viel aus. Bau Türme aus.',
     roads: 'Der nächste Angriff kommt über zwei Wege zugleich: Sieh auf die Marken.',
     shell: 'Neu: Granaten treffen viele Feinde auf einmal. Zieh eine Linie vom roten Depot.',
@@ -80,7 +81,7 @@ export const TEXT = {
   // After a breakthrough: where and why. After an attack: where the gold came from.
   breach: (w) => `Durchbruch im ${ROAD[w.road]}: ${!w.towers ? 'Dort steht kein Turm.' : w.down ? 'Türme dort brennen.' : w.silent ? 'Türme dort sind leer.' : 'Die Türme dort sind zu schwach: Bau sie aus.'}`,
   round: (r) => `Angriff ${r.n} vorbei: ${num(r.town)} Gold von der Stadt, ${num(Math.round(r.foes))} für Feinde, ${num(Math.round(r.trains))} mit Zügen.`,
-  reward: 'Ruhe im Tal: Wähl eine von zwei Änderungen.',
+  reward: 'Ruhe im Tal: Tipp eine Änderung an, dann auf „Nehmen“.', take: 'Nehmen',
 
   // Reasons and short answers
   noLine: `Mehr als ${CONFIG.line.max} Linien gehen nicht`,
@@ -93,6 +94,9 @@ export const TEXT = {
   firstLine: 'Die erste Linie führt zum Turm',
   why: { water: 'Zu nass für einen Turm', wood: 'Hier steht Wald', road: 'Der Weg bleibt frei', full: 'Hier ist kein Platz', later: 'Frei halten: Hier kann später etwas entstehen', far: 'Zu weit vom Weg: Er trifft nichts' },
   taken: 'Hängt schon an einer anderen Linie',
+  wrongWare: (t) => (t.id[0] === 'd' ? `Dieses Depot liefert ${WARE[t.ware]}` : `Dieser Turm braucht ${WARE[t.ware]}`),
+  oneDepot: 'Eine Linie hat nur ein Depot', notEnd: 'Zieh zum letzten Halt dieser Linie',
+  loses: (id) => (id[0] === 't' ? 'Turm verliert Anschluss' : 'Ertragsort verliert Anschluss'),
 
   // Labels above the finger
   shots: (n) => `Schießt ${num(n)}-mal auf jeden Läufer`,
@@ -103,7 +107,7 @@ export const TEXT = {
   perTower: (ware) => `${WARE[ware]} je Turm`,
   perMinute: (n) => `${num(n)}/min`,
   change: (a, b) => `${num(a)} → ${num(b)}/min`,
-  cost: (n, next) => (n ? `−${num(n)} Gold, danach ${num(next)}` : next ? `frei, danach ${num(next)} Gold` : 'frei'),
+  cost: (n, next, what) => { const then = what === 'line' ? 'nächste' : 'nächster'; return n ? `−${num(n)} Gold, ${then}: ${num(next)}` : next ? `frei, ${then}: ${num(next)} Gold` : 'frei'; },
   priceOf: { line: 'Neue Linie mit Zug', train: 'Zug', wagon: 'Wagen' },
   halts: 'Halte', fromTo: (a, b) => `${num(a)} → ${num(b)}`,
 
@@ -152,7 +156,7 @@ export const TEXT = {
     things: [
       ['bolt', 'Bolzenturm', `Schießt ${num(T.bolt.rate, 1)}-mal je Sekunde auf einen Feind. Schaden ${num(T.bolt.damage)}, Vorrat ${num(T.bolt.stock)} Bolzen. Kostet ${num(T.bolt.price)} Gold und ${num(T.grow)} mehr für jeden Turm, der schon steht.`],
       ['shell', 'Granatturm', `Trifft alle Feinde im Umkreis. Schaden ${num(T.shell.damage)}, Vorrat ${num(T.shell.stock)} Granaten. Kostet ${num(T.shell.price)} Gold und ${num(T.grow)} mehr für jeden Turm, der schon steht. Zu haben, sobald das rote Depot öffnet (nach ${minutes(CONFIG.shellAt)} Minuten).`],
-      ['line', 'Linie', `Führt vom Depot über Türme und Ertragsorte und bringt ihren ersten Zug mit. Die ersten ${num(CONFIG.line.start)} sind frei, dann ${num(CONFIG.line.price)} Gold und jedes Mal ${num(CONFIG.line.grow)} mehr. Zieh vom letzten Halt weiter, um sie zu verlängern. Umlegen und Einziehen sind kostenlos.`],
+      ['line', 'Linie', `Führt vom Depot über Türme und Ertragsorte und bringt ihren ersten Zug mit. Die ersten ${num(CONFIG.line.start)} sind frei, dann ${num(CONFIG.line.price)} Gold und jedes Mal ${num(CONFIG.line.grow)} mehr. Verlängern: vom letzten Halt weiterziehen. Halt lösen: das Gleis daneben auf ihn ziehen. Beides kostet nichts.`],
       ['train', 'Zug', `Zieh ihn auf eine Linie: Über dem Finger steht vorher, was er dort bringt. ${num(CONFIG.train.price)} Gold, jeder weitere ${num(CONFIG.train.grow)} mehr. Höchstens ${num(CONFIG.train.maxTrains)} je Linie.`],
       ['wagon', 'Wagen', `Ein Wagen trägt ${num(CONFIG.train.wagon)} Stück mehr, höchstens ${num(CONFIG.train.maxWagons)} je Zug. ${num(CONFIG.wagon.price)} Gold, jeder weitere ${num(CONFIG.wagon.grow)} mehr.`],
       ['up', 'Ausbau', `Tipp einen Turm an. Jede der zwei Stufen: Schaden ${pct(T.up.damage)}, Reichweite ${pct(T.up.range)}, Vorrat ${pct(T.up.stock)}. Preis ${num(T.up.price[0])} und ${num(T.up.price[1])} Gold. Verkaufen gibt ${num(T.refund * 100)} % zurück.`],
@@ -168,7 +172,7 @@ export const TEXT = {
       ['wood', 'Wald und Wasser', 'Hier steht kein Turm. Gleise führen hindurch.'],
     ],
     foes: [
-      ['runner', 'Läufer', `Leben ${num(E.runner.hp)} im ersten Angriff, im letzten ${num(Math.round(E.runner.hp * LAST))}. Tempo ${num(E.runner.speed)}. Kostet das Tor ${num(E.runner.hurt)} Leben. Bringt ${num(E.runner.gold)} Gold.`],
+      ['runner', 'Läufer', `Leben ${num(E.runner.hp)} im ersten Angriff, im letzten ${num(Math.round(E.runner.hp * LAST))}. In deiner ersten Partie bis Angriff ${CONFIG.guide.ease.until} ${num((1 - CONFIG.guide.ease.hp) * 100)} % weniger. Tempo ${num(E.runner.speed)}. Kostet das Tor ${num(E.runner.hurt)} Leben. Bringt ${num(E.runner.gold)} Gold.`],
       ['swarm', 'Schwärmer', `Leben ${num(E.swarm.hp / E.runner.hp * 100)} % eines Läufers, Tempo ${num(E.swarm.speed)}. Klein und viele, ab Angriff 10. Kostet das Tor ${num(E.swarm.hurt)} Leben. Bringt ${num(E.swarm.gold)} Gold.`],
       ['brute', 'Gehörnter', `${num(E.brute.hp / E.runner.hp)}-mal so viel Leben wie ein Läufer, Tempo ${num(E.brute.speed)}. Jeder Treffer wirkt ${num(E.brute.armor)} schwächer. Kostet das Tor ${num(E.brute.hurt)} Leben. Ab Angriff 4. Bringt ${num(E.brute.gold)} Gold.`],
     ],

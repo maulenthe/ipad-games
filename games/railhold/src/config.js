@@ -1,6 +1,6 @@
 // All numbers of Railhold. World units = CSS px at 1180 x 660 (iPad Safari with tab bar).
 export const CONFIG = {
-  version: '0.4.0',
+  version: '0.99.0',
   slug: 'railhold',
   tickRate: 30,
   world: { w: 1180, h: 660 },
@@ -97,8 +97,9 @@ export const CONFIG = {
     ],
   },
   // One line when something new shows up, once per player. `time` = seconds on the screen.
+  // `rich` = gold in the purse from which the upgrade of a tower is offered.
   // `news` = seconds for the line after a breach and for the gold of the last attack.
-  tips: { time: 8, news: 6, order: ['raid', 'hungry', 'tough', 'up', 'brute', 'roads', 'shell', 'swarm', 'three', 'last'] },
+  tips: { time: 8, news: 6, rich: 300, order: ['raid', 'hungry', 'tough', 'up', 'rich', 'brute', 'roads', 'shell', 'swarm', 'three', 'last'] },
   // The special choice takes a tap once it was on the screen for `choiceWait` seconds with no finger down; after `choiceMax` seconds in any case (a lost finger must never lock it).
   choiceWait: 0.7, choiceMax: 3,
 

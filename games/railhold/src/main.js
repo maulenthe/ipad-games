@@ -15,9 +15,10 @@ import { harden, installSmoke } from './check.js';
 
 const $ = (id) => document.getElementById(id), canvas = $('game');
 const saver = createSaver(CONFIG.slug), meta = saver.meta(), fx = createFx(), at = { x: 0, y: 0 };
+// pick = the card of the special choice that is chosen but not yet taken
 // sheet: '' = the game is on the screen · title | menu | manual | ask:<what> = a sheet lies over it and the game stands still
 // news = a line about what just happened (breach, gold of the last attack) · sellSure = the tower whose sale waits for a second tap
-const ui = { sheet: 'title', speed: 1, saved: false, note: '', back: 'title', news: '', newsT: 0, sellSure: null, sellT: 0, choiceAge: 0, choiceOk: false };
+const ui = { sheet: 'title', speed: meta.speed, pick: -1, saved: false, note: '', back: 'title', news: '', newsT: 0, sellSure: null, sellT: 0, choiceAge: 0, choiceOk: false };
 let state = saver.load(), finger = null, lastFrame = 0, savedAt = 0;
 if (saver.broken && !state) ui.note = TEXT.dropped;
 if (state && (state.phase === 'won' || state.phase === 'lost' || (state.phase === 'intro' && !state.towers.length))) state = null;
@@ -35,7 +36,7 @@ const view = createRenderer($('valley'), canvas, fx, hand);
 caughtUp();
 const idle = () => { hand.cancel(); hand.selected = 0; hand.picked = null; hand.armed = null; finger = null; };
 /** Starts a new game. `guided` = with the intro (always for a player who has not finished it). */
-function begin(guided) { state = fresh(guided || !meta.guided); ui.sheet = ''; ui.saved = false; ui.note = ''; ui.speed = 1; savedAt = 0; idle(); guide.begin(); caughtUp(); fx.list.length = 0; saver.clear(); }
+function begin(guided) { state = fresh(guided || !meta.guided); ui.sheet = ''; ui.saved = false; ui.note = ''; ui.speed = meta.speed = 1; saver.keep(meta); savedAt = 0; idle(); guide.begin(); caughtUp(); fx.list.length = 0; saver.clear(); }
 const running = () => state.phase === 'play' || state.phase === 'reward' || (state.phase === 'intro' && state.towers.length > 0);
 const open = () => !ui.sheet && (state.phase === 'play' || state.phase === 'intro');
 
@@ -55,14 +56,16 @@ const ACT = {
   again: () => begin(),
   skip: () => { applyAction(state, { type: 'guide', on: false }); meta.guided = true; saver.keep(meta); saver.save(state); },
   reload: () => location.reload(),
-  speed: () => { ui.speed = ui.speed === 1 ? 2 : 1; },
+  speed: () => { ui.speed = meta.speed = ui.speed === 1 ? 2 : 1; saver.keep(meta); },
   cut: () => { applyAction(state, { type: 'remove', line: hand.selected }); hand.selected = 0; saver.save(state); },
-  up: () => { const t = state.towers.find((x) => x.id === hand.picked); if (!applyAction(state, { type: 'up', tower: hand.picked }) && t) hud.toast(TEXT.noGold(Math.ceil(CONFIG.towers.up.price[t.level - 1] - state.gold))); saver.save(state); },
+  up: () => { if (applyAction(state, { type: 'up', tower: hand.picked })) saver.save(state); else hud.refuse(); }, // its sheet names the missing gold and keeps counting
   // Selling asks first: the second tap within a few seconds sells.
   sell: () => { if (ui.sellSure !== hand.picked) { ui.sellSure = hand.picked; ui.sellT = 4; return; } ui.sellSure = null; if (applyAction(state, { type: 'sell', tower: hand.picked })) hand.picked = null; saver.save(state); },
   closeTower: () => { hand.picked = null; },
+  // A tap on a card (or its place on the map) only chooses it; „Nehmen“ takes it, because it cannot be undone.
   // The special choice takes a tap only after it has been on the screen for a moment with no finger down.
-  reward: (pick) => { if (ui.choiceOk && applyAction(state, { type: 'reward', pick: Number(pick) })) saver.save(state); },
+  reward: (pick) => { if (ui.choiceOk) ui.pick = Number(pick); },
+  take: () => { if (ui.pick >= 0 && applyAction(state, { type: 'reward', pick: ui.pick })) saver.save(state); },
   lift: (kind, e) => {
     if (finger !== null || !open()) return;
     guide.seen();
@@ -108,6 +111,7 @@ function update() {
 /** The intro and the tips look at the game once per frame. */
 function coach(dt) {
   if (ui.sheet) return;
+  if (state.phase !== 'reward') ui.pick = -1;
   ui.choiceAge = state.phase === 'reward' ? ui.choiceAge + dt : 0;
   ui.choiceOk = state.phase === 'reward' && (ui.choiceOk || (ui.choiceAge >= CONFIG.choiceWait && (fingers === 0 || ui.choiceAge >= CONFIG.choiceMax)));
   if (ui.sellSure && ((ui.sellT -= dt) <= 0 || ui.sellSure !== hand.picked)) ui.sellSure = null;
@@ -131,6 +135,7 @@ const loop = createLoop({
 function frame(dt, alpha = 0) {
   if (state._ev.length) fx.take(state._ev, state);
   coach(dt);
+  view.view.pick = ui.pick;
   view.draw(state, alpha, dt, stopped(), ui.sheet ? null : guide);
   hud.update(state, ui, hand, guide);
 }
@@ -159,6 +164,6 @@ window.__game = {
   get state() { return state; }, set state(s) { state = s; ui.sheet = ''; idle(); guide.begin(); caughtUp(); },
   ui, meta, hand, view, fx, guide, saver, hud, act, away, update, frame, stopped, harden, set dice(n) { dice = n; },
   /** A player who starts for the very first time. */
-  reset() { meta.guided = false; meta.tips = {}; saver.keep(meta); saver.clear(); state = fresh(); ui.sheet = 'title'; ui.saved = false; ui.note = ''; ui.speed = 1; idle(); guide.begin(); caughtUp(); fx.list.length = 0; fingers = 0; },
+  reset() { meta.guided = false; meta.tips = {}; saver.keep(meta); saver.clear(); state = fresh(); ui.sheet = 'title'; ui.saved = false; ui.note = ''; ui.speed = meta.speed = 1; ui.pick = -1; idle(); guide.begin(); caughtUp(); fx.list.length = 0; fingers = 0; },
 };
 installSmoke(window.__game);

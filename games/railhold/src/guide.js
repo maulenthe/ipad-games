@@ -3,18 +3,24 @@
 // render.js draws the finger and the ring. The steps are data (CONFIG.guide.steps); this file knows when each is done.
 import { CONFIG } from './config.js';
 import { markAt } from './sim/ground.js';
-import { price, station, upPrice } from './sim/state.js';
+import { lapOf, price, station, upPrice } from './sim/state.js';
 
 const G = CONFIG.guide;
 const WAITS = ['tower', 'line', 'mill', 'buy', 'link']; // steps that wait for the finger
 const P = { x: 0, y: 0, a: 0 };
 
 const linked = (s, id) => s.lines.some((l) => l.stops.includes(id));
+/** Since when (game time) each linked tower is empty: a tower that only waits for its first train needs no advice. */
+const dry = new Map();
+function watch(s) { for (const t of s.towers) if (t.stock >= 1 || t.down || !linked(s, t.id)) dry.delete(t.id); else if (!(dry.get(t.id) <= s.t)) dry.set(t.id, s.t); }
+const passedBy = (s, t) => { const l = s.lines.find((q) => q.stops.includes(t.id)); return l && s.t - dry.get(t.id) > lapOf(l._path.len, l.stops.length) + CONFIG.train.start; };
+
 const TIP = { // when a tip is due, and what it points at
   raid: (s) => [...s.yards, ...s.towers].find((x) => x.down),
-  hungry: (s) => s.wave >= 2 && s.gold >= Math.min(price(s, 'train'), price(s, 'wagon')) && s.towers.find((t) => !t.down && t.stock < 1 && linked(s, t.id)),
+  hungry: (s) => s.wave >= 2 && s.gold >= Math.min(price(s, 'train'), price(s, 'wagon')) && s.towers.find((t) => dry.has(t.id) && passedBy(s, t)),
   tough: (s) => s.wave >= 2 && !!s.plan,
   up: (s) => s.wave >= 3 && s.towers.length >= 2 && s.towers.every((t) => t.level === 1) && s.gold >= upPrice(s.towers[0]) && s.towers[0],
+  rich: (s) => s.gold >= CONFIG.tips.rich && s.towers.reduce((m, t) => (upPrice(t) <= s.gold && !(m && m.level <= t.level) ? t : m), null),
   // What comes is said before it comes: the plan of the next attack is known.
   brute: (s) => s.plan?.groups.find((q) => q.brute > 0),
   roads: (s) => s.plan?.groups.length >= 2 && s.plan.groups[1],
@@ -44,7 +50,7 @@ export function createGuide(meta, keep = () => {}) {
   }
 
   /** A new game begins (or a saved one is opened). */
-  g.begin = () => { g.step = ''; g.tip = ''; g.t = 0; g.bold = false; g.done = {}; g.over = false; };
+  g.begin = () => { dry.clear(); g.step = ''; g.tip = ''; g.t = 0; g.bold = false; g.done = {}; g.over = false; };
   /** The player has seen where the gate is and reaches for the tower. */
   g.seen = () => { g.done.goal = true; };
   /** The player did something else than the step asks for: show it again, bolder. */
@@ -72,6 +78,7 @@ export function createGuide(meta, keep = () => {}) {
       }
     } else {
       g.step = ''; g.bold = false;
+      if (!meta.tips.hungry) watch(s);
       if (g.tip) { // a tip stays for a few seconds, then it is known for good
         g.t += dt;
         if (g.t >= CONFIG.tips.time || s.phase !== 'play') { meta.tips[g.tip] = true; keep(); g.tip = ''; }

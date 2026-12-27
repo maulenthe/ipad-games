@@ -4,7 +4,7 @@ import { deflateSync, crc32 } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
 /** A player who knows the game: no intro, no tips. */
-const known = (page) => page.evaluate(() => { const g = window.__game; g.meta.guided = true; for (const k of ['raid', 'hungry', 'tough', 'up', 'brute', 'roads', 'shell', 'swarm', 'three', 'last']) g.meta.tips[k] = true; });
+const known = (page) => page.evaluate(() => { const g = window.__game; g.meta.guided = true; for (const k of ['raid', 'hungry', 'tough', 'up', 'rich', 'brute', 'roads', 'shell', 'swarm', 'three', 'last']) g.meta.tips[k] = true; });
 const tap = async (page, name, arg) => { await page.locator(arg === undefined ? `[data-act="${name}"]` : `[data-act="${name}"][data-arg="${arg}"]`).first().tap(); await page.waitForTimeout(350); };
 // `late(page, seconds)`: the good bot from tests/bots.js plays up to this second, then the picture is live.
 const late = async (page, sec, seed = 7919) => {
@@ -124,9 +124,20 @@ export default {
   poor: async (page) => { await late(page, 300); await page.evaluate(() => { window.__game.state.gold = 3; }); await page.locator('[data-act="lift"][data-arg="train"]').tap(); await page.waitForTimeout(300); },
   train: async (page) => {
     await late(page, 300); await page.evaluate(() => { window.__game.state.gold = 500; });
-    const p = await page.evaluate(() => { const l = window.__game.state.lines[0]._path, i = l.xs.length >> 1; return [l.xs[i], l.ys[i] + 40]; });
+    const p = await page.evaluate(() => { const l = window.__game.state.lines[0]._path, i = l.xs.length >> 1; return [l.xs[i], l.ys[i] + 52]; });
     await drag(page, [await slot(page, 'train'), p], false, true); await page.waitForTimeout(300); await must(page, 'Keine Linie unter dem Zug', () => !!window.__game.hand.info);
   },
+  // A fifth train: red and with its reason while the finger is still down.
+  full: async (page) => {
+    await late(page, 300); const p = await page.evaluate(() => { const s = window.__game.state, l = s.lines[0]; s.gold = 500; while (l.trains.length < 4) l.trains.push({ ...l.trains[0] }); const i = l._path.xs.length >> 1; return [l._path.xs[i], l._path.ys[i] + 52]; });
+    await drag(page, [await slot(page, 'train'), p], false, true); await page.waitForTimeout(300); await must(page, 'Kein Grund', () => window.__game.hand.deny.startsWith('Mehr als'));
+  },
+  // The track is pulled over a tower of its own line: that tower would lose its line, so the label is red.
+  cutoff: async (page) => {
+    await known(page); await page.evaluate(async () => { const g = window.__game, { newGame } = await import('./src/sim/state.js'), { applyAction: act } = await import('./src/sim/actions.js'), s = newGame(1); s.gold = 900; for (const [x, y] of [[392, 112], [752, 128]]) act(s, { type: 'build', ware: 'bolt', x, y }); act(s, { type: 'line', stops: ['d0', s.towers[0].id, s.towers[1].id] }); g.state = s; });
+    await drag(page, [[572, 112], [480, 150], [396, 114]], false); await page.waitForTimeout(300); await must(page, 'Kein Verlust gezeigt', () => window.__game.hand.lost.length === 1);
+  },
+  choicePicked: async (page) => { await late(page, 300); await page.evaluate(() => { const g = window.__game; g.state.offer = ['gold', 'clear']; g.state.phase = 'reward'; }); await page.waitForTimeout(1600); await tap(page, 'reward', 1); await must(page, 'Nicht gewählt', () => window.__game.ui.pick === 1); },
   tip: async (page) => { await late(page, 7 * 60 + 2); await page.evaluate(() => { delete window.__game.meta.tips.shell; }); await page.waitForTimeout(900); await must(page, 'Kein Hinweis', () => window.__game.guide.tip === 'shell'); },
   choice: async (page) => {
     await known(page);

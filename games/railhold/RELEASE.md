@@ -1,10 +1,23 @@
 # Railhold – Release-Check
 
-Stand 27.12.2026, v0.4.0, RH-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.99.0, RH-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik) in der CI, jeweils auch in der Härteprüfung.
 
-**Urteil:** Kein A-Punkt offen. Gegenprobe 1 (v0.3.0) nicht bestanden: Ziel richtig, 14 Stellen geraten, eine falsche Zahl, zwei teure Fehltipps. v0.4.0 behebt alle 15 Befunde an der Ursache (Abschnitt „Gegenprobe 1“). Zwei B-Punkte bleiben offen (mit Grund). Offen ist Gegenprobe 2 mit einem neuen Tester.
+**Urteil:** Kein A-Punkt offen. Gegenprobe 2 (v0.4.0) wurde ohne Lebensverlust gewonnen, aber nicht bestanden: 18 Stellen geraten, 4 davon schwer. v0.99.0 behebt alle schweren Stellen und sechs leichte (Abschnitt „v0.99“). Sechs leichte und zwei B-Punkte bleiben offen. Noch kein fremder Tester hat v0.99.0 gespielt.
 
 Belege: Tests in `tests/` (`node --test "games/railhold/tests/*.test.js"`, 82 Tests), der Smoke-Test `window.__smoke` in `src/check.js` (läuft in allen vier Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet, höchstens 6 Dinge in der Kopfleiste). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `check.js`). Bilder jedes Bildschirms: `node scripts/shots.mjs railhold [--vp 1180x660]`, 59 Szenen in `scenes.mjs`.
+
+## v0.99 – Befunde der Gegenprobe 2 (Tester rh-t2, v0.4.0, Sieg mit 20 von 20 Leben)
+
+| Befund | Geändert | Beleg |
+|---|---|---|
+| Verlängern über Depot oder vorletzten Halt hängte einen Turm ab, Vorschau grün | Das Ende löst nur Halte, die derselbe Zug gefangen hat. Lösen geht nur, indem man das Gleis auf den Halt zieht; dann roter Ring und „Turm verliert Anschluss“, nie grün | `hand.test.js` „Ende weiterziehen …“, „Einen Halt lösen …“, Szene `cutoff` |
+| Fünfter Zug grün, erst beim Loslassen abgelehnt | Grund rot, solange der Finger liegt: Züge, Wagen, Gold, falsche Ware, zweites Depot, erste Linie ohne Turm | Test „Unmögliches …“, Szene `full` |
+| Zug: Finger zählte, Turm: Symbol zählte; Abstand wechselte | Alles hängt 52 px über dem Finger (Zug und Wagen vorher 58, Turm 0 bis 86 durch den Hügel-Sprung); das Symbol zählt, der Sockel am Ziel leuchtet | Test „Am Finger gilt …“, Szenen `place`, `train` |
+| Talwahl mit einem Fehltipp | Karte wählt aus, „Nehmen“ bestätigt | Smoke, Szene `choicePicked` |
+| Am Ende 1.052 Gold ungenutzt | Hinweis auf den Ausbau ab 300 Gold, einmal je Spieler | `guide.test.js` „An empty tower …“ |
+| „danach 54“, Hinweis „leer“ zu früh, altes „Es fehlen 38“, Tempo nach Neuladen, Goldmeldungen übereinander, Leben 12 gegen 11 | „nächster: 54“; erst nach einem Umlauf; nur noch im Turmblatt, zählt mit; gemerkt; zusammengezählt; Nachschlagen nennt die leichtere erste Partie | Tests; Goldmeldung ohne Test |
+
+**Spannung der ersten Partie (64 Startwerte, `tests/first.mjs`):** guter Bot (alle 5 s) 46 Siege, Leben bei Sieg im Median 17; langsamer Bot (alle 10 s) 41 Siege, Leben bei Sieg im Median 14, die übrigen fallen in Angriff 16 bis 20. Der langsame Bot verliert also oft Leben und jede dritte Partie: **Angriffe 12 bis 20 nicht angezogen.**
 
 ## Gegenprobe 1 (Tester rh-t1, v0.3.0, ganze Partie, Sieg mit 3 von 20 Leben)
 

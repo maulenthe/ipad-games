@@ -36,8 +36,8 @@ export function createSaver(slug) {
     /** The game runs: forget earlier crashes. */
     healthy() { if (get(crashKey)) put(crashKey, null); },
     meta() {
-      const m = { guided: false, tips: {} };
-      try { const o = JSON.parse(get(metaKey) || '{}'); if (o && typeof o === 'object') { m.guided = o.guided === true; if (o.tips && typeof o.tips === 'object') for (const k in o.tips) m.tips[k] = true; } } catch { /* a fresh memory */ }
+      const m = { guided: false, tips: {}, speed: 1 };
+      try { const o = JSON.parse(get(metaKey) || '{}'); if (o && typeof o === 'object') { m.guided = o.guided === true; if (o.speed === 2) m.speed = 2; if (o.tips && typeof o.tips === 'object') for (const k in o.tips) m.tips[k] = true; } } catch { /* a fresh memory */ }
       return m;
     },
     keep(meta) { put(metaKey, JSON.stringify(meta)); },

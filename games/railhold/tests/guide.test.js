@@ -136,7 +136,7 @@ test('Tips: each comes once when its moment is there, never during the intro, an
   const g2 = createGuide(meta); second(s, g2, 2); assert.notEqual(g2.tip, 'raid', 'the next game knows it too');
   for (const k of CONFIG.tips.order) assert.ok(TEXT.tips[k], k);
   // Shells: the red depot opens.
-  const m = { guided: true, tips: { raid: true, hungry: true, tough: true, up: true, brute: true, roads: true, swarm: true, three: true, last: true } }, q = newGame(3), gq = createGuide(m);
+  const m = { guided: true, tips: { raid: true, hungry: true, tough: true, up: true, brute: true, roads: true, rich: true, swarm: true, three: true, last: true } }, q = newGame(3), gq = createGuide(m);
   act(q, { type: 'build', ware: 'bolt', x: H[0].x, y: H[0].y }); act(q, { type: 'line', stops: ['d0', q.towers[0].id] });
   second(q, gq, 2); assert.equal(gq.tip, ''); q.t = CONFIG.shellAt; second(q, gq, 1); assert.equal(gq.tip, 'shell');
 });
@@ -160,4 +160,16 @@ test('The first game: the second attack comes where the second tower stands', ()
     const plain = newGame(seed); act(plain, { type: 'build', ware: 'bolt', x: H[0].x, y: H[0].y }); act(plain, { type: 'line', stops: ['d0', plain.towers[0].id] });
     while (plain.wave < 1) { step(plain); plain._ev.length = 0; } assert.notEqual(plain.plan.groups[0].road, 'nw', 'every other game: any road but the last one');
   }
+});
+
+test('An empty tower: the advice waits until a whole round trip has not filled it, and then names it', () => {
+  const only = (tip) => ({ guided: true, tips: Object.fromEntries(CONFIG.tips.order.filter((k) => k !== tip).map((k) => [k, true])) });
+  const s = newGame(3), g = createGuide(only('hungry'));
+  act(s, { type: 'build', ware: 'bolt', x: H[0].x, y: H[0].y }); act(s, { type: 'line', stops: ['d0', s.towers[0].id] }); s.wave = 3; s.gold = 500;
+  s.towers[0].stock = 0; g.update(0.1, s); assert.equal(g.tip, '', 'its first train is still on the way');
+  s.t += 4; g.update(0.1, s); assert.equal(g.tip, ''); s.t += 60; g.update(0.1, s); assert.equal(g.tip, 'hungry');
+  // Gold piles up: once, the upgrade is offered at a tower that can take it.
+  const r = createGuide(only('rich')); s.gold = CONFIG.tips.rich - 1; r.update(0.1, s); assert.equal(r.tip, '');
+  s.gold = CONFIG.tips.rich; r.update(0.1, s); assert.equal(r.tip, 'rich'); const at = {}; assert.ok(r.ring(s, at)); assert.equal(at.x, s.towers[0].x);
+  s.towers[0].level = CONFIG.towers.maxLevel; const full = createGuide(only('rich')); full.update(0.1, s); assert.equal(full.tip, '', 'nothing left to upgrade');
 });

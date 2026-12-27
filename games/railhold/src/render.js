@@ -311,11 +311,13 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
     if (h.mode !== 'site' || !p) return;
     const x = h.tip.x + h.tip.ox, y = h.tip.y + h.tip.oy, col = CONFIG.wares[h.token].color;
     if (p.why === 'edge') { put(sprites[h.token], x, y + 11, 0.9, 1); return; }
+    // The socket glows where the tower will stand (a hill or free ground close by takes it); the tower itself keeps hanging over the finger.
     reachRing(p.x, p.y, p.range, p.ok ? col : null);
     if (p.risk) for (const q of DOTS) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < CONFIG.reach ** 2) { g.fillStyle = '#5B3C92'; g.beginPath(); g.arc(q.x, q.y, 5.5, 0, TAU); g.fill(); }
-    base(x, y, 31, h.token, p.ok ? 1 : 0, p.ok);
+    base(p.x, p.y, 31, h.token, p.ok ? 1 : 0, p.ok);
+    if (p.ok) { g.strokeStyle = PAPER; g.lineWidth = 5; warePath(g, h.token, p.x, p.y, 37); g.stroke(); }
     put(sprites[h.token], x, y + 11, 1.06, p.ok ? 0 : 1);
-    if (!p.ok) { g.strokeStyle = BAD; g.lineWidth = 5; warePath(g, h.token, x, y, 34); g.stroke(); }
+    if (!p.ok) { g.strokeStyle = BAD; g.lineWidth = 5; warePath(g, h.token, p.x, p.y, 34); g.stroke(); }
     label(siteRows(p, h.token, price(s, h.token), priceNext(s, h.token)), x, y, 84);
   }
   function reachRing(x, y, r, col) {
@@ -354,12 +356,13 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
   function overFinger(s) { // what the finger would hide: a ring around it and the effect above it
     const h = hand;
     if (h.mode === 'token') {
-      const l = 58;
-      g.save(); g.translate(h.x, h.y - l); g.fillStyle = 'rgba(42,43,46,.22)'; g.beginPath(); g.arc(2, 5, 28, 0, TAU); g.fill(); g.fillStyle = PAPER; g.beginPath(); g.arc(0, 0, 28, 0, TAU); g.fill();
+      g.save(); g.translate(h.tip.x + h.tip.ox, h.tip.y + h.tip.oy); g.fillStyle = 'rgba(42,43,46,.22)'; g.beginPath(); g.arc(2, 5, 28, 0, TAU); g.fill(); g.fillStyle = PAPER; g.beginPath(); g.arc(0, 0, 28, 0, TAU); g.fill();
+      if (h.deny) { g.strokeStyle = BAD; g.lineWidth = 5; g.stroke(); }
       icon(g, h.token, 0, 0, 0.95); g.restore();
-    } else if (h.mode && h.mode !== 'site' && !h.snapped) { g.strokeStyle = 'rgba(246,241,228,.85)'; g.lineWidth = 3; g.beginPath(); g.arc(h.x, h.y, 34, 0, TAU); g.stroke(); }
+    } else if (h.mode && h.mode !== 'site' && !h.snapped) { g.strokeStyle = h.deny ? BAD : 'rgba(246,241,228,.85)'; g.lineWidth = h.deny ? 5 : 3; g.beginPath(); g.arc(h.x, h.y, 34, 0, TAU); g.stroke(); }
     const rows = lineRows(h.info, h.mode === 'token' ? s.depots.find((d) => d.id === s.lines.find((l) => l.id === h.target)?.stops[0])?.ware ?? 'bolt' : h.ware);
-    if (h.refused) label([['no', TEXT.taken, '', BAD]], h.x, h.y, 62);
+    for (const id of h.lost) { const t = station(s, id); g.strokeStyle = BAD; g.lineWidth = 6; g.beginPath(); g.arc(t.x, t.y, 44, 0, TAU); g.stroke(); } // cut off by this drag
+    if (h.deny) label([['no', h.deny, '', BAD]], h.x, h.y, h.mode === 'token' ? 96 : 62);
     else if (rows.length) label(rows, h.x, h.y, h.mode === 'token' ? 96 : 62);
   }
 
@@ -401,12 +404,18 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
       const { x, y } = PLACE[kind], swell = calm ? 1 : 1 + 0.02 * Math.sin(time * 3 + i * 2);
       if (kind === 'marsh') { g.globalAlpha = 0.9; pond(g, CONFIG.marsh, sheets?.terrain?.[2]); g.globalAlpha = 1; }
       for (const h of kind === 'clear' ? CONFIG.hills.filter((q) => q.wood) : [null]) {
-        const cx = h ? h.x : x, cy = h ? h.y : y, rx = (kind === 'marsh' ? 118 : kind === 'clear' ? 82 : 60) * swell, ry = (kind === 'marsh' ? 56 : kind === 'clear' ? 60 : 50) * swell;
-        g.strokeStyle = 'rgba(42,43,46,.35)'; g.lineWidth = 9; g.beginPath(); g.ellipse(cx, cy + 3, rx, ry, 0, 0, TAU); g.stroke();
-        g.strokeStyle = PAPER; g.lineWidth = 6; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
+        const cx = h ? h.x : x, cy = h ? h.y : y, rx = (kind === 'marsh' ? 118 : kind === 'clear' ? 82 : 60) * swell, ry = (kind === 'marsh' ? 56 : kind === 'clear' ? 60 : 50) * swell, on = view.pick === i;
+        g.strokeStyle = 'rgba(42,43,46,.35)'; g.lineWidth = on ? 13 : 9; g.beginPath(); g.ellipse(cx, cy + 3, rx, ry, 0, 0, TAU); g.stroke();
+        g.strokeStyle = on ? CONFIG.wares.bolt.color : PAPER; g.lineWidth = on ? 9 : 6; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
       }
       if (kind === 'gold') { put(sprites.ygold, x, y + 8, 1.1); for (let q = 0; q < 5; q++) sack(g, x - 26 + q * 13, y + 26, 7); }
       if (kind === 'depot') put(sprites.depotbolt, x, y + 13, 1.1);
+    });
+  }
+  /** The numbers of both places, above tracks and trains. */
+  function offerNumbers(s) {
+    s.offer.forEach((kind, i) => {
+      const { x, y } = PLACE[kind];
       const bx = x - (kind === 'marsh' ? 104 : 58), by = y - 46;
       g.fillStyle = TEXTINK; g.beginPath(); g.arc(bx, by, 18, 0, TAU); g.fill(); g.fillStyle = PAPER; g.font = `700 21px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, bx, by + 1);
     });
@@ -420,7 +429,7 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
     const ahead = frozen ? 0 : alpha / CONFIG.tickRate;
     g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); g.clearRect(0, 0, view.w, view.h);
     g.setTransform(view.k * view.dpr, 0, 0, view.k * view.dpr, view.ox * view.dpr, view.oy * view.dpr);
-        if (s.phase === 'reward') offers(s);
+    if (s.phase === 'reward') offers(s);
     for (const l of s.lines) {
       if (hand.active() && hand.mode !== 'token' && hand.mode !== 'site' && l.id === hand.line) continue; // this one is drawn under the finger
       const w = s.depots.find((d) => d.id === l.stops[0]).ware, hot = hand.target === l.id || hand.selected === l.id;
@@ -440,6 +449,7 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
       g.fillStyle = 'rgba(42,43,46,.22)'; g.beginPath(); g.ellipse(x, y + 8, 6, 3, 0, 0, TAU); g.fill();
       g.fillStyle = CONFIG.wares.shell.color; warePath(g, 'shell', x, y - Math.sin(q * Math.PI) * 60, 6); g.fill(); g.strokeStyle = PAPER; g.lineWidth = 1.5; g.stroke();
     }
+    if (s.phase === 'reward') offerNumbers(s);
     marks(s); effects(); placing(s); overFinger(s); guiding(s, guide);
     if (frame?.finger && hand.active()) finger(hand.x, hand.y, 17);
     // The light tells the time: clear morning, plain noon, red evening.
