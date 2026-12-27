@@ -1,3 +1,4 @@
+import {currentEvent,chooseEvent} from './events.js'
 import { routes, buildings, start, limit, unlocked, report, tick, migrate, valid } from './sim.js'
 import { storage } from './storage.js'
 const $=q=>document.querySelector(q),modal=$('dialog'),map=$('#map'),side=$('aside')
@@ -90,14 +91,19 @@ function finance(){
  card('Sanierung',sub('Bei Zahlungsnot kannst du für 1.000 € aushelfen. Das kostet einen Fortschrittspunkt.')+btn('Aushilfsauftrag',()=>{s.cash+=1000;s.done=Math.max(0,s.done-1)},'',s.flight||s.cash>=500))
 }
 function airportMap(){
- return list([[41,63],[29,32],[86,44],[12,44],[50,24],[87,25],[69,12]],([x,y],i)=>btn(buildings[i]+' '+(s.build[i]||'+'),()=>{tab=1;focusBuilding=i;side.scrollTop=0},'pin '+(tab===1&&focusBuilding===i?'selected':''),false,'left:'+x+'%;top:'+y+'%'))+
+ const ev=currentEvent(s), pending=ev&&s.eventWeek!==s.week
+ const dock=pending?'<div class="airport-dock"><strong>⚑ '+ev.title+'</strong><span>Entscheide über den nächsten Flugtag</span>'+btn('Entscheidung ansehen',()=>{tab=0;side.scrollTop=0},'primary')+'</div>':
+ '<div class="airport-dock"><strong>✈ '+(s.flight?'Flugtag läuft':'Bereit zum Abflug')+'</strong><span>'+report(s).count+' Flüge · '+euros(report(s).net)+' erwartet</span>'+btn(s.flight?'In Betrieb · '+s.flight+' s':'Flugtag starten',()=>s.flight=10,'primary',s.flight||!s.lines.some(Boolean))+'</div>'
+ return dock+ '<div class="sky-badge">✈ <b>WOCHE '+s.week+'</b> · '+(s.flight?'FLUGBETRIEB':'FLUGPLANUNG')+'</div><div class="air-traffic" aria-hidden="true"><span>✈</span><span>✈</span><span>✈</span></div>'+list([[41,63],[29,32],[86,44],[12,44],[50,24],[87,25],[69,12]],([x,y],i)=>btn(buildings[i]+' '+(s.build[i]||'+'),()=>{tab=1;focusBuilding=i;side.scrollTop=0},'pin '+(tab===1&&focusBuilding===i?'selected':''),false,'left:'+x+'%;top:'+y+'%'))+
  (s.flight?'<svg class="jet" style="left:'+(100-s.flight*10)+'%;top:'+(s.flight<5?68+s.flight*3:77)+'%" viewBox="0 0 160 60"><path fill="ivory" stroke="#214059" stroke-width="2" d="M5 10H19L39 30H119Q147 30 153 41Q149 48 30 46Z"/><path fill="#d85331" d="M5 10H19L39 30H18Z M27 39H132V43H29Z"/><path fill="white" stroke="#204159" d="M96 40L55 58H38L69 40"/><path stroke="#204159" stroke-dasharray="3" stroke-width="4" d="M47 35H133"/></svg>':'')
 }
 function airport(){
  let r=report(s)
- if(tab===0)return card('Woche '+s.week+' · '+euros(r.net),sub(r.count+' Flüge · '+r.miss+' Ausfälle · Ruf '+s.rep+' %')+
- (!r.count?'<p>Buche unten die erste Linie nach Hamburg.</p>':'')+
- btn(s.flight?'In Betrieb · '+s.flight+' s':'Flugplan starten',()=>s.flight=10,'primary',s.flight||!r.count)+
+ if(tab===0)return (currentEvent(s)?card(currentEvent(s).title,
+ '<p>'+currentEvent(s).detail+'</p>'+ (s.eventWeek===s.week?sub('✓ Entscheidung getroffen. Rufänderung nach der Woche '+(s.eventReputation>0?'+':'')+s.eventReputation):
+ list(['a','b'],choice=>{const [label,cost,delay,rep]=currentEvent(s)[choice];return btn(label+' · '+euros(cost)+'<small>'+(delay?'Ein Flug fällt aus · ':'')+'Ruf '+(rep>0?'+':'')+rep+'</small>',()=>{chooseEvent(s,choice);flash('Entscheidung getroffen')},'',cost>0&&s.cash<cost||s.flight)}))):'')+card('Woche '+s.week+' · '+euros(r.net),sub(r.count+' Flüge · '+r.miss+' Ausfälle · Ruf '+s.rep+' %')+
+ (!r.count?'<p>Buche unten die erste Linie nach Hamburg.</p>':'')+(currentEvent(s)&&s.eventWeek!==s.week?'<p>Triff zuerst deine Entscheidung zum Ereignis.</p>':'')+
+ btn(s.flight?'In Betrieb · '+s.flight+' s':'Flugplan starten',()=>s.flight=10,'primary',s.flight||!s.lines.some(Boolean)||(currentEvent(s)&&s.eventWeek!==s.week))+
  (r.miss?'<p>Engpass! Die ersten Linien haben Vorrang. Jeder Ausfall kostet 220 €.</p>':'')+
  sub(list(['Plätze','Terminal','Fracht','Boden','Service'],(n,i)=>n+' '+r.used[i]+'/'+limit(s,i)+'  ')))+
  list(routes,(name,i)=>{

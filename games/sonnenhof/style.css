@@ -120,3 +120,10 @@ dialog small{margin-top:8px}
   .hint{font-size:14px;padding:8px}
   select{min-height:44px;padding:7px}
 }
+
+#mapAction{position:absolute;z-index:3;left:4%;right:4%;bottom:1%;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+#mapAction .map-status,#mapAction>span{background:#173e32ed;color:white;border-radius:12px;padding:7px 12px;box-shadow:0 2px 6px #0004}
+#mapAction small{color:#f9dd90}#mapAction button{pointer-events:auto;background:#ffe19b;color:#213d30;box-shadow:0 2px 8px #0005;font-size:15px;min-height:44px}
+@media(max-width:850px){#mapAction .map-status{display:none}#mapAction{justify-content:flex-end}}
+
+#mapAction button.map-request{text-align:left;background:#173e32ed;color:white;line-height:1.15}#mapAction button.map-request small{color:#ffe49e;margin-top:3px}@media(max-width:850px){#mapAction button.map-request{font-size:12px;padding:5px 8px}}

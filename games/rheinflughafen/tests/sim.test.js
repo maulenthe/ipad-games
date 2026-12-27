@@ -38,3 +38,43 @@ test('old flight in progress settles once, field data stays out', () => {
   assert.equal(state.cash,5000+net)
   assert.equal(state.done,2)
 })
+
+test('airport incident requires an affordable decision and applies consequences once', async()=>{
+ const {currentEvent,chooseEvent}=await import('../src/events.js')
+ const s=start(0)
+ s.lines[0]=2
+ s.week=2
+ assert.equal(currentEvent(s).title,'Nebel am Morgen')
+ const before=s.cash
+ assert.ok(chooseEvent(s,'a'))
+ assert.equal(s.cash,before-280)
+ assert.ok(!chooseEvent(s,'a'))
+ s.flight=10
+ pass(s,10)
+ assert.equal(s.rep,80)
+ assert.equal(s.week,3)
+ assert.ok(chooseEvent(s,'b'))
+})
+
+test('unmitigated incident removes a flight and lowers reputation',async()=>{
+ const {chooseEvent}=await import('../src/events.js')
+ const s=start(0)
+ s.lines[0]=2;s.week=2
+ assert.ok(chooseEvent(s,'b'))
+ const r=report(s)
+ assert.equal(r.count,1)
+ assert.equal(r.miss,1)
+ s.flight=10
+ pass(s,10)
+ assert.equal(s.done,1)
+ assert.equal(s.rep,67)
+})
+
+
+test('airport can make the free incident decision even when in debt',async()=>{
+ const {chooseEvent}=await import('../src/events.js')
+ const s=start(0)
+ s.week=2;s.cash=-100
+ assert.ok(!chooseEvent(s,'a'))
+ assert.ok(chooseEvent(s,'b'))
+})
