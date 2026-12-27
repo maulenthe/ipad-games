@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.88.0 · 2026-12-27 · Erst zeigen, dann zählen
+
+Ein zweiter fremder Tester hat v0.87.0 gespielt. Alle Zahlen stimmten, aber er musste 18-mal raten. Das ist behoben.
+
+- **Belohnungen, die sich unterscheiden.** Jede Karte sagt ihre eigene Wirkung: „Jetzt auf Berlin–München: 72 → 206 Plätze je Minute.“ Die Karten liegen als Streifen am unteren Rand, die ganze Karte bleibt sichtbar. Kurz vor dem Ziel gibt es keine Wahl mehr.
+- **Regeln stehen da, bevor sie zählen.** Beim ersten roten Ring hält die Einführung die Uhr an und erklärt Ring und Sterne. Der Ring hat zwei Marken mit je einem Stern.
+- **Der nächste Preis steht auf der Karte:** „40 Tsd. € · danach 58“.
+- **Fahnen sagen, was kommt:** „Messe +7“ zählt herunter und bleibt kurz stehen.
+- **Ratschläge passen zur Lage:** Ist kein Flugzeug frei, sagt der Hinweis beide Handgriffe. Beim freien Flugzeug steht, wo die meisten warten.
+- **Weniger übereinander.** „+3“ weicht der Fahne aus. Der Ring der Hilfe liegt unter Namen und Zahlen. Schildchen stehen weiter von der Linie. Die zwei Blau der Routen liegen weit auseinander.
+- **Nach der Einführung** steht da, dass sie eine Übung war und Sterne ab Level 1 zählen. Der Start des nächsten Levels sieht aus wie ein Knopf: „Losfliegen“.
+- Das Gebäude der Karriere heißt jetzt „Hangar“. „Halle“ ist nur noch der Warteplatz einer Stadt.
+- Im Menü der Einführung gibt es nur noch „Neu starten“. Die Reiter in „So spielst du“ bleiben an ihrer Stelle.
+- Nach einem Neustart der App wiederholt die Einführung nichts, was sie schon gesagt hat. Solange eine Belohnung wartet, steht oben „Wochenende“.
+
 ## v0.87.0 · 2026-12-27 · Nichts mehr raten
 
 Ein fremder Tester hat v0.86.0 nur mit Bildern und Fingern gespielt und musste an 14 Stellen raten. Jede ist behoben.

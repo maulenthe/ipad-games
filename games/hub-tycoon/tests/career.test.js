@@ -11,9 +11,11 @@ import { run } from './helpers.js';
 
 test('stars of the old career stay and keep their levels open', () => {
   const old = { step: 5, unlockedScenario: 2, stars: { scenario: 3, network: 1 }, freeCompanyBest: 12 };
-  assert.deepEqual(cleanCareer(old), { stars: { scenario: 3, network: 1 }, unlockedScenario: 2, learned: true, tips: {}, fast: false });
+  assert.deepEqual(cleanCareer(old), { stars: { scenario: 3, network: 1 }, unlockedScenario: 2, learned: true, tips: {}, fast: false, intro: [] });
   assert.equal(cleanCareer({ unlockedScenario: 99, stars: { scenario: 'x', free: 3 } }).unlockedScenario, CONFIG.levels.length - 1);
-  assert.deepEqual(cleanCareer(null), { stars: {}, unlockedScenario: 0, learned: false, tips: {}, fast: false });
+  assert.deepEqual(cleanCareer(null), { stars: {}, unlockedScenario: 0, learned: false, tips: {}, fast: false, intro: [] });
+  // Blind test 2: the sentences of the guided flight that were said stay said after a restart of the app.
+  assert.deepEqual(cleanCareer({ intro: ['goal', 'lose', 'nonsense', 7] }).intro, ['goal', 'lose']);
   assert.equal(cleanCareer({ fast: true }).fast, true, 'the speed the player left with stays');
   assert.deepEqual(cleanCareer({ learned: true, tips: { cash: true, nonsense: true } }).tips, { cash: true });
 });

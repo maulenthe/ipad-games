@@ -24,7 +24,9 @@ export function cleanCareer(meta) {
   for (const id of Object.keys(CONFIG.tips)) if (meta?.tips?.[id]) tips[id] = true;
   // Who holds a star has flown before: the guided flight is behind them.
   // fast: the player left the game at double speed and finds it so again.
-  return { stars, unlockedScenario: Math.max(0, Math.min(LEVELS.length - 1, open)), learned: Boolean(meta?.learned) || open > 0, tips, fast: Boolean(meta?.fast) };
+  return { stars, unlockedScenario: Math.max(0, Math.min(LEVELS.length - 1, open)), learned: Boolean(meta?.learned) || open > 0, tips, fast: Boolean(meta?.fast),
+    // intro: sentences of the guided flight that were already said (ids of CONFIG.guide.steps)
+    intro: (Array.isArray(meta?.intro) ? meta.intro : []).filter((id) => Object.hasOwn(CONFIG.guide.steps, id)) };
 }
 
 /** Career after a won level. */

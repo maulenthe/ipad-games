@@ -13,6 +13,7 @@ import { bandRadius, bandStart, chipSpot, fitLevel, planeOnScreen, traceArc } fr
 const C = THEME.color;
 const S = THEME.size;
 const TAU = Math.PI * 2;
+const FLAG_STAYS = 6000;
 const CLOUDS = [[0, 0.2, 1.1], [0.42, 0.66, 1.45], [0.74, 0.34, 0.9]]; // start, height, size
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const tmp = { x: 0, y: 0, angle: 0 };
@@ -26,6 +27,7 @@ export function createRenderer(canvas) {
   canvas.before(back);
   let w = 1; let h = 1; let dpr = 1;
   let fit = null; let backKey = '';
+  const flag = { city: null, until: 0 }; // the airport of the last crowd: its flag stays FLAG_STAYS ms after the last traveller
   const shown = new Map(); // eased values of the picture (ring, birth of a city, route flash), by key
   const pops = []; // rising "+3" after a landing
   let missed = null; // where a drag ended on nothing
@@ -159,7 +161,12 @@ export function createRenderer(canvas) {
     const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > hall * 0.58;
     const near = ease(`m${id}`, crowded ? wide : S.city - S.band - S.bandWidth / 2 + (at.dx ? 3 : 0) + state.cities[id].terminal * 7 + (at.dx && state.cities[id].runway ? 32 : 0), dt);
     drawText(TEXT.city[id], at.x + at.dx * near, at.y + at.dy * near);
-    if (state.rush?.city === id) drawFlag(TEXT.rush[state.level], p, fit.flag[id], bandRadius(hall), Math.abs(at.y - p.y) + near);
+    // The flag says what comes: "Messe +7" counts down while the travellers arrive, and stays a moment after the last one.
+    if (state.rush?.city === id) { flag.city = id; flag.until = performance.now() + FLAG_STAYS; }
+    if (flag.city === id && (state.rush?.city === id || performance.now() < flag.until)) {
+      const left = state.rush?.city === id ? state.rush.left : 0;
+      drawFlag(left ? `${TEXT.rush[state.level]} +${left}` : TEXT.rush[state.level], p, fit.flag[id], bandRadius(hall), Math.abs(at.y - p.y) + near);
+    }
   }
 
   /** A crowd is announced by a flag at the airport: above it on a pole, or where no neighbour stands (`fit.flag`). */
@@ -275,6 +282,8 @@ export function createRenderer(canvas) {
     if (view.drag) drawDrag(state, view);
     for (const id in state.cities) drawCity(state, id, view, now, dt);
     for (const plane of state.planes) drawAircraft(state, plane, view);
+    // The ring and the dotted way of the guide lie under names, numbers and signs: what the guide points at stays readable.
+    if (view.mark) drawMark(view.mark, now);
     if (state.cash !== null) for (const route of state.routes) drawProfit(route, now);
     for (const id in state.cities) drawTooMany(ctx, fit.at[id].x, fit.at[id].y, hallOf(state, id), state.cities[id].waiting.length);
     for (const id in state.cities) drawName(state, id, dt);
@@ -298,14 +307,13 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.moveTo(missed.x - 7, missed.y - 7); ctx.lineTo(missed.x + 7, missed.y + 7); ctx.moveTo(missed.x + 7, missed.y - 7); ctx.lineTo(missed.x - 7, missed.y + 7); ctx.stroke();
       ctx.globalAlpha = 1;
     }
-    if (view.mark) drawMark(view.mark, now);
     if (view.planeDrag) drawLifted(state, view);
   }
 
   return {
     resize, setLevel, draw, chipAt: (route) => chipSpot(fit, route.a, route.b),
     get fit() { return fit; },
-    forget() { shown.clear(); pops.length = 0; missed = null; },
+    forget() { shown.clear(); pops.length = 0; missed = null; flag.city = null; },
     miss(x, y) { missed = { x, y, at: performance.now() }; },
     pop(city, text) { if (pops.length < 12) pops.push({ city, text, at: performance.now() }); },
   };

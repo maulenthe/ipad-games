@@ -96,7 +96,7 @@ export function createUI(root, on) {
   function show(name, ...content) {
     career = null;
     modal.className = `modal open ${name}`;
-    modal.replaceChildren(el('section', { class: 'sheet' }, ...content));
+    modal.replaceChildren(el('section', { class: 'sheet' }, ...content.filter(Boolean)));
     kind = name;
     on.modal(true);
   }
@@ -140,8 +140,9 @@ export function createUI(root, on) {
       el('h2', {}, levelNo(level.id) ? TEXT.levelName(levelNo(level.id), TEXT.level[level.id]) : TEXT.level[level.id]),
       el('p', {}, TEXT.goal(level.goal)),
       button(TEXT.resume, 'resume', close, true),
-      button(TEXT.restart, 'restart', () => ask('restart', again, openMenu)),
-      button(TEXT.intro, 'intro', () => ask('intro', () => on.intro(), openMenu)),
+      // In the guided flight "Neu starten" is the way to begin it again: a second button for the same thing would only puzzle.
+      button(TEXT.restart, 'restart', () => ask(levelNo(level.id) ? 'restart' : 'restartIntro', again, openMenu)),
+      levelNo(level.id) ? button(TEXT.intro, 'intro', () => ask('intro', () => on.intro(), openMenu)) : null,
       button(TEXT.manual, 'manual', () => openManual(openMenu)),
       button(c.learned ? TEXT.career : TEXT.toTitle, 'leave', () => (c.learned ? openCareer() : openHome())),
       el('small', { class: 'version' }, TEXT.version(GAME.version)));
@@ -185,12 +186,12 @@ export function createUI(root, on) {
 
   function openWeekend(state) {
     show('weekend',
-      el('h2', {}, TEXT.weekend.title),
-      el('p', {}, state.level === CONFIG.intro.id ? TEXT.weekend.first : TEXT.weekend.sub),
-      // Every card says what it is, and what it would change in the game as it stands. A tap chooses at once.
-      el('div', { class: 'cards' }, ...state.choice.map((id, index) => el('button', { class: 'card', 'data-act': 'perk', onclick: () => { close(); on.choose(index); } },
-        perkPicture(id, true, index),
-        el('b', {}, TEXT.perk[id].title), el('span', {}, TEXT.perk[id].text), el('span', { class: 'now' }, on.perkNow(id))))));
+      // The sheet is a strip at the bottom, as high as the bar it lies on: no airport stands under it, the whole map stays in view.
+      el('div', { class: 'ask-row' }, el('h2', {}, TEXT.weekend.title), el('p', {}, state.level === CONFIG.intro.id ? TEXT.weekend.first : TEXT.weekend.sub)),
+      // Every card says what it is, and in its second line what it changes in the game as it stands ("Jetzt …"). A tap chooses at once.
+      ...state.choice.map((id, index) => el('button', { class: 'card', 'data-act': 'perk', onclick: () => { close(); on.choose(index); } },
+        perkPicture(id),
+        el('span', { class: 'words' }, el('span', { class: 'what' }, el('b', {}, TEXT.perk[id].title), el('span', {}, TEXT.perk[id].text)), el('span', { class: 'now' }, on.perkNow(id))))));
   }
 
   /** advice: { code, city?, n?, plane? } from sim/advice.js. */
@@ -200,7 +201,7 @@ export function createUI(root, on) {
     const again = () => { close(); on.start(level.id); };
     if (state.level === CONFIG.intro.id) {
       // The guided flight ends like every level: with its stars and the sentence about the next one.
-      show('end', el('h2', {}, TEXT.end.won), stars(over.stars, 56), el('p', {}, TEXT.end.intro), el('p', {}, over.stars === 3 ? TEXT.end.best : TEXT.end.more(over.stars)),
+      show('end', el('h2', {}, TEXT.end.won), stars(over.stars, 56), el('p', {}, TEXT.end.intro), el('p', { class: 'note' }, TEXT.end.practice),
         button(TEXT.end.toCareer, 'next', () => openCareer(), true));
     } else if (over.won) {
       show('end',
@@ -251,7 +252,8 @@ export function createUI(root, on) {
       el('button', { class: 'key x', 'data-act': 'close', 'aria-label': TEXT.back, onclick: openHome }, icon('close')),
       ...tags.filter(Boolean),
       next ? el('button', { class: 'next', 'data-act': 'play', onclick: () => leave('play', () => on.start(next.id), () => openCareer()) },
-        el('b', {}, TEXT.levelName(levelNo(next.id), TEXT.level[next.id])), el('span', {}, TEXT.goal(next.goal)))
+        el('span', { class: 'what' }, el('b', {}, TEXT.levelName(levelNo(next.id), TEXT.level[next.id])), el('span', {}, TEXT.goal(next.goal))),
+        el('span', { class: 'go' }, icon('play'), TEXT.play)) // it is the button that starts the level, and it looks like one
         : el('p', { class: 'next done' }, TEXT.home.done));
     kind = 'career';
     on.modal(true);
@@ -410,9 +412,10 @@ export function createUI(root, on) {
         cash.hidden = state.cash === null;
         cash.textContent = money(state.cash ?? 0);
       }
-      const day = Math.max(0, Math.min(6, Math.floor((state.time / weekSeconds(level) - state.week) * 7)));
+      // While the reward waits the week is over: the head says "Wochenende", like the sheet.
+      const day = state.choice ? 7 : Math.max(0, Math.min(6, Math.floor((state.time / weekSeconds(level) - state.week) * 7)));
       if (changed('day', day)) {
-        dayName.textContent = TEXT.days[day];
+        dayName.textContent = day === 7 ? TEXT.weekend.title : TEXT.days[day];
         days.forEach((n, i) => { n.className = i < day ? 'past' : i === day ? 'now' : ''; });
       }
 
@@ -424,13 +427,14 @@ export function createUI(root, on) {
       // The cards of the shop stay the same nodes: a finger that rests on one while its price changes still buys.
       if (changed('shop', level.shop ? `${state.level} ${level.shop}` : '')) {
         shop.replaceChildren(...(level.shop ?? []).map((type) => el('button', { class: 'buy', 'data-act': 'buy', 'data-type': type, onclick: () => on.buy(type) },
-          planeIcon(type, 52), el('span', {}, el('b', {}, TEXT.plane[type].name, el('span', { class: 'cost' })), el('span', {}, TEXT.plane[type].fact)))));
+          planeIcon(type, 52), el('span', {}, el('b', {}, TEXT.plane[type].name, el('span', { class: 'cost' })), el('span', { class: 'line' }, el('span', {}, TEXT.plane[type].fact), el('span', { class: 'then' }))))));
         for (const type of level.shop ?? []) { last[`cost ${type}`] = last[`short ${type}`] = undefined; }
         last.mark = undefined; // the marked card is a new node
       }
       for (const card of shop.children) {
         const type = card.dataset.type; const price = planePrice(state, type);
-        if (changed(`cost ${type}`, price)) card.querySelector('.cost').textContent = money(price);
+        // Under the price stands the next one: every buy makes every aircraft dearer, and the card shows it before the buy.
+        if (changed(`cost ${type}`, price)) { card.querySelector('.cost').textContent = money(price); card.querySelector('.then').textContent = TEXT.then(planePrice({ bought: state.bought + 1 }, type)); }
         if (changed(`short ${type}`, state.cash < price)) card.classList.toggle('short', state.cash < price);
       }
       const lifted = Boolean(view.planeDrag);

@@ -1,5 +1,5 @@
 // All tunable values. Levels unlock ideas one by one: network (1–2), money (3–4), airport building (5–6).
-export const GAME = { slug: 'hub-tycoon', version: '0.87.0' };
+export const GAME = { slug: 'hub-tycoon', version: '0.88.0' };
 
 export const SAVE_VERSION = 36;
 
@@ -39,6 +39,7 @@ export const CONFIG = {
   },
 
   weekSeconds: 45,
+  lastStretch: 0.1, // with this share of the goal (or less) still missing, a weekend brings no reward: the choice would change nothing
   perks: {
     prop: { planes: ['prop'] },
     prop2: { planes: ['prop', 'prop'] },
@@ -136,11 +137,11 @@ export const CONFIG = {
       empty: { mark: 'move' },
       close: { mark: 'route' },
       ring: { mark: 'move' },
-      lose: { mark: 'ring', time: 7 },
-      stars: { mark: 'stars', time: 7 },
+      lose: { mark: 'ring', hold: true, time: 6 }, // the clock holds: the rule is read before a star is lost
+      stars: { mark: 'stars', hold: true, time: 6 },
       win: { mark: 'goal', time: 6 },
     },
-    order: ['route', 'fly', 'goal', 'shape', 'city', 'park', 'empty', 'close', 'ring', 'lose', 'stars', 'win'],
+    order: ['route', 'fly', 'goal', 'shape', 'city', 'park', 'empty', 'close', 'lose', 'stars', 'ring', 'win'],
   },
   // Said once, the first time it matters. time: seconds the sentence stands; without it the tip waits for the move (at most `tipWait`).
   tips: {
@@ -152,7 +153,6 @@ export const CONFIG = {
     rush: { mark: 'flag', time: 8 },
     build: { mark: 'tap' },
     buy: { mark: 'shop' },
-    dearer: { mark: 'shop', time: 8 },
     broke: { mark: 'cash', time: 8 },
     profit: { mark: 'profit', time: 8 },
   },

@@ -9,7 +9,7 @@
 - **Rot gehört dem Alarm** (`alarm` `#d23f31`): Ring, überfüllte Halle, Verlust. Keine Route ist rot.
 - **Farbe gehört den Routen.** Acht satte Farben mit hellem Rand, keine davon hell oder rot (`theme.js routes`, jede mindestens 3 : 1 auf Papier). Linie, Leitwerk und Wartende einer Route haben dieselbe Farbe; ein hohles Zeichen mit Tintenrand heißt: kein Weg.
 - **Flugzeuge sind weiß** mit Tintenlinie. Schatten und Streifen am Heck haben die Farbe der Route. Der Streifen wird länger, je voller das Flugzeug ist.
-- **Orange (`sun` `#d9822b`) sagt: Jetzt oder neu.** Heute, Fortschritt, Fahne (auf einem Mast am Flughafen, an der Seite, wo kein Nachbar steht), die drei Sterne im Kopf, Stern, was eine Belohnung dazugibt, und der Ring um das, wovon die Hilfe gerade spricht.
+- **Orange (`sun` `#d9822b`) sagt: Jetzt oder neu.** Heute, Fortschritt, Fahne (auf einem Mast am Flughafen, an der Seite, wo kein Nachbar steht, mit der Zahl der Reisenden: „Messe +7“), die Sterne an den zwei Marken des roten Rings, die drei Sterne im Kopf, Stern, was eine Belohnung dazugibt, und der Ring um das, wovon die Hilfe gerade spricht.
 - **Form nennt den Ort.** Jede Stadt hat in ihrem Level ein eigenes Zeichen.
 - **Schrift:** Iowan Old Style (auf dem iPad vorhanden), sonst Palatino oder Georgia. Eine Familie für alles, normale Schreibweise.
 - **Karten:** einzelne Papierstücke mit gerissenem Rand. Der Hauptknopf ist aus Tinte, Nebenknöpfe sind nur getönt. Höchstens drei Angaben oben.

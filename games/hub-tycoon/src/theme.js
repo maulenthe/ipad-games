@@ -18,7 +18,7 @@ export const THEME = {
   },
   // One strong colour per route, the same for its line, its aircraft and its travellers: readable on the painting (with the paper
   // rim) and on paper. No red: red is the alarm. Navy and sky blue differ in lightness, so nobody needs to tell hues apart.
-  routes: ['#c56f0c', '#8c3f6b', '#1f4f7d', '#0f7f78', '#2a86c4', '#6b4526', '#5d4fa0', '#4a7a2c'],
+  routes: ['#c56f0c', '#8c3f6b', '#1f4f7d', '#4a7a2c', '#6b4526', '#0f7f78', '#5d4fa0', '#2a86c4'],
   // The home airport of the career: the same paper and ink, with a few painted grounds and the lamps of the evening.
   airfield: { asphalt: '#7d8990', apron: '#cfd2c2', grass: '#a8c67e', mown: '#c9dc9e', field: 'rgba(248,241,223,0.22)', tree: '#6f9c6c', leaf: '#9cbf7e',
   roof: '#b9c9c6', wood: '#dcbc82', tile: '#b17b4f', glass: '#5fa9a1', dusk: 'rgba(36,46,96,0.36)', lamp: '#ffe7a0', door: '#586470', woodShade: '#c9a66b', glassLit: '#8fc4bb', lampShade: '#f2cf7a', shade: 'rgba(23,56,68,0.18)', rim: 'rgba(248,241,223,0.55)' },

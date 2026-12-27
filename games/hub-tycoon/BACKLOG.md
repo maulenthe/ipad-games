@@ -2,21 +2,21 @@
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-27, HT-Reserve, v0.87.0)
+## Übergabenotiz (2026-12-27, HT-Reserve, v0.88.0)
 
-- **Gegenprobe 1 nicht bestanden, 14 Befunde behoben:** `RELEASE.md`, Abschnitt „Gegenprobe 1“ (Befund, Ursache, Prüfung). Offen: Gegenprobe 2 mit neuem Tester, B17 (Härte), was nur am Gerät geht.
-- **Hilfe:** `src/guide.js` (rein): `introStep` beginnt sofort mit der Route; Reihenfolge in `CONFIG.guide.order`. `levelStep` kennt neu `danger` (erster Ring), `broke` (Kasse leer), `close` (leere Route, kein Flugzeug frei).
-- **Sterne im Kopf:** `ui.js goalStars`, Satz bei Verlust in `main.js showEvents`.
-- **Belohnungs-Satz:** `sim/advice.js perkEffect` liefert Code und Zahlen, `TEXT.perkNow` den Satz.
-- **Preise:** `Preis + step × Käufe` (`CONFIG.planes.*.step`, `CONFIG.build.*.step`); der Hinweis liest dieselben Werte.
-- **Platz auf der Karte:** `view.js fitLevel` legt fest, wo Name, „+3“ (`fit.pop`) und Fahne (`fit.flag`) stehen; Kopf und Leiste über `CONFIG.ui.hudBar` und `maxHall`.
-- **Wochenende:** öffnet erst ohne Finger im Bild; eine Aktion währenddessen wartet in `queued`. Kein Tipp-Schutz mehr.
-- **`play.mjs`:** Der erste Tipp nach jedem Ziehen geht unter der stehenden Uhr verloren (Werkzeug, siehe `RELEASE.md` unten). Beim Spielen nach jedem `drag` einmal ins Leere tippen.
-- SAVE_VERSION 36 (unverändert; `career.fast` ist neu und optional).
+- **Gegenprobe 2 nicht bestanden (18-mal geraten), alle Befunde behoben:** `RELEASE.md`, Abschnitt „Gegenprobe 2“ (Befund, Ursache, Änderung, Beleg). Offen: Gegenprobe 3, B17 (Härte), Gerät.
+- **Leitlinie:** Jede Regel wird gezeigt, bevor sie zählt. In der Einführung halten `lose` und `stars` die Uhr (`CONFIG.guide.steps`, `hold` und `time`).
+- **Belohnungen:** `sim/advice.js perkEffect` je Karte eigene Zahlen (`seatsPerMinute`), Ziel: Stadt ohne Route → Route ohne Flugzeug → vollste Route. Blatt = Streifen unten (`.modal.weekend`), höchstens so hoch wie `CONFIG.ui.hudBar`.
+- **Neu in der Regel:** `CONFIG.lastStretch` (kein Wochenende, wenn höchstens 10 % fehlen).
+- **Auf der Karte:** Marken im Ring (`airport.js`), Fahne mit Zahl und Nachlauf (`render.js`, `FLAG_STAYS`), Platz für „+3“ nach der Fahne (`view.js`), Hilfe-Ring unter Namen (`render.js draw`).
+- **Laden:** `.then` zeigt den nächsten Preis; der Tipp `dearer` ist gestrichen.
+- **Einführung nach Neustart:** gesagte Sätze in `career.intro`.
+- **`play.mjs`:** Der erste Tipp nach jedem Ziehen geht unter der stehenden Uhr verloren (Messung und Änderung in `RELEASE.md` unten). Beim Spielen nach jedem `drag` einmal ins Leere tippen.
+- SAVE_VERSION 36 (unverändert).
 
 ## Jetzt
 
-### Gegenprobe 2 (`docs/RELEASE_CHECK.md`): neuer Tester auf v0.87.0, danach Befunde beheben
+### Gegenprobe 3 (`docs/RELEASE_CHECK.md`): neuer Tester auf v0.88.0, danach Befunde beheben
 
 ### HT-021 Härte von Level 2 bis 6 für langsame Spieler (nach dem Test, `RELEASE.md` B17)
 

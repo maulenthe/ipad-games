@@ -1,5 +1,6 @@
 // One airport: a bright disc with the sign of the city. Waiting travellers stand on paper around it;
 // the paper closes to a full circle when the hall is full. Then the disc turns red and the ring runs.
+import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { shapePath } from './shapes.js';
 import { bandRadius, seatAngle, seatStep } from './view.js';
@@ -44,6 +45,17 @@ export function drawAirport(ctx, o) {
     ctx.beginPath(); ctx.arc(x, y, outer, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 1; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(x, y, outer, -TAU / 4, -TAU / 4 + TAU * Math.max(0.01, o.ring)); ctx.stroke();
+    // Two marks on the ring, each with a star: a ring that runs over one costs that star (CONFIG.stars).
+    for (const share of [CONFIG.stars.three, CONFIG.stars.two]) {
+      const a = -TAU / 4 + TAU * share; const cos = Math.cos(a); const sin = Math.sin(a);
+      ctx.lineWidth = 3; ctx.strokeStyle = C.ink;
+      ctx.beginPath(); ctx.moveTo(x + cos * (outer - 6), y + sin * (outer - 6)); ctx.lineTo(x + cos * (outer + 6), y + sin * (outer + 6)); ctx.stroke();
+      const sx = x + cos * (outer + 16); const sy = y + sin * (outer + 16);
+      ctx.fillStyle = o.ring >= share ? C.inkSoft : C.sun; ctx.strokeStyle = C.paper; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.6 : 8; const t = -TAU / 4 + (i * TAU) / 10; ctx[i ? 'lineTo' : 'moveTo'](sx + Math.cos(t) * r, sy + Math.sin(t) * r); }
+      ctx.closePath(); ctx.stroke(); ctx.fill();
+    }
   } else {
     // The paper grows with the crowd, seat by seat, and closes to a circle when the hall is full.
     const seats = Math.min(hall, o.shown ?? o.n);

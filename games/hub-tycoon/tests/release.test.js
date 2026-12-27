@@ -8,7 +8,7 @@ import { TEXT, money, num, percent, profit } from '../src/texts.js';
 import { THEME } from '../src/theme.js';
 import { createGame, step, hallOf, groundTime, flightProfit, weekSeconds, levelOf } from '../src/sim/state.js';
 import { applyAction, buildPrice, planePrice } from '../src/sim/actions.js';
-import { advise, perkEffect } from '../src/sim/advice.js';
+import { advise, perkEffect, seatsPerMinute } from '../src/sim/advice.js';
 import { waitingFor } from '../src/sim/network.js';
 import { fitLevel, maxHall, reachOf } from '../src/view.js';
 import { distanceKm } from '../src/sim/geo.js';
@@ -427,10 +427,13 @@ test('prices: the sentence about dearer aircraft is the rule – every buy adds 
     // One buy – of whatever type – makes every type dearer by its own step.
     for (const type of Object.keys(P)) assert.equal(planePrice(s, type) - before[type], P[type].step);
   }
-  const said = TEXT.tips.dearer(['prop', 'jet']).replace(/\u00a0/g, ' ');
-  assert.equal(said, `Jeder Kauf macht alle Flugzeuge teurer: Propeller +${P.prop.step}, Jet +${P.jet.step} Tsd. €.`);
+  // Blind test 2: the rule is shown before it strikes. Every card of the shop names its next price, and the first tip says the rule before the buy.
+  assert.equal(planePrice({ bought: 1 }, 'prop'), P.prop.price + P.prop.step);
+  assert.equal(TEXT.then(58), 'danach 58');
+  assert.match(file('src/ui.js'), /TEXT\.then\(planePrice\(\{ bought: state\.bought \+ 1 \}, type\)\)/);
+  assert.match(TEXT.tips.buy('Propeller'), /Danach kostet jedes Flugzeug mehr/);
   assert.match(TEXT.ticket.replace(/\u00a0/g, ' '), new RegExp(`Propeller \\+${P.prop.step}, Jet \\+${P.jet.step}, Jumbo \\+${P.jumbo.step} Tsd\\. €`));
-  for (const text of [TEXT.ticket, TEXT.buildNote, said]) assert.ok(!/%/.test(text), `no per cent in "${text}"`);
+  for (const text of [TEXT.ticket, TEXT.buildNote]) assert.ok(!/%/.test(text), `no per cent in "${text}"`);
   // Building: the same, one amount.
   const b = quiet(createGame('hub', 3)); b.cash = 90000;
   for (let n = 0; n < 4; n++) {
@@ -451,10 +454,16 @@ test('rewards: what a card says it changes right now is what the simulation then
   // Money: the till afterwards, the cheapest aircraft, and whether it is enough.
   s = mid('alpine'); s.cash = 5;
   e = perkEffect(s, 'cash');
-  assert.deepEqual([e.code, e.total, e.plane, e.price, e.lacks], ['cash', 5 + CONFIG.perks.cash.cash, 'prop', planePrice(s, 'prop'), Math.max(0, planePrice(s, 'prop') - 65)]);
+  // Blind test 2: the card names what the money newly pays for – never an aircraft the till could buy anyway.
+  assert.deepEqual(e, { code: 'cash', from: 5, total: 5 + CONFIG.perks.cash.cash, plane: 'prop', lacks: 0 });
   s.choice = ['cash', 'hall']; applyAction(s, { type: 'choose', index: 0 });
   assert.equal(s.cash, e.total);
-  assert.equal(applyAction(s, { type: 'buyPlane', plane: e.plane }).ok, e.lacks === 0);
+  assert.equal(applyAction(s, { type: 'buyPlane', plane: e.plane }).ok, true);
+  s = mid('alpine'); s.cash = planePrice(s, 'prop') + 3; // a propeller is paid for already: the card speaks of the jet
+  e = perkEffect(s, 'cash');
+  assert.equal(e.plane, 'jet');
+  assert.equal(e.lacks, Math.max(0, planePrice(s, 'jet') - e.total));
+  s.cash = 900; assert.deepEqual(perkEffect(s, 'cash'), { code: 'cash', from: 900, total: 900 + CONFIG.perks.cash.cash, plane: null, lacks: 0 });
   // Quick crews: seconds on the ground of the type that flies most, before and after.
   s = mid('scenario');
   e = perkEffect(s, 'crew');
@@ -462,23 +471,53 @@ test('rewards: what a card says it changes right now is what the simulation then
   assert.equal(groundTime(s, { type: plane.type, at: where }), e.from);
   s.choice = ['crew', 'prop']; applyAction(s, { type: 'choose', index: 0 });
   assert.equal(groundTime(s, { type: plane.type, at: where }), e.to);
-  // An aircraft: the route without one, else the route most travellers wait for (counted like the picture counts them).
+  // An aircraft goes where the need is greatest, and every card speaks of itself: its own seats per minute, never the same sentence twice.
   s = quiet(createGame('scenario', 2));
   assert.deepEqual(perkEffect(s, 'jet'), { code: 'none' });
   const first = applyAction(s, { type: 'openRoute', a: 'BER', b: 'PAR' }).route;
   s.cities.BER.waiting = Array(7).fill('PAR'); s.cities.PAR.waiting = ['BER'];
-  assert.deepEqual(perkEffect(s, 'jet'), { code: 'busy', a: 'BER', b: 'PAR', n: 8 });
-  assert.equal(waitingFor(s, s.routes.find((r) => r.id === first)), 8);
+  const jet = perkEffect(s, 'jet'); const two = perkEffect(s, 'prop2');
+  assert.deepEqual([jet.code, jet.a, jet.b, two.code], ['busy', 'BER', 'PAR', 'busy']);
+  assert.equal(jet.from, seatsPerMinute(s, 'BER', 'PAR', ['prop'])); assert.equal(two.from, jet.from);
+  assert.equal(jet.to, seatsPerMinute(s, 'BER', 'PAR', ['prop', 'jet'])); assert.equal(two.to, seatsPerMinute(s, 'BER', 'PAR', ['prop', 'prop', 'prop']));
+  assert.notEqual(jet.to, two.to, 'two cards, two numbers');
+  // The number is what the simulation flies: one propeller on a route that never runs dry.
+  const flown = quiet(createGame('scenario', 2)); applyAction(flown, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  for (let t = 0; t < 180; t += DT) { quiet(flown); flown.cities.BER.waiting = Array(8).fill('PAR'); flown.cities.PAR.waiting = Array(8).fill('BER'); step(flown, DT); if (flown.choice) flown.choice = null; }
+  const perMinute = flown.delivered / 3; const said = seatsPerMinute(flown, 'BER', 'PAR', ['prop']);
+  assert.ok(Math.abs(perMinute - said) <= said * 0.15, `said ${said} seats a minute, flown ${perMinute.toFixed(1)}`);
+  // A route without an aircraft comes before the fullest one; a city without any route comes first of all (blind test 2).
   s.time = 20; run(s, 0.1); s.cities.BER.waiting.length = 0; s.cities.PAR.waiting.length = 0;
   applyAction(s, { type: 'movePlane', plane: s.planes[1].id, route: first });
   applyAction(s, { type: 'openRoute', a: 'BER', b: 'MUC' });
-  assert.deepEqual(perkEffect(s, 'prop2'), { code: 'empty', a: 'BER', b: 'MUC' });
+  assert.deepEqual(perkEffect(s, 'prop2'), { code: 'empty', a: 'BER', b: 'MUC', per: seatsPerMinute(s, 'BER', 'MUC', ['prop', 'prop']) });
+  const late = mid('network'); late.planes.forEach((p) => { if (p.route === null) p.route = late.routes[0].id; });
+  const alone = Object.keys(late.cities).find((c) => !late.routes.some((r) => r.a === c || r.b === c)) ?? (() => { late.cities.WAW = { ...late.cities.LON, waiting: [], ring: 0 }; return 'WAW'; })();
+  e = perkEffect(late, 'jumbo');
+  assert.deepEqual([e.code, e.city], ['new', alone]);
+  assert.ok(e.per > 0 && e.to !== alone);
   // Every reward of every level has its sentence.
   const N = TEXT.perkNow;
-  for (const text of [N.empty('Berlin', 'Paris'), N.busy('Berlin', 'Paris', 8), N.busy('Berlin', 'Paris', 1), N.none, N.hall('Zürich', 9, 10, 14), N.ground('Propeller', 1.4, 0.7), N.cashEnough(65, 'Propeller'), N.cashShort(65, 'Jet', 5)]) {
-    assert.ok(text.length >= 12 && text.length <= 60 && !/undefined|NaN/.test(text), text);
+  for (const text of [N.fresh('Kopenhagen', 'Amsterdam', 46), N.empty('Berlin', 'Paris', 46), N.busy('Berlin', 'Warschau', 46, 138), N.none, N.hall('Zürich', 9, 10, 14), N.ground('Propeller', 1.4, 0.7), N.cash(900, 960), N.cashFresh(5, 65, 'Propeller'), N.cashShort(65, 125, 'Jet', 5)]) {
+    assert.ok(text.length >= 12 && text.length <= 72 && /^Jetzt/.test(text) && !/undefined|NaN/.test(text), text);
   }
   for (const level of LEVELS) for (const pair of level.weekends) for (const id of pair) { const g = createGame(level.id, 2); assert.ok(perkEffect(g, id).code, `${level.id}: ${id}`); }
+  // Blind test 2: the two cards of a weekend never say the same. Played to every weekend of every level.
+  for (const level of LEVELS) {
+    const { state: g } = play(level.id, 4, (st) => { if (st.choice) { const [x, y] = st.choice.map((id) => JSON.stringify(perkEffect(st, id))); assert.notEqual(x, y, `${level.id}, week ${st.week}: ${st.choice} say the same (${x})`); } return activeMove(st); });
+    assert.ok(g.week >= 1, level.id);
+  }
+});
+
+test('blind test 2: so close to the goal a weekend brings no reward, and the head says "Wochenende" while one waits', () => {
+  const s = quiet(createGame('scenario', 3)); const level = levelOf(s);
+  s.delivered = Math.ceil(level.goal * (1 - CONFIG.lastStretch)); s.time = weekSeconds(level) - DT;
+  run(s, 1);
+  assert.equal(s.week, 1); assert.equal(s.choice, null, 'no choice with a tenth of the goal left');
+  const early = quiet(createGame('scenario', 3)); early.time = weekSeconds(level) - DT; run(early, 1);
+  assert.deepEqual(early.choice, level.weekends[0]);
+  assert.match(file('src/ui.js'), /const day = state\.choice \? 7 :/);
+  assert.match(file('src/ui.js'), /day === 7 \? TEXT\.weekend\.title : TEXT\.days\[day\]/);
 });
 
 test('the bars at the top and the bottom never lie on an airport or its ring; "+3" and the flag never lie on a neighbour', () => {
@@ -499,6 +538,8 @@ test('the bars at the top and the bottom never lie on an airport or its ring; "+
         if (other !== id) assert.ok(Math.hypot(q.x - x, q.y - y) >= reachOf(CONFIG.airport.hall) + 12, `${level.id} ${w}×${h}: the "+3" of ${id} lies on ${other}`);
       }
       // The flag of a crowd ("Messe") stands clear of every other airport and its travellers.
+      // Blind test 2 ("Skif+1ien"): the "+3" of an airport never rises into its own flag, and the flag has room for its count ("Messe +7").
+      { const g = fit.flag[id]; assert.ok(Math.abs(g.x - x) >= g.half + 12 || Math.abs(g.y - y) >= 26, `${level.id} ${w}×${h}: the "+3" of ${id} lies on its flag`); assert.ok(g.half >= ((TEXT.rush[level.id] ?? '').length + 3) * 5); }
       const f = fit.flag[id]; const base = reachOf(CONFIG.airport.hall);
       const far = f.dx ? base + 16 + f.half : base + 36 + (f.own ? 30 : 0); const fx = p.x + f.dx * far; const fy = p.y + f.dy * far;
       for (const [other, q] of Object.entries(fit.at)) {
@@ -517,4 +558,26 @@ test('the weekend takes the first tap and waits for a lifted finger; a drag into
   assert.match(main, /if \(state\.choice && action\.type !== 'choose'\) \{ queued = action;/);
   assert.match(main, /renderer\.miss\(x, y\);/); assert.match(main, /TEXT\.say\.noAirport/); assert.match(main, /TEXT\.say\.noRoute/);
   assert.match(main, /career\.fast = rate === 2; saver\.saveMeta\(career\)/);
+});
+
+test('blind test 2: what the guide points at stays readable, signs explain themselves, sentences end when their move is made', () => {
+  const render = file('src/render.js'); const main = file('src/main.js'); const airport = file('src/airport.js');
+  // The ring and the dotted way of the guide are drawn under signs, red numbers and names.
+  const draw = render.slice(render.indexOf('function draw('));
+  assert.ok(draw.indexOf('drawMark(view.mark') > 0 && draw.indexOf('drawMark(view.mark') < draw.indexOf('drawProfit(') && draw.indexOf('drawMark(view.mark') < draw.indexOf('drawName('));
+  // The finger of the guide lets an aircraft go beside the middle of a route: the sign with the profit stands in the middle.
+  assert.ok(!/onArc\(f, r(oute)?\.a, r(oute)?\.b, 0\.5, tmp\)/.test(main));
+  // The ring carries its two marks, at the shares that cost a star.
+  assert.match(airport, /for \(const share of \[CONFIG\.stars\.three, CONFIG\.stars\.two\]\)/);
+  // The flag says how many travellers come, and stays a moment after the last one.
+  assert.match(render, /`\$\{TEXT\.rush\[state\.level\]\} \+\$\{left\}`/); assert.match(render, /FLAG_STAYS/);
+  assert.match(TEXT.tips.rush('Messe', 'Berlin', 7), /Messe \+7.*7 Reisende/);
+  // A move that worked ends the sentence of the moment.
+  assert.match(main, /if \(result\.ok\) \{ idle = 0; ui\.hush\(\); \}/);
+  // The two blues are the third and the last colour: levels with up to seven routes never show both.
+  assert.equal(THEME.routes.indexOf('#1f4f7d'), 2); assert.equal(THEME.routes.indexOf('#2a86c4'), 7);
+  // One word, one meaning: "Halle" is the waiting hall of a city; the building of the career is the hangar.
+  assert.ok(!TEXT.home.parts.includes('Halle')); assert.ok(TEXT.home.parts.includes('Hangar'));
+  // The sign of a route: its profit of this week.
+  assert.match(TEXT.tips.profit, /diese Woche/);
 });

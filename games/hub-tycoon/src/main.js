@@ -76,11 +76,12 @@ function refresh() {
 function perkNow(id) {
   const e = perkEffect(state, id); const N = TEXT.perkNow; const name = (c) => TEXT.city[c];
   switch (e.code) {
-    case 'empty': return N.empty(name(e.a), name(e.b));
-    case 'busy': return N.busy(name(e.a), name(e.b), e.n);
+    case 'new': return N.fresh(name(e.city), name(e.to), e.per);
+    case 'empty': return N.empty(name(e.a), name(e.b), e.per);
+    case 'busy': return N.busy(name(e.a), name(e.b), e.from, e.to);
     case 'hall': return N.hall(name(e.city), e.n, e.from, e.to);
     case 'ground': return N.ground(TEXT.plane[e.plane].name, e.from, e.to);
-    case 'cash': return e.lacks ? N.cashShort(e.total, TEXT.plane[e.plane].name, e.lacks) : N.cashEnough(e.total, TEXT.plane[e.plane].name);
+    case 'cash': return !e.plane ? N.cash(e.from, e.total) : e.lacks ? N.cashShort(e.from, e.total, TEXT.plane[e.plane].name, e.lacks) : N.cashFresh(e.from, e.total, TEXT.plane[e.plane].name);
     default: return N.none;
   }
 }
@@ -89,7 +90,7 @@ function perkNow(id) {
 function start(levelId, seed = (Date.now() & 0xffffff) + 1) {
   state = createGame(levelId, seed);
   running = true; paused = false; rate = 1; seenEvent = state.eventId;
-  if (career.fast) { career.fast = false; saver.saveMeta(career); }
+  if (career.fast || career.intro.length) { career.fast = false; career.intro = []; saver.saveMeta(career); }
   seen.clear(); stepId = ''; idle = 0; queued = null; starsNow = 3;
   ui.hush();
   saver.crashes(0);
@@ -110,7 +111,8 @@ let queued = null; // a move the player finished while the weekend began: done r
 function dispatch(action) {
   if (state.choice && action.type !== 'choose') { queued = action; return { ok: false, queued: true }; }
   const result = applyAction(state, action);
-  if (result.ok) idle = 0; else wrong(reason(result));
+  // A move that worked ends the sentence of the moment: "your new aircraft stands below" must not stand there while it flies.
+  if (result.ok) { idle = 0; ui.hush(); } else wrong(reason(result));
   return result;
 }
 /** A move that leads nowhere: say why, and show the step of the guide again, more clearly. */
@@ -233,7 +235,7 @@ function showEvents() {
     if (e.id <= seenEvent) continue;
     seenEvent = e.id;
     if (e.type === 'land' && e.arrived) renderer.pop(e.city, `+${e.arrived}`);
-    else if (e.type === 'city' && state.level !== INTRO && state.time > 0) ui.toast(TEXT.say.newCity(TEXT.city[e.city]));
+    else if (e.type === 'city' && state.level !== INTRO && state.time > 0) ui.toast(TEXT.say.newCity(TEXT.city[e.city], state.planes.some((p) => p.route === null && p.at === null)));
     else if (e.type === 'over') finishLevel();
   }
   // The weekend waits until the finger is up: a route in the making is finished first.
@@ -241,7 +243,7 @@ function showEvents() {
   if (state.choice && !ui.modalOpen && !busy) { select({}); ui.openWeekend(state); }
   // A star is lost when a ring passes its mark: say it once, at that moment.
   const stars = starsFor(state.peak);
-  if (stars < starsNow && state.level !== INTRO && !state.over) ui.toast(TEXT.say.starLost(stars, stars === 2 ? CONFIG.stars.three : CONFIG.stars.two));
+  if (stars < starsNow && state.level !== INTRO && !state.over) ui.toast(TEXT.say.starLost(stars));
   starsNow = stars;
   if (state.over && !ui.modalOpen && !view.home) ui.openEnd(state, advise(state), grown);
 }
@@ -263,7 +265,7 @@ function finishLevel() {
 }
 
 // --- The guide: one sentence at a time, at the thing itself -------------------------
-const seen = new Set(); // sentences of the guided flight that are over
+const seen = new Set(career.intro); // sentences of the guided flight that are over; kept with the player, so a restart of the app does not say them again
 let stepId = ''; // the step that stands now
 let stepT = 0; // seconds it has stood
 let bold = false; // shown again, more clearly
@@ -280,21 +282,21 @@ function sentence(s) {
     case 'fly': return G.fly;
     case 'goal': return G.goal(levelOf(state).goal);
     case 'shape': return G.shape;
-    case 'city': return bold ? G.cityAgain(name(s.cities[0]), name(s.cities[1])) : (state.cities[s.cities[1]].ring > 0 ? G.cityFull : G.city)(name(s.cities[1]));
-    case 'park': return bold ? G.parkAgain : G.park;
+    case 'city': return bold ? G.cityAgain(name(s.cities[0]), name(s.cities[1])) : G.city(name(s.cities[1]), state.cities[s.cities[1]].ring > 0, s.plane);
+    case 'park': { const r = routeById(state, s.route); return bold || !r ? G.parkAgain : G.park(name(r.a), name(r.b), s.n); }
     case 'empty': return bold ? G.emptyAgain : G.empty;
     case 'close': return bold ? G.closeAgain : G.close;
     case 'ring': return (bold ? G.ringAgain : G.ring)(name(s.city));
-    case 'lose': case 'danger': return G.lose;
+    case 'lose': return G.lose;
+    case 'danger': return T.danger;
     case 'stars': return G.stars;
     case 'win': return G.win(levelOf(state).goal);
     case 'cash': return T.cash;
     case 'broke': return T.broke;
     case 'jumbo': return T.jumbo;
-    case 'rush': return T.rush(TEXT.rush[state.level], name(s.city));
+    case 'rush': return T.rush(TEXT.rush[state.level], name(s.city), state.rush?.left ?? levelOf(state).rushSize);
     case 'build': return T.build(name(s.city));
     case 'buy': return T.buy(TEXT.plane[s.type].name);
-    case 'dearer': return T.dearer(levelOf(state).shop);
     default: return T.profit;
   }
 }
@@ -311,17 +313,17 @@ function point(s, now) {
   let dom = null; let tap = false;
   mark.from = mark.to = mark.ring = null; mark.bold = bold;
   if (kind === 'goal' || kind === 'cash' || kind === 'stars') dom = kind;
-  else if (kind === 'route') { const r = routeById(state, s.route); if (r) { mark.ring = put(ringAt, onArc(f, r.a, r.b, 0.5, tmp)); ringAt.r = 26; tap = true; } }
+  else if (kind === 'route') { const r = routeById(state, s.route); if (r) { mark.ring = put(ringAt, onArc(f, r.a, r.b, 0.3, tmp)); ringAt.r = 26; tap = true; } }
   else if (kind === 'shop') dom = `shop:${s.type ?? 'jumbo'}`;
   else if (kind === 'drag') { mark.from = put(fromAt, f.at[s.cities[0]]); mark.to = put(toAt, f.at[s.cities[1]]); }
   else if (kind === 'plane') { const p = planeById(state, s.plane); if (p && planeOnScreen(state, f, p, tmp)) { mark.ring = put(ringAt, tmp); ringAt.r = 30; } }
   else if (kind === 'crowd' || kind === 'ring' || kind === 'flag' || kind === 'tap') {
-    mark.ring = put(ringAt, f.at[s.city]); ringAt.r = bandRadius(hallOf(state, s.city)) + (kind === 'flag' ? 62 : 20); tap = kind === 'tap'; // the flag stands above the name: the ring takes both in
-  } else if (kind === 'profit') { const r = routeById(state, s.route); if (r) { mark.ring = put(ringAt, renderer.chipAt(r)); ringAt.r = 30; } }
+    mark.ring = put(ringAt, f.at[s.city]); ringAt.r = bandRadius(hallOf(state, s.city)) + (kind === 'flag' ? 62 : kind === 'ring' ? 44 : 20); tap = kind === 'tap'; // the ring of the guide takes in the flag, or the two star marks of a red ring
+  } else if (kind === 'profit') { const r = routeById(state, s.route); if (r) { mark.ring = put(ringAt, renderer.chipAt(r)); ringAt.r = 54; } } // around the whole sign, drawn under it
   else if (kind === 'hangar' || kind === 'move') {
     const plane = planeById(state, s.plane); const route = routeById(state, s.route);
     const from = plane && (ui.planeSpot(plane.id) ?? planeOnScreen(state, f, plane, tmp));
-    if (from && route) { mark.from = put(fromAt, from); mark.to = put(toAt, onArc(f, route.a, route.b, 0.5, tmp)); }
+    if (from && route) { mark.from = put(fromAt, from); mark.to = put(toAt, onArc(f, route.a, route.b, 0.3, tmp)); }
   }
   ui.mark(dom);
   const busy = view.drag || view.planeDrag || view.plane !== null; // the player is at it: the finger steps aside
@@ -334,7 +336,7 @@ function point(s, now) {
 }
 
 function said(id) {
-  if (state.level === INTRO) seen.add(id);
+  if (state.level === INTRO) { seen.add(id); career.intro = [...seen]; saver.saveMeta(career); }
   else if (Object.hasOwn(CONFIG.tips, id) && !career.tips[id]) { career.tips[id] = true; saver.saveMeta(career); }
 }
 
@@ -512,8 +514,11 @@ window.__smoke = async () => {
       act('next');
     }
     const lists = { signs: Object.keys(TEXT.signs).length, cities: Object.keys(CONFIG.cities).length, planes: Object.keys(CONFIG.planes).length, build: Object.keys(CONFIG.build).length, perks: Object.keys(CONFIG.perks).length };
+    const tabTop = Math.round($('[data-act="tab"]').getBoundingClientRect().top);
     for (const [tab, n] of Object.entries(lists)) {
       $(`[data-act="tab"][data-tab="${tab}"]`).click();
+      // Blind test 2: the tabs stay where the finger found them, whatever the height of the page.
+      if (Math.round($('[data-act="tab"]').getBoundingClientRect().top) !== tabTop) fail(`The tabs of "So spielst du" must not move (${tab})`);
       if ($$('.entry').length !== n || $$('.entry canvas').length !== n) fail(`The lookup "${tab}" must list ${n} things with a picture (${$$('.entry').length})`);
       check(`lookup ${tab}`);
     }
@@ -561,12 +566,15 @@ window.__smoke = async () => {
     // The menu: the clock stands; everything a player needs is in it; restart and intro ask first.
     act('menu');
     if (ui.kind !== 'menu' || clockRuns()) fail('The menu must stop the clock');
-    for (const a of ['resume', 'restart', 'intro', 'manual', 'leave']) if (!$(`.menu [data-act="${a}"]`)) fail(`The menu lacks "${a}"`);
+    for (const a of ['resume', 'restart', 'manual', 'leave']) if (!$(`.menu [data-act="${a}"]`)) fail(`The menu lacks "${a}"`);
+    // Blind test 2: in the guided flight "Neu starten" begins it again; a second button for the same thing is not there.
+    if ($('.menu [data-act="intro"]')) fail('The menu of the guided flight must not offer a second button that starts it again');
     if (!$('.menu .version').textContent.includes(GAME.version)) fail('The menu must show the version');
     check('menu');
     const t0 = state.time;
     act('restart');
     if (ui.kind !== 'ask' || state.time !== t0) fail('"Neu starten" must ask first');
+    if ($('.ask h2').textContent !== TEXT.ask.restartIntro.q) fail('In the guided flight the question names the guided flight');
     check('question');
     act('no');
     if (ui.kind !== 'menu') fail('The way back must lead to the menu');
@@ -591,6 +599,11 @@ window.__smoke = async () => {
     frame();
     if (ui.kind !== 'weekend' || $$('.card').length !== 2) fail(`The weekend must offer two cards once the finger is up (${ui.kind})`);
     if ($$('.card .now').some((n) => n.textContent.length < 12)) fail('Every reward must say what it changes right now');
+    // Blind test 2: two cards never say the same; the sheet lies at the bottom and leaves the map in view; the head says "Wochenende".
+    if ($$('.card .now')[0].textContent === $$('.card .now')[1].textContent) fail(`Both rewards say the same: "${$('.card .now').textContent}"`);
+    if ($('.weekend .sheet').getBoundingClientRect().top < innerHeight - CONFIG.ui.hudBar - 12) fail(`The weekend must be a strip at the bottom, no higher than the bar (${Math.round(innerHeight - $('.weekend .sheet').getBoundingClientRect().top)} px)`);
+    ui.update(state, view);
+    if ($('.week span').textContent !== TEXT.weekend.title) fail(`While a reward waits the head must name the weekend, not "${$('.week span').textContent}"`);
     check('weekend');
     const planes = state.planes.length;
     $('.card').dispatchEvent(new MouseEvent('click', { bubbles: true })); // one tap, right after the sheet came up, chooses (blind test 1: the first tap was swallowed)
@@ -603,6 +616,8 @@ window.__smoke = async () => {
     if (!career.learned || ui.kind !== 'career' || running || !$('.next b').textContent.includes(TEXT.level[LEVELS[0].id])) fail('Skipping must end the guided flight and show the first level');
     // (Blind test 1: the staked plot looked like a button, and nothing said what the picture is for.)
     if ($('.career-title .sub')?.textContent !== TEXT.home.sub) fail('The career must say in one sentence what it is');
+    // Blind test 2: the start of the next level looks like the button it is.
+    if (!$('.next .go')?.textContent.includes(TEXT.play) || !$('.next .go svg')) fail('The button of the next level must say "Losfliegen"');
     if ($('.plot')?.textContent !== TEXT.home.nextPart(1, TEXT.home.parts[1]) || getComputedStyle($('.plot')).pointerEvents !== 'none' || $('.plot').matches('button, [data-act]')) fail('The staked plot must be named as the next part, and must not be a button');
     check('career: start');
     act('play');
@@ -638,8 +653,12 @@ window.__smoke = async () => {
     check('level 3: buy');
     const card = $('.buy'); const price = planePrice(state, card.dataset.type); const cash = state.cash;
     if (!card.textContent.includes(money(price)) || !card.textContent.includes(TEXT.plane[card.dataset.type].fact)) fail('A card of the shop must show price and effect');
+    // Blind test 2: the rule about prices stands on the card before the first buy – and what it says is what the buy then does, for every card.
+    const then = Object.fromEntries($$('.buy').map((b) => [b.dataset.type, b.querySelector('.then').textContent]));
+    if ($('.hint').textContent !== TEXT.tips.buy(TEXT.plane[$('.buy.marked').dataset.type].name)) fail('The first tip about buying must say that prices rise');
     card.click(); ui.hush(); frame();
     if ($('.buy') !== card) fail('The cards of the shop must stay the same nodes while prices change: a finger may rest on one');
+    for (const b of $$('.buy')) if (then[b.dataset.type] !== TEXT.then(planePrice(state, b.dataset.type))) fail(`The card said "${then[b.dataset.type]}", the ${b.dataset.type} now costs ${planePrice(state, b.dataset.type)}`);
     if (cash - state.cash !== price || $('.cash').textContent !== money(cash - price) || !$('.plane')) fail(`The buy cost ${cash - state.cash}, the card said ${price}`);
     state.cash = 0; ui.hush(); frame();
     if (stepId !== 'broke' || $('.hint').textContent !== TEXT.tips.broke) fail(`An empty till must say that the aircraft fly on (step "${stepId}")`);

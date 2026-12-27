@@ -5,7 +5,7 @@ Alle Spieltexte stehen in `src/texts.js`.
 | Wort | Bedeutung | Im Code |
 |---|---|---|
 | Reisender | ein Zeichen an einem Flughafen oder im Flugzeug; hohl = kein Weg | Eintrag in `waiting`, `load` |
-| Halle | Warteplätze eines Flughafens (10, ausbaubar), in Fünfer-Gruppen | `state.hall`, `hallOf` |
+| Halle | Warteplätze eines Flughafens (10, ausbaubar), in Fünfer-Gruppen. Nur das: Das Gebäude der Karriere heißt Hangar | `state.hall`, `hallOf` |
 | Ring | Zeit, bis ein voller Flughafen überläuft | `city.ring` 0–1 |
 | Route | Verbindung zweier Flughäfen, eine Farbe; gestrichelt = kein Flugzeug | `state.routes` |
 | unten | freie Flugzeuge in der Leiste am unteren Rand | `plane.route === null` |

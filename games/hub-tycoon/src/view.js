@@ -70,31 +70,9 @@ export function fitLevel(level, w, h) {
     fit.name[c.id] = best;
     taken.push(best);
   }
-  // Where "+3" rises after a landing: away from the name, and clear of the neighbours, their names and their red numbers.
-  fit.pop = {};
-  for (const c of cities) {
-    const p = fit.at[c.id]; const name = fit.name[c.id];
-    let best = null;
-    for (const [dx, dy] of [[-name.dx, -name.dy], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      if (dx === name.dx && dy === name.dy) continue;
-      const x = p.x + dx * POP; const y = p.y + dy * POP;
-      let cost = dx === -name.dx && dy === -name.dy ? 0 : 0.2;
-      if (x < 40 || x > w - 40 || y < 104 || y > h - 104) cost += 9;
-      for (const o of cities) {
-        const q = fit.at[o.id]; const n = fit.name[o.id];
-        // Towards a neighbour a route is likely, and aircraft stand there.
-        if (o !== c && ((q.x - p.x) * dx + (q.y - p.y) * dy) / Math.hypot(q.x - p.x, q.y - p.y) > 0.8) cost += 0.5;
-        if (o !== c && Math.hypot(q.x - x, q.y - y) < REACH + 34) cost += 3;
-        if (Math.hypot(q.x + REACH * 0.86 - x, q.y + REACH * 0.86 - y) < 44) cost += 3; // the red "+2" of an airport, also its own
-        if (Math.abs(n.x - x) < n.r + 26 && Math.abs(n.y - y) < 24) cost += 2;
-      }
-      if (!best || cost < best.cost) best = { dx, dy, cost };
-    }
-    fit.pop[c.id] = best;
-  }
   // Where the flag of a crowd stands: above its airport, or below or beside it when a neighbour is in the way.
   fit.flag = {};
-  const half = ((TEXT.rush[level.id] || '').length * 10.5 + 30) / 2;
+  const half = (((TEXT.rush[level.id] || '').length + 4) * 10.5 + 30) / 2; // with its count: "Messe +7"
   for (const c of cities) {
     const p = fit.at[c.id]; const name = fit.name[c.id];
     let best = null;
@@ -111,9 +89,33 @@ export function fitLevel(level, w, h) {
         if (((q.x - p.x) * dx + (q.y - p.y) * dy) / Math.hypot(q.x - p.x, q.y - p.y) / Math.hypot(dx, dy) > 0.8) cost += 0.5;
         if (Math.abs(q.x - x) < REACH + half + 4 && Math.abs(q.y - y) < REACH + 20) cost += 6;
       }
-      if (!best || cost < best.cost) best = { dx, dy, own, half, cost };
+      if (!best || cost < best.cost) best = { dx, dy, own, half, cost, x, y };
     }
     fit.flag[c.id] = best;
+  }
+  // Where "+3" rises after a landing: away from the name, and clear of the neighbours, their names, their red numbers and the flags.
+  fit.pop = {};
+  for (const c of cities) {
+    const p = fit.at[c.id]; const name = fit.name[c.id];
+    let best = null;
+    for (const [dx, dy] of [[-name.dx, -name.dy], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]) {
+      if (dx === name.dx && dy === name.dy) continue;
+      const x = p.x + dx * POP; const y = p.y + dy * POP;
+      let cost = dx === -name.dx && dy === -name.dy ? 0 : dx && dy ? 0.3 : 0.2;
+      if (x < 40 || x > w - 40 || y < 104 || y > h - 104) cost += 9;
+      for (const o of cities) {
+        const q = fit.at[o.id]; const n = fit.name[o.id];
+        // Towards a neighbour a route is likely, and aircraft stand there.
+        if (o !== c && ((q.x - p.x) * dx + (q.y - p.y) * dy) / Math.hypot(q.x - p.x, q.y - p.y) > 0.8) cost += 0.5;
+        if (o !== c && Math.hypot(q.x - x, q.y - y) < REACH + 34) cost += 3;
+        if (Math.hypot(q.x + REACH * 0.86 - x, q.y + REACH * 0.86 - y) < 44) cost += 3; // the red "+2" of an airport, also its own
+        if (Math.abs(n.x - x) < n.r + 26 && Math.abs(n.y - y) < 24) cost += 2;
+        const f = fit.flag[o.id]; // a flag, also its own: "+3" never rises into it
+        if (Math.abs(f.x - x) < f.half + 24 && Math.abs(f.y - y) < 34) cost += 5;
+      }
+      if (!best || cost < best.cost) best = { dx, dy, cost };
+    }
+    fit.pop[c.id] = best;
   }
   return fit;
 }
@@ -172,7 +174,8 @@ export function chipSpot(fit, a, b) {
   let best = null; let least = Infinity;
   for (const t of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const side of [1, -1]) {
     onArc(fit, a, b, t, tmp);
-    const x = tmp.x - Math.sin(tmp.angle) * side * 56; const y = tmp.y + Math.cos(tmp.angle) * side * 30;
+    // far enough from the line that an aircraft flies past the sign, not over it
+    const x = tmp.x - Math.sin(tmp.angle) * side * 62; const y = tmp.y + Math.cos(tmp.angle) * side * 42;
     let n = Math.abs(t - 0.5) + (y > fit.h - 104 || y < 104 || x < CHIP + 8 || x > fit.w - CHIP - 8 ? 2 : 0);
     for (const id in fit.at) {
       if (Math.abs(fit.at[id].x - x) < REACH + CHIP + 4 && Math.abs(fit.at[id].y - y) < REACH + 18) n += 2;

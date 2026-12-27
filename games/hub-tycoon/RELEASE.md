@@ -1,10 +1,10 @@
 # Hub Tycoon – Release-Check
 
-Stand 27.12.2026, v0.87.0 (nach Gegenprobe 1), Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52064558777 zu v0.87.0 (Commit 64cd19d), 2.435 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.88.0 (nach Gegenprobe 2), Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52064558777 zu v0.87.0 (Commit 64cd19d), 2.435 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
 
-**Urteil:** Kein A-Punkt offen. Ein B-Punkt offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 (v0.86.0) nicht bestanden: 14 Befunde, alle in v0.87.0 behoben (Abschnitt „Gegenprobe 1“). Offen ist die Gegenprobe 2 mit einem neuen Tester.
+**Urteil:** Kein A-Punkt offen. Ein B-Punkt offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 (v0.86.0) und Gegenprobe 2 (v0.87.0) nicht bestanden; alle Befunde beider Proben sind behoben (Abschnitte „Gegenprobe 1“ und „Gegenprobe 2“). Offen ist die Gegenprobe 3 mit einem neuen Tester.
 
-Belege: Tests in `tests/` (`node --test "games/hub-tycoon/tests/*.test.js"`, 66 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen vier Größen durch jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardYard`, `hardMenu`, `hardManual`, `hardLookup`, `hardCareer`, `hardLost`, `hardIntro`). Szenen: `node scripts/shots.mjs hub-tycoon <szene> [--vp 1180x660]`.
+Belege: Tests in `tests/` (`node --test "games/hub-tycoon/tests/*.test.js"`, 68 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen vier Größen durch jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardYard`, `hardMenu`, `hardManual`, `hardLookup`, `hardCareer`, `hardLost`, `hardIntro`). Szenen: `node scripts/shots.mjs hub-tycoon <szene> [--vp 1180x660]`.
 
 ## Befunde
 
@@ -91,6 +91,31 @@ Ein fremder Tester spielte nur mit Bildern und Fingern (`scripts/play.mjs`, 201 
 
 **Nicht geändert:** „Tsd. €“ bleibt (Entscheidung CEO). Level 3 bis 6 werden erst nach dem Test leichter (Entscheidung CEO).
 
+## Gegenprobe 2 (v0.87.0, 27.12.2026): nicht bestanden
+
+Tester ht-t2: Einführung und Level 1 bis 4, 221 Befehle, 0 Konsolenfehler, Bilder in `scripts/out/play/ht-t2/`. Ziel und Handgriffe richtig, alle Zahlen nachgerechnet und richtig, aber 18 Stellen geraten. Behoben in v0.88.0.
+
+| Nr. | Befund | Ursache | Geändert | Beleg |
+|---|---|---|---|---|
+| H1 | Belohnungswahl hilft nicht: derselbe Satz auf beiden Karten, nennt eine vorhandene Route, obwohl eine Stadt keine hat; Fenster verdeckt die Karte; kurz vor dem Sieg wertlos; Empfehlung oder nicht? | Der Satz beschrieb die Lage, nicht die Karte. Das Blatt lag in der Mitte. | Jede Karte nennt ihre eigene Wirkung, beginnend mit „Jetzt“: „Jetzt auf Berlin–München: 72 → 206 Plätze je Minute.“ (Jet) gegen „… 72 → 217 …“ (zwei Propeller). Ziel ist die dringendste Stelle: Stadt ohne Route, dann Route ohne Flugzeug, dann vollste Route (`sim/advice.js perkEffect`, `seatsPerMinute`). Das Blatt ist ein Streifen am unteren Rand, so hoch wie die Leiste: Die ganze Karte bleibt sichtbar. Fehlen höchstens 10 % des Ziels, gibt es keine Wahl mehr (`CONFIG.lastStretch`). | Tests „rewards: …“ (zwei Karten sagen nie dasselbe, in jedem Level bis zu jedem Wochenende gespielt; Zahl gegen die Simulation gemessen: 47 gesagt, 46 geflogen), „so close to the goal …“; Smoke (Streifen höchstens 108 px, Sätze verschieden) |
+| H2a | Sterne: Ein Stern wurde grau, die Regel kam danach. | Reihenfolge der Einführung: erst handeln, dann erklären. | Beim ersten roten Ring hält die Uhr. Zwei Sätze nacheinander: „Der rote Ring läuft: Ist er ganz herum, ist das Level verloren.“ und „Der Ring hat zwei Marken: An jeder verblasst oben ein Stern.“ Der Ring trägt die zwei Marken mit je einem Stern (30 % und 60 %). Erst dann geht es weiter. Wer die Einführung überspringt, liest es am ersten Ring im Level, sofort. | `guide.test.js` (Ring steht bei unter 2 %, wenn die Regeln gesagt sind; 3 Sterne, wenn der Spieler handeln soll), Bild `ht88-hand-erster-ring.png` |
+| H2b | Preise: „Jeder Kauf macht alle Flugzeuge teurer“ kam nach dem ersten Kauf. | Hinweis hing am Kauf. | Jede Karte im Laden zeigt unter dem Preis den nächsten: „40 Tsd. € · danach 58“. Der erste Kauf-Hinweis sagt die Regel vorher. Der Hinweis nach dem Kauf entfällt. | Smoke (was „danach“ sagt, kostet es nach dem Kauf, für jede Karte), `release.test.js` „prices“ |
+| H2c | Fahnen „Skiferien“, „Sommerferien“ nicht erklärt; Amsterdam sprang auf 13 Wartende ohne sichtbaren Grund. | Die Fahne sagte nur ihren Namen und verschwand mit dem letzten Reisenden. | Die Fahne sagt, was kommt: „Messe +7“, zählt herunter und bleibt 6 Sekunden nach dem letzten Reisenden stehen. | `release.test.js` „blind test 2: what the guide points at …“ |
+| H3 | Zu viel übereinander: „+1“ auf der Fahne, Hand oder Ring auf Namen, Zahlen, Schildchen; Flugzeuge auf Schildchen; ähnliche Blautöne. | „+3“ und Fahne suchten ihren Platz unabhängig. Der Ring der Hilfe wurde zuletzt gezeichnet. Die Hand ließ in der Mitte der Route los, wo das Schildchen steht. | „+3“ weicht der Fahne aus (auch schräg). Ring und Punktlinie der Hilfe liegen unter Namen, Zahlen und Schildchen. Die Hand lässt bei 30 % der Route los. Schildchen stehen 12 px weiter von der Linie. Die zwei Blau sind jetzt dritte und achte Farbe. | `release.test.js` (alle Level, vier Größen: „+3“ nie auf der eigenen Fahne; Zeichenreihenfolge; Palette) |
+| H4 | „Zieh eine Route dorthin“, obwohl kein Flugzeug frei ist. | Der Satz kannte die Lage nicht. | Ohne freies Flugzeug: „Rom ist neu: Zieh eine Route hin, dann ein Flugzeug herüber.“ (Hinweis und Meldung). | `guide.test.js` |
+| H5 | Rat zu einem zweiten Flugzeug auf einer Route mit −1 Tsd. €. | Der Rat nannte seinen Grund nicht (dort warten die meisten). | „Zieh das freie Flugzeug von unten auf Paris–Zürich: Dort warten 5.“ | `guide.test.js` |
+| H6 | „Dein neues Flugzeug steht unten“ blieb stehen, obwohl es flog. | Die Meldung lief nach der Uhr ab, nicht nach dem Zug. | Jeder gelungene Zug beendet die Meldung des Augenblicks. | `release.test.js` |
+| H7 | Nach der Einführung 1 Stern bekommen, dann „0 von 18 Sternen“. Startknopf sah wie eine Tafel aus. | Die Übung zählt nicht, sagte das aber nicht. | Schlussblatt der Einführung: „Das war die Übung. Sterne zählen ab Level 1.“ Der Knopf trägt ein oranges „▶ Losfliegen“. | Smoke, Bild `ht88-career0.png` |
+| H8 | „Halle“ hieß zweierlei. | Zwei Dinge, ein Wort. | Das Gebäude der Karriere heißt „Hangar“. „Halle“ ist nur noch der Warteplatz einer Stadt. | `release.test.js` |
+| H9 | Menü der Einführung: „Neu starten“ und „Einführung“. | Zwei Knöpfe für dasselbe. | In der Einführung gibt es nur „Neu starten“; die Frage heißt „Einführung neu starten?“. | Smoke |
+| H10 | Anleitung: Die Reiter wanderten mit der Fensterhöhe. | Das Blatt war in der Mitte verankert. | Das Blatt hängt oben und hat eine Mindesthöhe: Die Reiter bleiben stehen. | Smoke (Reiter auf gleicher Höhe in allen Listen) |
+| H11 | Nach `reload` liefen die Hinweise der Einführung von vorn. | Gesagte Sätze lagen nur im Speicher der Seite. | Sie liegen beim Spieler (`career.intro`) und gelten nach dem Neustart. | `career.test.js` |
+| H12 | Schildchen: Gewinn für welche Zeit? | Der Satz sagte es nicht. | „Das Schildchen zeigt, was die Route diese Woche verdient hat.“ | `release.test.js` |
+| H13 | „Kasse dann 213: genug für einen Propeller“, den er schon kaufen konnte. Blatt „Wochenende“, oben „Montag“. | Die Karte nannte immer das billigste Flugzeug. Die Woche war im Kopf schon weitergezählt. | Die Karte nennt, was das Geld neu bezahlt: „Jetzt: Kasse 153 → 213 Tsd. €, reicht dann für einen Jet.“ Solange die Wahl offen ist, steht im Kopf „Wochenende“. | `release.test.js` „rewards“, „so close to the goal …“ |
+| H14 | Tipp direkt nach dem Ziehen wirkte nicht (Tempo, Kauf, Pause). | **Werkzeug, nicht das Spiel.** Gemessen mit echter Uhr (Playwright ohne `page.clock`, Touch per CDP, `ht-realtime.mjs`): Tipp sofort nach dem Ziehen trifft Tempo, Pause und Kauf, 3 von 3. Mit stehender Uhr wie `play.mjs` heute: 0 von 3. Mit 150 ms echter Pause vor dem `touchEnd` **des Ziehens**: 3 von 3. | Am Spiel nichts. Wunsch an `scripts/play.mjs` unten. | Messung unten |
+
+**Nicht behoben:** nichts aus der Liste. Vom Tester nicht geprüft: Level 5 und 6, das X am Flughafen. Ton und Einstellungen gibt es in diesem Spiel nicht.
+
 ## Jede angezeigte Zahl und ihre Quelle
 
 | Wo | Zahl | Quelle | Test |
@@ -116,7 +141,7 @@ Ein fremder Tester spielte nur mit Bildern und Fingern (`scripts/play.mjs`, 201 
 | Karriere | „5 von 18 Sternen“, Sterne je Level | `careerLevels(career)` | `career.test.js` |
 | Karriere, Menü | „Bringe 390 Reisende ans Ziel.“ | `level.goal` | Smoke |
 | Titel, Menü | Version | `GAME.version` | Smoke, „versions agree“ |
-| Einführung, Tipps, Anleitung, Nachschlagen | 60 Reisende, 10 Plätze, Gruppen zu 5, 22 Sekunden, 45 Sekunden, 5 Sekunden, Level 3 und 5, 30 % und 60 %, Tempo 2×, 1,8 s am Boden, 2,2 Tsd. € je 1.000 km, +18 / +32 / +43 Tsd. € je Kauf, +11 Tsd. € je Ausbau | `texts.js` aus `CONFIG` | „So spielst du“ |
+| Einführung, Tipps, Anleitung, Nachschlagen | 60 Reisende, 10 Plätze, Gruppen zu 5, 22 Sekunden, 45 Sekunden, 5 Sekunden, Level 3 und 5, 30 % und 60 %, Tempo 2×, 1,8 s am Boden, 2,2 Tsd. € je 1.000 km, +18 / +32 / +43 Tsd. € je Kauf („danach 58“ auf jeder Karte im Laden), +11 Tsd. € je Ausbau, Plätze je Minute auf den Belohnungskarten (`seatsPerMinute`), „Messe +7“ auf der Fahne (`state.rush.left`) | `texts.js` aus `CONFIG` | „So spielst du“ |
 
 Format: `num()`, `money()`, `profit()`, `percent()` in `texts.js` (1.250 · 3,5 · −15 · +12 Tsd. € · 29 %), Test „German numbers“. Kein Wert kann NaN, undefined oder −0 zeigen (Fuzz, Test).
 
@@ -233,6 +258,8 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 | Preis je Flugzeug (v0.87.0) | `round(Preis × (1 + 0,45 × Käufe))` | `Preis + Schritt × Käufe`, Schritt 18 / 32 / 43 (Propeller, Jet, Jumbo) | G7: Der Satz nennt feste Beträge. Unterschied je Preis höchstens 1 Tsd. € |
 | Preis je Ausbau (v0.87.0) | `round(45 × (1 + 0,25 × Ausbauten))` | `45 + 11 × Ausbauten` | G7, Unterschied höchstens 1 Tsd. € |
 
+| Wochenende kurz vor dem Ziel (v0.88.0) | immer eine Wahl | keine Wahl mehr, wenn höchstens 10 % des Ziels fehlen (`CONFIG.lastStretch`) | H1: Die Wahl war dort wertlos |
+
 Keine Balance-Schranke wurde gelockert (`balance.test.js`, `build.test.js` unverändert grün). Nach der Preisänderung gemessen (32 Seeds, `measure.mjs`): Bot mit einer Aktion alle 2 s gewinnt 32 / 30 / 31 / 31 / 32 / 32 von 32 (Level 1–6), alle 10 s 31 / 29 / 18 / 12 / 20 / 16.
 
 ## Fragen an Mauritz (über den CEO)
@@ -253,4 +280,13 @@ Keine bestellt. Alle neue Grafik ist Canvas (Karriere, Anleitung, Icon). Ein Sto
 
 `scripts/shots.mjs` leert den Speicher vor jedem Laden, auch in einem Frame. Eine Szene kann darum den Start mit einem vorbereiteten Speicher nicht zeigen (Level nach zwei Abstürzen entfernt). Der Fall ist im Test belegt; für ein Bild wäre ein Schalter „Speicher behalten“ nötig.
 
-**`scripts/play.mjs` (v0.87.0, erklärt G8):** Unter der stehenden Uhr (`page.clock`) erzeugt der erste Tipp nach jedem `drag` keinen Klick. Chromium wertet ihn als Abbruch eines Schwungs, der bei stehender Uhr nie endet; der Tipp bleibt auch über `run` hinweg liegen. Gemessen: ohne Pause 0 Klicks, mit 150 ms echter Pause vor dem Loslassen (ein letztes `touchMove` an derselben Stelle, dann warten) 1 Klick. Wunsch: `drag` und `up` ruhen 150 ms echte Zeit vor `touchEnd`. Bis dahin verliert jeder Tester den ersten Tipp nach jedem Ziehen, in jedem Spiel.
+**`scripts/play.mjs` (v0.88.0, erklärt G8 und H14):** Unter der stehenden Uhr (`page.clock`) erzeugt der erste Tipp nach jedem `drag` keinen Klick. Die Pause von 150 ms, die `tap` seit dem 27.12. vor seinem eigenen Loslassen hält, hilft nicht: Sie muss vor dem Loslassen **des Ziehens** liegen. Gemessen mit `ht-realtime.mjs` (Scratchpad; Level 3, Ziehen über die Karte, dann sofort Tipp auf Tempo, Pause, Kauf):
+
+| Lauf | Tempo | Pause | Kauf |
+|---|---|---|---|
+| echte Uhr, Tipp sofort nach dem Ziehen | Klick | Klick | Klick |
+| stehende Uhr, wie `play.mjs` heute | kein Klick | kein Klick | kein Klick |
+| stehende Uhr, 150 ms echte Pause vor dem `touchEnd` des Ziehens | Klick | Klick | Klick |
+| stehende Uhr, 400 ms echte Pause zwischen Ziehen und Tipp | Klick | Klick | Klick |
+
+Änderung in `scripts/play.mjs`, Zeile mit `async up()`: `async up() { await page.waitForTimeout(150); await touch('touchEnd'); finger = null; await run(60); }`. Das Spiel schluckt keinen Tipp.

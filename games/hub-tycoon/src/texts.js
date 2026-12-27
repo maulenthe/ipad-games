@@ -57,7 +57,7 @@ export const TEXT = {
     terminal: { name: 'Terminal', text: `+${C.build.terminal.hall} Plätze`, gain: (from, to) => `${from} → ${to} Plätze` },
     runway: { name: 'Zweite Bahn', text: half(C.build.runway.ground), gain: () => half(C.build.runway.ground) },
   },
-  built: 'Gebaut', lacks: (n) => `Es fehlen ${money(n)}`,
+  built: 'Gebaut', lacks: (n) => `Es fehlen ${money(n)}`, then: (n) => `danach ${num(n)}`,
   popSeats: (n) => `+${n} Plätze`,
 
   level: {
@@ -96,11 +96,12 @@ export const TEXT = {
     noPlane: 'Kein Flugzeug frei: Zieh eins von einer anderen Route hierher.',
     tapPlane: 'Tippe jetzt auf eine Route.',
     tapCity: (name) => `Zieh von ${name} zu einem anderen Flughafen.`,
-    newCity: (name) => `${name} ist neu: Zieh eine Route dorthin.`,
+    // plane: an aircraft is free for the new route. Without one the sentence says where to get it.
+    newCity: (name, plane) => (plane ? `${name} ist neu: Zieh eine Route dorthin.` : `${name} ist neu: Zieh eine Route hin, dann ein Flugzeug herüber.`),
     start: (title, goal) => `${title}: Bringe ${num(goal)} Reisende ans Ziel.`,
     noAirport: 'Dort ist kein Flughafen: Zieh bis zu einem Flughafen.',
     noRoute: 'Lass das Flugzeug auf einer Route los.',
-    starLost: (left, share) => `Ein Ring kam über ${percent(share)}: noch ${left === 1 ? '1 Stern' : `${left} Sterne`}.`,
+    starLost: (left) => (left === 2 ? 'Ein Ring lief über die erste Marke: noch 2 Sterne.' : 'Ein Ring lief über die zweite Marke: noch 1 Stern.'),
   },
 
   // Guided first flight: one sentence at a time, at the thing itself. `again` = said after a while without the move.
@@ -111,10 +112,11 @@ export const TEXT = {
     fly: 'Dein Flugzeug fliegt von selbst hin und zurück.',
     goal: (n) => `Angekommen: Bringe so ${num(n)} Reisende an ihr Ziel.`,
     shape: 'Jedes Zeichen ist ein Reisender: Die Form zeigt sein Ziel.',
-    city: (name) => `${name} ist neu: Zieh eine Route dorthin.`,
-    cityFull: (name) => `${name} ist neu und schon zu voll: Zieh eine Route dorthin.`,
+    // plane: an aircraft waits below. Without one the sentence says both moves: the route, then an aircraft from another route.
+    city: (name, full, plane) => (plane ? `${name} ist neu${full ? ' und schon zu voll' : ''}: Zieh eine Route dorthin.` : `${name} ist ${full ? 'zu voll' : 'neu'}: Zieh eine Route hin, dann ein Flugzeug herüber.`),
     cityAgain: (from, name) => `Leg den Finger auf ${from} und zieh ihn bis ${name}.`,
-    park: 'Unten steht ein freies Flugzeug: Zieh es auf eine Route.',
+    // n: travellers who wait for the route the finger shows – the reason for this route, also when its sign shows a loss.
+    park: (a, b, n) => (n > 1 ? `Zieh das freie Flugzeug von unten auf ${a}–${b}: Dort warten ${num(n)}.` : 'Unten steht ein freies Flugzeug: Zieh es auf eine Route.'),
     parkAgain: 'Leg den Finger auf das Flugzeug unten und zieh es auf eine Linie.',
     empty: 'Die gestrichelte Route hat kein Flugzeug: Zieh eins herüber.',
     emptyAgain: 'Leg den Finger auf ein Flugzeug und zieh es auf die gestrichelte Linie.',
@@ -122,18 +124,18 @@ export const TEXT = {
     closeAgain: 'Tippe auf die gestrichelte Linie: Dann kannst du die Route schließen.',
     ring: (name) => `${name} ist zu voll, der rote Ring läuft: Zieh ein Flugzeug herüber.`,
     ringAgain: (name) => `Leg den Finger auf ein Flugzeug und zieh es auf die Route bei ${name}.`,
-    lose: 'Läuft ein roter Ring ganz herum, ist das Level verloren.',
-    stars: `Bleibt jeder Ring unter ${percent(C.stars.three)}, gibt es am Ende 3 Sterne.`,
+    lose: 'Der rote Ring läuft: Ist er ganz herum, ist das Level verloren.',
+    stars: 'Der Ring hat zwei Marken: An jeder verblasst oben ein Stern.',
     win: (n) => `Sind ${num(n)} Reisende am Ziel, hast du gewonnen.`,
   },
   // Said once, the first time it matters.
   tips: {
-    rush: (name, city) => `Fahne „${name}“: In ${city} wird es gleich voll.`,
+    danger: 'Roter Ring: Ganz herum heißt verloren. Jede Marke im Ring kostet einen Stern.',
+    rush: (name, city, n) => `Fahne „${name} +${n}“: In ${city} kommen gleich ${n} Reisende dazu.`,
     cash: 'Neu ist die Kasse: Damit kaufst du Flugzeuge. Pleite gehen kannst du nicht.',
-    profit: 'Volle Flüge verdienen, leere kosten: Das Schildchen zeigt den Gewinn der Route.',
-    buy: (name) => `Ein ${name} mehr leert volle Hallen schneller: Tippe unten darauf.`,
-    // list: the aircraft of the shop, each with the amount one buy adds to its price.
-    dearer: (list) => `Jeder Kauf macht alle Flugzeuge teurer: ${list.map((type) => `${NAME[type]} +${P[type].step}`).join(', ')}\u00a0Tsd.\u00a0€.`,
+    profit: 'Volle Flüge verdienen, leere kosten: Das Schildchen zeigt, was die Route diese Woche verdient hat.',
+    // The rule about prices is said before the first buy, and every card of the shop shows its next price (`then`).
+    buy: (name) => `Ein ${name} mehr leert volle Hallen schneller: Tippe unten darauf. Danach kostet jedes Flugzeug mehr.`,
     broke: 'Die Kasse ist leer: Deine Flugzeuge fliegen weiter, nur kaufen geht gerade nicht.',
     jumbo: `Neu im Angebot: der Jumbo mit ${P.jumbo.seats} Plätzen.`,
     build: (name) => `Neu: Tippe ${name} an und baue den Flughafen aus.`,
@@ -141,13 +143,16 @@ export const TEXT = {
 
   // What a reward changes right now (codes of perkEffect in src/sim/advice.js).
   perkNow: {
-    empty: (a, b) => `${a}–${b} hat kein Flugzeug.`,
-    busy: (a, b, n) => (n === 1 ? `${a}–${b}: 1 Reisender wartet auf einen Platz.` : `${a}–${b}: ${num(n)} warten auf einen Platz.`),
-    none: 'Für deine nächste Route.',
-    hall: (city, n, from, to) => `${city}: ${num(n)} warten, Platz für ${to} statt ${from}.`,
-    ground: (plane, from, to) => `${plane}: ${num(to)}\u00a0s statt ${num(from)}\u00a0s am Boden.`,
-    cashEnough: (total, plane) => `Kasse dann ${money(total)}: genug für einen ${plane}.`,
-    cashShort: (total, plane, lacks) => `Kasse dann ${money(total)}: Für einen ${plane} fehlen ${money(lacks)}.`,
+    // Every sentence begins with "Jetzt": it is the effect in the game as it stands, at the place where the need is greatest.
+    fresh: (city, to, per) => `Jetzt auf neuer Route ${city}–${to}: ${num(per)} Plätze je Minute.`,
+    empty: (a, b, per) => `Jetzt auf ${a}–${b} (ohne Flugzeug): ${num(per)} Plätze je Minute.`,
+    busy: (a, b, from, to) => `Jetzt auf ${a}–${b}: ${num(from)} → ${num(to)} Plätze je Minute.`,
+    none: 'Jetzt: für deine nächste Route.',
+    hall: (city, n, from, to) => `Jetzt in ${city}: ${num(n)} warten, Platz für ${to} statt ${from}.`,
+    ground: (plane, from, to) => `Jetzt: ${plane} ${num(to)}\u00a0s statt ${num(from)}\u00a0s am Boden.`,
+    cash: (from, total) => `Jetzt: Kasse ${num(from)} → ${money(total)}.`,
+    cashFresh: (from, total, plane) => `Jetzt: Kasse ${num(from)} → ${money(total)}, reicht dann für einen ${plane}.`,
+    cashShort: (from, total, plane, lacks) => `Jetzt: Kasse ${num(from)} → ${money(total)}, für einen ${plane} fehlen dann ${num(lacks)}.`,
   },
   // What the chosen reward gave.
   chose: {
@@ -158,7 +163,7 @@ export const TEXT = {
     cash: (n) => `+${money(n)} in der Kasse.`,
   },
 
-  weekend: { title: 'Wochenende', sub: 'Wähle eine Belohnung.', first: 'Jede Woche gibt es eine Belohnung: Wähle eine.' },
+  weekend: { title: 'Wochenende', sub: 'Wähle eine Belohnung.', first: 'Jede Woche: Wähle eine Belohnung.' },
 
   // End of a level.
   end: {
@@ -168,6 +173,7 @@ export const TEXT = {
     more: (stars) => `Bleibt jeder Ring unter ${percent(stars === 2 ? C.stars.three : C.stars.two)}, gibt es ${stars + 1} Sterne.`,
     lost: (name) => `${name} ist übergelaufen`,
     intro: 'So geht jedes Level: Bring die Reisenden ans Ziel, bevor ein Ring ganz herumläuft.',
+    practice: 'Das war die Übung. Sterne zählen ab Level 1.',
     cash: (n) => `In der Kasse blieben ${money(n)}. Geld zählt nicht für die Sterne.`,
     toCareer: 'Weiter',
     advice: {
@@ -182,6 +188,7 @@ export const TEXT = {
   // Questions before something is lost.
   ask: {
     restart: { q: 'Neu starten?', sub: 'Dieses Level beginnt von vorn.', yes: 'Neu starten' },
+    restartIntro: { q: 'Einführung neu starten?', sub: 'Die Einführung beginnt von vorn.', yes: 'Neu starten' },
     intro: { q: 'Einführung starten?', sub: 'Das laufende Level geht verloren.', yes: 'Einführung starten' },
     play: { q: 'Anderes Level starten?', sub: 'Das laufende Level geht verloren.', yes: 'Starten' },
   },
@@ -196,7 +203,7 @@ export const TEXT = {
     stars: (n, all) => `${n} von ${all} Sternen`,
     done: 'Alle Level geschafft: Tippe ein Gebäude an und hol dir die fehlenden Sterne.',
     replay: (n, title, stars) => `Level ${n}: ${title}, ${stars} von 3 Sternen. Nochmal spielen`,
-    parts: ['Graspiste', 'Halle', 'Turm', 'Zweite Bahn', 'Terminal', 'Flugsteig', 'Lichter'],
+    parts: ['Graspiste', 'Hangar', 'Turm', 'Zweite Bahn', 'Terminal', 'Flugsteig', 'Lichter'],
     grown: (part) => `Neu an deinem Flughafen: ${part}`,
   },
 
