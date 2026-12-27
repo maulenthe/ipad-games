@@ -167,7 +167,7 @@ export function createMenus(ui, handlers) {
         lines.push(el('p', { class: 'end-why' }, E.why[c.cause](boss ? TEXT.enemies[c.enemy].name : TEXT.enemies[c.enemy].plural, TEXT.compass[c.side])),
           el('p', { class: 'end-advice' }, E.advice[c.cause]));
       }
-      if (c.towers > 0) lines.push(el('p', { class: 'muted' }, E.unused(c.gold, c.towers)));
+      if (c.towers > 0) lines.push(el('p', { class: 'muted' }, (c.cause === 'bossTowers' ? E.unusedStrong : E.unused)(c.gold, c.towers)));
       else if (c.points > 0) lines.push(el('p', { class: 'muted' }, E.unusedPoints(c.points)));
     }
     const stat = (label, value) => el('div', {}, el('dd', {}, TEXT.num(value)), el('dt', {}, label));

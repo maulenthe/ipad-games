@@ -61,6 +61,9 @@ function audit(where) {
     const dx = Math.max(ra.left - rb.right, rb.left - ra.right), dy = Math.max(ra.top - rb.bottom, rb.top - ra.bottom);
     if (Math.max(dx, dy) < 7.5) fail(where, `${label(a)} and ${label(b)} are ${Math.round(Math.max(dx, dy))} px apart`);
   }
+  // A faded message takes no tap: nothing invisible lies over the map.
+  const note = $('.toast');
+  if (note && !note.classList.contains('show') && getComputedStyle(note).pointerEvents !== 'none') fail(where, 'the faded message still takes taps');
   // The boxes over the map do not lie on each other.
   if (!modal) {
     const boxes = ['#hud-resources', '.choice', '.guide', '.hud-right', '.build-bar', '.main-action', '.council-open', '.sheet', '.squad-hint', '.wall-confirm', '.boss-bar']
@@ -285,6 +288,9 @@ export async function run(G) {
     await frame(); await frame();
     const note = $('.toast').getBoundingClientRect(), signs = G.signBoxes();
     for (let k = 0; k < signs.length; k += 4) if (signs[k] < note.right && signs[k + 2] > note.left && signs[k + 1] < note.bottom && signs[k + 3] > note.top) fail(at('late morning'), 'a message lies on an attack sign');
+    for (const r of $$('.attack-edges li').filter(shown).map(e => e.getBoundingClientRect())) if (r.left < note.right && r.right > note.left && r.top < note.bottom && r.bottom > note.top) fail(at('late morning'), 'a message lies on the arrow of an attack');
+    const card = $('.choice').getBoundingClientRect();
+    if (card.left < note.right && card.right > note.left && card.top < note.bottom && card.bottom > note.top) fail(at('late morning'), 'a message lies on the morning card');
     await check('late morning with a message');
     G.ui.clearToast();
     await click('.main-action', at('late morning'));

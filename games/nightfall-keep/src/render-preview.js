@@ -53,17 +53,18 @@ export function createPreviewPainter(ctx, { drawBadge }) {
     }
   }
 
-  /** The wall tool: green dots along forest, rock and water inside the village ground. There a wall ends tight; a hill has none. */
+  /** The wall tool: small squares along forest, rock and water inside the village ground. There a wall ends tight; a hill has none. */
   let anchorKey = null, anchorPath = null;
   function drawAnchors(terrain, radius, z) {
     if (anchorKey !== terrain || anchorPath.radius !== radius) {
       anchorKey = terrain;
       anchorPath = new Path2D(); anchorPath.radius = radius;
       const pts = anchorEdge(terrain, radius);
-      for (let i = 0; i < pts.length; i += 2) { anchorPath.moveTo(pts[i] + 4.5, pts[i + 1]); anchorPath.arc(pts[i], pts[i + 1], 4.5, 0, TAU); }
+      for (let i = 0; i < pts.length; i += 2) anchorPath.rect(pts[i] - 4.5, pts[i + 1] - 4.5, 9, 9);
     }
-    ctx.strokeStyle = A.pairRim; ctx.lineWidth = 2.5 / z; ctx.stroke(anchorPath);
-    ctx.fillStyle = A.pair; ctx.fill(anchorPath);
+    // Small light squares with a green rim (the round green dots are the pair bonus).
+    ctx.fillStyle = A.pairRim; ctx.fill(anchorPath);
+    ctx.strokeStyle = A.pair; ctx.lineWidth = 2; ctx.stroke(anchorPath);
   }
 
   /** Road-barrier preview: the seven stakes of a palisade across the road, with a dark rim. */

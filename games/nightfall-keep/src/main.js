@@ -22,7 +22,7 @@ import { createRenderer } from './render.js';
 import { createUI } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
-import { inspectSite, secureTowerSite, slotAtPoint } from './sim/placement.js';
+import { inspectSite, secureTowerSite, slotAtPoint, villageSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, closeLeak, openEnd, planWallLine, secureWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
@@ -224,8 +224,7 @@ const ui = createUI(document.getElementById('ui'), {
     const hot = state.wave.attacks.map(a => a.pathId);
     const roads = state.paths.filter(p => !hot.includes(p.id)).concat(state.paths.filter(p => hot.includes(p.id)));
     let site = null;
-    for (const road of roads) site ??= findSite(state, 'house', pointOnPath(road, road.length - CONFIG.placement.houseRow), CONFIG.placement.houseRow / 2);
-    site ??= findSite(state, 'house', { x: 0, y: -CONFIG.placement.houseRow });
+    for (const road of roads) { const s = villageSite(state, 'house', pointOnPath(road, road.length - CONFIG.placement.houseRow)); if (s && (!site || Math.hypot(s.x, s.y) < Math.hypot(site.x, site.y))) site = s; }
     if (site) { cam.x = site.x; cam.y = site.y; clampCamera(cam); previewAt(site); }
   },
   // QA 12.12.: the morning report's trail line – the camera goes to the way around the wall, the trail shows stronger.
@@ -277,6 +276,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (state.phase === 'day') {
       if (dispatch({ type: 'startNight' }).ok) {
         nightAt = performance.now(); nightFrames = 0;
+        ui.clearToast(); // a hint of the day does not stay over the night
         placement = null;
         selectSlot(null);
         fitCamera();
@@ -359,6 +359,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onShowKeep() {
     if (currentStep()) return;
+    ui.clearToast(); // the sheet stands where a hint may lie
     placement = null;
     selectSlot(null);
     ui.openKeep(state);
@@ -412,8 +413,7 @@ function secureSide(pathId) {
   if (side?.step === 'barracks') {
     // A barracks stands inside the village, on the side of tonight's road.
     pickBuilding('barracks');
-    const inside = pointOnPath(road, road.length - frontDistance / 2);
-    const site = findSite(state, 'barracks', inside);
+    const site = villageSite(state, 'barracks', pointOnPath(road, road.length - frontDistance / 2));
     if (site) { cam.x = site.x; cam.y = site.y; clampCamera(cam); previewAt(site); }
     return;
   }

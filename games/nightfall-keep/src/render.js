@@ -986,7 +986,7 @@ export function createRenderer(canvas) {
     // In the introduction only the marked spot counts: the other ground bonuses stay quiet.
     if (view.placement && !view.guided) drawGroundChoices(state, terrain, view.placement, z, still, view.sheetEdge ?? Infinity);
     if (view.placement) drawPairSpots(view.placement, z, still, view.sheetEdge ?? Infinity);
-    if (view.placement?.type === 'palisade' && view.placement.slotId === null) drawAnchors(terrain, buildRadius(state), z);
+    if (view.placement?.type === 'palisade' && view.placement.slotId === null && !view.guided) drawAnchors(terrain, buildRadius(state) + CONFIG.placement.wallLine.suggestHalf, z); // a wall across a road may end a little outside the ground
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {

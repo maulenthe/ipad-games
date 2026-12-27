@@ -18,6 +18,7 @@ import { bonusParts, synergyBonus } from '../src/sim/synergies.js';
 import { secureTowerSite, slotAtPoint } from '../src/sim/placement.js';
 import { buildingDef } from '../src/sim/rules.js';
 import { STEPS, TALK, guideMark, dueTip } from '../src/guide.js';
+import { readFileSync } from 'node:fs';
 import { cardBot, goodBot, openAll, place, playGame, runNight } from './helpers.js';
 
 const ok = (state, action) => { const r = applyAction(state, action); assert.ok(r.ok, r.reason); return r; };
@@ -167,7 +168,7 @@ test('finding 2: green dots mark where a wall ends tight – forest, rock, water
     }
   }
   assert.match(TEXT.sheet.walkAround('', ['Wölfe']), /Hügel hält niemanden auf/);
-  assert.match(TEXT.sheet.placeWall, /Grün/);
+  assert.match(TEXT.sheet.placeWall, /Kästchen \(Wald, Fels, Wasser\)/);
 });
 
 test('finding 2: the wall of „sichern“ is tight where the ground allows it; a wall the attackers walk around never counts as holding them', () => {
@@ -350,4 +351,34 @@ test('finding 9: a tap on a tower at a wall end takes the tower; a wall is calle
   for (let level = 1; level <= CONFIG.castle.walls.length; level++) assert.equal(buildingName('palisade', level), TEXT.buildings.palisade.name);
   assert.ok(TEXT.walls.every(Boolean));
   assert.equal(TEXT.unlocks.stone.name, 'Mauern aus Stein');
+});
+
+test('finding 1: after a defeat against the boss the advice fits the keep, and unused gold is counted in what would have helped', () => {
+  const state = createState(1, 'normal', 'short');
+  state.phase = 'lost'; state.night = 12; state.result = { side: 0, enemy: 'king' };
+  state.gold = 402;
+  assert.deepEqual([defeatCause(state).cause, defeatCause(state).towers], ['boss', 0], 'without the Festung no gold buys level 3');
+  assert.match(TEXT.end.advice.boss, /Festung/);
+  openAll(state);
+  const [second, third] = CONFIG.upgrades.archer.longbow;
+  const cause = defeatCause(state);
+  assert.deepEqual([cause.cause, cause.towers], ['bossTowers', Math.floor(402 / (second.cost + third.cost))]);
+  assert.match(TEXT.end.advice.bossTowers, /Stufe 3/);
+  assert.doesNotMatch(TEXT.end.advice.bossTowers, /Festung/);
+  assert.ok(TEXT.end.unusedStrong(402, cause.towers).includes(`${cause.towers} Türme auf Stufe 3`));
+  assert.equal(TEXT.end.why.bossTowers('Nachtkönig', 'Osten'), TEXT.end.why.boss('Nachtkönig', 'Osten'));
+});
+
+// --- Found while playing the fixes by touch ---------------------------------------------------------------------------------------
+
+test('a tap beside a window or on a message closes it on the click: it never falls through to the button underneath', () => {
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /modal\.addEventListener\('click'/);
+  assert.match(ui, /toast\.addEventListener\('click'/);
+  assert.doesNotMatch(ui, /(modal|toast)\.addEventListener\('pointerdown'/, 'the finger going down closed the report, the finger going up started the night');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css.match(/\.toast\.tip \{[^}]*\}/)[0], /pointer-events/, 'a faded hint lay invisibly over the keep and swallowed the tap');
+  assert.match(css, /#ui > \.toast:not\(\.show\) \{ pointer-events: none; \}/);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /ui\.clearToast\(\); \/\/ a hint of the day does not stay over the night/);
 });

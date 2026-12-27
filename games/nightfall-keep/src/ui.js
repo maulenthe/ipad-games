@@ -66,17 +66,24 @@ export function createUI(root, handlers) {
   const toast = el('div', { class: 'toast', role: 'status' });
   root.append(toast);
   let toastTimer = 0;
-  let toastSpot = 0; // 0 = above the build bar, 1 = under the head bar, 2 = the middle
-  /** A message never lies on an attack sign: it takes the first of its three places that is free (`signs` = flat screen rects). */
+  let toastTop = -1; // px from the top while the message has left its usual place above the build bar, else -1
+  /** A message never lies on an attack sign (`signs` = flat screen rects of the map's signs; the arrows at the screen edge count too):
+   * it takes the first free one of three places: above the build bar, under the head bar, the middle. */
   function placeToast(signs) {
     if (!toast.classList.contains('show')) return;
     const w = toast.offsetWidth, h = toast.offsetHeight, W = root.clientWidth, H = root.clientHeight;
     const left = (W - w) / 2, tops = [H - THEME.toastBottom - h, hudBottom + 12, (H - h) / 2];
-    const free = (top) => { for (let k = 0; k < signs.length; k += 4) if (signs[k] < left + w + 8 && signs[k + 2] > left - 8 && signs[k + 1] < top + h + 8 && signs[k + 3] > top - 8) return false; return true; };
+    const hit = (top, x0, y0, x1, y1) => x0 < left + w + 8 && x1 > left - 8 && y0 < top + h + 8 && y1 > top - 8;
+    const edges = attackEdges.classList.contains('hidden') ? [] : [...attackEdges.children].map(e => e.getBoundingClientRect());
+    const free = (top) => {
+      for (let k = 0; k < signs.length; k += 4) if (hit(top, signs[k], signs[k + 1], signs[k + 2], signs[k + 3])) return false;
+      return !edges.some(r => hit(top, r.left, r.top, r.right, r.bottom));
+    };
     const spot = Math.max(0, tops.findIndex(free));
-    if (spot === toastSpot) return;
-    toastSpot = spot;
-    toast.style.bottom = spot ? 'auto' : ''; toast.style.top = spot ? tops[spot] + 'px' : '';
+    const top = spot ? Math.round(tops[spot]) : -1;
+    if (top === toastTop) return;
+    toastTop = top;
+    toast.style.bottom = spot ? 'auto' : ''; toast.style.top = spot ? top + 'px' : '';
   }
   function showToast(text, ms = 2200, tip = false) {
     toast.textContent = text;
@@ -85,7 +92,7 @@ export function createUI(root, handlers) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
   }
-  toast.addEventListener('pointerdown', () => { clearTimeout(toastTimer); toast.classList.remove('show'); });
+  toast.addEventListener('click', () => { clearTimeout(toastTimer); toast.classList.remove('show'); });
 
   // --- Modal ---------------------------------------------------------------
   const modal = el('div', { class: 'modal hidden' });
@@ -105,7 +112,9 @@ export function createUI(root, handlers) {
     modal.classList.add('hidden');
     handlers.onModal?.(false);
   }
-  modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
+  // A tap beside the panel closes it – on the click, not on the finger going down: else the same tap would fall through to the button
+  // that appears underneath (the morning report closed and the night started in one tap).
+  modal.addEventListener('click', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
   const menuButton = (label, onclick, accent = false) =>
     el('button', { class: accent ? 'btn wide accent' : 'btn wide', onclick }, label);
@@ -178,7 +187,7 @@ export function createUI(root, handlers) {
           el('small', {}, secure ? C.need(weak) : C.enough))),
       ...(step?.kind === 'house' ? [el('button', { class: 'btn choice-grow' + (state.gold < house.cost ? ' poor' : ''), 'data-step': 'house', onclick: () => handlers.onGrowHouse() },
         el('img', { alt: '', src: spriteUrl(buildingSpriteName('house')) }), el('span', { class: 'choice-label' }, el('b', {}, C.house),
-          el('small', {}, C.houseGain(house.income) + (grow ? ' · ' + C.then(grow.name, grow.cost) : '')), el('small', {}, TEXT.gold(house.cost))))]
+          el('small', {}, C.houseGain(house.income)), el('small', {}, TEXT.gold(house.cost))))]
         : grow ? [el('button', { class: 'btn choice-grow' + (state.gold < grow.cost ? ' poor' : ''), 'data-step': 'keep', onclick: () => handlers.onShowKeep() },
           el('img', { alt: '', src: spriteUrl(keepSpriteName(grow.stage)) }), el('span', { class: 'choice-label' }, el('b', {}, grow.name),
             el('small', {}, C.grows(grow.unlock.name, grow.stage + 1, CONFIG.castle.stages.length)), el('small', {}, TEXT.gold(grow.cost))))] : []),
@@ -315,7 +324,7 @@ export function createUI(root, handlers) {
     if (blocked) lines.push(el('p', { class: 'opt-blocked' }, blocked.reason));
     else if (!preview) {
       const rule = siteRule(type);
-      lines.push(el('p', {}, wall ? S.placeWall : rule ? S.placeTower(rule.amount(terrainOf(state))) : S.place(TEXT.buildings[type].desc)));
+      lines.push(el('p', {}, wall ? (guideBox.classList.contains('hidden') ? S.placeWall : S.placeWallFirst) : rule ? S.placeTower(rule.amount(terrainOf(state))) : S.place(TEXT.buildings[type].desc)));
       if (wall && state.slots.some(s => s.building?.type === 'palisade')) lines.push(el('p', { class: 'opt-stat' }, S.tearDown));
     } else {
       const keep = wallLine && placement.fortress;

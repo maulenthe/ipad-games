@@ -155,6 +155,8 @@ button.res:disabled { opacity: 1; }
   opacity: 0; transition: opacity .2s ease-out, transform .2s ease-out; pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* A faded message takes no tap ("#ui > *" above would give it one): else it lies invisibly over the map and swallows taps. */
+#ui > .toast:not(.show) { pointer-events: none; }
 
 /* --- Main action (bottom right) --- */
 .main-action {
@@ -430,7 +432,8 @@ button.res:disabled { opacity: 1; }
 .sheet-head .price { color: var(--accent-text); font-size: calc(17px * var(--ts)); }
 .build.wait, .main-action.wait { opacity: .45; }
 .speed { display: grid; place-items: center; padding: 0 12px; font-size: calc(17px * var(--ts)); font-variant-numeric: tabular-nums; }
-.toast.tip { border-left: 6px solid var(--accent); text-align: left; font-weight: 500; pointer-events: auto; }
+/* Only a message on screen takes a tap (.toast.show below); a faded one must not lie invisibly over the map. */
+.toast.tip { border-left: 6px solid var(--accent); text-align: left; font-weight: 500; }
 .toast.show { pointer-events: auto; }
 
 /* --- Title and pause --- */

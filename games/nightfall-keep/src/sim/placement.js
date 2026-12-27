@@ -181,3 +181,19 @@ export function secureTowerSite(state, pathId) {
   }
   return ground;
 }
+
+/** A free place for a house or a barracks inside the walls, as near to `toward` as there is one; outside only when the village is
+ * full inside. Null when there is no room at all. */
+export function villageSite(state, type, toward) {
+  const inside = P.frontDistance - 8;
+  let outside = null;
+  for (let r = 0; r <= P.frontDistance; r += 12) {
+    for (let a = 0; a < 24; a++) {
+      const { site } = inspectSite(state, type, toward.x + Math.cos(a / 12 * Math.PI) * r, toward.y + Math.sin(a / 12 * Math.PI) * r);
+      if (!site) continue;
+      if (Math.hypot(site.x, site.y) < inside) return site;
+      outside ??= site;
+    }
+  }
+  return outside;
+}

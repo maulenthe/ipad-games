@@ -56,6 +56,26 @@ const bot = (page, map, night, { seconds = 0, seed = 1, extra = null } = {}) => 
 }, [map, seed, night, seconds, extra]);
 const settle = (page) => page.waitForTimeout(1500);
 
+// Gegenprobe 1: a village of someone who only follows the morning card (tests/helpers.js cardBot), on the first map on "Leicht",
+// at the morning of `night`. From there the scenes go on by touch.
+const card = (page, night, { map = 'short', seed = 1, difficulty = 'easy' } = {}) => page.evaluate(async ([map, seed, difficulty, night]) => {
+  const { cardBot, runNight } = await import(new URL('./tests/helpers.js', location.href).href);
+  const G = window.__game;
+  G.start(map, seed, difficulty);
+  const bot = cardBot();
+  while (G.state.phase === 'day' && G.state.night < night) { bot.day(G.state); runNight(G.state); }
+  if (G.state.night !== night) throw new Error(`${map}: the card player fell in night ${G.state.night}`);
+  document.querySelector('.report-actions .btn')?.click();
+  G.fit();
+}, [map, seed, difficulty, night]);
+/** Game time until the boss walks on the field (or the night ends). */
+const untilBoss = (page) => page.evaluate(async () => {
+  const { CONFIG } = await import(new URL('./src/config.js', location.href).href);
+  const G = window.__game;
+  for (let i = 0; i < 9000 && G.state.phase === 'night' && !G.state.enemies.some(e => CONFIG.enemies[e.type].boss); i++) G.tick(G.state, 0.05);
+  for (let i = 0; i < 200 && G.state.phase === 'night'; i++) G.tick(G.state, 0.05);
+});
+
 const villages = {};
 for (const map of ['graupass', 'ford']) for (const night of [4, 8, 12]) {
   villages[`${map}-${night}`] = async (page) => { await bot(page, map, night); await settle(page); };
@@ -157,6 +177,37 @@ export default {
 
   // ---- A game: early, middle, late; day and night; every window
   ...villages,
+  // Gegenprobe 1: the last nights of a player who follows the card, step by step by touch.
+  'card-4': async (page) => { await card(page, 4); await settle(page); },
+  'card-8': async (page) => { await card(page, 8); await settle(page); },
+  'card-10': async (page) => { await card(page, 10); await settle(page); },
+  'card-10-row': async (page) => { await card(page, 10); await page.tap('.choice-boss'); await settle(page); },
+  'card-10-secure': async (page) => { await card(page, 10); await page.tap('.choice-secure'); await settle(page); },
+  'card-10-grow': async (page) => { await card(page, 10); await page.tap('.choice-grow'); await settle(page); },
+  'card-12': async (page) => { await card(page, 12); await settle(page); },
+  'card-12-secure': async (page) => { await card(page, 12); await page.tap('.choice-secure'); await settle(page); },
+  'card-12-night': async (page) => { await card(page, 12); await page.tap('.main-action'); await page.waitForTimeout(900); await untilBoss(page); await page.tap('[data-speed="0"]'); await settle(page); },
+  'card-12-keep': async (page) => {
+    await card(page, 12); await page.tap('.main-action'); await page.waitForTimeout(900); await untilBoss(page);
+    const at = await page.evaluate(() => { const { cam } = window.__game; return { x: (0 - cam.x) * cam.zoom + cam.viewW / 2, y: (-30 - cam.y) * cam.zoom + cam.viewH / 2 }; });
+    await page.touchscreen.tap(at.x, at.y); await page.waitForTimeout(600); await page.tap('[data-speed="0"]'); await settle(page);
+  },
+  'card-12-end': async (page) => { await card(page, 12); await page.tap('.main-action'); await page.waitForTimeout(900); await page.tap('.main-action'); await settle(page); },
+  // The wall tool on a free morning: the squares where a wall ends tight; a tower too close to another shows the ground it keeps free.
+  anchors: async (page) => { await bot(page, 'graupass', 3); await page.tap('[data-build="palisade"]'); await settle(page); },
+  tooClose: async (page) => {
+    await bot(page, 'graupass', 4); await page.tap('[data-build="archer"]'); await page.waitForTimeout(300);
+    const at = await page.evaluate(() => { const { cam, state } = window.__game; const t = state.slots.find(s => s.building?.type === 'archer'); return { x: (t.x + 40 - cam.x) * cam.zoom + cam.viewW / 2, y: (t.y + 30 - cam.y) * cam.zoom + cam.viewH / 2 }; });
+    await page.touchscreen.tap(at.x, at.y); await settle(page);
+  },
+  // The chosen pace of the night stays after closing and opening the app.
+  pace: async (page) => {
+    await bot(page, 'graupass', 3, { seconds: 2 }); await page.tap('[data-speed="next"]'); await page.waitForTimeout(300);
+    await page.reload(); await page.waitForTimeout(900); await tapText(page, 'Weiterspielen'); await page.waitForTimeout(400);
+    const shown = await page.evaluate(() => document.querySelector('[data-speed="next"]').textContent);
+    if (shown !== '2×') throw new Error('after a restart the pace is ' + shown);
+    await settle(page);
+  },
   morning: async (page) => { await play(page, 'graupass', 1, [], {}); await settle(page); },
   report: async (page) => { await play(page, 'graupass', 1, [{ towers: 1, houses: 2, night: false }], { gold: 20 });
     await page.evaluate(() => { window.__game.act({ type: 'startNight' }); }); await page.click('.main-action'); await settle(page); },
