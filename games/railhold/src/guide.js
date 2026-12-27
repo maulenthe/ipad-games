@@ -84,7 +84,7 @@ export function createGuide(meta, keep = () => {}) {
     else if (g.step === 'goal' || g.step === 'end') { at = CONFIG.gate; r = 68; }
     else if (g.step === 'fire') at = s.towers[0];
     else if (g.step === 'raid') at = s.yards.find((y) => y.kind === 'mine');
-    else if (g.step === 'foe' && s.plan) { at = sample(ROADS[s.plan.groups[0].road], 78, P); r = 34; }
+    else if (g.step === 'foe' && s.plan) { at = sample(ROADS[s.plan.groups[0].road], CONFIG.arrowAt, P); r = 34; }
     if (!at) return null;
     out.x = at._x ?? at.x; out.y = at._y ?? at.y; out.r = at._x !== undefined ? 30 : r;
     return out;

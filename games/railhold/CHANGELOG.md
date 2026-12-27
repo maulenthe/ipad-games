@@ -11,7 +11,8 @@
 - **Hinweise beim ersten Mal:** Feuer, leerer Turm, Ausbau, Gehörnter, Granaten, Schwärmer.
 - **Ende der Partie:** Grund, ein Rat und drei Zahlen. Eine neue Partie startet mit einem Tipp.
 - **Sicher:** Geht die App in den Hintergrund, pausiert das Spiel. Ein beschädigter Spielstand startet eine neue Partie statt einer Fehlermeldung. Partien aus v0.2 laufen weiter.
-- Neues App-Icon aus dem Spiel. Das Ende einer Linie über ihren letzten Turm zu ziehen, nimmt ihn nicht mehr von der Linie.
+- Neues App-Icon aus dem Spiel. Gleise durch den Wald bekommen eine Schneise. Der Pfeil des nächsten Angriffs liegt nie mehr unter einer Leiste.
+- Behoben: Wer das Ende einer Linie über ihren letzten Turm hinweg weiterzog, nahm diesen Turm von der Linie.
 
 ## v0.2.0 – 2026-12-26 – Dein Tal
 - **Du setzt die Türme.** Zieh einen Turm aus der Leiste auf die Karte. Du siehst Reichweite, getroffenes Wegstück und Treffer, bevor du loslässt. Hügel geben mehr Reichweite. Nah am Weg trifft er öfter, aber der Feind schlägt zu.

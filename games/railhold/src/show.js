@@ -4,7 +4,8 @@ import { CONFIG } from './config.js';
 import { TEXT, num } from './text.js';
 import { damageOf, rangeOf, sellPrice, stockMax, upPrice } from './sim/state.js';
 
-export const GOOD = '#2F6B3A', BAD = '#B3261E';
+const GOOD = '#2F6B3A';
+export const BAD = '#B3261E';
 
 /**
  * Rows of the label above the finger while a line is drawn or a train is carried: [icon, words, number, colour].

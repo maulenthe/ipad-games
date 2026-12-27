@@ -72,7 +72,7 @@ test('Label above the finger: before → after, worse in red, better in green, t
   assert.ok(b.goods < a.goods && b.gold > a.gold); assert.notEqual(rows[0][3], rows[1][3]); assert.equal(rows.length, 2);
   assert.equal(lineRows({ from: a, to: a, cost: 0 }, 'bolt')[0][3], '', 'no change, no colour');
   s.freeLines = 0; const cost = price(s, 'line'), g = s.gold;
-  assert.equal(lineRows({ from: null, to: a, cost }, 'bolt').at(-1)[2], `−${cost}`);
+  assert.equal(lineRows({ from: null, to: a, cost }, 'bolt').at(-1)[2], `−${cost} Gold`);
   assert.ok(act(s, { type: 'line', stops: ['d0', 'ysaw'] })); assert.equal(g - s.gold, cost, 'the price shown is the price paid');
   assert.deepEqual(lineRows(null, 'bolt'), []);
 });

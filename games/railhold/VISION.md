@@ -13,7 +13,7 @@ Du setzt Türme ins Tal und ziehst Bahnlinien; dieselben Züge bringen Munition 
 2. **Drei Waren, höchstens:** Kreis = Bolzen (schnell, einzeln), Quadrat = Granaten (Fläche), Dreieck = Strom (Strahl, Kette). Die Karte beginnt mit einer Ware; die nächste kommt nach etwa 10 Minuten.
 3. **Linien ziehen:** vom Depot über Türme ziehen, die Linie rastet gerade und 45° ein. Eine Linie kann mehrere Türme verbinden. Linien sind knapp (Start: 3).
 4. **Züge fahren von selbst** hin und her und füllen Türme. Mehr Züge = mehr Nachschub. Lange Linien sind langsam.
-5. **Du setzt die Türme.** Aus der Leiste auf die Karte, frei platziert. Hügel = mehr Reichweite. Nah am Weg = mehr Treffer, aber der Feind schlägt zu. Wald, Wasser und der Weg sind gesperrt. Die Karte zeigt es, kein Text.
+5. **Du setzt die Türme.** Aus der Leiste auf die Karte, frei platziert. Hügel = 35 % mehr Reichweite. Direkt am Weg = 30 % mehr Schüsse, aber der Feind schlägt zu. Wald, Wasser und der Weg sind gesperrt. Die Karte zeigt es, kein Text.
 6. **Ein Zug teilt sich.** Jeder Halt einer Linie bekommt den gleichen Anteil am Zug: Türme Munition, Ertragsorte Platz für Gold. Jeder Halt mehr macht reicher und die Türme hungriger. Beim Ziehen stehen beide Zahlen über dem Finger, vorher → nachher.
 7. **Gold kauft alles:** Turm, Linie, Zug, Wagen, zwei Ausbau-Stufen. Fünf Dinge in der Leiste, keine Fenster. Das Tor zahlt einen kleinen Sold je Angriff.
 8. **Der Feind plündert.** Ertragsorte und Türme nah am Weg brennen; der nächste Zug richtet sie wieder auf.
@@ -30,8 +30,9 @@ Du setzt Türme ins Tal und ziehst Bahnlinien; dieselben Züge bringen Munition 
 - Schranken als Bot-Test: nur Wirtschaft fällt im ersten Drittel; nur Türme fällt in der zweiten Hälfte; der gute Bot mischt und gewinnt 12–20 von 32.
 
 ## Oberfläche
-- Im Bild: Zeit bis zum nächsten Angriff, Tor-Leben, Gold und die Leiste mit Preisen. Sonst nichts. Höchstens 12 Wörter während des Spiels.
-- Geführter Anfang durch Tun: Turm auf den Hügel, Linie ziehen, Turm feuert, Mühle anbinden, vom Gold den zweiten Turm kaufen.
+- Im Bild: nächster Angriff mit Zeit, Tor-Leben, Gold und die Leiste mit Namen und Preisen. Sonst nichts. Seit v0.3 gilt: Verständlichkeit geht vor dem Wort-Budget (etwa 14 Wörter, dazu höchstens eine sprechende Zeile oben).
+- Über dem Finger stehen beide Zahlen je Minute: „Bolzen je Turm 123 → 31/min“ und „Gold 0 → 31/min“ (bis v0.2: Sekunden bis zur vollen Ladung).
+- Geführter Anfang durch Tun: Ziel, Turm auf den Hügel, Linie ziehen, Turm feuert, Mühle anbinden, vom Gold den zweiten Turm kaufen, Gefahr, Sieg und Niederlage. Schritte in `CONFIG.guide.steps`, Sätze in `src/text.js`. Titel, Pause-Menü und „So spielst du“ gehören dazu (`docs/RELEASE_CHECK.md`).
 - iPad quer, muss bei 1180 × 660 (Safari mit Tab-Leiste) ganz passen. Deutsch zuerst, Texte an einer Stelle gesammelt.
 
 ## Technik

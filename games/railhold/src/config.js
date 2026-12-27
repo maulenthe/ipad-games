@@ -77,6 +77,7 @@ export const CONFIG = {
     brute: { hp: 60, speed: 22, hurt: 3, r: 17, armor: 2, bite: 7, gold: 5 },
   },
   maxEnemies: 200,
+  arrowAt: 150, // px along a road where the sign of the next attack stands (clear of head and bar on every screen)
 
   waves: { first: 42, every: 54, count: 20, scouts: 3, hpGrow: 0.12, hpLate: 0.04, startCount: 3, countGrow: 1, main: 0.6, side: 0.38, pay: 60 },
   // The first game: an intro by doing. `mark` = what the finger or the ring points at, `time` = seconds for a step

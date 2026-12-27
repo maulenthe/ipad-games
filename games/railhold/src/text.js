@@ -34,7 +34,6 @@ export const TEXT = {
   gold: 'Gold', free: (n) => `${n} frei`, plus: (n) => `+${num(Math.round(n))}`,
   pause: 'Pause', speed: 'Tempo',
   buy: { bolt: 'Bolzenturm', shell: 'Granatturm', line: 'Linie', train: 'Zug', wagon: 'Wagen' },
-  ware: WARE,
 
   // Pause menu and questions
   menu: { title: 'Pause', go: 'Weiter', restart: 'Neu starten', intro: 'Einführung', manual: 'So spielst du', home: 'Zum Titel' },
@@ -56,13 +55,13 @@ export const TEXT = {
     buy: 'Kauf einen zweiten Turm: Zieh ihn an den Weg mit dem Pfeil.',
     link: 'Zieh das Ende der Linie weiter zum neuen Turm.',
     foe: 'Der Pfeil zeigt, wo der nächste Angriff kommt und wie stark er ist.',
-    raid: 'Was nah am Weg steht, zündet der Feind an, bis ein Zug kommt.',
+    raid: 'Was nah am Weg steht, zündet der Feind an, bis ein Zug dort hält.',
     end: `Fällt das Tor auf 0, hast du verloren; nach ${W.count} Angriffen gewinnst du.`,
   },
   skip: 'Überspringen',
   // One line when something new shows up
   tips: {
-    raid: 'Es brennt: Der nächste Zug löscht und baut wieder auf.',
+    raid: 'Es brennt: Ein Zug, der dort hält, löscht und baut wieder auf.',
     hungry: 'Ein Turm ist leer: Zieh einen Zug oder Wagen auf seine Linie.',
     up: 'Tipp einen Turm an: Ein Ausbau macht ihn stärker.',
     brute: 'Neu: Der Gehörnte hält viel aus. Bau deine Türme aus.',
@@ -89,7 +88,7 @@ export const TEXT = {
   perTower: (ware) => `${WARE[ware]} je Turm`,
   perMinute: (n) => `${num(n)}/min`,
   change: (a, b) => `${num(a)} → ${num(b)}/min`,
-  cost: (n) => `−${num(n)}`,
+  cost: (n) => `−${num(n)} Gold`,
   newLine: 'Neue Linie',
 
   // A tapped tower or line
@@ -161,7 +160,7 @@ export const TEXT = {
       ['arrow', 'Pfeil am Weg', `Von dort kommt der nächste Angriff. Die Zahl nennt die Feinde, der Ring füllt sich bis zum Angriff. Ab Angriff 7 kommen sie über mehrere Wege.`],
       ['fill', 'Füllung im Sockel', 'So viel Vorrat hat der Turm. Leer und grau: Er schießt nicht.'],
       ['call', 'Ruf-Blase', `Der Turm hat weniger als ${num(T.warn * 100)} % Vorrat.`],
-      ['fire', 'Feuer', 'Geplündert oder zerstört. Der nächste Zug baut es wieder auf.'],
+      ['fire', 'Feuer', 'Geplündert oder zerstört. Ein Zug, der dort hält, baut es wieder auf.'],
       ['sack', 'Sack', 'Gold. Säcke vor einem Ertragsort warten auf den Zug.'],
       ['fork', 'Raute in der Leiste oben', `Nach diesem Angriff wählst du eine von zwei Änderungen im Tal.`],
       ['handle', 'Punkt am Ende einer Linie', 'Zieh ihn weiter, um die Linie zu verlängern.'],

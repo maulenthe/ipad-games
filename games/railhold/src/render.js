@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { INK, PAPER, TEXTINK, engine, paintSprites, paintValley, pond, sack, wagon, warePath } from './paint.js';
 import { buildPath, sample } from './sim/route.js';
-import { DOTS, ROADS, wet } from './sim/ground.js';
+import { DOTS, ROADS, wet, woodOpen } from './sim/ground.js';
 import { enemyAt, speedOf } from './sim/step.js';
 import { cargoMax, hpMax, rangeOf, station, stockMax } from './sim/state.js';
 import { groupSize } from './sim/waves.js';
@@ -50,8 +50,8 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
   /** Everything a track needs, once per path: middle, both rails, and the pieces over water. */
   function track(p) {
     let q = shapes.get(p);
-    if (q) return q;
-    q = { mid: new Path2D(), left: new Path2D(), right: new Path2D(), deck: null };
+    if (q && q.ground === ground) return q;
+    q = { mid: new Path2D(), left: new Path2D(), right: new Path2D(), deck: null, aisle: null, ground };
     const n = p.xs.length;
     for (let i = 0; i < n; i++) {
       const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), l = Math.hypot(p.xs[b] - p.xs[a], p.ys[b] - p.ys[a]) || 1;
@@ -61,6 +61,11 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
     for (let d = 0, on = false; d <= p.len; d += 7) {
       sample(p, d, Q);
       if (wet(Q.x, Q.y, -2)) { q.deck ??= new Path2D(); q.deck[on ? 'lineTo' : 'moveTo'](Q.x, Q.y); on = true; } else on = false;
+    }
+    for (let d = 0, on = false; d <= p.len; d += 7) { // through a wood: a cleared aisle
+      sample(p, d, Q);
+      const wood = last && CONFIG.woods.some((w) => woodOpen(last, w) && ((Q.x - w.x) / (w.rx + 4)) ** 2 + ((Q.y - w.y) / (w.ry + 4)) ** 2 <= 1);
+      if (wood) { q.aisle ??= new Path2D(); q.aisle[on ? 'lineTo' : 'moveTo'](Q.x, Q.y); on = true; } else on = false;
     }
     shapes.set(p, q);
     return q;
@@ -72,6 +77,7 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
     if (p.xs.length < 2) return;
     const q = track(p), col = CONFIG.wares[ware].color;
     g.globalAlpha = alpha; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (q.aisle) { stroke(q.aisle, 44, 'rgba(62,80,66,.34)'); stroke(q.aisle, 36, '#A7B397'); }
     if (hot) stroke(q.mid, 31, 'rgba(246,241,228,.75)');
     g.translate(2, 5); stroke(q.mid, 23, 'rgba(58,66,50,.30)'); g.translate(-2, -5); // the bank
     stroke(q.mid, 22, '#A2946E'); stroke(q.mid, 18.5, '#E2D5AE'); // gravel
@@ -202,7 +208,7 @@ export function createRenderer(bg, c, fx, hand, frame = null) {
     if (!s.plan || s.phase === 'intro') return;
     const left = s.waveAt - s.t, near = Math.max(0, 1 - left / 20);
     for (const q of s.plan.groups) {
-      sample(ROADS[q.road], 78, P);
+      sample(ROADS[q.road], CONFIG.arrowAt, P);
       const r = 19 + near * 3;
       g.save(); g.translate(P.x, P.y);
       g.fillStyle = INK; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();

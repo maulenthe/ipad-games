@@ -114,6 +114,13 @@ export function installSmoke(g) {
       pull(d0, H[0]);
       if (g.state.phase !== 'play' || g.state.lines.length !== 1) fail('The line from the depot to the tower must start the game');
       step('fire'); check('intro fire');
+      // A second finger changes nothing; a cancelled touch leaves no half line behind.
+      const cv = document.getElementById('game'), v = g.view.view, touch = (type, x, y, id) => (type === 'pointerdown' ? cv : window).dispatchEvent(new PointerEvent(type, { clientX: v.ox + x * v.k, clientY: v.oy + y * v.k, pointerId: id, bubbles: true }));
+      touch('pointerdown', d0.x, d0.y, 1); touch('pointermove', d0.x - 60, d0.y, 1);
+      touch('pointerdown', 900, 500, 2); touch('pointermove', mill.x, mill.y, 2); touch('pointerup', mill.x, mill.y, 2);
+      if (g.hand.mode !== 'new' || g.state.lines.length !== 1) fail('A second finger must not draw or end the line of the first');
+      touch('pointercancel', 0, 0, 1);
+      if (g.hand.active() || g.state.lines.length !== 1) fail('A cancelled touch must leave nothing behind');
       // The intro cannot be lost: thirty enemies at the gate take it down to its floor, not further.
       for (let i = 0; i < 30; i++) g.state.enemies.push({ id: 5000 + i, road: 'se', kind: 'runner', d: 640, hp: 999, max: 999, off: 0 });
       run(3);

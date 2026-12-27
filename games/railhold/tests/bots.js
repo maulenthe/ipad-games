@@ -154,6 +154,9 @@ const BOTS = {
   },
 };
 
+/** One move of a bot in a game that runs elsewhere (the soak scene plays through the real loop). */
+export const move = (bot, s, opt = {}) => BOTS[bot](s, opt);
+
 /** Plays a whole game; the bot acts every `every` seconds. */
 export function play(bot, seed, every = { warten: 1, tuerme: 5, wirt: 5, gut: 5 }[bot], until = 30 * 60, opt = {}) {
   const s = newGame(seed), n = Math.round(every * CONFIG.tickRate);

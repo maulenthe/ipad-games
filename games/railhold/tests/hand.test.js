@@ -66,3 +66,19 @@ test('Zug ziehen oder antippen und dann auf die Linie tippen', () => {
   g.h.lift('train', 590, 625); g.h.up(); assert.equal(g.h.armed, 'train');
   g.h.down(460, 232); g.h.up(); assert.equal(g.s.lines[0].trains.length, 3); assert.equal(g.h.armed, null);
 });
+
+test('Am Griff ziehen und dabei den letzten Turm überqueren: Er bleibt an der Linie', () => {
+  const g = setup([['d0', 't0']]), at = g.h.handle(g.s.lines[0], { x: 0, y: 0, a: 0 }), from = [at.x, at.y];
+  g.swipe(from, T[0], [360, 280], T[1]); assert.deepEqual(g.stops(), ['d0-t0-t1']); // the way to the new tower leads across the old one
+  const end = g.h.handle(g.s.lines[0], { x: 0, y: 0, a: 0 });
+  g.swipe([end.x, end.y], T[1], T[0]); assert.deepEqual(g.stops(), ['d0-t0'], 'back to the stop before still shortens the line');
+});
+
+test('Fehlversuche nennen ihren Grund: zu teuer mit Betrag, Zug daneben, zu viele Züge', () => {
+  const g = setup([['d0', 't0']]);
+  g.s.gold = 20; g.h.lift('train', 700, 700); g.h.move(430, 220); g.h.up(); assert.equal(g.said.at(-1), 'Es fehlen 40 Gold');
+  g.s.gold = 1000; g.h.lift('train', 700, 700); g.h.move(900, 560); g.h.up(); assert.equal(g.said.at(-1), 'Zieh ihn auf eine Linie');
+  for (let i = 0; i < 3; i++) { g.h.lift('train', 700, 700); g.h.move(430, 220); g.h.up(); }
+  assert.equal(g.s.lines[0].trains.length, 4); g.h.lift('train', 700, 700); g.h.move(430, 220); g.h.up();
+  assert.equal(g.said.at(-1), 'Mehr als 4 Züge fahren hier nicht'); assert.equal(g.s.lines[0].trains.length, 4);
+});

@@ -79,7 +79,7 @@ export default {
     console.log(`     Gold für Turm 2 nach ${await page.evaluate(() => window.__game.state.t.toFixed(0))} s Spielzeit`);
     const hill = await page.evaluate(() => ({ nw: 0, sw: 1, ne: 2, se: 3 })[window.__game.state.plan.groups[0].road]);
     await setTower(page, ...H[hill || 1]); await must(page, 'Turm 2 steht nicht', () => window.__game.state.towers.length === 2);
-    await must(page, 'Schritt Verlängern', () => { window.__game.coach(0.1); return window.__game.guide.step === 'link'; });
+    await must(page, 'Schritt Verlängern', () => { window.__game.frame(0.1); return window.__game.guide.step === 'link'; });
     const end = await page.evaluate(() => { const g = window.__game, p = g.hand.handle(g.state.lines[0], { x: 0, y: 0, a: 0 }); return [p.x, p.y]; });
     await drag(page, [end, H[hill || 1]]); await must(page, 'Turm 2 hat keine Linie', () => window.__game.state.lines[0].stops.length === 3);
     await wait(page, () => window.__game.guide.step === 'foe'); await page.waitForTimeout(800);
@@ -124,14 +124,16 @@ export default {
     await page.evaluate(async () => { const { play } = await import('./tests/bots.js'); let s, t = 240; do { s = play('gut', 7919, 5, t += 0.5); } while (s.wave < 5 || s.enemies.length + s.spawns.length > 1); window.__game.state = s; });
     await wait(page, () => window.__game.state.phase === 'reward'); await page.waitForTimeout(700);
   },
-  late: async (page) => {
-    await late(page, 12 * 60 + 4); await page.waitForTimeout(700);
+  late: async (page) => { await late(page, 12 * 60 + 4); await page.waitForTimeout(700); },
+  // The heaviest moment: the last attack over all four roads (62 enemies, 12 towers). Time per picture over 3 seconds.
+  perf: async (page) => {
+    await late(page, 18 * 60); await page.waitForTimeout(500);
     const v = await page.evaluate(() => new Promise((done) => {
-      const raf = window.requestAnimationFrame.bind(window), out = [];
-      window.requestAnimationFrame = (cb) => raf((t) => { const a = performance.now(); cb(t); out.push(performance.now() - a); });
-      setTimeout(() => { window.requestAnimationFrame = raf; done(out.sort((a, b) => a - b)); }, 2000);
+      const raf = window.requestAnimationFrame.bind(window), out = [], g = window.__game; let most = 0;
+      window.requestAnimationFrame = (cb) => raf((t) => { const a = performance.now(); cb(t); out.push(performance.now() - a); most = Math.max(most, g.state.enemies.length); });
+      setTimeout(() => { window.requestAnimationFrame = raf; out.sort((a, b) => a - b); done([out[out.length >> 1], out[Math.floor(out.length * 0.95)], out.at(-1), out.length, most, g.state.towers.length]); }, 3000);
     }));
-    console.log(`     Bildzeit: Median ${v[v.length >> 1].toFixed(2)} ms, p95 ${v[Math.floor(v.length * 0.95)].toFixed(2)} ms, ${v.length} Frames, ${await page.evaluate(() => window.__game.state.enemies.length)} Feinde`);
+    console.log(`     Bildzeit: Median ${v[0].toFixed(2)} ms, p95 ${v[1].toFixed(2)} ms, längstes Bild ${v[2].toFixed(1)} ms, ${v[3]} Bilder in 3 s, bis zu ${v[4]} Feinde, ${v[5]} Türme`);
   },
   lost: async (page) => { await late(page, 400); await page.evaluate(() => { const s = window.__game.state; s.gate = 1; s.enemies.push({ id: 9999, road: 'se', kind: 'runner', d: 640, hp: 99, max: 99, off: 0 }); }); await wait(page, () => window.__game.state.phase === 'lost'); await page.waitForTimeout(900); },
   won: async (page) => { await late(page, 400); await page.evaluate(() => { const s = window.__game.state; s.wave = 20; s.plan = null; s.spawns.length = 0; s.enemies.length = 0; }); await wait(page, () => window.__game.state.phase === 'won'); await page.waitForTimeout(900); },
@@ -150,6 +152,47 @@ export default {
   portrait: async (page) => { const v = page.viewportSize(); await late(page, 200); await page.setViewportSize({ width: v.height, height: v.width }); await page.waitForTimeout(500); },
   // Safe areas as on a device with a notch and a home bar (the insets are CSS variables, here set by hand).
   notch: async (page) => { await page.evaluate(() => { const r = document.documentElement.style; r.setProperty('--sa-l', '59px'); r.setProperty('--sa-r', '59px'); r.setProperty('--sa-b', '21px'); r.setProperty('--sa-t', '24px'); }); await late(page, 300); await page.waitForTimeout(400); },
+  // The same screens with a foreign, wide font and 110 % type: no field may hang on the metrics of one font.
+  hardGame: async (page) => { await late(page, 300); await page.evaluate(() => window.__game.harden()); const p = await page.evaluate(() => { const t = window.__game.state.towers[0]; return [t.x, t.y]; }); await drag(page, [p]); await page.waitForTimeout(400); },
+  hardIntro: async (page) => { await page.evaluate(() => window.__game.harden()); await tap(page, 'play'); await page.waitForTimeout(6500); },
+  hardManual: async (page) => { await page.evaluate(() => window.__game.harden()); await page.waitForTimeout(900); await tap(page, 'manual'); for (let i = 0; i < 2; i++) await tap(page, 'manualNext'); },
+  hardLook: async (page) => { await page.evaluate(() => window.__game.harden()); await page.waitForTimeout(900); await tap(page, 'manual'); await tap(page, 'manualLook'); await tap(page, 'manualTab', 'places'); },
+  hardLost: async (page) => { await late(page, 400); await page.evaluate(() => { window.__game.harden(); const s = window.__game.state; s.gate = 1; s.enemies.push({ id: 9999, road: 'se', kind: 'runner', d: 640, hp: 99, max: 99, off: 0 }); }); await wait(page, () => window.__game.state.phase === 'lost'); await page.waitForTimeout(900); },
+  hardChoice: async (page) => { await late(page, 300); await page.evaluate(() => { const g = window.__game; g.harden(); g.state.offer = ['gold', 'depot']; g.state.phase = 'reward'; }); await page.waitForTimeout(900); },
+  // 30 minutes of game time: the good bot plays game after game through the real loop, every second tick is drawn,
+  // end sheets are built and tapped away. Memory after a forced clean-up every 5 minutes, and the number of DOM nodes.
+  soak: async (page) => {
+    await known(page);
+    const cdp = await page.context().newCDPSession(page);
+    await page.evaluate(async () => {
+      const { move } = await import('./tests/bots.js');
+      const g = window.__game; window.__runs = 0; window.__wins = 0;
+      g.act('play');
+      window.__pump = async (seconds) => {
+        for (let i = 0; i < seconds * 30; i++) {
+          const s = g.state;
+          if (s.phase === 'won' || s.phase === 'lost') { window.__runs++; if (s.phase === 'won') window.__wins++; g.frame(1 / 30); g.act('again'); continue; }
+          if (i % 150 === 0 || s.phase === 'reward' || s.phase === 'intro') move('gut', s);
+          g.update(); if (i % 2 === 0) g.frame(1 / 15);
+          if (i % 900 === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+      };
+    });
+    const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576; };
+    for (let min = 0; min <= 30; min += 5) {
+      if (min) for (let i = 0; i < 5; i++) await page.evaluate(() => window.__pump(60));
+      const mb = await heap(), d = await page.evaluate(() => [document.getElementsByTagName('*').length, window.__runs, window.__wins, window.__game.state.wave, window.__game.fx.list.length]);
+      console.log(`     ${min} min Spielzeit: ${mb.toFixed(2)} MB, ${d[0]} DOM-Knoten, ${d[1]} Partien beendet (${d[2]} gewonnen), Angriff ${d[3]}, ${d[4]} Effekte`);
+    }
+  },
+  // Start: from the first byte to a title that can be tapped.
+  startTime: async (page) => {
+    const ms = await page.evaluate(() => new Promise((done) => { const t0 = performance.timeOrigin; const tick = () => (document.querySelector('.sheet.on [data-act="play"]') ? done(Math.round(performance.now())) : requestAnimationFrame(tick)); void t0; tick(); }));
+    console.log(`     Titel bedienbar (dieser Lauf wurde nach ${ms} ms geprüft; Start siehe unten)`);
+    await page.reload(); const t = await page.evaluate(() => new Promise((done) => { const tick = () => (document.querySelector('.sheet.on [data-act="play"]') ? done(Math.round(performance.now())) : requestAnimationFrame(tick)); tick(); }));
+    const art = await page.evaluate(() => new Promise((done) => { const tick = () => (document.querySelector('.sheet[data-art]') ? done(Math.round(performance.now())) : requestAnimationFrame(tick)); tick(); }));
+    console.log(`     Start bis bedienbar: ${t} ms, Titelbild da nach ${art} ms`);
+  },
   // Draws the app icon with the renderer of the game and writes it as PNG without an alpha channel (icon-1024, -512, -180).
   icon: async (page) => {
     await page.waitForTimeout(900);

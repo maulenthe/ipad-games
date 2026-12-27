@@ -3,5 +3,5 @@
   "title": "Railhold",
   "tagline": "Setz Türme, zieh Gleise, hol Gold, halte das Tor.",
   "version": "0.3.0",
-  "status": "Spielbar – Spiel 5 (v0.2: Türme setzen, Gold mit denselben Zügen, 18 Minuten)"
+  "status": "Testreif – Spiel 5 (v0.3: Einführung, Menü, Anleitung, Release-Check durch; Gegenprobe offen)"
 }

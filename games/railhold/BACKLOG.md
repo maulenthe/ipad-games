@@ -2,20 +2,27 @@
 
 ## Jetzt
 
-**Übergabenotiz (v0.2.0, 26.12.):** Türme setzen und Gold sind drin.
-- `src/sim/ground.js` = Gelände, Reichweite, Magnet (`judge`, `magnet`). `yieldOf` in `state.js` = die zwei Zahlen über dem Finger, auch für die Bots.
-- Regel der Wirtschaft: `goodsShare` – jeder Halt bekommt den gleichen Anteil am Zug (`arrive` in `step.js`).
-- `src/hand.js`: neuer Modus `site` (Turm in der Hand, 52 px über dem Finger, Feder nur beim Einrasten).
-- Balance (32 Partien): warten und nur Wirtschaft fallen nach etwa 4,7 Min., nur Türme nach 10,2 Min., gut gewinnt 14. Bot-Varianten: `node --test games/railhold/tests/balance.test.js`.
-- Bilder `yards`, `terrain` kamen wieder mit Schachbrett und sind von Hand freigestellt.
-- Schwach: Türme direkt am Weg lohnen sich für die Bots selten; „Zweites Depot“ ist die schwächste Wahl.
+**Übergabenotiz (v0.3.0, 27.12.):** Release-Check durch, Befunde und Belege in `RELEASE.md`. Offen ist die Gegenprobe mit fremden Testern.
+- `src/guide.js` = Einführung und Hinweise (Schritte in `CONFIG.guide.steps`, Sätze in `src/text.js`). Der Schritt folgt aus dem Spielzustand, deshalb übersteht er einen App-Neustart.
+- `src/check.js` = `window.__smoke`: spielt jeden Bildschirm durch und misst ihn, zweimal (zweiter Lauf mit fremder Schrift und 110 % Text). Neue Bildschirme dort eintragen.
+- `src/show.js` = Zahlen als Text (`lineRows`, `towerSheet`); `yieldOf` in `state.js` rechnet wie `arrive` in `step.js`. Wer `arrive` ändert, ändert `yieldOf` mit (Test „what a line promises …“).
+- `src/manual.js` zeichnet die Bilder der Anleitung und das App-Icon mit dem echten Renderer (`createRenderer(…, frame)`).
+- Balance mit 64 Startwerten: `node games/railhold/tests/measure.mjs`. Die Bots streuen stark; kleine Änderungen verschieben alle Zahlen.
+- Offen mit Grund: „Weg fluten“ schwächste, „Wald roden“ stärkste Wahl (B14); erste Partie sehr leicht (B15).
 
-- RH-002 v0.3 dritte Ware, drei Akte, lange Fassung
-- RH-003 v0.5 Optik komplett, zweite Karte
+- RH-005 „Weg fluten“ und „Wald roden“ angleichen (nach dem Test, Frage an Mauritz)
+- RH-006 Härte der ersten Partie nach Rückmeldung der Tester
+- RH-002 dritte Ware, drei Akte, lange Fassung (nach dem Test)
+- RH-003 Optik komplett, zweite Karte (nach dem Test)
 
 ## Ideen
-- Gleise über Wald: Schneise zeichnen.
+- Gleis, das über einen Ertragsort läuft, hält dort von selbst (RELEASE C7).
+- Einführung: 10 Gold mehr am Start, damit der zweite Turm schneller kommt (C10).
+- Blatt des Turms weicht dem Pfeil des nächsten Angriffs aus (C8).
+- Der Bot stellt Türme an die geflutete Stelle, damit „Weg fluten“ messbar wird.
 
 ## Erledigt
+- RH-007 v0.3 Testreif für TestFlight → v0.3.0 (`RELEASE.md`)
+- Gleise über Wald: Schneise → v0.3.0
 - RH-004 v0.2 Dein Tal → v0.2.0
 - RH-001 v0.1 Kern spielbar → v0.1.0

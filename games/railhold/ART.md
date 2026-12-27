@@ -20,4 +20,7 @@ Die Landschaft ist ein Gemälde: Gouache, weiches Morgenlicht, große ruhige Far
 Reihenfolge: 1. Karte „Tal“ als ein großes Hintergrundbild ohne Wege, Gebäude und Text (Platz für das Netz). 2. Ein Blatt mit 3 Türmen. 3. Ein Blatt mit 3 Depots und Tor. 4. Titelbild. 5. (v0.2) `yards`: Mühle, Sägewerk, Mine. 6. (v0.2) `terrain`: Hügel, Wald, Teich. Feind und Züge zeichnet der Code. Das Talbild liegt fest auf der Welt (`PIC` in `paint.js`), damit gemalter Wald und gesperrter Boden zusammenpassen. `assets/style.txt` hält den Stil. Bis ein Bild da ist, malt der Code eine ruhige Fläche in den Farben oben; das Spiel muss auch so gut aussehen.
 
 ## Prüfliste
-Sieht das Standbild wie ein gemaltes Plakat aus? Sieht es nach Eisenbahn im Tal aus, nicht nach U-Bahn-Plan? Erkenne ich in einer Sekunde, welcher Turm leer läuft und wo Gold wartet? Weniger als 12 Wörter im Bild?
+Sieht das Standbild wie ein gemaltes Plakat aus? Sieht es nach Eisenbahn im Tal aus, nicht nach U-Bahn-Plan? Erkenne ich in einer Sekunde, welcher Turm leer läuft und wo Gold wartet? Höchstens eine sprechende Zeile, immer oben in der Mitte?
+
+## Seit v0.3
+App-Icon: ein Ausschnitt aus dem Spiel selbst (Turm auf dem Hügel, Gleis, Zug), gezeichnet vom Renderer (`scenes.mjs` Szene `icon`). Die Bilder in „So spielst du“ entstehen genauso (`src/manual.js`). Blätter (Titel, Pause, Ende) liegen links auf Papier über dem Tal; Meldungen stehen in einer Zeile oben, Gründe für Fehlversuche in Tinte.

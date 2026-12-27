@@ -31,7 +31,7 @@ const within = (e, x, y, pad = 0) => ((x - e.x) / (e.rx + pad)) ** 2 + ((y - e.y
 export const roadGap = (x, y) => { let m = Infinity; for (const p of DOTS) m = Math.min(m, Math.hypot(p.x - x, p.y - y)); return m; };
 export const hillOpen = (s, h) => !h.wood || s.valley.clear;
 export const woodOpen = (s, w) => !w.mid || !s.valley.clear;
-export const hillAt = (s, x, y) => CONFIG.hills.find((h) => hillOpen(s, h) && within(h, x, y)) || null;
+const hillAt = (s, x, y) => CONFIG.hills.find((h) => hillOpen(s, h) && within(h, x, y)) || null;
 export const wet = (x, y, pad = 0) => CONFIG.water.some((w) => within(w, x, y, pad));
 
 /** Length of road in px within `range`, per road. */
