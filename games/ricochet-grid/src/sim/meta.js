@@ -6,7 +6,8 @@ export const META_VERSION = 1;
 
 export function newMeta() {
   // `guided` = the guided first run is done (or skipped) · `seen` = things explained once (enemy kinds, tips)
-  return { v: META_VERSION, cores: {}, feats: {}, runs: 0, last: { core: 'prisma', danger: 0 }, guided: false, seen: {} };
+  // `inWave` = the wave that was running when the app was last closed (0 = none): coming back, the shop says that it begins anew
+  return { v: META_VERSION, cores: {}, feats: {}, runs: 0, last: { core: 'prisma', danger: 0 }, guided: false, seen: {}, inWave: 0 };
 }
 
 /** Repairs whatever came out of the storage: unknown or broken data gives fresh progress, missing parts are filled. */
@@ -15,7 +16,8 @@ export function readMeta(data) {
   if (!data || typeof data !== 'object' || data.v !== META_VERSION) return meta;
   if (Number.isFinite(data.runs) && data.runs >= 0) meta.runs = Math.floor(data.runs);
   meta.guided = data.guided === undefined ? meta.runs > 0 : data.guided === true; // progress from before v0.17 has played
-  for (const id of Object.keys(data.seen || {})) if (data.seen[id] === true && (CONFIG.enemies[id] || CONFIG.tips.shop.includes(id))) meta.seen[id] = true;
+  if (Number.isInteger(data.inWave) && data.inWave > 0) meta.inWave = data.inWave;
+  for (const id of Object.keys(data.seen || {})) if (data.seen[id] === true && (CONFIG.enemies[id] || CONFIG.tips.keys.includes(id))) meta.seen[id] = true;
   for (const id of Object.keys(data.cores || {})) {
     const c = data.cores[id];
     if (CONFIG.cores[id] && c) meta.cores[id] = { best: Number.isInteger(c.best) ? Math.min(c.best, CONFIG.danger.levels) : -1, endless: Number.isInteger(c.endless) ? c.endless : 0 };

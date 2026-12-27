@@ -142,7 +142,7 @@ export function unitActs(state, u, slot) {
         const reach = def.reach + e.r, dx = e.x - u.x, dy = e.y - u.y;
         if (dx * dx + dy * dy < reach * reach && rt.waveTick - e.hitAt[slot] >= PAUSE) {
           e.hitAt[slot] = rt.waveTick;
-          hurt(state, e, def.ram * u.power * (u.hot ? CONFIG.chargedFactor : 1), def.path === 'orbit' ? u.oa : u.ang, def.knock);
+          u.dealt += hurt(state, e, def.ram * u.power * (u.hot ? CONFIG.chargedFactor : 1), def.path === 'orbit' ? u.oa : u.ang, def.knock);
           u.hot = false;
           continue;
         }
@@ -150,7 +150,7 @@ export function unitActs(state, u, slot) {
         const tx = e.x - (2 * me.x - u.x), ty = e.y - (2 * me.y - u.y);
         if (tx * tx + ty * ty < reach * reach && rt.waveTick - e.hitAt[slot + CONFIG.slots] >= PAUSE) {
           e.hitAt[slot + CONFIG.slots] = rt.waveTick;
-          hurt(state, e, def.ram * u.power, u.oa + Math.PI, def.knock);
+          u.dealt += hurt(state, e, def.ram * u.power, u.oa + Math.PI, def.knock);
         }
       } else { // weaver: the thread between unit and core cuts (★★★★: a mirrored second thread)
         if (rt.waveTick - e.hitAt[slot] < PAUSE) continue;
@@ -158,7 +158,7 @@ export function unitActs(state, u, slot) {
         if (segDist2(e.x, e.y, me.x, me.y, u.x, u.y) < reach * reach
           || (top && segDist2(e.x, e.y, me.x, me.y, 2 * me.x - u.x, 2 * me.y - u.y) < reach * reach)) {
           e.hitAt[slot] = rt.waveTick;
-          hurt(state, e, def.cut * u.power, u.ang);
+          u.dealt += hurt(state, e, def.cut * u.power, u.ang);
         }
       }
     }
@@ -179,7 +179,7 @@ export function unitActs(state, u, slot) {
       const dx = e.x - u.x, dy = e.y - u.y;
       if (dx * dx + dy * dy >= r2) continue;
       if (top) e.slowUntil = rt.waveTick + CONFIG.slowTime * CONFIG.tickRate;
-      hurt(state, e, def.pulse * u.power, Math.atan2(dy, dx));
+      u.dealt += hurt(state, e, def.pulse * u.power, Math.atan2(dy, dx));
     }
     emit('pulse', u.x, u.y, def.pulseRadius, slot);
   }
@@ -215,7 +215,7 @@ export function burn(state) {
       const reach = e.r + 4;
       if (segDist2(e.x, e.y, seg.x1, seg.y1, seg.x2, seg.y2) > reach * reach) continue;
       e.burnt |= bit;
-      hurt(state, e, seg.dmg, Math.atan2(e.dy, e.dx) + Math.PI, 0, true);
+      state.units[seg.slot].dealt += hurt(state, e, seg.dmg, Math.atan2(e.dy, e.dx) + Math.PI, 0, true);
     }
   }
   for (const u of state.units) {
@@ -226,7 +226,7 @@ export function burn(state) {
       const e = rt.enemies[i];
       if (!e.alive) continue;
       const dx = e.x - u.x, dy = e.y - u.y;
-      if (dx * dx + dy * dy < r2) hurt(state, e, dmg, Math.atan2(dy, dx), 0, true);
+      if (dx * dx + dy * dy < r2) u.dealt += hurt(state, e, dmg, Math.atan2(dy, dx), 0, true);
     }
   }
 }
@@ -243,7 +243,8 @@ export function moveShots(state) {
       if (!e.alive || i === s.last) continue;
       const dx = e.x - s.x, dy = e.y - s.y, reach = e.r + 5;
       if (dx * dx + dy * dy < reach * reach) {
-        hurt(state, e, s.dmg, Math.atan2(s.vy, s.vx), 6);
+        const took = hurt(state, e, s.dmg, Math.atan2(s.vy, s.vx), 6);
+        if (s.slot >= 0) state.units[s.slot].dealt += took; // slot -1: the core itself shot (Glutkern)
         if (s.pierce > 0) { s.pierce--; s.last = i; } else { s.alive = false; break; }
       }
     }

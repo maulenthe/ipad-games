@@ -84,10 +84,10 @@ function dropLight(state, e) {
 
 /**
  * Damage to one enemy. `ang` = direction the blow travels (splinters, push), `knock` = px it is pushed,
- * `burn` = quiet damage over time (no hit spark).
+ * `burn` = quiet damage over time (no hit spark). Returns the life it really took (never more than the enemy had).
  */
 export function hurt(state, e, dmg, ang, knock = 0, burn = false) {
-  const def = CONFIG.enemies[e.type], rt = state.rt;
+  const def = CONFIG.enemies[e.type], rt = state.rt, took = Math.min(dmg, e.hp);
   // A heavy blow (a large share of the life of a tough kind): the picture and the sound give it weight.
   if (!burn && def.hp >= CONFIG.feel.hp && dmg >= e.maxHp * CONFIG.feel.share) emit('big', e.x, e.y, dmg, def.boss ? 1 : 0);
   e.hp -= dmg;
@@ -101,7 +101,7 @@ export function hurt(state, e, dmg, ang, knock = 0, burn = false) {
       rt.inset = e.mode * CONFIG.shrink;
       emit('shrink', e.x, e.y, e.mode, rt.inset);
     }
-    return;
+    return took;
   }
   e.alive = false;
   rt.alive--;
@@ -117,6 +117,7 @@ export function hurt(state, e, dmg, ang, knock = 0, burn = false) {
   if (def.boss && !rt.enemies.some(o => o.alive && CONFIG.enemies[o.type].boss) && !rt.marks.some(o => o.alive && CONFIG.enemies[o.type].boss)) {
     rt.endTick = Math.min(rt.endTick, rt.waveTick + ticks(1.5));
   }
+  return took;
 }
 
 function bolt(state, e, ang, dmg) {

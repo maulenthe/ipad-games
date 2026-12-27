@@ -30,13 +30,16 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
     <button class="menu-btn" data-act="menu" aria-label="${TEXT.menu}" hidden><span class="bars"></span></button>
     <div class="banner"><span class="label"></span><span class="num"></span></div>
     <section class="shop away"></section>
-    <div class="coach" hidden><p></p><button class="btn small" data-act="skip">${TEXT.skip}</button></div>
+    <div class="coach" hidden><p></p><button class="btn main ok" data-act="ok">${TEXT.ok}</button><button class="btn small skip" data-act="skip">${TEXT.skip}</button></div>
     <div class="finger" hidden></div>
     <div class="layer"></div>`;
   const $ = (sel) => root.querySelector(sel);
   const menuBtn = $('.menu-btn'), hud = $('.hud'), shop = $('.shop'), layer = $('.layer'), banner = $('.banner'), coach = $('.coach'), finger = $('.finger');
   const lifeNum = $('.stat-life .num'), lifeBar = $('.bar i'), waveLabel = $('.stat-time .label'), timeNum = $('.stat-time .num'), timeText = $('.stat-time .num b'), lightNum = $('.stat-light .num'), lightText = $('.stat-light .num b'), riskPips = $('.risk');
-  const shown = { wave: -1, hp: -1, max: -1, light: -1, time: -1, risk: -1, shy: false };
+  const shown = { wave: -1, hp: -1, max: -1, light: -1, time: -1, risk: -1, low: false };
+  // Where the plate lies in the window: its place under the HUD (y0–y1) and its other place at the lower edge (z0–z1).
+  // When the core runs under the plate, the plate changes its place, so the sentence stays readable.
+  const plate = { on: false, x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0 };
   let pulseTimer = 0, minis = [], pics = [], dpr = 1, pointAt = '';
 
   root.addEventListener('click', (e) => {
@@ -45,7 +48,11 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
     act(el.dataset.act, el.dataset.arg === undefined ? el.dataset.tab : Number(el.dataset.arg), el);
   });
 
+  /** One line of a list: sign, name, one or two sentences (lookup, enemies of the next wave). */
+  const entry = (icon, name, what, more = '') => `<div class="entry"><img src="${icon}" alt=""><div><b>${name}</b><p>${what}</p>${more ? `<p class="more">${more}</p>` : ''}</div></div>`;
+
   function overlay(html, cls = 'dim') {
+    root.classList.toggle('covered', cls === 'dim'); // a sheet lies over the game: the plate and the finger of the guide step back
     layer.innerHTML = `<div class="overlay ${cls}">${html}</div>`;
     pics = [...layer.querySelectorAll('.pic canvas')];
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -89,8 +96,8 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
   }
 
   const ui = {
-    /** Per frame: only touches the DOM when a number changed. */
-    frame(state, fx, shy) {
+    /** Per frame: only touches the DOM when a number changed. (`cx`, `cy`) = the core in the window (far away outside a wave). */
+    frame(state, fx, cx, cy) {
       if (state.wave !== shown.wave) { shown.wave = state.wave; waveLabel.textContent = state.endless ? TEXT.waveN(state.wave) : TEXT.waveOf(state.wave, CONFIG.waves); }
       if (state.danger !== shown.risk) { shown.risk = state.danger; riskPips.innerHTML = '<i></i>'.repeat(state.danger); }
       const hp = Math.ceil(state.core.hp), max = state.core.maxHp, left = secondsLeft(state);
@@ -113,7 +120,12 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
         clearTimeout(pulseTimer);
         pulseTimer = setTimeout(() => lightNum.classList.remove('up'), 40);
       }
-      if (shy !== shown.shy) { shown.shy = shy; hud.classList.toggle('shy', shy); } // the core runs behind the numbers
+      // The numbers of the HUD always stay readable (the core cannot run under them). A line on the plate gives way:
+      // it moves to the lower edge when the core comes under it, and back when the core comes under it there.
+      if (plate.on && cx > plate.x0 - 40 && cx < plate.x1 + 40) {
+        const low = shown.low ? !(cy > plate.z0 - 60 && cy < plate.z1 + 60) : cy > plate.y0 - 60 && cy < plate.y1 + 60;
+        if (low !== shown.low) { shown.low = low; coach.classList.toggle('low', low); }
+      }
     },
 
     /** Per frame: the small moving pictures (cards of the shop, cards of "So spielst du"). `calm` = they stand still. */
@@ -145,15 +157,18 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       const offer = view.offer >= 0 && !state.shop.offers[view.offer].sold ? state.shop.offers[view.offer] : null;
       // A unit card is chosen: its place on the board shows what the buy would do (a new place, or one star more).
       const aim = offer && offer.kind === 'unit' && !boardBlock(state, offer) ? offer.type : '', twin = aim && owned(state, aim);
+      const top = Math.max(1, ...state.units.map(u => u.dealt));
       const slots = Array.from({ length: slotCount(state) }, (_, i) => {
         const u = state.units[i];
-        if (u) return `<button class="slot full${u === sel ? ' sel' : ''}${u === twin ? ' aim' : ''}" data-act="select" data-arg="${u.id}" aria-label="${TEXT.units[u.type].name}" style="--unit: var(--u-${u.type})"><img src="${iconUrl('unit', u.type)}" alt="">${stars(u === twin ? u.tier + 1 : u.tier)}</button>`;
+        // What it did in the last wave: its damage as a number and as a bar (the strongest one is full).
+        const did = u && u.dealt > 0 ? `<span class="dealt num">${num(Math.round(u.dealt))}</span><i class="share" style="transform: scaleX(${(u.dealt / top).toFixed(3)})"></i>` : '';
+        if (u) return `<button class="slot full${u === sel ? ' sel' : ''}${u === twin ? ' aim' : ''}" data-act="select" data-arg="${u.id}" aria-label="${TEXT.units[u.type].name}" style="--unit: var(--u-${u.type})">${did}<img src="${iconUrl('unit', u.type)}" alt="">${stars(u === twin ? u.tier + 1 : u.tier)}</button>`;
         return aim && !twin && i === state.units.length ? `<div class="slot aim" style="--unit: var(--u-${aim})"><img src="${iconUrl('unit', aim)}" alt="">${stars(1)}</div>` : '<div class="slot"></div>';
       }).join('');
       // An own unit is chosen: in place of the values stands what it is, what it does and what selling pays.
       const info = !sel ? '' : `<div class="unit-info" style="--unit: var(--u-${sel.type})"><img src="${iconUrl('unit', sel.type, 48)}" alt="">
-        <div><b>${TEXT.units[sel.type].name} ${stars(sel.tier)}</b><p>${TEXT.units[sel.type].what}</p><p class="fact">${CONFIG.units[sel.type].slow ? TEXT.slow : TEXT.damage} <b>${powerOf(state, sel.type, sel.tier)}</b></p></div>
-        ${state.units.length > 1 ? `<button class="btn small sell" data-act="sell" data-arg="${sel.id}">${TEXT.sell} <span class="num">${LT}+${num(sellValue(sel))}</span></button>` : `<span class="dim">${TEXT.lastUnit}</span>`}</div>`;
+        <div><b>${TEXT.units[sel.type].name} ${stars(sel.tier)}</b><p>${TEXT.units[sel.type].what}</p><p class="fact">${CONFIG.units[sel.type].slow ? TEXT.slow : TEXT.damage} <b>${powerOf(state, sel.type, sel.tier)}</b></p>${sel.dealt > 0 ? `<p class="fact">${TEXT.lastWave(Math.round(sel.dealt))}</p>` : ''}</div>
+        ${state.units.length < 2 ? `<span class="dim">${TEXT.lastUnit}</span>` : `${sellValue(sel) ? '' : `<span class="dim">${TEXT.starter}</span>`}<button class="btn small sell" data-act="sell" data-arg="${sel.id}">${TEXT.sell}${sellValue(sel) ? ` <span class="num">${LT}+${num(sellValue(sel))}</span>` : ''}</button>`}</div>`;
       const boss = bossOf(state.wave, state.danger);
       const foes = Object.keys(waveDef(state.wave, state.danger).mix).map(t => `<img src="${iconUrl('enemy', t, 28)}" alt="${TEXT.enemies[t].name}">`).join('');
       shop.innerHTML = `
@@ -162,10 +177,10 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
           <span class="purse">${LT}<b class="num">${num(state.light)}</b></span></header>
         <div class="cards">${state.shop.offers.map((o, i) => card(state, o, i, i === view.offer)).join('')}</div>
         <footer class="panel">
-          <div class="slots">${slots}</div>
+          <div class="squad">${state.units.some(u => u.dealt > 0) ? `<span class="label legend">${TEXT.dealt}</span>` : ''}<div class="slots">${slots}</div></div>
           ${info || `<div class="values">${valueList(state, offer && offer.kind === 'item' ? offer.type : null)}</div>`}
           <div class="go">
-            <div class="next${boss ? ' boss' : ''}"><span class="label">${TEXT.nextWave}</span>${foes}</div>
+            <button class="next${boss ? ' boss' : ''}" data-act="foes"><span class="label">${TEXT.nextWave}</span><span class="signs">${foes}</span></button>
             <button class="btn main go-btn${view.needBuy ? ' off' : ''}" data-act="start">${TEXT.start(state.wave)}</button>
           </div>
         </footer>`;
@@ -178,16 +193,32 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
 
     /**
      * One sentence on a plate, always at the same place (`null` takes it away).
-     * `opts`: skip (the guided run: with its skip button), bold (said again, bolder), icon (data URL before the text).
+     * `opts`: skip (the guided run: with its skip button), ok (with a button that says yes: the goal), bold (said
+     * again, bolder), icon (data URL before the text).
      */
-    say(text, { skip = false, bold = false, icon = '' } = {}) {
+    say(text, { skip = false, ok = false, bold = false, icon = '' } = {}) {
       coach.hidden = !text;
       root.classList.toggle('guiding', !!text && skip);
-      if (!text) return;
+      plate.on = !!text;
+      if (!text) { shown.low = false; return; }
       const html = `${icon ? `<img src="${icon}" alt="">` : ''}${text}`, p = coach.firstElementChild;
       if (p.innerHTML !== html) p.innerHTML = html;
-      coach.lastElementChild.hidden = !skip;
+      coach.querySelector('.skip').hidden = !skip;
+      coach.querySelector('.ok').hidden = !ok;
       coach.classList.toggle('bold', bold);
+      coach.classList.toggle('big', ok);
+      coach.classList.remove('low'); // measure it at its usual place
+      const r = coach.getBoundingClientRect(), bottom = root.getBoundingClientRect().bottom - 24;
+      plate.x0 = r.left; plate.x1 = r.right; plate.y0 = r.top; plate.y1 = r.bottom; plate.z0 = bottom - r.height; plate.z1 = bottom;
+      coach.classList.toggle('low', shown.low);
+    },
+
+    /** A wave begins: the life is full again. After a wave that cost life the bar fills up where the player can see it. */
+    refill(show) {
+      hud.classList.remove('refill');
+      if (!show) return;
+      hud.getBoundingClientRect(); // the bar starts from where it stood
+      hud.classList.add('refill');
     },
 
     /** Guided run: what the step points at. clock | life light up in the HUD; card | buy | go get the tapping finger. */
@@ -300,7 +331,6 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
             <button class="btn main" data-act="${last ? 'how' : 'page'}" ${last ? 'data-tab="lookup"' : `data-arg="${m.page + 1}"`}>${last ? TEXT.lookup : TEXT.next}</button></footer></div>`);
         return;
       }
-      const entry = (icon, name, what, extra = '') => `<div class="entry"><img src="${icon}" alt=""><div><b>${name}</b>${extra ? ` <span class="num">${extra}</span>` : ''}<p>${what}</p></div></div>`;
       const lists = {
         units: () => Object.keys(CONFIG.units).map(t => entry(iconUrl('unit', t, 40), TEXT.units[t].name, TEXT.units[t].what)),
         items: () => Object.keys(CONFIG.items).map(t => entry(iconUrl('item', t, 40), TEXT.items[t], itemFx(t).map(f => f.text).join(', '))),
@@ -309,6 +339,13 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       };
       const tabs = Object.keys(lists).map(t => `<button class="btn small${t === m.tab ? ' on' : ''}" data-act="tab" data-tab="${t}">${TEXT.tabs[t]}</button>`).join('');
       overlay(`<div class="panel manual">${head}<div class="tabs">${tabs}</div><div class="list list-${m.tab}">${lists[m.tab]().join('')}</div></div>`);
+    },
+
+    /** What the next wave brings: every enemy kind with its sign, its name, what it does and what helps. */
+    foes(state) {
+      const list = Object.keys(waveDef(state.wave, state.danger).mix).map(t => entry(iconUrl('enemy', t, 40), TEXT.enemies[t].name, TEXT.enemies[t].what, TEXT.enemies[t].tip));
+      overlay(`<div class="panel sheet foes"><h2>${TEXT.waveN(state.wave)}</h2><div class="foe-list">${list.join('')}</div>
+        <div class="row"><button class="btn main" data-act="no">${TEXT.back}</button></div></div>`);
     },
 
     /** End of a run. `result` = what the run opened (sim/meta.js finishRun), `adv` = why it was lost (sim/advice.js). */
@@ -339,7 +376,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       overlay(`<div class="panel sheet fell"><h2 class="fell">${TEXT.error.title}</h2><p>${dropped ? TEXT.error.reset : TEXT.error.saved}</p>
         <div class="row"><button class="btn main" data-act="reload">${TEXT.error.reload}</button></div></div>`);
     },
-    clear() { layer.innerHTML = ''; pics = []; },
+    clear() { layer.innerHTML = ''; pics = []; root.classList.remove('covered'); },
     /** The window changed: the pointing finger moves with its target. */
     resize: point,
   };

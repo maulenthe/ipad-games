@@ -24,7 +24,7 @@ export function moveCore(state) {
   if (Math.abs(me.vx) + Math.abs(me.vy) < 2) me.vx = me.vy = 0; // it stands, it does not creep
   const lo = inset + C.edge;
   me.x = Math.min(W - lo, Math.max(lo, me.x + me.vx * DT));
-  me.y = Math.min(H - lo, Math.max(lo, me.y + me.vy * DT));
+  me.y = Math.min(H - lo, Math.max(Math.max(lo, C.top), me.y + me.vy * DT)); // the band under the numbers of the HUD stays free
 }
 
 /** Damage at the core from an enemy of `type` at (x, y). Returns false while the core is safe from the last hit. */

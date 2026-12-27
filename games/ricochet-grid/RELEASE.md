@@ -1,8 +1,8 @@
 # Ricochet Grid – Release-Check
 
-Stand 26.12.2026, v0.17.1, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik): CI-Lauf 51994643145 zu v0.17.1, 2.343 Tests grün, alle fünf Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.18.0, RG-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744, 1180 × 660 und 852 × 393 mit Chromium und WebKit (Safari-Technik): CI-Lauf 51994643145 zu v0.17.1, 2.343 Tests grün, alle fünf Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
 
-**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
+**Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund, beide liegen Mauritz vor), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 ist nicht bestanden; ihre 11 Befunde sind in v0.18.0 behoben. Gegenprobe 2 steht aus.
 
 Belege: Tests in `tests/` (`node --test "games/ricochet-grid/tests/*.test.js"`, 89 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen fünf Größen und prüft jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardStar`, `hardLost`, `hardManual`, `hardIntro`). Kein Feld darf an den Maßen einer Schrift hängen: Am iPad sind sie anders als in jedem Test-Browser, Szenen in `scenes.mjs` (`node scripts/shots.mjs ricochet-grid <szene> [--vp 852x393]`).
 
@@ -14,7 +14,7 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 
 | # | Befund | Status und Beleg |
 |---|---|---|
-| A1 | Die Einführung bestand aus drei Sätzen. Kein Finger am Objekt, kein Nachhaken, nicht überspringbar, nicht neu startbar. Kaufen, Uhr und Leben wurden nie erklärt. | behoben: `src/guide.js`, 10 Schritte als Daten. `tests/guide.test.js` (Reihenfolge, 8 Sekunden, Überspringen, Neustart der App), Smoke, Szenen `intro1`–`intro9` |
+| A1 | Die Einführung bestand aus drei Sätzen. Kein Finger am Objekt, kein Nachhaken, nicht überspringbar, nicht neu startbar. Kaufen, Uhr und Leben wurden nie erklärt. | behoben: `src/guide.js`, 10 Schritte als Daten. `tests/guide.test.js` (Reihenfolge, 8 Sekunden, Überspringen, Neustart der App), Smoke, Szenen `introGoal` bis `introLife`; nach Gegenprobe 1 überarbeitet (v0.18.0, siehe unten) |
 | A2 | Kein Menü: Pause bot nur „Weiter“ und „Zum Titel“. Kein Neustart, keine Version, Ton nur als Zeichen im Feld. | behoben: Menü in Welle und Shop. Smoke („The menu lacks …“), Szene `pause` |
 | A3 | Keine Anleitung, kein Nachschlagen. | behoben: „So spielst du“. Smoke (5 Karten, 4 Listen, jede Einheit, jeder Gegenstand, jeder Gegner), `release.test.js` (Zahlen aus `config.js`), Szenen `manual1`–`5`, `lookup*` |
 | A4 | 852 × 393: Der Smoke-Test brach am Titel ab; im Shop Schrift 12 px, Sterne 8 px, Abstand der Plätze 4 px. | behoben: Smoke grün in allen fünf Größen |
@@ -63,6 +63,26 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | C9 | iPhone-Titel: Der Kern der Schau-Partie liegt hinter den Knöpfen. | offen |
 | C10 | WebKit (CI-Lauf 51991872196, alle fünf Größen): „The card of Läufer ★★ cuts its content“. Die Vorschau war ein Canvas, das selbst im Layout stand; die Maschinen messen das verschieden. Dazu hingen die Sterne der Plätze an der Breite eines Schriftzeichens. | behoben in v0.17.1: Jedes Canvas füllt einen einfachen Block, Sterne sind gezeichnete Formen, feste Höhen mit Text sind Mindesthöhen. Beleg: Härteprüfung in allen fünf Größen |
 
+## Gegenprobe 1 (fremder Tester, nur Bilder und Finger, v0.17.1, bis Welle 8, 212 Befehle)
+
+Nicht bestanden: Der Tester musste an mehreren Stellen raten. Gut liefen: Preise = Abzug, Vorschau = Ergebnis, keine Konsolenfehler. Alle Befunde sind in v0.18.0 behoben; ob es reicht, zeigt Gegenprobe 2.
+
+| # | Befund | Status in v0.18.0 und Beleg |
+|---|---|---|
+| G1 | Ziel und „Einheiten kämpfen von selbst“ in der Einführung nicht gesehen. | behoben: Der Ziel-Satz bleibt, bis „Los“ getippt oder das Feld berührt wird (größere Platte, heller Knopf). „Dein Läufer kämpft von selbst“ kommt beim ersten Treffer mit Ring um den Läufer. Welle 1 der Einführung dauert 30 statt 20 Sekunden. `guide.test.js` („the goal stays until the player says yes“, „the first kill is the moment“), Smoke, Szenen `introGoal`, `introUnit` |
+| G2 | „Der Kern läuft mit“ klang nach 1:1-Ziehen. | behoben: Satz „Schieb den Finger und lass ihn liegen: Der Kern läuft weiter.“ Die Finger-Animation schiebt ein Stück, ruht (ein blasser Kern läuft weiter) und geht zurück zur Mitte (er steht). Neuer Schritt danach: „Lass los oder schieb zurück: Der Kern bleibt stehen.“ Anleitung, Karte 2, ebenso. Szenen `introMove`, `introStop`, `manual2` |
+| G3 | „Jede Welle beginnt mit vollem Leben“ stand nur in der Anleitung. | behoben: Nach einer Welle mit Treffern füllt sich der Balken zum Start der nächsten in 0,9 Sekunden sichtbar, die Zahl leuchtet; dazu einmal die Zeile „Jede Welle beginnt mit vollem Leben.“ (`ui.refill`, `tip('refill')`) |
+| G4 | Wirkung der Käufe im Feld nicht ablesbar, Shop-Wahl bleibt Raten. | behoben: Jeder Platz zeigt den Schaden der Einheit aus der letzten Welle als Zahl und als Balken (die stärkste voll), mit Legende „Schaden letzte Welle“; die Einheiten-Info nennt ihn auch. Die Sim zählt den echten Schaden je Einheit (`unit.dealt`, `sim/units.js`). `release.test.js` „damage of the last wave“ (Summe = verlorenes Leben der Gegner), Smoke (Zahl am Platz = Zahl der Sim), Szene `shop`. Am iPhone fehlt die Legende aus Platzgründen; dort erklärt es der einmalige Hinweis |
+| G5 | „Nächste Welle“: Symbole ohne Namen, Antippen bewirkt nichts. | behoben: Das Feld ist ein Knopf. Ein Tipp öffnet eine Liste: jede Gegner-Art mit Zeichen, Namen, Wirkung und Rat (Texte des Nachschlagens). Smoke, Szene `foes` |
+| G6 | Weißer Ring am Kern und weiß gefärbte Gegner nirgends erklärt. | behoben: je eine Zeile beim ersten Auftreten („Nach einem Treffer bist du kurz geschützt: Der weiße Ring läuft ab.“, „Ein Gegner blitzt weiß auf, wenn er getroffen wird.“). Szene `top` zeigt die zweite |
+| G7 | Preise steigen ohne Hinweis; „Neue Karten“ kostet 3 statt 2; „+1 Zinsen“ ohne Regel. | behoben: drei einmalige Hinweise. Zinsen: Der Hinweis war eingebaut, verschwand aber beim nächsten Tipp und zeigte je Shop höchstens einen; im ersten Shop gab es ihn gar nicht (die Einführung hat dort Vorrang). Jetzt wartet jeder Hinweis in einer Reihe, bleibt im Shop mindestens 2 Sekunden und bis zum nächsten Tipp, dann folgt der nächste. Smoke („The first shop after the guide …“), Szene `shopTip` |
+| G8 | Start-Läufer „Verkaufen +0“ wirkt wie ein Fehler. | behoben: „Start-Einheit: kein Erlös.“ neben „Verkaufen“ ohne Zahl. Smoke, Szene `shopSell` |
+| G9 | Am oberen Rand lag der Kern unter den Anzeigen, die blass wurden. | behoben: Der Kern bleibt unter der Kopfleiste (`CONFIG.core.top` 120, feine Linie). Die Anzeigen stehen auf dunklem Glas und werden nie blass. Am iPhone steht die Uhr in einer flachen Zeile. `release.test.js` „the band of the HUD“, Smoke in allen fünf Größen („The core runs under …“), Szene `top` |
+| G10 | Der Hinweis „Neu: Stürmer …“ blieb über Pause-Menü und Anleitung stehen. | behoben: Liegt ein Blatt über dem Spiel, sind Platte und Finger unsichtbar. Smoke (Menü, Anleitung, Liste der nächsten Welle) |
+| G11 | Nach `reload` mitten in Welle 3 stand man ohne Hinweis im Shop. | behoben: „Welle 3 beginnt neu.“ (`meta.inWave`). Smoke, Szene `again` |
+
+Dazu aus dem eigenen Nachspielen der Einführung (v0.18.0, `play.mjs`, 52 Befehle, jedes Schlüsselbild angesehen): Ziel-Satz steht bis „Los“; die Steuerung zeigt Ruhen und Zurück; beim ersten Treffer (25 s Rest) nennt die Platte den Läufer; im zweiten Shop stehen 104 und 120 an Läufer und Orbiter und der Zinsen-Hinweis. Ein Hinweis wechselt an den unteren Rand, wenn der Kern unter ihn läuft.
+
 ## Jede angezeigte Zahl und ihre Quelle
 
 | Wo | Zahl | Quelle | Test |
@@ -80,6 +100,7 @@ Gefunden in v0.16.0 durch Fotos jedes Bildschirms, zwei Selbstversuche mit `scri
 | Kauf-Knopf | „Es fehlen 15“ | `offer.price − state.light` | Smoke |
 | Werte-Liste | sechs Werte, vorher → nachher | `values(state[, item])` → `value(m, key)` mit Untergrenze | „the six values are the numbers the sim uses“ |
 | Plätze | Sterne | `unit.tier` (Vorschau `tier + 1`) | `units.test.js` |
+| Platz der Einheit | „Schaden letzte Welle“: Zahl und Balken | `Math.round(unit.dealt)`; `dealt` zählt `sim/units.js` aus dem Rückgabewert von `hurt` (echter Schaden, nie mehr als der Gegner hatte); Balken = Anteil am stärksten | „damage of the last wave“, Smoke |
 | Eigene Einheit | Schaden, „Verkaufen +8“ | `powerOf`, `sellValue(unit)` = halber gezahlter Preis | „shop: selling pays the shown amount“ |
 | „Neue Karten 2“ | Preis | `rerollCost(state)` | dieselbe |
 | „Welle 5 starten“ | Nummer | `state.wave` | Smoke |
@@ -108,7 +129,7 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · +15 %), Test
 ## Checkliste
 
 ### 1. Verstehen und Einführung
-- [x] In 10 Sekunden klar, was das Ziel ist und was zuerst zu tun ist. Beleg: Szenen `intro1` („Du bist der Kern: Überlebe 20 Wellen“, Ring am Kern), `intro2` (Finger zieht, Pfeil am Kern), Selbstversuch.
+- [x] In 10 Sekunden klar, was das Ziel ist und was zuerst zu tun ist. Beleg: Szenen `introGoal` („Du bist der Kern: Überlebe 20 Wellen“ bleibt bis „Los“), `introMove` (Finger schiebt und ruht, ein blasser Kern läuft weiter), Selbstversuch mit v0.18.0. Der fremde Tester der Gegenprobe 1 erkannte beides in v0.17.1 nicht sicher; ob es jetzt reicht, zeigt Gegenprobe 2.
 - [x] Tutorial und Anleitung erfüllen die Regeln. Beleg: `guide.test.js` (Reihenfolge Ziel → Handlung → Wirkung → Kaufen → Gefahr → Verlieren; ein Satz je Schritt; 8 Sekunden; nicht verlierbar), Smoke, `release.test.js` „So spielst du“.
 - [x] Überspringbar, im Menü neu startbar. Beleg: Smoke („Skipping must end the guide for good“), Menü „Einführung“ mit Nachfrage.
 - [x] Jede neue Mechanik wird beim ersten Auftreten erklärt. Beleg: Szene `tip`; `main.js talk()`; Zinsen und Stern im Shop.
@@ -175,7 +196,8 @@ Format: `num()` und `pct()` in `texts.js` (1.250 · 3,5 · −15 · +15 %), Test
 
 Gemessen im Headless-Chromium auf dem Bau-Rechner (2 Kerne, Software-Grafik). Am iPad sind Bildzeit und Start anders.
 
-- **Kerne (RG-020), guter Bot, Siege von 64 Seeds:** vorher (v0.16, 32 Seeds): Prisma 8, Magnet 17, Pendel 19, Bankhaus 22, Spiegel 22, Glutkern 13. Jetzt (64 Seeds): Prisma 19, Magnet 13, Pendel 17, Bankhaus 16, Spiegel 13, Glutkern 19. Die Streuung liegt bei etwa ± 4 Siegen.
+- **Kerne (RG-020), guter Bot, Siege von 64 Seeds:** vorher (v0.16, 32 Seeds): Prisma 8, Magnet 17, Pendel 19, Bankhaus 22, Spiegel 22, Glutkern 13. v0.17 (64 Seeds): Prisma 19, Magnet 13, Pendel 17, Bankhaus 16, Spiegel 13, Glutkern 19. **v0.18.0 mit dem Band der Kopfleiste (64 Seeds): Prisma 30, Magnet 21, Pendel 14, Bankhaus 17, Spiegel 16, Glutkern 20.** Die Streuung liegt bei etwa ± 4 Siegen; Prisma ist klar nicht mehr der schwerste Kern. Die Schranke für Prisma (8–14 von 32, Seeds 1–32) steht bei 12.
+- **Band der Kopfleiste und Bot:** Ein Bot, der die Grenze nicht kennt, gewinnt mit Prisma 8 von 32 (ohne Band 9). Der Test-Bot kennt jetzt die harte Grenze (12 von 32). Ein Bot, der sich zusätzlich vom Band fernhält wie von einer Wand, gewinnt 18 von 32: Mitte halten ist stark.
 - **Einheiten als Liebling** (Bot kauft sie zuerst, 32 Seeds, Werte von v0.16): Läufer 13, Orbiter 8, Schütze 8, Pendler 12, Spurleger 13, Pulsar 12, Weber 8, Anker 15. Keine ist nutzlos, keine die einzige Wahl.
 - **Gegenstände als Liebling** (24 Seeds, Werte von v0.16): 2 bis 9 Siege, ohne Liebling 6. Wucht, Linse und Federn helfen, Panzer und Sohlen zuerst gekauft schaden. Keiner ist ein Selbstläufer.
 - **Balance-Schranken unverändert:** Stehen bleiben fällt bis Welle 4, Ausweichen ohne Kauf bis Welle 9, guter Bot 8–14 von 32 (Prisma). Die Schranke je Kern ist neu gefasst: vorher 8 Seeds, höchstens 6 Siege, Median ab Welle 9; jetzt 16 Seeds, 1–11 Siege, Median ab Welle 9.
@@ -194,9 +216,10 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (2 Kerne, Software-Grafik). Am
 | Spiegel | kein Orbiter, kein Pulsar | dazu: alle anderen −30 % Schaden | RG-020 |
 | Glutkern | 60 Leben | 70 Leben | RG-020 |
 | Kern am Rand | 26 px vom Rahmen | 36 px | B16: Lebensring im Bild |
-| Einführung | – | Welle 1 nicht verlierbar, Licht verlischt nicht, mindestens 15 Licht; Treffer −30 % bis Welle 5 | Tutorial-Regeln |
+| Einführung | – | Welle 1 nicht verlierbar, Licht verlischt nicht, mindestens 15 Licht, 30 statt 20 Sekunden (v0.18); Treffer −30 % bis Welle 5 | Tutorial-Regeln, Gegenprobe G1 |
+| Kern oben | bis 36 px an den oberen Rahmen | bleibt 120 px darunter (Band der Kopfleiste) | Gegenprobe G9: Anzeigen lesbar |
 
-## Fragen an Mauritz (über den CEO)
+## Fragen an Mauritz (über den CEO, beide liegen ihm vor; bis dahin so lassen)
 
 1. **iPhone:** Das Feld bleibt 1200 × 840 und sitzt mit Balken in der Mitte (Kern 20 px). Soll es am iPhone das Glas füllen und dem Kern folgen? Das ändert, wie viel man sieht.
 2. **App schließen mitten in der Welle:** Die Welle beginnt danach neu, mit dem Shop davor. Das schützt vor Verlust, erlaubt aber einen zweiten Versuch. So lassen?

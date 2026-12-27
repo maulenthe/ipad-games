@@ -217,6 +217,10 @@ export function createRenderer(canvas) {
   function drawFrame(state, fx, I) {
     ctx.beginPath(); ctx.rect(1, 1, W - 2, H - 2);
     glowStroke(THEME.ionDim, THEME.ionDim, 1.5);
+    if (state.phase === 'wave' && I < CONFIG.core.top - CORE) { // the band of the numbers: the core stays below this quiet line
+      const y = CONFIG.core.top - RING - 2;
+      ctx.beginPath(); ctx.moveTo(1, y); ctx.lineTo(W - 1, y); ctx.setLineDash([2, 14]); ctx.strokeStyle = THEME.ionDim; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
     if (I > 0.5) { // Gegen-Kern: the frame has closed in
       ctx.beginPath(); ctx.rect(1 + I, 1 + I, W - 2 - 2 * I, H - 2 - 2 * I);
       glowStroke(THEME.rose, '#ffd0e2', 1.6, 0.9);
@@ -496,9 +500,15 @@ export function createRenderer(canvas) {
   function drawGuide(state, g, time, alpha) {
     const rt = state.rt, beat = calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * 5), size = g.bold ? 1.3 : 1;
     if (g.mark === 'core') { ctx.beginPath(); ctx.arc(mx, my, 62 + 8 * beat, 0, TAU); glowStroke(THEME.ion, THEME.ionHot, 2.4, 0.9); return; }
-    if (g.mark === 'unit' && state.units[0] && g.t < 4) {
+    if (g.mark === 'unit' && state.units[0]) {
       const u = state.units[0], x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
-      ctx.beginPath(); ctx.arc(x, y, 44 + 6 * beat, 0, TAU); glowStroke(THEME.unit[u.type], '#ffffff', 2.4, Math.min(1, 4 - g.t));
+      ctx.beginPath(); ctx.arc(x, y, 44 + 6 * beat, 0, TAU); glowStroke(THEME.unit[u.type], '#ffffff', 2.6, 1);
+      return;
+    }
+    if (g.mark === 'foe') { // every enemy on the field gets a ring: this is what to keep away from
+      ctx.beginPath();
+      for (let i = 0; i < rt.top; i++) { const e = rt.enemies[i]; if (!e.alive) continue; const r = e.r + 16 + 4 * beat; ctx.moveTo(e.x + r, e.y); ctx.arc(e.x, e.y, r, 0, TAU); }
+      glowStroke(THEME.ember, THEME.emberHot, 2, 0.9);
       return;
     }
     if (g.mark === 'cross') {
@@ -516,17 +526,24 @@ export function createRenderer(canvas) {
       return;
     }
     if (g.mark !== 'finger') return;
-    // The drag, in screen px (the same size on every device): down beside the core, a pull to the right, up.
-    const p = calm ? 0.7 : (g.t % 2.6) / 2.6, way = 96 * size;
+    // The steering, in screen px (the same size on every device): the finger lands below the core, slides a short way
+    // to the right and RESTS there – a pale core keeps running that way for as long as it rests. Back to the middle:
+    // the pale core stands. Then the finger lifts.
+    const p = calm ? 0.5 : (g.t % 4.2) / 4.2, way = CONFIG.stick.full * size;
     const sx = (ox + mx * k) / dpr, sy = (oy + my * k) / dpr, bx = sx - way / 2, by = sy + Math.max(96, 150 * view.scale);
-    const pull = clamp((p - 0.22) / 0.4, 0, 1), e = 1 - (1 - pull) * (1 - pull), press = clamp((p - 0.08) / 0.12, 0, 1) * clamp((0.98 - p) / 0.1, 0, 1);
-    const fade = clamp(p / 0.08, 0, 1) * clamp((1 - p) / 0.08, 0, 1), fx2 = bx + way * e;
+    const out = clamp((p - 0.12) / 0.1, 0, 1), back = clamp((p - 0.72) / 0.08, 0, 1), push = out * (1 - back); // 0 = middle, 1 = pushed
+    const press = clamp((p - 0.04) / 0.06, 0, 1) * clamp((0.96 - p) / 0.06, 0, 1), fade = clamp(p / 0.05, 0, 1) * clamp((1 - p) / 0.05, 0, 1);
+    const run = clamp((p - 0.14) / 0.6, 0, 1), gx = sx + 60 + run * Math.min(260, view.w * 0.24), fx2 = bx + way * push;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (press > 0) { // the stick as it will look, and the arrow at the core: this is where it runs
+    if (press > 0) {
+      // The stick as it will look: its ring where the finger landed, the finger a short way off the middle.
       ctx.beginPath(); ctx.arc(bx, by, CONFIG.stick.max, 0, TAU); ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.3 * press; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.beginPath(); ctx.arc(fx2, by, 24, 0, TAU); ctx.globalAlpha = 0.6 * press; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
-      const len = 46 + 70 * e, ax = sx + 44, tip = ax + len;
-      if (e > 0.05) { ctx.beginPath(); ctx.moveTo(ax, sy); ctx.lineTo(tip, sy); ctx.moveTo(tip - 14, sy - 12); ctx.lineTo(tip, sy); ctx.lineTo(tip - 14, sy + 12); glowStroke(THEME.ion, THEME.ionHot, 3, press); }
+      if (run > 0) { // the way the core runs while the finger rests, and the pale core at its head
+        ctx.beginPath(); ctx.moveTo(sx + 40, sy); ctx.lineTo(gx - 30, sy); ctx.setLineDash([3, 9]); ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.8 * press; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); hexagon(ctx, gx, sy, 20); ctx.globalAlpha = 1; glowStroke(THEME.ion, THEME.ionHot, 2.4, 0.9 * press);
+        if (push > 0.5) { ctx.beginPath(); ctx.moveTo(gx + 28, sy - 10); ctx.lineTo(gx + 38, sy); ctx.lineTo(gx + 28, sy + 10); glowStroke(THEME.ion, THEME.ionHot, 2.6, press); } // it is running
+      }
     }
     drawFinger(fx2, by, press, calm ? 1 : fade);
     field();
@@ -731,15 +748,15 @@ function drawHelp(c, id, t, dpr) {
       g.beginPath(); g.moveTo(x0 + i * gap, h - 14 * u); g.lineTo(x0 + i * gap, h - (boss ? 34 : 26) * u);
       stroke(boss ? THEME.rose : THEME.ion, 2.4 * u, i <= now ? 1 : 0.3);
     }
-  } else if (id === 'move') { // the stick under the finger, and the core that runs the same way
-    const p = loop(2.6), pull = clamp((p - 0.15) / 0.45, 0, 1), e = 1 - (1 - pull) * (1 - pull), on = p > 0.1 && p < 0.9 ? 1 : 0.25;
-    const bx = cx - 30 * u, by = cy + 44 * u;
+  } else if (id === 'move') { // the finger slides a short way and rests – the core keeps running that way until it goes back
+    const p = loop(4), out = clamp((p - 0.1) / 0.1, 0, 1), back = clamp((p - 0.7) / 0.08, 0, 1), push = out * (1 - back), on = p > 0.05 && p < 0.92 ? 1 : 0.25;
+    const run = clamp((p - 0.12) / 0.6, 0, 1), bx = cx - 30 * u, by = cy + 46 * u;
     g.beginPath(); g.arc(bx, by, 34 * u, 0, TAU); stroke(THEME.ion, 1.4, 0.5 * on);
-    g.beginPath(); g.arc(bx + 34 * u * e, by, 15 * u, 0, TAU); stroke(THEME.ionHot, 2, on);
-    const x = cx - 60 * u + 110 * u * e, y = cy - 40 * u;
-    g.beginPath(); g.moveTo(cx - 60 * u, y); g.lineTo(x, y); stroke(THEME.ion, 5 * u, 0.3);
+    g.beginPath(); g.arc(bx + 26 * u * push, by, 15 * u, 0, TAU); stroke(THEME.ionHot, 2, on);
+    const x0 = w * 0.16, x = x0 + (w * 0.62) * run, y = cy - 40 * u;
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x, y); stroke(THEME.ion, 5 * u, 0.3);
     me(x, y);
-    g.beginPath(); g.moveTo(x + 30 * u, y - 8 * u); g.lineTo(x + 38 * u, y); g.lineTo(x + 30 * u, y + 8 * u); stroke(THEME.ionHot, 2.2, e);
+    if (push > 0.5) { g.beginPath(); g.moveTo(x + 30 * u, y - 8 * u); g.lineTo(x + 38 * u, y); g.lineTo(x + 30 * u, y + 8 * u); stroke(THEME.ionHot, 2.2); }
   } else if (id === 'shop') { // light flies to the core; a card costs light
     const x = w * 0.28;
     me(x, cy);

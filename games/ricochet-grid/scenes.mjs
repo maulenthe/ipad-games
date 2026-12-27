@@ -45,6 +45,7 @@ const shop = async (page, offers, offer, { light = 34, unit = -1 } = {}) => {
     for (const t of ['runner', 'orbiter', 'gunner']) addUnit(s, t);
     recalc(s); toShop(s);
     s.last = { wave: 4, collected: 27, interest: 3, damage: 12, by: {} };
+    [214.2, 131, 57.6].forEach((d, i) => { s.units[i].dealt = d; }); // what each unit did in the wave before
     s.shop.offers = offers.map(([kind, type, price]) => ({ kind, type, price: price || priceOf(s, type), sold: false }));
     g.ui.setMode('shop'); g.view.offer = offer; g.view.selected = unit >= 0 ? s.units[unit].id : null; g.showShop(true);
   }, [offers, offer, light, unit]);
@@ -54,8 +55,11 @@ const OFFERS = [['unit', 'shuttle'], ['item', 'glass', 21], ['unit', 'runner'], 
 /** Steps of the guided first run, driven by real taps and a real finger. */
 const intro = async (page, upTo) => {
   await page.locator('[data-act="new"]').tap();
-  await page.waitForTimeout(upTo === 'goal' ? 900 : 3600);
-  if (upTo === 'goal' || upTo === 'move') return;
+  await page.waitForTimeout(900);
+  if (upTo === 'goal') return;
+  await page.locator('.coach .ok').tap(); // the goal waits for its yes
+  await page.waitForTimeout(2300);
+  if (upTo === 'move') return;
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
   const { width, height } = page.viewportSize(), bx = width * 0.2, by = height * 0.7;
@@ -69,7 +73,7 @@ const intro = async (page, upTo) => {
       const keep = { ...s.rt.stick }; window.__hands(s); const v = { ...s.rt.stick }; Object.assign(s.rt.stick, keep);
       return { id: g.guide.id(), phase: s.phase, v, wave: s.wave };
     });
-    if (s.id === upTo && (upTo !== 'light' || n > 60)) break;
+    if (s.id === upTo) break;
     if (s.phase === 'wave') await touch('touchMove', [{ x: bx + s.v.x * 50, y: by + s.v.y * 50 }]);
     else if (s.id === 'pick') { await touch('touchEnd', []); await page.waitForTimeout(700); await page.locator('.card:not(.poor)').first().tap(); }
     else if (s.id === 'buy') { await page.waitForTimeout(500); await page.locator('.card.sel .buy').tap(); }
@@ -120,16 +124,19 @@ export default {
   lookupUnits: (page) => lookup(page, 'units'), lookupItems: (page) => lookup(page, 'items'), lookupEnemies: (page) => lookup(page, 'enemies'), lookupSigns: (page) => lookup(page, 'signs'),
 
   // ---- The guided first run, step by step
-  intro1: (page) => intro(page, 'goal'),
-  intro2: (page) => intro(page, 'move'),
-  intro2bold: async (page) => { await intro(page, 'move'); await page.waitForTimeout(8600); },
-  intro3: (page) => intro(page, 'light'),
-  intro4: (page) => intro(page, 'clock'),
-  intro5: (page) => intro(page, 'pick'),
-  intro6: async (page) => { await intro(page, 'pick'); await page.waitForTimeout(700); await page.locator('.card:not(.poor)').first().tap(); await page.waitForTimeout(500); },
-  intro7: (page) => intro(page, 'go'),
-  intro8: (page) => intro(page, 'cross'),
-  intro9: (page) => intro(page, 'life'),
+  introGoal: (page) => intro(page, 'goal'),
+  introMove: (page) => intro(page, 'move'),
+  introMoveBold: async (page) => { await intro(page, 'move'); await page.waitForTimeout(7600); },
+  introStop: (page) => intro(page, 'stop'),
+  introDodge: (page) => intro(page, 'dodge'),
+  introUnit: (page) => intro(page, 'unit'),
+  introLight: (page) => intro(page, 'light'),
+  introClock: (page) => intro(page, 'clock'),
+  introPick: (page) => intro(page, 'pick'),
+  introBuy: async (page) => { await intro(page, 'pick'); await page.waitForTimeout(700); await page.locator('.card:not(.poor)').first().tap(); await page.waitForTimeout(500); },
+  introGo: (page) => intro(page, 'go'),
+  introCross: (page) => intro(page, 'cross'),
+  introLife: (page) => intro(page, 'life'),
   // A new enemy kind is named once.
   tip: async (page) => { await page.evaluate(() => { const g = window.__game; g.meta.guided = true; g.meta.runs = 1; g.act('new'); g.state.phase = 'shop'; g.state.wave = 3; g.view.inShop = true; g.act('start'); }); await page.waitForTimeout(1900); },
 
@@ -155,6 +162,18 @@ export default {
   hardLost: async (page) => { await page.evaluate(() => window.__game.harden()); await end(page, 7, false); },
   hardManual: async (page) => { await page.evaluate(() => window.__game.harden()); await manual(page, 2); },
   hardIntro: async (page) => { await page.evaluate(() => window.__game.harden()); await intro(page, 'pick'); },
+  hardGoal: async (page) => { await page.evaluate(() => window.__game.harden()); await intro(page, 'goal'); },
+
+  // What the next wave brings (a tap on its signs), a line that is said once, coming back into a wave that was running.
+  foes: async (page) => { await shop(page, OFFERS, -1); await page.locator('.next').tap(); await page.waitForTimeout(400); },
+  shopTip: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game; for (const k of ['interest', 'dealt', 'star', 'prices']) delete g.meta.seen[k]; g.saver.save(g.state); g.act('quit'); g.act('resume'); }); await page.waitForTimeout(900); },
+  again: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game; g.saver.save(g.state); g.meta.inWave = g.state.wave; g.saver.saveMeta(g.meta); g.act('quit'); g.act('resume'); }); await page.waitForTimeout(900); },
+  // The core as high as it gets: the numbers of the HUD stay free and fully visible.
+  top: async (page) => {
+    await play(page, 3, 6, EARLY);
+    await page.evaluate(() => { clearInterval(window.__bot); const g = window.__game; g.state.rt.spawns.length = g.state.rt.spawnAt; for (const e of g.state.rt.enemies) e.alive = false; g.state.rt.alive = 0; window.__bot = setInterval(() => { g.stick.vx = 0.05; g.stick.vy = -1; }, 8); });
+    await page.waitForTimeout(2500);
+  },
 
   // ---- Menu, questions, ends, errors
   pause: async (page) => { await play(page, 3, 6, EARLY); await page.locator('.menu-btn').tap(); await page.waitForTimeout(500); },

@@ -16,7 +16,7 @@ export const TEXT = {
   // Buttons: a verb, or a verb with its object.
   play: 'Spielen', resume: 'Weiter', newRun: 'Neue Partie', again: 'Nochmal', toTitle: 'Zum Titel', endless: 'Endlos weiter',
   manual: 'So spielst du', howTab: 'Anleitung', lookup: 'Nachschlagen', intro: 'Einführung', restart: 'Neu starten', back: 'Zurück', next: 'Weiter', close: 'Schließen',
-  soundOn: 'Ton: an', soundOff: 'Ton: aus', skip: 'Einführung überspringen',
+  soundOn: 'Ton: an', soundOff: 'Ton: aus', skip: 'Einführung überspringen', ok: 'Los',
   menu: 'Menü', pause: 'Pause', version: (v) => `Version ${v}`,
   rotate: 'Dreh dein Gerät ins Querformat.',
   // HUD and shop.
@@ -28,6 +28,8 @@ export const TEXT = {
   full: 'Alle Plätze voll: Verkaufe eine Einheit.', maxed: 'Schon ★★★★.',
   lacks: 'Es fehlen',
   lastUnit: 'Deine letzte Einheit bleibt.',
+  starter: 'Start-Einheit: kein Erlös.',
+  dealt: 'Schaden letzte Welle', lastWave: (n) => `Letzte Welle: ${num(n)} Schaden`,
   // Title: cores and danger.
   danger: 'Gefahr', baseRules: 'Die Grundregeln.', locked: 'Noch gesperrt:',
   dangerLocked: (n) => `Gewinne zuerst auf Gefahr ${n}.`,
@@ -49,9 +51,11 @@ export const TEXT = {
   // Guided first run: one sentence at a time, at the thing itself. `again` = said bolder after a while without the move.
   guide: {
     goal: `Du bist der Kern: Überlebe ${C.waves} Wellen.`,
-    move: 'Leg den Finger aufs Feld und zieh.',
-    moveAgain: 'Leg einen Finger irgendwo auf und zieh ihn zur Seite.',
-    foe: (unit) => `Weich den Gegnern aus: Dein ${unit} kämpft von selbst.`,
+    move: 'Schieb den Finger und lass ihn liegen: Der Kern läuft weiter.',
+    moveAgain: 'Leg einen Finger aufs Feld, schieb ihn und halte ihn dort.',
+    stop: 'Lass los oder schieb zurück: Der Kern bleibt stehen.',
+    dodge: 'Orange ist Gefahr: Weich aus.',
+    unit: (unit) => `Dein ${unit} kämpft von selbst.`,
     light: 'Sammle das Licht: Damit kaufst du.',
     lightAgain: 'Lauf zu den gelben Rauten.',
     clock: 'Halte durch, bis die Uhr bei 0 ist.',
@@ -69,12 +73,19 @@ export const TEXT = {
     foe: (name, tip) => `Neu: ${name}. ${tip}`,
     interest: (per, cap) => `Zinsen: Je ${per} gespartes Licht bringen 1 dazu, höchstens ${cap}.`,
     star: 'Gleiche Einheit noch einmal kaufen: ein Stern mehr.',
+    refill: 'Jede Welle beginnt mit vollem Leben.',
+    safe: 'Nach einem Treffer bist du kurz geschützt: Der weiße Ring läuft ab.',
+    hit: 'Ein Gegner blitzt weiß auf, wenn er getroffen wird.',
+    prices: 'Mit jeder Welle werden die Karten etwas teurer.',
+    reroll: `„Neue Karten“ kostet bei jedem Tipp ${C.shop.rerollStep} Licht mehr, im nächsten Shop wieder ${C.shop.rerollBase}.`,
+    dealt: 'Die Zahl an jeder Einheit: ihr Schaden in der letzten Welle.',
+    again: (n) => `Welle ${n} beginnt neu.`,
   },
 
   // „So spielst du“: five cards.
   cards: [
     { id: 'goal', title: 'Dein Ziel', lines: [`Überlebe ${C.waves} Wellen. Jede dauert ${Math.min(...lens)} bis ${Math.max(...lens)} Sekunden.`, `In Welle ${bosses.join(' und ')} wartet ein Boss.`] },
-    { id: 'move', title: 'Steuerung', lines: ['Leg den Finger irgendwo auf und zieh: Der Kern läuft mit.', 'Lass los, dann bleibt er stehen.'] },
+    { id: 'move', title: 'Steuerung', lines: ['Schieb den Finger in eine Richtung: Der Kern läuft dorthin, solange der Finger liegt.', 'Lass los oder schieb zurück zur Mitte: Er bleibt stehen.'] },
     { id: 'shop', title: 'Licht und Shop', lines: [`Gegner lassen Licht fallen. Es verlischt nach ${num(E.fade)} Sekunden.`, 'Nach jeder Welle kaufst du damit Einheiten und Gegenstände.', 'Gleiche Einheit noch einmal: ein Stern mehr.'] },
     { id: 'danger', title: 'Gefahren', lines: ['Alles in Orange schadet dir. Ein Kreuz zeigt, wo Gegner erscheinen.', `Nach einem Treffer bist du ${num(C.core.safe)} Sekunden geschützt.`, 'Jede Welle beginnt mit vollem Leben.'] },
     { id: 'tips', title: 'Drei Tipps', lines: ['Lauf Bögen, nie in die Ecke.', 'Kauf zuerst Einheiten, dann Gegenstände.', `Spar Licht: Je ${E.interestPer} gibt es 1 Zinsen, höchstens ${E.interestCap}.`] },

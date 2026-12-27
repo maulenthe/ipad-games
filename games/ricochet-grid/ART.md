@@ -1,6 +1,6 @@
 # Ricochet Grid – Art Direction (verbindlich)
 
-Stand 26.12.2026 (v0.17: testreif; v0.16: Farbe und Form je Typ). Wunsch von Mauritz: schlicht, anspruchsvoll, „durchdesigned“, Neon-Linien auf dunklem Gitter wie in einem Lichtrenner-Film. Wir zitieren kein fremdes Werk: keine Namen, keine Figuren, keine Logos. Diese Datei ist das Design-System. Wer UI baut, lädt zusätzlich die Skills `frontend-design` und `game-feel`; bei Widerspruch gilt diese Datei.
+Stand 27.12.2026 (v0.18: Gegenprobe 1; v0.17: testreif; v0.16: Farbe und Form je Typ). Wunsch von Mauritz: schlicht, anspruchsvoll, „durchdesigned“, Neon-Linien auf dunklem Gitter wie in einem Lichtrenner-Film. Wir zitieren kein fremdes Werk: keine Namen, keine Figuren, keine Logos. Diese Datei ist das Design-System. Wer UI baut, lädt zusätzlich die Skills `frontend-design` und `game-feel`; bei Widerspruch gilt diese Datei.
 
 ## Leitbild: „Licht auf Glas“
 
@@ -60,7 +60,9 @@ Drei Prüfsätze für jedes Element:
 - **Gegner:** Konturen in `--ember` mit dunklem Körper: Jäger = Dreieck, Schwarm = kleine Ringe, Brocken = dickes Sechseck, Teiler = zwei Rauten, Stürmer = Pfeil mit Balken, Werfer = offener Ring mit Kugel. **Ankündigung:** Kreuz mit Ring, der sich schließt. Stürmer und Rammbock zeigen ihre Bahn als Band, das sich füllt. Werfer und Elite schwellen vor dem Wurf an. Kugeln: weiß-orange Punkte. Ferne Gegner sind etwas leiser (78 %). Boss: rosa Lebenslinie unten.
 - **Licht:** kleine Rauten in `--volt`, funkeln, blinken vor dem Verlöschen, fliegen zum Kern.
 - **Stick:** dünner Ring und Punkt unter dem Finger, nur solange er liegt. Liegt der Finger auf dem Kern, zeigt ein heller Ring, wo er ist.
-- **Einführung:** Ein gezeichneter Finger (Kontur, helles Cyan) zeigt am Ding selbst, was gemeint ist: im Feld auf dem Canvas (Ziehen neben dem Kern, Pfeil am Kern), im Shop als Tipp auf Karte, Kauf-Knopf und „Welle starten“. Ringe markieren Kern, Licht, Kreuze; Uhr und Leben bekommen einen Rahmen. Der Satz steht auf einer Platte, immer am selben Ort (unter der Kopfleiste; im ersten Shop an Stelle der Kopfzeile).
+- **Einführung:** Ein gezeichneter Finger (Kontur, helles Cyan) zeigt am Ding selbst, was gemeint ist: im Feld auf dem Canvas (Ziehen neben dem Kern, Pfeil am Kern), im Shop als Tipp auf Karte, Kauf-Knopf und „Welle starten“. Ringe markieren Kern, Licht, Kreuze; Uhr und Leben bekommen einen Rahmen. Der Satz steht auf einer Platte unter der Kopfleiste (im ersten Shop an Stelle der Kopfzeile). Läuft der Kern unter die Platte, wechselt sie an den unteren Rand. Liegt ein Blatt über dem Spiel (Menü, Anleitung), ist die Platte unsichtbar.
+- **Kopfleiste:** Leben, Uhr und Licht stehen auf dunklem Glas (50 %) und bleiben immer voll sichtbar. Der Kern bleibt unter einer feinen gepunkteten Linie. Am iPhone steht die Uhr in einer flachen Zeile.
+- **Sterne und Leistung am Platz:** Sterne sind gezeichnete Formen. Über dem Zeichen steht der Schaden der letzten Welle, am unteren Rand ein Balken in der Farbe der Einheit.
 
 ## Glühen ohne teure Filter (Pflicht)
 

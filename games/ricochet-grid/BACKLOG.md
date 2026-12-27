@@ -2,12 +2,13 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 26.12., v0.17.1):** Testreife nach `docs/RELEASE_CHECK.md`; Befunde, Zahlen-Liste, Checkliste und Messungen stehen in `RELEASE.md`.
-Neu: `src/texts.js` (jedes Wort, Zahlen aus `config.js`), `src/guide.js` (Einführung, Schritte in `CONFIG.guide.steps`), `sim/advice.js` (Rat nach der Niederlage), `mods.value` (ein Wert mit Untergrenze, Sim und Shop lesen dieselbe Zahl).
-`main.js`: `sheet` = was über dem Spiel liegt (menu, manual, ask, end, error); `talk()` zeigt genau eine Zeile (Einführung vor Hinweis). `window.__smoke` prüft jeden Bildschirm (im Fenster, Schrift ≥ 13 px, Tap-Ziele ≥ 44 px mit 8 px Abstand, nichts ragt aus seinem Kasten) und läuft ein zweites Mal mit fremder Schrift und 110 % Text (`harden()`, v0.17.1). Ein Canvas steht nie selbst im Layout, Sterne sind Formen.
-SAVE_VERSION 11 (`intro`, `last.by`); `tests/fixtures/save-v0.16.json` lädt. Ein Spielstand wird beim Laden geprüft (`save-format.js check`).
-Balance: Kerne über 64 Seeds 13–19 Siege (Prisma 19). Hebel je Kern in `CONFIG.cores`. Der gute Bot kauft breit; wenige Einheiten mit vielen Sternen sind stärker (Bankhaus zeigt es).
-Szenen: jede Ansicht (`intro1`–`intro9`, `shop*`, `manual*`, `lookup*`, `pause`, `ask`, `lost`, `won`, `broken`, `portrait`, `notch`), Messungen `perf`, `soak`, `start`, Icon mit `icon`.
+**Übergabenotiz (RG-Lead, 27.12., v0.18 Nichts mehr raten):** Gegenprobe 1 eingearbeitet, jeder Befund mit Status in `RELEASE.md`.
+`src/guide.js`: Schritte goal (wartet auf „Los“), move, stop, dodge, unit (beim ersten Treffer), light, clock, pick, buy, go, cross, life; `g.did` verhindert Wiederholungen.
+`main.js`: `tips` = Warteschlange der einmaligen Hinweise (`tip(key)`), `note` = der auf der Platte; im Shop bleibt er bis zum Tipp. `meta.inWave` merkt die laufende Welle („beginnt neu“).
+Sim: `unit.dealt` (Schaden der letzten Welle, `hurt` gibt den echten Schaden zurück), `CONFIG.core.top` (Band der Kopfleiste), `ease.more` (Welle 1 der Einführung +10 s). SAVE_VERSION 12, Fixtures v0.16 und v0.17.
+Der Bot kennt die harte Grenze des Bands. Ein Bot, der sich zusätzlich vom Band fernhält, gewinnt doppelt so oft: Mitte halten ist stark.
+`window.__smoke`: zwei Durchgänge (normal, dann fremde Schrift und 110 % Text); prüft Platte unter Blättern, Kopfleiste bei Kern oben, Zahl am Platz, Liste der nächsten Welle.
+Szenen: `introGoal` … `introLife`, `foes`, `shopTip`, `again`, `top`, `hard*`.
 
 - RG-018 Laufgefühl am iPad einstellen: Tempo 300, Stick-Weg 44 px, Totzone 5 px; Bildrate in Welle 18 messen (am Gerät offen)
 - RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`) (am Gerät offen)
@@ -24,6 +25,7 @@ Szenen: jede Ansicht (`intro1`–`intro9`, `shop*`, `manual*`, `lookup*`, `pause
 
 ## Erledigt
 
+- v0.18 Gegenprobe 1: Ziel bleibt stehen, Steuerung richtig gezeigt, Schaden je Einheit im Shop, Anzeigen frei, Hinweise beim ersten Auftreten (v0.18.0)
 - RG-020 Kerne angeglichen, Prisma ist nicht mehr der schwächste (v0.17.0)
 - v0.17 Testreife: Einführung, Menü, So spielst du, Texte an einer Stelle, iPhone, sichere Ränder, Fuzz-Test, Spielstand-Prüfung (v0.17.0)
 - v0.16 Du bist der Kern (v0.16.0); damit hinfällig: RG-006, RG-007, RG-008, RG-015, RG-016

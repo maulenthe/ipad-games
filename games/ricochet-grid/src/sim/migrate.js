@@ -8,6 +8,8 @@ const FIRST = 10;
 const STEPS = {
   // v11 (v0.17): `intro` marks the guided first run; the last wave remembers who hurt the core (`last.by`).
   10: (s) => ({ ...s, intro: false, last: s.last ? { ...s.last, by: {} } : null }),
+  // v12 (v0.18): every unit remembers the damage it did in the last wave (`dealt`).
+  11: (s) => ({ ...s, units: Array.isArray(s.units) ? s.units.map(u => ({ ...u, dealt: 0 })) : s.units }),
 };
 
 /** The save in today's shape, or null when it is a run of the old game. */

@@ -55,7 +55,7 @@ export function runner(every = 10, greed = 1) {
       let cost = 0;
       for (const t of [0.18, 0.45]) {
         const x = me.x + sx * v * t, y = me.y + sy * v * t, lo = rt.inset + 26;
-        if (x < lo || y < lo || x > W - lo || y > H - lo) cost += 6;
+        if (x < lo || y < Math.max(lo, CONFIG.core.top) || x > W - lo || y > H - lo) cost += 6; // the core cannot go into the band of the HUD
         const wall = Math.min(x - rt.inset, y - rt.inset, W - rt.inset - x, H - rt.inset - y);
         if (wall < 130) cost += (130 - wall) / 60;
         for (let i = 0; i < rt.top; i++) {

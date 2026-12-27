@@ -21,12 +21,13 @@ export function beginWave(state) {
   clearField(rt);
   rt.spawnAt = rt.waveTick = rt.gunCd = rt.inset = 0;
   rt.spawns = planWave(state);
-  rt.endTick = waveDef(state.wave, state.danger).len * CONFIG.tickRate;
+  // The first wave of the guided run lasts longer: all enemies have come, there is time to learn light and clock.
+  rt.endTick = (waveDef(state.wave, state.danger).len + (state.intro && state.wave === 1 ? CONFIG.guide.ease.more : 0)) * CONFIG.tickRate;
   rt.dropScale = dropScale(state.wave, state.danger);
   me.x = me.px = CONFIG.field.w / 2; me.y = me.py = CONFIG.field.h / 2;
   me.vx = me.vy = me.safe = rt.stick.x = rt.stick.y = 0;
   state.core.hp = state.core.maxHp; // every wave starts whole
-  state.units.forEach((u, i) => placeUnit(u, i, state.units.length, me));
+  state.units.forEach((u, i) => { placeUnit(u, i, state.units.length, me); u.dealt = 0; });
   state.last = { wave: state.wave, collected: 0, interest: 0, damage: 0, by: {} }; // `by` = damage at the core by enemy type
   state.phase = 'wave';
   emit('waveStart', me.x, me.y, state.wave, 0);

@@ -5,7 +5,7 @@ import { seedRng } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc, value } from './mods.js';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 const { w: W, h: H } = CONFIG.field;
 
 function pool(n, make) {
@@ -47,7 +47,7 @@ export function createRuntime() {
 
 /** A new unit of `type`. Its place on the field is set at the start of every wave. */
 export function makeUnit(state, type) {
-  const u = { id: state.nextId++, type, tier: 1, paid: 0,
+  const u = { id: state.nextId++, type, tier: 1, paid: 0, dealt: 0, // dealt = life it took from enemies in the last wave (shown in the shop)
     x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, ha: 0, dir: 1, wx: 0, wy: 0,
     power: 1, spd: 0, rate: 1, hot: false };
   equip(u, state.rt ? state.rt.m : {});

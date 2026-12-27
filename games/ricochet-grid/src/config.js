@@ -3,7 +3,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.17.1',
+  version: '0.18.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -16,7 +16,7 @@ export const CONFIG = {
 
   // The core is the player. `grip` / `stop` = share of the speed change made per tick when the finger pulls / lets go
   // (0.5 = nine tenths of full speed after 4 ticks). `r` = drawn size, `hitR` = what enemies have to touch (smaller, fair).
-  core: { r: 22, hitR: 15, edge: 36, speed: 300, grip: 0.5, stop: 0.6, safe: 0.7, // `edge` = it stays this far inside the frame (its ring of life fits)
+  core: { r: 22, hitR: 15, edge: 36, top: 120, speed: 300, grip: 0.5, stop: 0.6, safe: 0.7, // `edge` = it stays this far inside the frame (its ring of life fits); `top` = and this far below the upper edge: the numbers of the HUD stand there
     collect: 95, pull: 520, pullGrow: 1500, take: 26,       // light within `collect` flies to the core
     shove: 150, shovePush: 90, shoveTime: 0.2 },            // a hit throws enemies within `shove` back
   // Floating stick (screen px): it appears under the finger. Below `dead` nothing moves, at `full` the core runs at full
@@ -184,11 +184,13 @@ export const CONFIG = {
   // The run itself forgives: wave 1 cannot be lost, its light does not go out and it pays at least `light` (enough for
   // the first card, so the first shop always teaches buying); hits cost `hit` of their damage through wave `until`.
   guide: {
-    nudge: 8, ease: { hit: 0.7, until: 5, light: 15 },
+    nudge: 8, ease: { hit: 0.7, until: 5, light: 15, more: 10 }, // `more` = seconds the first wave lasts longer
     steps: [
-      { id: 'goal', at: 'wave', hold: true, time: 2.6, mark: 'core' },
-      { id: 'move', at: 'wave', hold: true, mark: 'finger' },
-      { id: 'foe', at: 'wave', mark: 'unit' },
+      { id: 'goal', at: 'wave', hold: true, mark: 'core' },       // stays until the player says "Los" or touches the field
+      { id: 'move', at: 'wave', hold: true, mark: 'finger' },     // until the finger pulls
+      { id: 'stop', at: 'wave', time: 4, mark: '' },              // letting go stops the core
+      { id: 'dodge', at: 'wave', mark: 'foe' },                   // enemies are on the field
+      { id: 'unit', at: 'wave', time: 4, mark: 'unit' },          // at the first kill: the unit fights by itself
       { id: 'light', at: 'wave', mark: 'light', need: 3 },
       { id: 'clock', at: 'wave', mark: 'clock' },
       { id: 'pick', at: 'shop', mark: 'card' },
@@ -198,9 +200,10 @@ export const CONFIG = {
       { id: 'life', at: 'wave', time: 6, mark: 'life' },
     ],
   },
-  // One line the first time something new shows up (kept in the lasting progress): enemy kinds when their wave
-  // starts, `interest` and `star` in the shop. `time` = seconds the line stays in a wave.
-  tips: { time: 6, shop: ['interest', 'star'] },
+  // One line the first time something shows up (kept in the lasting progress): every enemy kind when its wave starts,
+  // and the things in `keys`. `time` = seconds a line stays in a wave · `hold` = seconds a line of the shop stays at
+  // least (then the next tap takes it away) · `max` = lines that may wait at once.
+  tips: { time: 5, hold: 2, max: 4, keys: ['refill', 'safe', 'hit', 'interest', 'dealt', 'star', 'prices', 'reroll'] },
   finale: { won: 1.4, lost: 1.6 }, // seconds of the end scene before the end sheet (a tap skips it)
   demo: { units: ['runner', 'orbiter', 'gunner', 'tracer'], wave: 3 }, // title: a quiet show match behind the name
   save: { slug: 'ricochet-grid' },

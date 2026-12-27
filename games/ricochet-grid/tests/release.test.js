@@ -65,21 +65,25 @@ function fakeStorage(init = {}) {
   return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k), map };
 }
 
-test('a save of v0.16 loads: same shop, same units, same light, and the run plays on', () => {
-  const raw = file('tests/fixtures/save-v0.16.json'), old = JSON.parse(raw);
-  assert.equal(old.saveVersion, 10);
+test('saves of v0.16 and v0.17 load: same shop, same units, same light, and the run plays on', () => {
+  for (const [name, version] of [['save-v0.16.json', 10], ['save-v0.17.json', 11]]) loads(name, version);
+});
+function loads(name, version) {
+  const raw = file(`tests/fixtures/${name}`), old = JSON.parse(raw);
+  assert.equal(old.saveVersion, version);
   const s = deserialize(raw);
   assert.equal(s.saveVersion, SAVE_VERSION);
-  assert.deepEqual([s.phase, s.wave, s.light, s.kind, s.intro], ['shop', old.wave, old.light, old.kind, false]);
+  assert.deepEqual([s.phase, s.wave, s.light, s.kind, s.intro], ['shop', old.wave, old.light, old.kind, !!old.intro]);
+  for (const u of s.units) assert.equal(u.dealt, 0, 'no damage is known from the wave before');
   assert.deepEqual(s.units.map(u => [u.type, u.tier]), old.units.map(u => [u.type, u.tier]));
   assert.deepEqual(s.items, old.items); assert.deepEqual(s.shop.offers, old.shop.offers);
-  assert.deepEqual(s.last.by, {});
+  assert.deepEqual(s.last.by, old.last.by || {});
   assert.ok(applyAction(s, { type: 'startWave' }));
   const hands = runner();
   while (s.phase === 'wave') { hands(s); s.core.hp = s.core.maxHp; step(s); }
   assert.equal(s.phase, 'shop'); assert.equal(s.wave, old.wave + 1);
   sound(s);
-});
+}
 
 test('broken save: the backup loads; both broken: a new run instead of an error; broken twice in a row: the run is dropped', () => {
   const a = shop(40, 4), key = 'rg:save', backup = 'rg:save-backup';
@@ -167,6 +171,14 @@ test('card: before → after is exactly what the buy gives – one more star for
   }
 });
 
+test('the band of the HUD: the core never runs higher than its upper bound, wherever the finger pulls', () => {
+  const s = createState(2); beginWave(s); s.rt.spawns = [];
+  applyAction(s, { type: 'move', x: 0.3, y: -1 });
+  for (let i = 0; i < 600; i++) { s.core.hp = s.core.maxHp; step(s); }
+  assert.equal(s.rt.me.y, CONFIG.core.top);
+  assert.ok(CONFIG.core.top > CONFIG.core.edge);
+});
+
 test('the six values are the numbers the sim uses – also at their floors (a glass cannon never shows −5 life)', () => {
   const s = shop();
   s.items = ['glass', 'glass', 'glass', 'glass', 'glass', 'glass', 'glass', 'glass', 'lead', 'lead', 'lead', 'lead', 'lead', 'lead', 'lead', 'lead', 'lead', 'plate', 'rush', 'rush', 'boots', 'magnet'];
@@ -191,6 +203,30 @@ test('the six values are the numbers the sim uses – also at their floors (a gl
   assert.ok(Math.abs(strong.units[0].spd / base.units[0].spd - (1 + values(strong).speed / 100)) < 1e-9);
   // Never a broken number in the list, whatever is bought.
   for (const id of Object.keys(CONFIG.items)) { const t = shop(); t.items = Array(30).fill(id); recalc(t); const x = values(t); for (const k of Object.keys(x)) assert.ok(Number.isFinite(x[k]) && !Object.is(x[k], -0), `${id} ${k}`); }
+});
+
+test('damage of the last wave: every unit counts the life it really took – the sum is what the enemies lost; a new wave starts at zero', () => {
+  const s = createState(3); s.wave = 4; s.light = 0; toShop(s);
+  for (const t of ['orbiter', 'gunner', 'tracer', 'pulsar', 'weaver']) addUnit(s, t);
+  recalc(s); beginWave(s);
+  const hands = runner();
+  let lost = 0; // wave 4 has no enemy that splits, so a place in the pool is never refilled within a tick
+  for (let i = 0; i < 900 && s.phase === 'wave'; i++) {
+    const before = new Map(); for (const e of s.rt.enemies) if (e.alive) before.set(e, e.hp);
+    hands(s); s.core.hp = s.core.maxHp; step(s);
+    for (const [e, hp] of before) lost += hp - (e.alive ? e.hp : 0); // a fallen enemy lost all it had
+  }
+  const dealt = s.units.reduce((a, u) => a + u.dealt, 0);
+  assert.ok(dealt > 50, `the units fought (${dealt})`);
+  assert.ok(Math.abs(dealt - lost) < 1e-6, `dealt ${dealt}, lost ${lost}`);
+  for (const u of s.units) assert.ok(u.dealt >= 0 && Number.isFinite(u.dealt));
+  assert.ok(s.units.filter(u => u.dealt > 0).length >= 3, 'several units have their share');
+  // One blow never counts more than the enemy had; the next wave starts at zero.
+  const t = createState(1); beginWave(t); t.rt.spawns = [];
+  const e = spawnAt(t, 'runner', t.units[0].x, t.units[0].y); e.speed = 0; e.hp = 2;
+  step(t);
+  assert.equal(t.units[0].dealt, 2, 'a blow of 11 on an enemy with 2 life counts 2');
+  t.phase = 'shop'; beginWave(t); assert.equal(t.units[0].dealt, 0);
 });
 
 test('shop: selling pays the shown amount, new cards cost the shown amount, interest is what the header says', () => {
@@ -256,7 +292,7 @@ test('all words live in texts.js: every thing has its name, config.js holds none
   for (const id of Object.keys(CONFIG.cores)) assert.ok(TEXT.cores[id].plus, id);
   for (const id of Object.keys(CONFIG.feats)) assert.ok(TEXT.feats[id], id);
   assert.equal(TEXT.dangers.length, CONFIG.danger.levels);
-  for (const id of CONFIG.tips.shop) assert.ok(TEXT.tips[id], id);
+  for (const id of CONFIG.tips.keys) assert.ok(TEXT.tips[id], id);
   // Every string (functions are called with plain arguments) is whole.
   const walk = (o, path) => {
     if (typeof o === 'function') o = o(3, 20);

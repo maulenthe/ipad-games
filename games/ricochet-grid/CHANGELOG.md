@@ -1,5 +1,19 @@
 # Changelog Ricochet Grid
 
+## v0.18.0 – 2026-12-27 · Nichts mehr raten
+- **Das Ziel bleibt stehen:** „Du bist der Kern: Überlebe 20 Wellen“ steht, bis du „Los“ tippst oder das Feld berührst.
+- **Steuerung, wie sie wirklich ist:** Die Einführung zeigt: Finger ein Stück schieben und liegen lassen, der Kern läuft weiter. Loslassen oder zurück zur Mitte: Er steht. Beides probierst du einmal selbst.
+- **Dein Läufer stellt sich im richtigen Moment vor:** „Dein Läufer kämpft von selbst“ kommt beim ersten Treffer, mit einem Ring um ihn. Die erste Welle der Einführung dauert 30 statt 20 Sekunden.
+- **Was hat mein Kauf gebracht?** Im Shop steht an jeder Einheit ihr Schaden aus der letzten Welle, als Zahl und als Balken. Die stärkste hat den vollen Balken.
+- **Nächste Welle antippen:** Ein Tipp auf die Zeichen zeigt jeden Gegner mit Namen, was er tut und was hilft.
+- **Die Anzeigen bleiben frei:** Der Kern läuft nicht mehr unter Leben, Uhr und Licht. Eine feine Linie zeigt die Grenze. Die Anzeigen werden nie mehr blass.
+- **Volles Leben, sichtbar:** Nach einer Welle mit Treffern füllt sich der Lebensbalken zum Start der nächsten sichtbar auf, einmal steht es auch da.
+- **Einmal erklärt, wenn es passiert:** der weiße Ring nach einem Treffer, das weiße Aufblitzen getroffener Gegner, Zinsen, steigende Preise, der Preis von „Neue Karten“. Ein Hinweis bleibt im Shop stehen, bis du weitertippst, und weicht dem Kern aus.
+- **Kein Hinweis mehr über dem Menü** oder der Anleitung.
+- **App geschlossen mitten in der Welle?** Zurück im Shop steht: „Welle 3 beginnt neu.“
+- **Start-Einheit:** Statt „Verkaufen +0“ steht dort „Start-Einheit: kein Erlös“.
+- Eine Partie aus v0.17 geht weiter.
+
 ## v0.17.1 – 2026-12-26 · Hält in jeder Schrift
 - **Behoben:** In Safari schnitt eine Karte im Shop ihren Inhalt ab. Die kleinen Vorschau-Bilder bestimmen jetzt nie mehr die Größe einer Karte.
 - **Sterne sind gezeichnet:** Die Sterne einer Einheit sind jetzt kleine Formen statt Schriftzeichen. Vier Sterne passen auf jedem Gerät in ihren Platz.

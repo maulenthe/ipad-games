@@ -69,17 +69,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes pulse { 0%, 100% { opacity: 0; } 50% { opacity: .7; } }
 
 /* HUD in a wave: life left, the clock in the middle, light right, the menu in the corner. Only the menu takes a touch. */
-.hud { position: absolute; left: 0; right: 0; top: 0; padding: 16px 80px 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; pointer-events: none !important; transition: opacity 160ms var(--ease-out); }
-.hud.shy { opacity: .3; }
+.hud { position: absolute; left: 0; right: 0; top: 0; padding: 10px 80px 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; pointer-events: none !important; transition: opacity 160ms var(--ease-out); }
 .stat { display: flex; flex-direction: column; gap: 2px; }
-.stat .num { font-size: 40px; line-height: 1; color: var(--ink); }
+/* The numbers of the HUD stand on dark glass: a unit that flies behind them never makes them hard to read. */
+.hud .stat { background: rgba(4, 6, 11, .5); padding: 4px 10px 6px; margin: -4px -10px 0; }
+.stat .num { font-size: 34px; line-height: 1; color: var(--ink); }
 .stat .num b { font-weight: inherit; }
 .stat .num i:not(.lt) { font-style: normal; font-size: 18px; color: var(--ink-dim); margin-left: 4px; }
-.bar { width: 168px; height: 6px; background: var(--grid-hi); margin-top: 6px; }
+.bar { width: 168px; height: 6px; background: var(--grid-hi); margin-top: 4px; }
+/* A wave begins after one that cost life: the bar fills up slowly enough to be seen, the number lights up. */
+.hud.refill .bar i { transition-duration: 900ms; }
+.hud.refill .stat-life .num { animation: refill 1100ms var(--ease-out); }
+@keyframes refill { 0%, 60% { color: var(--ion-hot); } }
 .bar i { display: block; height: 100%; background: var(--ion); transform-origin: left; transition: transform 160ms var(--ease-out); }
 .hud.low .stat-life .num { color: var(--ember); } .hud.low .bar i { background: var(--ember); }
 .stat-time { align-items: center; margin-left: 56px; }
-.stat-time .num { font-size: 56px; color: var(--ion-hot); }
+.stat-time .num { font-size: 44px; color: var(--ion-hot); }
 .stat-time .num.last { color: var(--volt); }
 .stat-time .num.beat b { display: inline-block; animation: beat 320ms var(--ease-out); }
 @keyframes beat { from { transform: scale(1.28); } }
@@ -126,8 +131,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* A canvas never sizes a box (engines disagree about that): it fills a plain block that the layout sizes. */
 .mini canvas, .pic canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .card .mini { position: relative; flex: 1 1 0; min-height: 0; width: calc(100% + 32px); margin: 0 -16px 12px; background: rgba(4, 6, 11, .8); border-bottom: 2px solid var(--unit); }
-.card.item .mini { display: grid; place-items: center; border-bottom-color: var(--grid-hi); }
-.card.item .mini img { width: 88px; height: 88px; max-height: 90%; object-fit: contain; }
+.card.item .mini { border-bottom-color: var(--grid-hi); }
+/* The sign of an item sits in the middle of its field and shrinks with it (it never sizes the field). */
+.card.item .mini img { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; width: 88px; height: 88px; max-width: 90%; max-height: 90%; object-fit: contain; }
 .card h3 { font-size: 19px; font-weight: 500; color: var(--unit); white-space: nowrap; }
 .card.item h3 { color: var(--ink); }
 /* Stars of a unit: drawn shapes, so their width never hangs on a font. */
@@ -157,10 +163,14 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .ghost { position: fixed; z-index: 5; pointer-events: none; margin: 0; transition: transform 220ms var(--ease-move), opacity 220ms var(--ease-move); transform-origin: 0 0; }
 
 .shop footer { --b: 12px; padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) 228px; gap: 28px; min-height: 162px; }
+.squad { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
 .slots { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; }
 .slot { --b: 6px; width: 60px; height: 60px; border: 1px solid rgba(26, 53, 82, .7); display: grid; place-items: center; position: relative;
   clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)); }
-.slot img { width: 40px; height: 40px; margin-top: -14px; }
+.slot img { width: 34px; height: 34px; margin-top: 2px; }
+/* What the unit did in the last wave: its damage as a number above the sign and as a bar along the lower edge. */
+.slot .dealt { position: absolute; left: 0; right: 0; top: 1px; text-align: center; font-size: 13px; line-height: 1; font-weight: 400; color: var(--ink); }
+.slot .share { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--unit); transform-origin: left; }
 .slot .stars { position: absolute; left: 0; right: 0; bottom: 4px; justify-content: center; gap: 2px; color: var(--unit); }
 .slot .stars i { width: 10px; height: 10px; }
 .slot.full { border-color: var(--ion-dim); }
@@ -181,7 +191,7 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .unit-info b { font-weight: 500; color: var(--unit); font-size: 17px; }
 .unit-info p { font-size: 15px; color: var(--ink); margin-top: 2px; }
 .unit-info .fact { color: var(--ink-dim); } .unit-info .fact b { font-family: var(--num); font-weight: 400; font-size: 18px; color: var(--ion-hot); }
-.unit-info .dim { color: var(--ink-dim); max-width: 150px; }
+.unit-info .dim { color: var(--ink-dim); max-width: 130px; font-size: 13px; }
 .unit-info .sell { flex: none; min-height: 48px; }
 /* Two columns that share the room; a row that shows before → after may take more of it. */
 .values { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); grid-template-rows: repeat(3, 1fr); grid-auto-flow: column; gap: 4px 24px; align-items: center; }
@@ -195,20 +205,29 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .value.better, .value.better b { color: var(--ion); } .value.worse, .value.worse b { color: var(--ember); }
 .go { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 /* What the next wave brings: its label on a line of its own, below it one sign per enemy kind (up to six). */
-.next { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 6px; }
-.next .label { width: 100%; text-align: right; }
-.next img { width: 28px; height: 28px; }
+.next { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; min-height: 48px; padding: 3px 10px; border: 1px solid var(--grid-hi); background-color: rgba(4, 6, 11, .5); }
+.next:active { border-color: var(--ion); }
+.next .signs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 6px; }
+.next img { width: 28px; height: 28px; display: block; }
 .go-btn { min-height: 64px; font-size: 19px; }
 .banner.boss .label, .banner.boss .num { color: var(--rose); }
 
 /* One sentence on a plate, always at the same place: the guided first run, and lines that are said once. */
-.coach { position: absolute; left: 0; right: 0; top: 104px; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 20px; z-index: 2;
+.coach { position: absolute; left: 0; right: 0; top: 88px; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 20px; z-index: 2;
   background: rgba(10, 16, 26, .92); border: 1px solid var(--ion); pointer-events: none !important; animation: coach-in 240ms var(--ease-out) backwards; }
 .coach p { display: flex; align-items: center; gap: 10px; padding: 8px 15px 8px 0; font-size: 19px; line-height: 1.25; color: var(--ion-hot); }
 .coach img { width: 28px; height: 28px; flex: none; }
 .coach .btn { pointer-events: auto; }
 .coach.bold { border-color: var(--ion-hot); box-shadow: 0 0 0 3px rgba(234, 255, 255, .28); }
 .coach.bold p { font-size: 21px; }
+/* The goal of the guided run: larger, and it stays until the player says yes. */
+.coach.big p { font-size: 23px; padding-right: 18px; }
+.coach .btn.ok { min-height: 48px; min-width: 96px; margin-right: 6px; }
+/* The core runs under the plate: the plate moves to the lower edge, the sentence stays readable. */
+.coach.low { top: auto; bottom: 24px; }
+.in-shop .coach.low { top: 70px; bottom: auto; }
+/* A sheet lies over the game (menu, manual, question, end): no line and no finger on top of it. */
+.covered .coach, .covered .finger { visibility: hidden; }
 .in-shop .coach { top: 70px; }
 .in-shop .coach p { font-size: 17px; }
 /* The guided first shop: the sentence takes the place of the header (the purse stays), one thing at a time. */
@@ -283,6 +302,10 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .sheet.fell { --line: rgba(255, 122, 26, .45); }
 .sheet.fell::before { background: var(--ember); }
 .sheet > p { max-width: 440px; text-align: center; }
+/* What the next wave brings: one line per enemy kind. */
+.foes { gap: 16px; width: min(760px, calc(100% - 32px)); padding: 24px 32px 22px; }
+.foe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; width: 100%; }
+.entry .more { color: var(--ink); }
 .menu-sheet { gap: 14px; padding: 28px 40px 20px; }
 .menu-sheet .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 8px; }
 .menu-sheet .grid .btn { min-width: 190px; min-height: 48px; }
@@ -313,7 +336,7 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 .dots { color: var(--ink-dim); }
 .manual:has(.tabs) { grid-template-rows: auto auto minmax(0, 1fr); }
 .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px 20px; min-height: 0; }
-.entry { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 0; }
+.entry { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 0; text-align: left; }
 .entry img { width: 40px; height: 40px; flex: none; }
 .entry b { font-weight: 500; color: var(--ink); }
 .entry p { font-size: 13px; line-height: 1.3; color: var(--ink-dim); }
@@ -328,7 +351,10 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
 
 /* Low windows (iPhone landscape): the same screens, closer together. Type stays at 13 px and more. */
 @media (max-height: 520px) {
-  .hud { padding: 6px 68px 0 16px; } .stat .num { font-size: 26px; } .stat .num i:not(.lt) { font-size: 15px; } .stat-time .num { font-size: 36px; } .bar { width: 110px; height: 4px; margin-top: 3px; }
+  .hud { padding: 6px 68px 0 16px; } .stat .num { font-size: 26px; } .stat .num i:not(.lt) { font-size: 15px; }
+  /* The clock stands in one flat row: the field under it stays free. */
+  .stat-time { flex-direction: row; align-items: baseline; gap: 10px; } .stat-time .num { font-size: 24px; } .risk { display: none; }
+  .bar { width: 110px; height: 4px; margin-top: 3px; }
   .stat-light .lt, .purse .lt { font-size: 20px; }
   .menu-btn { top: 2px; right: 8px; width: 44px; height: 44px; } .in-shop .menu-btn { top: 6px; }
   .shop { padding: 6px 16px 8px; gap: 8px; }
@@ -337,11 +363,13 @@ s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; 
   .card h3 { font-size: 15px; } .card p { font-size: 13px; margin-top: 1px; line-height: 1.22; } .card .fx { font-size: 14px; } .card .fact b, .card .fact s { font-size: 15px; }
   .price { height: 44px; margin-top: 0; font-size: 22px; } .btn.buy { min-height: 44px; margin-top: 0; padding: 0 4px; font-size: 14px; gap: 6px; } .btn.buy .num { font-size: 17px; }
   .shop footer { padding: 8px 10px; gap: 10px; min-height: 0; grid-template-columns: auto minmax(0, 1fr) 166px; }
-  .slots { grid-template-columns: repeat(3, 50px); } .slot { width: 50px; height: 44px; } .slot img { width: 28px; height: 28px; margin-top: -12px; }
+  .slots { grid-template-columns: repeat(3, 50px); } .slot { width: 50px; height: 44px; } .slot img { width: 22px; height: 22px; margin-top: 4px; } .legend { display: none; }
+  .slot .stars { bottom: 3px; } .slot .stars i { width: 8px; height: 8px; } .slot .share { height: 2px; }
   .unit-info { gap: 10px; } .unit-info img { width: 36px; height: 36px; } .unit-info b { font-size: 15px; } .unit-info p { font-size: 13px; margin-top: 0; } .unit-info .fact b { font-size: 15px; } .unit-info .sell { min-height: 44px; padding: 0 10px; }
   .value { font-size: 13px; gap: 6px; } .value img { display: none; } .value b, .value s { font-size: 15px; } .value s { font-size: 13px; } .values { gap: 0 10px; }
-  .next { gap: 0 4px; } .next img { width: 22px; height: 22px; } .go { gap: 4px; } .go-btn { min-height: 52px; font-size: 16px; padding: 0 8px; }
-  .coach { top: 58px; padding: 2px 2px 2px 14px; } .coach p, .in-shop .coach p { font-size: 15px; padding: 4px 10px 4px 0; } .coach.bold p { font-size: 16px; } .in-shop .coach { top: 60px; } .in-shop.guiding .coach { top: 1px; left: 16px; max-width: calc(100% - 170px); }
+  .next { min-height: 44px; padding: 1px 6px; gap: 0; } .next .signs { gap: 0 4px; } .next img { width: 20px; height: 20px; } .go { gap: 8px; }
+  .foes { gap: 8px; padding: 10px 20px; } .foe-list { gap: 4px 16px; } .go-btn { min-height: 52px; font-size: 16px; padding: 0 8px; }
+  .coach { top: 58px; padding: 2px 2px 2px 14px; } .coach.big p { font-size: 17px; } .coach .btn.ok { min-height: 44px; min-width: 72px; } .coach p, .in-shop .coach p { font-size: 15px; padding: 4px 10px 4px 0; } .coach.bold p { font-size: 16px; } .in-shop .coach { top: 60px; } .in-shop.guiding .coach { top: 1px; left: 16px; max-width: calc(100% - 170px); }
   .banner { top: 22%; } .banner .num { font-size: 96px; }
   .overlay { gap: 12px; } .title { font-size: 28px; } .overlay h2 { font-size: 22px; }
   .overlay.menu { gap: 8px; padding-top: 10px; } .overlay.menu.first { padding-top: 7%; gap: 14px; }

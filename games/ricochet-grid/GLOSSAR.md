@@ -1,6 +1,6 @@
 # Glossar Ricochet Grid
 
-Stand v0.17: nur Wörter, die der Spieler im Spiel liest. Die Texte selbst stehen in `src/texts.js`.
+Stand v0.18: nur Wörter, die der Spieler im Spiel liest. Die Texte selbst stehen in `src/texts.js`.
 
 | Begriff | Bedeutung |
 |---|---|
@@ -18,6 +18,8 @@ Stand v0.17: nur Wörter, die der Spieler im Spiel liest. Die Texte selbst stehe
 | Rüstung | Jeder Treffer kostet so viel weniger Leben. |
 | Bremse | So viel langsamer sind Gegner im Kreis des Ankers. |
 | Neue Karten | Vier neue Angebote im Shop, kostet Licht. |
+| Schaden letzte Welle | Die Zahl an jeder Einheit im Shop: so viel Leben hat sie den Gegnern in der letzten Welle genommen. |
+| Nächste Welle | Die Zeichen der Gegner, die als Nächstes kommen. Antippen zeigt Namen und Rat. |
 | Besiegt | Gegner, die in dieser Partie gefallen sind (Endbild). |
 | Einführung | Die geführte erste Partie. Im Menü neu startbar. |
 | So spielst du | Anleitung mit fünf Karten und Nachschlagen. |

@@ -19,7 +19,7 @@ function check(s) {
   if (!count(s.wave) || s.wave < 1 || !count(s.light) || !Number.isFinite(s.seed) || !Number.isFinite(s.rng) || !count(s.nextId)) bad('numbers');
   if (!s.core || !(s.core.hp > 0) || !(s.core.maxHp > 0)) bad('life');
   if (!Array.isArray(s.units) || !s.units.length || s.units.length > CONFIG.slots) bad('units');
-  for (const u of s.units) if (!u || !CONFIG.units[u.type] || !count(u.tier) || u.tier < 1 || u.tier > CONFIG.tier.max || !count(u.paid) || !count(u.id)) bad('unit');
+  for (const u of s.units) if (!u || !CONFIG.units[u.type] || !count(u.tier) || u.tier < 1 || u.tier > CONFIG.tier.max || !count(u.paid) || !count(u.id) || !(u.dealt >= 0) || !Number.isFinite(u.dealt)) bad('unit');
   if (!Array.isArray(s.items) || s.items.some(id => !CONFIG.items[id])) bad('items');
   if (!s.shop || !Array.isArray(s.shop.offers) || !count(s.shop.rerolls)) bad('shop');
   for (const o of s.shop.offers) if (!o || !(o.kind === 'unit' ? CONFIG.units : o.kind === 'item' ? CONFIG.items : {})[o.type] || !count(o.price)) bad('offer');

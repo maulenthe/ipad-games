@@ -13,18 +13,25 @@ import { serialize, deserialize } from '../src/sim/save-format.js';
 import { canBuy } from '../src/sim/shop.js';
 import { playRun, noShop, stand } from './bots.js';
 
-const SEE = { phase: 'wave', wave: 1, pulling: false, kills: 0, lying: 0, collected: 0, left: 20, marks: false, offer: -1, afford: true, bought: false, canBuy: true };
+const SEE = { phase: 'wave', wave: 1, ok: false, pulling: false, foes: 0, kills: 0, lying: 0, collected: 0, left: 30, marks: false, offer: -1, afford: true, bought: false, canBuy: true };
 const pass = (g, see, seconds) => { for (let t = 0; t < seconds; t += 0.1) g.update(0.1, see); };
 
-test('order: goal, first move, what it does, light, clock – then buying, then danger and how the run ends', () => {
-  assert.deepEqual(CONFIG.guide.steps.map(s => s.id), ['goal', 'move', 'foe', 'light', 'clock', 'pick', 'buy', 'go', 'cross', 'life']);
+test('order: goal, steering, what the unit does, light, clock – then buying, then danger and how the run ends', () => {
+  assert.deepEqual(CONFIG.guide.steps.map(s => s.id), ['goal', 'move', 'stop', 'dodge', 'unit', 'light', 'clock', 'pick', 'buy', 'go', 'cross', 'life']);
   const s = createState(1, { intro: true }), g = createGuide(), see = { ...SEE };
   g.begin(s);
   assert.equal(g.id(), 'goal'); assert.ok(g.hold(), 'the wave stands still');
-  pass(g, see, 3); assert.equal(g.id(), 'move'); assert.ok(g.hold());
-  see.pulling = true; g.update(0.1, see); assert.equal(g.id(), 'foe'); assert.ok(!g.hold(), 'the finger has pulled: the wave runs');
-  see.kills = 1; see.lying = 1; g.update(0.1, see); assert.equal(g.id(), 'light');
+  pass(g, see, 60); assert.equal(g.id(), 'goal', 'the goal stays until the player says yes, however long');
+  see.ok = true; g.update(0.1, see); assert.equal(g.id(), 'move'); assert.ok(g.hold());
+  see.pulling = true; g.update(0.1, see); assert.equal(g.id(), 'stop'); assert.ok(!g.hold(), 'the finger has pulled: the wave runs');
+  pass(g, see, 1); assert.equal(g.id(), 'stop', 'it waits for the finger to let go');
+  see.pulling = false; pass(g, see, 0.6); assert.equal(g.id(), '', 'the core stood once');
+  see.foes = 3; g.update(0.1, see); assert.equal(g.id(), 'dodge', 'enemies are on the field');
+  pass(g, see, 5); assert.equal(g.id(), 'dodge');
+  see.kills = 1; see.lying = 1; g.update(0.1, see); assert.equal(g.id(), 'unit', 'the first kill is the moment to say that the unit fights by itself');
+  pass(g, see, 4.1); g.update(0.1, see); assert.equal(g.id(), 'light');
   see.collected = 3; g.update(0.1, see); assert.equal(g.id(), '', 'a breath without words');
+  pass(g, see, 3); assert.equal(g.id(), '', 'nothing of the first wave is said twice');
   see.left = 6; g.update(0.1, see); assert.equal(g.id(), 'clock');
   Object.assign(see, { phase: 'shop', wave: 2 }); g.update(0.1, see); assert.equal(g.id(), 'pick');
   see.offer = 1; see.afford = false; g.update(0.1, see); assert.equal(g.id(), 'pick', 'a card that is too dear: pick another one');
@@ -37,15 +44,26 @@ test('order: goal, first move, what it does, light, clock – then buying, then 
   pass(g, see, 6.2); assert.ok(g.done && !g.on, 'the guide is through');
 });
 
+test('a quick player: the first kill comes while another sentence stands – the unit is still named, the clock always wins', () => {
+  const g = createGuide(), see = { ...SEE, ok: true };
+  g.begin(createState(1, { intro: true }));
+  g.update(0.1, see); see.pulling = true; g.update(0.1, see); assert.equal(g.id(), 'stop');
+  see.kills = 2; see.lying = 2; see.foes = 4; pass(g, see, 4.2); g.update(0.1, see);
+  assert.equal(g.id(), 'unit', 'never "dodge" after the first kill');
+  see.left = 5; g.update(0.1, see); assert.equal(g.id(), 'clock');
+});
+
 test('8 seconds without the wanted move: the step shows itself again, bolder; steps that only inform do not nag', () => {
   const g = createGuide(), see = { ...SEE };
   g.begin(createState(1, { intro: true }));
-  pass(g, see, 2.7); assert.equal(g.id(), 'move');
-  pass(g, see, CONFIG.guide.nudge - 0.5); assert.ok(!g.bold);
-  pass(g, see, 1); assert.ok(g.bold);
-  see.pulling = true; g.update(0.1, see); assert.ok(!g.bold, 'a new step starts quiet');
-  pass(g, see, 12); assert.equal(g.id(), 'foe'); assert.ok(!g.bold);
-  see.lying = 2; g.update(0.1, see); pass(g, see, 9); assert.ok(g.id() === 'light' && g.bold, 'light lies there and nobody fetches it');
+  pass(g, see, CONFIG.guide.nudge - 0.5); assert.ok(g.id() === 'goal' && !g.bold);
+  pass(g, see, 1); assert.ok(g.bold, 'the goal asks for its yes');
+  see.ok = true; g.update(0.1, see); assert.ok(g.id() === 'move' && !g.bold, 'a new step starts quiet');
+  pass(g, see, CONFIG.guide.nudge + 0.5); assert.ok(g.bold);
+  see.pulling = true; g.update(0.1, see); see.pulling = false; pass(g, see, 1); see.foes = 2; g.update(0.1, see);
+  pass(g, see, 12); assert.equal(g.id(), 'dodge'); assert.ok(!g.bold);
+  see.kills = 1; see.lying = 2; g.update(0.1, see); pass(g, see, 4.2); g.update(0.1, see); pass(g, see, 9);
+  assert.ok(g.id() === 'light' && g.bold, 'light lies there and nobody fetches it');
   Object.assign(see, { phase: 'shop', wave: 2 }); g.update(0.1, see); pass(g, see, 9); assert.ok(g.id() === 'pick' && g.bold);
 });
 
@@ -74,8 +92,8 @@ test('skip: the sentences stop at once', () => {
 });
 
 test('every step has one short sentence; the bolder ones too', () => {
-  const texts = [...CONFIG.guide.steps.map(s => s.id).filter(id => id !== 'foe' && id !== 'buy').map(id => TEXT.guide[id]),
-    TEXT.guide.foe('Läufer'), TEXT.guide.buyUnit('Spurleger'), TEXT.guide.buyItem, TEXT.guide.moveAgain, TEXT.guide.lightAgain, TEXT.guide.poor, TEXT.guide.pickOther];
+  const texts = [...CONFIG.guide.steps.map(s => s.id).filter(id => id !== 'unit' && id !== 'buy').map(id => TEXT.guide[id]),
+    TEXT.guide.unit('Spurleger'), TEXT.guide.buyUnit('Spurleger'), TEXT.guide.buyItem, TEXT.guide.moveAgain, TEXT.guide.lightAgain, TEXT.guide.poor, TEXT.guide.pickOther];
   for (const t of texts) {
     assert.equal(typeof t, 'string');
     assert.ok(t.split(' ').length <= 11, `too long: ${t}`);
@@ -87,6 +105,7 @@ test('the guided run forgives: wave 1 cannot be lost and pays for a first card, 
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const s = createState(seed, { intro: true });
     beginWave(s);
+    assert.equal(s.rt.endTick, (CONFIG.waveTable[0].len + CONFIG.guide.ease.more) * CONFIG.tickRate, 'the first wave of the guided run lasts longer');
     while (s.phase === 'wave') step(s); // nobody touches the glass
     assert.equal(s.phase, 'shop', `seed ${seed}: the first wave of the guided run ends in the shop`);
     assert.ok(s.light >= CONFIG.guide.ease.light && s.shop.offers.some((o, i) => canBuy(s, i)), `seed ${seed}: ${s.light} light buys a first card`);
