@@ -99,6 +99,7 @@ const scenes = {
   intro6: async (page) => { await introTo(page, 'park'); await wait(page, 1000); },
   intro7: async (page) => { await introTo(page, 'ring'); await wait(page, 1000); },
   intro8: async (page) => { await introTo(page, 'lose'); await wait(page, 500); },
+  introStars: async (page) => { await introTo(page, 'stars'); await wait(page, 500); },
   intro9: async (page) => { await introTo(page, 'win'); await wait(page, 500); },
   introEnd: async (page) => { await introTo(page, 'end'); await wait(page, 500); },
 

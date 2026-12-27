@@ -263,6 +263,14 @@ export function drawHomeAirport(ctx, w, h, done, stars, grow = null) {
   ctx.restore();
 }
 
+/** Where the note "after level n: …" of a part that is not built yet stands: at the front corner of its staked plot (the lights: beside the runway). */
+export function plotSpot(part, w, h) {
+  const s = Math.min(w / W, h / H);
+  const plot = PARTS[part].plot;
+  const [x, y] = plot ? P(plot[2], plot[3]) : P(-14, 9);
+  return { x: (w - W * s) / 2 + x * s, y: (h - H * s) / 2 + y * s + 22 };
+}
+
 /** Where the tag of level i (0-based) stands on a screen of w × h. */
 export function tagSpot(i, w, h) {
   const s = Math.min(w / W, h / H);

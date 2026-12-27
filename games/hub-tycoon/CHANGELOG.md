@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.87.0 · 2026-12-27 · Nichts mehr raten
+
+Ein fremder Tester hat v0.86.0 nur mit Bildern und Fingern gespielt und musste an 14 Stellen raten. Jede ist behoben.
+
+- **Die Einführung sagt sofort, was zu tun ist:** „Reisende in Berlin wollen nach Paris: Zieh mit dem Finger hin.“ Am ersten roten Ring steht, dass ein voller Ring das Level kostet, danach, wofür es Sterne gibt.
+- **Drei Sterne im Kopf.** Du siehst im Level, wo du stehst. Kommt ein Ring über 30 % oder 60 %, verblasst ein Stern, und ein Satz sagt es.
+- **Die Kasse erklärt sich.** Level 3 beginnt mit: „Damit kaufst du Flugzeuge. Pleite gehen kannst du nicht.“ Das Schlussblatt nennt die Kasse und sagt, dass Geld nicht für die Sterne zählt.
+- **Belohnungen mit Wirkung.** Jede Karte sagt in einem Satz, was sie jetzt gerade ändert, zum Beispiel „Berlin–Warschau hat kein Flugzeug.“ oder „Amsterdam–London: 7 warten auf einen Platz.“
+- **Preise wie angesagt.** Jeder Kauf macht alle Flugzeuge um einen festen Betrag teurer (Propeller +18, Jet +32, Jumbo +43 Tsd. €). Genau das steht im Hinweis.
+- **Das Wochenende wartet auf deinen Finger.** Ziehst du gerade eine Route, kommt das Blatt erst danach. Der erste Tipp auf eine Karte zählt.
+- **Leere Route:** Der Hinweis sagt jetzt auch, dass ein Tipp auf die Route sie schließt.
+- **Ziehen ins Leere** bekommt ein Zeichen an der Stelle und einen Satz.
+- **Routenfarben:** Keine Route ist mehr fast weiß. Reisende, Linie und Flugzeug einer Route haben dieselbe Farbe.
+- **Dein Flughafen:** Der Titel sagt, wie er wächst. Das gestrichelte Feld ist als Vorschau beschriftet und kein Knopf.
+- **2×** bleibt nach einem Neustart der App eingestellt.
+- Grüne „+3“ und rote Zahlen liegen nicht mehr übereinander. Die Fahne verdeckt keinen Nachbarn. Die Leisten oben und unten liegen nie auf einem Flughafen.
+
 ## v0.86.0 · 2026-12-26 · Dein Flughafen wächst
 
 - **Eine Einführung, die man nicht verlieren kann.** Ein Finger zeigt jeden Schritt am Flughafen selbst: Route ziehen, Flugzeug einsetzen, den roten Ring abwenden. Nach 8 Sekunden ohne Zug zeigt er ihn noch einmal deutlicher. Du kannst sie überspringen und im Menü neu starten.

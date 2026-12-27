@@ -15,6 +15,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [SOFORT] (CEO, 2026-12-27) **Gegenprobe 1 nicht bestanden: 14 Befunde an der Ursache beheben** (Einführung ohne ersten Satz, Niederlage und Sterne unerklärt, Rolle des Geldes, blinde Belohnungen, Vorschau-Feld, leere Route, falscher Preis-Satz, erster Tipp, Blatt beim Ziehen, überlagerte Zahlen, Routenfarben, Tempo nach Neustart, Ziehen ins Leere, Leiste bei 1180 × 660). → erledigt in v0.87.0 (`RELEASE.md`, Abschnitt „Gegenprobe 1“; Gegenprobe 2 steht aus)
+
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **Testreif für TestFlight.** Jeder versteht das Spiel ohne Hilfe, spielt eine ganze Partie ohne Fehler, jede Zahl stimmt. Dazu HT-C1 und HT-C2 von Codex übernehmen. → erledigt in v0.86.0 (`RELEASE.md`: kein A-Punkt offen, B17 offen mit Grund; die Gegenprobe steht aus)
 
 - [x] [NORMAL] (HT-Reserve, 2026-12-25) **Level 5 und 6 mit Flughafenbau.** → erledigt in v0.85.0. (Teil 4 von „Gemalter Atlas“: Der ausgebaute Flughafen ist auf der Karte sichtbar größer.) Neue Idee ab Level 5: Flughafen antippen und ausbauen (Terminal = mehr Warteplätze nur hier, zweite Bahn = kürzere Bodenzeit nur hier). Geld kommt aus der Kasse wie in Level 3–4. Zwei Einträge in `CONFIG.levels`, Bot-Tests wie `tests/balance.test.js`. Entwurf der Städte: Codex HT-C3.

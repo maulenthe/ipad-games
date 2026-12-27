@@ -20,6 +20,7 @@ const seats = (type) => `${P[type].seats} Plätze`;
 const pace = (type) => P[type].kmPerSec / P.prop.kmPerSec;
 const levelNo = (test) => C.levels.findIndex(test) + 1;
 const half = (share) => (share === 0.5 ? 'Halbe Zeit am Boden' : `${num(Math.round((1 - share) * 100))}\u00a0% weniger Zeit am Boden`);
+const NAME = { prop: 'Propeller', jet: 'Jet', jumbo: 'Jumbo' };
 const planeFact = { prop: seats('prop'), jet: `${seats('jet')}, ${pace('jet') === 2 ? 'doppelt' : `${num(pace('jet'))}-mal`} so schnell`, jumbo: `${seats('jumbo')}, langes Einsteigen` };
 
 export const TEXT = {
@@ -38,9 +39,9 @@ export const TEXT = {
     ZRH: 'Zürich', VIE: 'Wien', ROM: 'Rom', BCN: 'Barcelona', MAD: 'Madrid', LIS: 'Lissabon', ATH: 'Athen', IST: 'Istanbul',
   },
   plane: {
-    prop: { name: 'Propeller', fact: planeFact.prop },
-    jet: { name: 'Jet', fact: planeFact.jet },
-    jumbo: { name: 'Jumbo', fact: planeFact.jumbo },
+    prop: { name: NAME.prop, fact: planeFact.prop },
+    jet: { name: NAME.jet, fact: planeFact.jet },
+    jumbo: { name: NAME.jumbo, fact: planeFact.jumbo },
   },
   planeFree: (name) => `${name}, frei`,
   perk: {
@@ -97,35 +98,64 @@ export const TEXT = {
     tapCity: (name) => `Zieh von ${name} zu einem anderen Flughafen.`,
     newCity: (name) => `${name} ist neu: Zieh eine Route dorthin.`,
     start: (title, goal) => `${title}: Bringe ${num(goal)} Reisende ans Ziel.`,
+    noAirport: 'Dort ist kein Flughafen: Zieh bis zu einem Flughafen.',
+    noRoute: 'Lass das Flugzeug auf einer Route los.',
+    starLost: (left, share) => `Ein Ring kam über ${percent(share)}: noch ${left === 1 ? '1 Stern' : `${left} Sterne`}.`,
   },
 
   // Guided first flight: one sentence at a time, at the thing itself. `again` = said after a while without the move.
   guide: {
-    goal: (n) => `Die Zeichen sind Reisende: Bringe ${num(n)} an ihr Ziel.`,
-    route: (a, b) => `Zieh mit dem Finger von ${a} nach ${b}.`,
+    route: (a, b) => `Reisende in ${a} wollen nach ${b}: Zieh mit dem Finger hin.`,
+    routeAny: (a, b) => `Zieh mit dem Finger von ${a} nach ${b}.`,
     routeAgain: (a, b) => `Leg den Finger auf ${a} und zieh ihn bis ${b}.`,
     fly: 'Dein Flugzeug fliegt von selbst hin und zurück.',
+    goal: (n) => `Angekommen: Bringe so ${num(n)} Reisende an ihr Ziel.`,
     shape: 'Jedes Zeichen ist ein Reisender: Die Form zeigt sein Ziel.',
     city: (name) => `${name} ist neu: Zieh eine Route dorthin.`,
+    cityFull: (name) => `${name} ist neu und schon zu voll: Zieh eine Route dorthin.`,
     cityAgain: (from, name) => `Leg den Finger auf ${from} und zieh ihn bis ${name}.`,
     park: 'Unten steht ein freies Flugzeug: Zieh es auf eine Route.',
     parkAgain: 'Leg den Finger auf das Flugzeug unten und zieh es auf eine Linie.',
     empty: 'Die gestrichelte Route hat kein Flugzeug: Zieh eins herüber.',
     emptyAgain: 'Leg den Finger auf ein Flugzeug und zieh es auf die gestrichelte Linie.',
-    ring: (name) => `${name} ist zu voll: Zieh ein Flugzeug auf diese Route.`,
+    close: 'Route ohne Flugzeug: Zieh eins herüber oder tippe sie zum Schließen an.',
+    closeAgain: 'Tippe auf die gestrichelte Linie: Dann kannst du die Route schließen.',
+    ring: (name) => `${name} ist zu voll, der rote Ring läuft: Zieh ein Flugzeug herüber.`,
     ringAgain: (name) => `Leg den Finger auf ein Flugzeug und zieh es auf die Route bei ${name}.`,
     lose: 'Läuft ein roter Ring ganz herum, ist das Level verloren.',
+    stars: `Bleibt jeder Ring unter ${percent(C.stars.three)}, gibt es am Ende 3 Sterne.`,
     win: (n) => `Sind ${num(n)} Reisende am Ziel, hast du gewonnen.`,
   },
   // Said once, the first time it matters.
   tips: {
     rush: (name, city) => `Fahne „${name}“: In ${city} wird es gleich voll.`,
-    cash: 'Neu ist die Kasse: Reisende zahlen Tickets, jeder Flug kostet.',
-    profit: 'Das Schildchen zeigt, was die Route diese Woche verdient hat.',
-    buy: (name) => `Du kannst dir einen ${name} leisten: Tippe unten darauf.`,
-    dearer: `Jedes gekaufte Flugzeug macht das nächste ${num(C.priceStep * 100)}\u00a0% teurer.`,
+    cash: 'Neu ist die Kasse: Damit kaufst du Flugzeuge. Pleite gehen kannst du nicht.',
+    profit: 'Volle Flüge verdienen, leere kosten: Das Schildchen zeigt den Gewinn der Route.',
+    buy: (name) => `Ein ${name} mehr leert volle Hallen schneller: Tippe unten darauf.`,
+    // list: the aircraft of the shop, each with the amount one buy adds to its price.
+    dearer: (list) => `Jeder Kauf macht alle Flugzeuge teurer: ${list.map((type) => `${NAME[type]} +${P[type].step}`).join(', ')}\u00a0Tsd.\u00a0€.`,
+    broke: 'Die Kasse ist leer: Deine Flugzeuge fliegen weiter, nur kaufen geht gerade nicht.',
     jumbo: `Neu im Angebot: der Jumbo mit ${P.jumbo.seats} Plätzen.`,
     build: (name) => `Neu: Tippe ${name} an und baue den Flughafen aus.`,
+  },
+
+  // What a reward changes right now (codes of perkEffect in src/sim/advice.js).
+  perkNow: {
+    empty: (a, b) => `${a}–${b} hat kein Flugzeug.`,
+    busy: (a, b, n) => (n === 1 ? `${a}–${b}: 1 Reisender wartet auf einen Platz.` : `${a}–${b}: ${num(n)} warten auf einen Platz.`),
+    none: 'Für deine nächste Route.',
+    hall: (city, n, from, to) => `${city}: ${num(n)} warten, Platz für ${to} statt ${from}.`,
+    ground: (plane, from, to) => `${plane}: ${num(to)}\u00a0s statt ${num(from)}\u00a0s am Boden.`,
+    cashEnough: (total, plane) => `Kasse dann ${money(total)}: genug für einen ${plane}.`,
+    cashShort: (total, plane, lacks) => `Kasse dann ${money(total)}: Für einen ${plane} fehlen ${money(lacks)}.`,
+  },
+  // What the chosen reward gave.
+  chose: {
+    plane: 'Dein neues Flugzeug steht unten: Zieh es auf eine Route.',
+    planes: 'Deine neuen Flugzeuge stehen unten: Zieh sie auf Routen.',
+    hall: (n) => `Jede Halle hat jetzt ${n} Plätze mehr.`,
+    crew: 'Alle Flugzeuge stehen jetzt halb so lang am Boden.',
+    cash: (n) => `+${money(n)} in der Kasse.`,
   },
 
   weekend: { title: 'Wochenende', sub: 'Wähle eine Belohnung.', first: 'Jede Woche gibt es eine Belohnung: Wähle eine.' },
@@ -138,6 +168,7 @@ export const TEXT = {
     more: (stars) => `Bleibt jeder Ring unter ${percent(stars === 2 ? C.stars.three : C.stars.two)}, gibt es ${stars + 1} Sterne.`,
     lost: (name) => `${name} ist übergelaufen`,
     intro: 'So geht jedes Level: Bring die Reisenden ans Ziel, bevor ein Ring ganz herumläuft.',
+    cash: (n) => `In der Kasse blieben ${money(n)}. Geld zählt nicht für die Sterne.`,
     toCareer: 'Weiter',
     advice: {
       noWay: (n, name) => `${n} Reisende hatten keinen Weg nach ${name}: Zieh eine Route dorthin.`,
@@ -160,6 +191,8 @@ export const TEXT = {
   // The career: your own airport grows.
   home: {
     title: 'Dein Flughafen',
+    sub: 'Wächst mit jedem geschafften Level.',
+    nextPart: (level, part) => `Nach Level ${level}: ${part}`,
     stars: (n, all) => `${n} von ${all} Sternen`,
     done: 'Alle Level geschafft: Tippe ein Gebäude an und hol dir die fehlenden Sterne.',
     replay: (n, title, stars) => `Level ${n}: ${title}, ${stars} von 3 Sternen. Nochmal spielen`,
@@ -171,9 +204,9 @@ export const TEXT = {
   cards: [
     { id: 'goal', title: 'Dein Ziel', lines: ['Reisende warten an den Flughäfen: Bring sie ans Ziel.', 'Die Form eines Reisenden zeigt sein Ziel, die Farbe seine Route.', 'Sind genug Reisende angekommen, ist das Level geschafft.'] },
     { id: 'move', title: 'Steuerung', lines: ['Zieh von Flughafen zu Flughafen: Das ist eine neue Route.', 'Zieh ein Flugzeug auf eine andere Route: Es fliegt dort weiter.', 'Tippe eine Route an, um sie zu schließen. Reisende steigen von selbst um.'] },
-    { id: 'money', title: 'Geld und Ausbau', lines: [`Ab Level ${levelNo((l) => l.money !== undefined)}: Reisende zahlen Tickets, jeder Flug kostet. Mit der Kasse kaufst du Flugzeuge.`, `Ab Level ${levelNo((l) => l.build)}: Tippe einen Flughafen an und baue ihn aus.`, `Alle ${C.weekSeconds} Sekunden ist Wochenende: Du wählst eine von zwei Belohnungen.`] },
+    { id: 'money', title: 'Geld und Ausbau', lines: [`Ab Level ${levelNo((l) => l.money !== undefined)}: Die Kasse kauft Flugzeuge. Volle Flüge füllen sie, leere kosten. Pleite gehst du nie.`, `Ab Level ${levelNo((l) => l.build)}: Tippe einen Flughafen an und baue ihn aus.`, `Alle ${C.weekSeconds} Sekunden ist Wochenende: Du wählst eine von zwei Belohnungen.`] },
     { id: 'danger', title: 'Gefahren', lines: [`Eine Halle hat ${A.hall} Plätze. Steht einer mehr da, läuft ein roter Ring.`, `Nach ${A.ringSeconds} Sekunden ist er herum: Das Level ist verloren.`, `Wird die Halle leerer, läuft er ${A.ringSeconds / A.drainSeconds === 2 ? 'doppelt so schnell' : 'schneller'} zurück.`, 'Eine orange Fahne kündigt an, wo es gleich voll wird.'] },
-    { id: 'tips', title: 'Drei Tipps', lines: ['Verbinde jede neue Stadt sofort.', 'Lass kein Flugzeug unten stehen.', `Für 3 Sterne darf kein Ring über ${percent(C.stars.three)} kommen.`] },
+    { id: 'tips', title: 'Drei Tipps', lines: ['Verbinde jede neue Stadt sofort.', 'Lass kein Flugzeug unten stehen.', `Für 3 Sterne darf kein Ring über ${percent(C.stars.three)} kommen. Die Sterne oben zeigen deinen Stand.`] },
   ],
   // Lookup: every sign, every city, every aircraft, every extension, every reward.
   tabs: { signs: 'Zeichen', cities: 'Städte', planes: 'Flugzeuge', build: 'Ausbau', perks: 'Belohnungen' },
@@ -189,16 +222,16 @@ export const TEXT = {
     stripe: { name: 'Streifen am Flugzeug', what: 'Je länger der Streifen, desto voller das Flugzeug.' },
     profit: { name: 'Schildchen', what: 'Gewinn der Route in dieser Woche, in Tausend Euro.' },
     week: { name: 'Woche', what: `Dauert ${C.weekSeconds} Sekunden. Am Wochenende wählst du eine Belohnung.` },
-    stars: { name: 'Sterne', what: `3 Sterne: kein Ring über ${percent(C.stars.three)}. 2 Sterne: keiner über ${percent(C.stars.two)}.` },
+    stars: { name: 'Sterne', what: `3 Sterne: kein Ring über ${percent(C.stars.three)}. 2 Sterne: keiner über ${percent(C.stars.two)}. Geld zählt nicht.` },
   },
   cityIn: (levels) => `Level ${[].concat(levels).join(', ')}`,
   planeFacts: (type) => `${P[type].seats} Plätze · Tempo ${num(pace(type))}× · ${num(P[type].ground)} s am Boden`,
   planeCost: (type) => `Kostet ab ${money(P[type].price)} · Flug über 1.000 km: ${num(P[type].costPerKm * 1000)}\u00a0Tsd.\u00a0€`,
-  ticket: `Ein Reisender zahlt für 1.000 km ${num(C.money.ticketBase + C.money.ticketPerKm * 1000)}\u00a0Tsd.\u00a0€. Jedes gekaufte Flugzeug macht das nächste ${num(C.priceStep * 100)}\u00a0% teurer.`,
+  ticket: `Ein Reisender zahlt für 1.000 km ${num(C.money.ticketBase + C.money.ticketPerKm * 1000)}\u00a0Tsd.\u00a0€. Jeder Kauf macht alle Flugzeuge teurer: ${Object.keys(P).map((type) => `${NAME[type]} +${P[type].step}`).join(', ')}\u00a0Tsd.\u00a0€.`,
   buildFacts: {
     terminal: `+${C.build.terminal.hall} Plätze, nur an diesem Flughafen. Bis zu ${C.build.terminal.max}-mal, ab ${money(C.build.terminal.price)}.`,
     runway: `${half(C.build.runway.ground)}, nur an diesem Flughafen. Ab ${money(C.build.runway.price)}.`,
   },
-  buildNote: `Ab Level ${levelNo((l) => l.build)}. Jeder Ausbau macht den nächsten ${num(C.buildStep * 100)}\u00a0% teurer.`,
+  buildNote: `Ab Level ${levelNo((l) => l.build)}. Jeder Ausbau macht den nächsten ${money(C.build.terminal.step)} teurer.`,
   perkNote: 'Am Wochenende wählst du eine von zwei.',
 };

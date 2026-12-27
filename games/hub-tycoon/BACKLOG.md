@@ -2,20 +2,21 @@
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-26, HT-Reserve, v0.86.0)
+## Übergabenotiz (2026-12-27, HT-Reserve, v0.87.0)
 
-- **Release-Check:** `RELEASE.md` führt Befunde, jede Zahl mit Quelle, Checkliste und Messungen. Offen: Gegenprobe mit fremden Testern, B17 (Härte für langsame Spieler), was nur am Gerät geht.
-- **Texte:** nur in `src/texts.js`, Zahlen darin aus `CONFIG`. Aktionen melden Gründe als Code (`TEXT.no`).
-- **Hilfe:** `src/guide.js` (rein, ohne Text): `introStep` für die Einführung (`CONFIG.intro`, `CONFIG.guide`), `levelStep` für Tipps in den Leveln (`CONFIG.tips`, einmal je Spieler in `career.tips`). `main.js guide()` hält Uhr, Nachhaken und Markierung.
-- **Karriere:** `src/career.js` zeichnet den Flughafen; ein Teil je Level in `PARTS`, Schilder in `TAGS`. `ui.openCareer(grown)` lässt den neuen Teil wachsen.
-- **Geld:** ganze Tausender; jede Landung bucht denselben Betrag in Kasse und Route (`flightProfit`, `land`).
-- **Prüfen:** `node scripts/shots.mjs hub-tycoon check --vp 1180x660` (der Smoke-Ablauf in einer Größe), Szenen für jeden Bildschirm in `scenes.mjs`, Messen: `perf`, `soak`, `tests/measure.mjs`.
-- **Gemälde:** `assets/atlas.py` baut `atlas.webp` (jetzt 64 px mehr Süden, `CONFIG.map.h` 1088).
-- SAVE_VERSION 36 (v34 und v35 laufen weiter; Testdatei `tests/fixtures/save-v0.85.json`).
+- **Gegenprobe 1 nicht bestanden, 14 Befunde behoben:** `RELEASE.md`, Abschnitt „Gegenprobe 1“ (Befund, Ursache, Prüfung). Offen: Gegenprobe 2 mit neuem Tester, B17 (Härte), was nur am Gerät geht.
+- **Hilfe:** `src/guide.js` (rein): `introStep` beginnt sofort mit der Route; Reihenfolge in `CONFIG.guide.order`. `levelStep` kennt neu `danger` (erster Ring), `broke` (Kasse leer), `close` (leere Route, kein Flugzeug frei).
+- **Sterne im Kopf:** `ui.js goalStars`, Satz bei Verlust in `main.js showEvents`.
+- **Belohnungs-Satz:** `sim/advice.js perkEffect` liefert Code und Zahlen, `TEXT.perkNow` den Satz.
+- **Preise:** `Preis + step × Käufe` (`CONFIG.planes.*.step`, `CONFIG.build.*.step`); der Hinweis liest dieselben Werte.
+- **Platz auf der Karte:** `view.js fitLevel` legt fest, wo Name, „+3“ (`fit.pop`) und Fahne (`fit.flag`) stehen; Kopf und Leiste über `CONFIG.ui.hudBar` und `maxHall`.
+- **Wochenende:** öffnet erst ohne Finger im Bild; eine Aktion währenddessen wartet in `queued`. Kein Tipp-Schutz mehr.
+- **`play.mjs`:** Der erste Tipp nach jedem Ziehen geht unter der stehenden Uhr verloren (Werkzeug, siehe `RELEASE.md` unten). Beim Spielen nach jedem `drag` einmal ins Leere tippen.
+- SAVE_VERSION 36 (unverändert; `career.fast` ist neu und optional).
 
 ## Jetzt
 
-### Gegenprobe (`docs/RELEASE_CHECK.md`): zwei fremde Tester, danach Befunde beheben
+### Gegenprobe 2 (`docs/RELEASE_CHECK.md`): neuer Tester auf v0.87.0, danach Befunde beheben
 
 ### HT-021 Härte von Level 2 bis 6 für langsame Spieler (nach dem Test, `RELEASE.md` B17)
 

@@ -1,5 +1,5 @@
 // All tunable values. Levels unlock ideas one by one: network (1–2), money (3–4), airport building (5–6).
-export const GAME = { slug: 'hub-tycoon', version: '0.86.0' };
+export const GAME = { slug: 'hub-tycoon', version: '0.87.0' };
 
 export const SAVE_VERSION = 36;
 
@@ -20,11 +20,11 @@ export const CONFIG = {
   stars: { three: 0.3, two: 0.6 },
 
   planes: {
-    prop: { seats: 6, kmPerSec: 140, ground: 1.4, price: 40, costPerKm: 0.0022 },
-    jet: { seats: 8, kmPerSec: 280, ground: 1.8, price: 70, costPerKm: 0.0045 }, // twice the propeller: the card says so
-    jumbo: { seats: 16, kmPerSec: 165, ground: 3, price: 95, costPerKm: 0.0062 },
+    // step: every aircraft bought (of any type) makes this type dearer by this amount – a whole number, so the game can say it.
+    prop: { seats: 6, kmPerSec: 140, ground: 1.4, price: 40, step: 18, costPerKm: 0.0022 },
+    jet: { seats: 8, kmPerSec: 280, ground: 1.8, price: 70, step: 32, costPerKm: 0.0045 }, // twice the propeller: the card says so
+    jumbo: { seats: 16, kmPerSec: 165, ground: 3, price: 95, step: 43, costPerKm: 0.0062 },
   },
-  priceStep: 0.45, // every aircraft bought makes the next one this much dearer
   takeoffGap: 0.22, // share of the flight before the next aircraft on the same route may take off
   hangarStart: 0.8, // seconds until an aircraft from the hangar stands ready
 
@@ -34,10 +34,9 @@ export const CONFIG = {
 
   // Airport building (level 5+): counts only for this one airport. Every step built makes the next one dearer.
   build: {
-    terminal: { price: 45, hall: 6, max: 2 },
-    runway: { price: 45, ground: 0.5, max: 1 },
+    terminal: { price: 45, step: 11, hall: 6, max: 2 },
+    runway: { price: 45, step: 11, ground: 0.5, max: 1 },
   },
-  buildStep: 0.25,
 
   weekSeconds: 45,
   perks: {
@@ -128,21 +127,24 @@ export const CONFIG = {
   guide: {
     nudge: 8,
     steps: {
-      goal: { mark: 'goal', hold: true, time: 5 },
-      route: { mark: 'drag', hold: true },
+      route: { mark: 'drag', hold: true }, // the first sentence says what the travellers want and what to do
       fly: { mark: 'plane' },
+      goal: { mark: 'goal', time: 5 },
       shape: { mark: 'crowd', time: 6 },
       city: { mark: 'drag' },
       park: { mark: 'hangar' },
       empty: { mark: 'move' },
+      close: { mark: 'route' },
       ring: { mark: 'move' },
-      lose: { mark: 'ring', time: 6 },
+      lose: { mark: 'ring', time: 7 },
+      stars: { mark: 'stars', time: 7 },
       win: { mark: 'goal', time: 6 },
     },
-    order: ['goal', 'route', 'fly', 'shape', 'city', 'park', 'empty', 'ring', 'lose', 'win'],
+    order: ['route', 'fly', 'goal', 'shape', 'city', 'park', 'empty', 'close', 'ring', 'lose', 'stars', 'win'],
   },
   // Said once, the first time it matters. time: seconds the sentence stands; without it the tip waits for the move (at most `tipWait`).
   tips: {
+    danger: { mark: 'ring', time: 7 },
     empty: { mark: 'move' },
     ring: { mark: 'move' },
     cash: { mark: 'cash', time: 8 },
@@ -151,9 +153,11 @@ export const CONFIG = {
     build: { mark: 'tap' },
     buy: { mark: 'shop' },
     dearer: { mark: 'shop', time: 8 },
+    broke: { mark: 'cash', time: 8 },
     profit: { mark: 'profit', time: 8 },
   },
   tipWait: 24,
 
-  ui: { cityHitPx: 46, citySnapPx: 58, planeHitPx: 34, routeHitPx: 34, toastMs: 3200, guardMs: 350, hudTop: 158, hudBottom: 146, hudSide: 110, maxScale: 1.75 },
+  // hudBar: height of the bars at the top and the bottom with their gap; no airport and no ring stands under them.
+  ui: { cityHitPx: 46, citySnapPx: 58, planeHitPx: 34, routeHitPx: 34, toastMs: 3200, hudBar: 96, hudSide: 110, maxScale: 1.75 },
 };

@@ -9,7 +9,7 @@ import { shapePath } from './shapes.js';
 import { bandRadius } from './view.js';
 
 const C = THEME.color;
-const INK = THEME.routesOnPaper;
+const INK = THEME.routes;
 const TAU = Math.PI * 2;
 const HALL = CONFIG.airport.hall;
 const UP = -Math.PI / 2;

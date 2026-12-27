@@ -4,19 +4,12 @@
 // A step: { id, cities?: [from, to], plane?, route?, city? }
 import { CONFIG } from './config.js';
 import { distanceKm } from './sim/geo.js';
-import { nextRoute, reachable } from './sim/network.js';
+import { nextRoute, reachable, waitingFor } from './sim/network.js';
 import { hallOf, levelOf } from './sim/state.js';
 import { buildPrice, planePrice } from './sim/actions.js';
 
 const isParked = (p) => p.route === null && p.at === null;
 const planesOn = (state, route) => state.planes.filter((p) => p.route === route.id);
-
-/** Travellers at both ends that want to take this route. */
-function crowdOn(state, route) {
-  let n = 0;
-  for (const id of [route.a, route.b]) for (const dest of state.cities[id].waiting) if (nextRoute(state, id, dest) === route) n += 1;
-  return n;
-}
 
 /** Travellers at the ends of a route who have no way at all. */
 function strandedAt(state, route) {
@@ -35,7 +28,7 @@ function spare(state, target, need = 0) {
     if (route.id === target.id) continue;
     const planes = planesOn(state, route);
     if (!planes.length) continue;
-    const crowd = crowdOn(state, route);
+    const crowd = waitingFor(state, route);
     if (planes.length < 2 && crowd + 4 > need) continue;
     const score = planes.length * 100 - crowd;
     if (score > bestScore) { bestScore = score; best = planes.find((p) => !p.to) ?? planes[0]; }
@@ -72,12 +65,13 @@ function basics(state) {
   const empty = state.routes.find((r) => !planesOn(state, r).length);
   const parked = state.planes.find(isParked);
   if (parked) {
-    const route = empty ?? state.routes.reduce((x, y) => (crowdOn(state, y) > crowdOn(state, x) ? y : x));
+    const route = empty ?? state.routes.reduce((x, y) => (waitingFor(state, y) > waitingFor(state, x) ? y : x));
     return { id: 'park', plane: parked.id, route: route.id };
   }
   if (empty) {
     const plane = spare(state, empty, strandedAt(state, empty));
-    if (!plane) return null;
+    // No aircraft to spare: the route can wait for one, or be closed – the player must know that a tap does that.
+    if (!plane) return { id: 'close', route: empty.id };
     const hot = [empty.a, empty.b].filter((id) => state.cities[id].ring > 0).sort((x, y) => state.cities[y].ring - state.cities[x].ring)[0];
     return hot ? { id: 'ring', city: hot, plane: plane.id, route: empty.id } : { id: 'empty', plane: plane.id, route: empty.id };
   }
@@ -92,27 +86,28 @@ function rescue(state, from = 0) {
   return plane ? { id: 'ring', city: t.city, plane: plane.id, route: t.route.id } : null;
 }
 
+const fullest = (state) => Object.keys(state.cities).reduce((x, y) => (state.cities[y].waiting.length > state.cities[x].waiting.length ? y : x));
+
 /**
  * The guided first flight. `seen` holds the ids of sentences that only stand for a while and are over.
- * Order: goal → first move → what it does → reward → danger → how to lose and to win.
+ * Order: what the travellers want and the first move (one sentence, at once) → what it does → the goal → reward →
+ * danger → how to lose → how the stars are counted → how to win.
  */
 export function introStep(state, seen) {
   if (state.over || state.choice) return null;
-  if (!state.routes.length && !seen.has('goal')) return { id: 'goal', city: Object.keys(state.cities)[0] };
   const need = basics(state);
   // What the first route does comes before the spare aircraft: one thing at a time.
   if (need && need.id !== 'park') return need;
   if (!state.delivered) return { id: 'fly', plane: state.planes.find((p) => p.route !== null)?.id ?? null };
-  if (!seen.has('shape')) {
-    const city = Object.keys(state.cities).reduce((x, y) => (state.cities[y].waiting.length > state.cities[x].waiting.length ? y : x));
-    if (state.cities[city].waiting.length) return { id: 'shape', city };
-  }
+  if (!seen.has('goal')) return { id: 'goal' };
+  if (!seen.has('shape') && state.cities[fullest(state)].waiting.length) return { id: 'shape', city: fullest(state) };
   if (need) return need;
-  const t = trouble(state);
-  if (t && !seen.has('lose')) return { id: 'lose', city: t.city };
+  // A ring has run: say what it means, whether it still runs or the player was quick. Then the stars.
+  if (state.peak > 0 && !seen.has('lose')) return { id: 'lose', city: trouble(state)?.city ?? fullest(state) };
+  if (seen.has('lose') && !seen.has('stars')) return { id: 'stars' };
   const help = rescue(state, 0.3);
   if (help) return help;
-  if (!seen.has('win') && (seen.has('lose') || state.delivered * 2 >= levelOf(state).goal)) return { id: 'win' };
+  if (!seen.has('win') && (seen.has('stars') || state.delivered * 2 >= levelOf(state).goal)) return { id: 'win' };
   return null;
 }
 
@@ -124,11 +119,14 @@ export function levelStep(state, tips, idle) {
   if (state.over || state.choice) return null;
   const level = levelOf(state);
   const fresh = (id) => !tips[id];
+  // Who skipped the guided flight learns at the first ring what a full one means.
+  if (fresh('danger')) { const t = trouble(state); if (t && state.cities[t.city].ring > 0.1) return { id: 'danger', city: t.city }; }
   const need = basics(state);
   // The basics of the guided flight come back only when the player waits.
   if (need && (idle >= CONFIG.guide.nudge || (fresh(need.id) && Object.hasOwn(CONFIG.tips, need.id)))) return need;
   if (fresh('ring')) { const help = rescue(state); if (help) return help; }
   if (level.money !== undefined && fresh('cash')) return { id: 'cash' };
+  if (level.money !== undefined && fresh('broke') && state.cash === 0 && state.bought) return { id: 'broke' };
   if (level.shop?.includes('jumbo') && fresh('jumbo')) return { id: 'jumbo' };
   if (state.rush && fresh('rush')) return { id: 'rush', city: state.rush.city };
   if (level.build && fresh('build') && !state.built && state.cash >= buildPrice(state, 'terminal')) {

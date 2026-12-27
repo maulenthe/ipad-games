@@ -37,12 +37,12 @@ function fly({ react = 2, until = 400, act = follow } = {}) {
   return { state, order, at, real };
 }
 
-test('the guided flight follows the order: goal, first move, what it does, reward, danger, how to lose and to win', () => {
+test('the guided flight follows the order: what to do (at once), what it does, the goal, reward, danger, how to lose, the stars, how to win', () => {
   const { state, order, at, real } = fly();
   assert.ok(state.over?.won, 'who follows the finger wins');
-  for (const id of ['goal', 'route', 'fly', 'shape', 'city', 'park', 'ring', 'lose', 'win']) assert.ok(order.includes(id), `step ${id} never stood (${order})`);
+  for (const id of ['route', 'fly', 'goal', 'shape', 'city', 'park', 'ring', 'lose', 'stars', 'win']) assert.ok(order.includes(id), `step ${id} never stood (${order})`);
   const rank = (id) => CONFIG.guide.order.indexOf(id);
-  for (const [a, b] of [['goal', 'route'], ['route', 'fly'], ['fly', 'shape'], ['shape', 'city'], ['ring', 'lose'], ['lose', 'win']]) {
+  for (const [a, b] of [['route', 'fly'], ['fly', 'goal'], ['goal', 'shape'], ['shape', 'city'], ['ring', 'lose'], ['lose', 'stars'], ['stars', 'win']]) {
     assert.ok(order.indexOf(a) < order.indexOf(b), `${a} before ${b} (${order})`);
     assert.ok(rank(a) < rank(b));
   }
@@ -51,9 +51,29 @@ test('the guided flight follows the order: goal, first move, what it does, rewar
   assert.ok(real > 60 && real < 150, `the guided flight takes ${Math.round(real)} s`);
 });
 
+test('blind test 1: the first picture says what to do; a quick player still learns how a level is lost and how stars are counted', () => {
+  // The very first step is the instruction itself, with the drag to show – no sentence stands before it.
+  const fresh = createGame(INTRO.id, INTRO.seed);
+  assert.deepEqual(introStep(fresh, new Set()), { id: 'route', cities: ['BER', 'PAR'] });
+  assert.match(TEXT.guide.route('Berlin', 'Paris'), /^Reisende in Berlin wollen nach Paris: Zieh/);
+  assert.ok(STEPS.route.hold && STEPS.route.mark === 'drag' && !STEPS.route.time);
+  assert.equal(CONFIG.guide.order[0], 'route');
+  // The travellers of the first picture really want what the sentence says.
+  assert.ok(fresh.cities.BER.waiting.length >= 3 && fresh.cities.BER.waiting.every((d) => d === 'PAR'));
+  // Whoever reacts within a third of a second never sees a ring run for long – and is told all the same.
+  for (const react of [0.3, 1, 4]) {
+    const { order, state } = fly({ react });
+    assert.ok(state.over?.won);
+    for (const id of ['lose', 'stars', 'win']) assert.ok(order.includes(id), `react ${react}: step ${id} never stood (${order})`);
+  }
+  assert.match(TEXT.guide.lose, /roter Ring ganz herum.*verloren/);
+  assert.match(TEXT.guide.stars, /unter 30\s%.*3 Sterne/);
+  assert.equal(CONFIG.stars.three, 0.3);
+});
+
 test('the first success comes in the first minute, even for a slow player', () => {
   const state = createGame(INTRO.id, INTRO.seed);
-  const seen = new Set(['goal']);
+  const seen = new Set();
   follow(state, introStep(state, seen));
   run(state, 12);
   assert.ok(state.delivered >= 3, `${state.delivered} travellers after 12 s`);
@@ -72,7 +92,7 @@ test('nobody can lose the guided flight: not by waiting, not by wrong moves', ()
   const route = applyAction(s, { type: 'openRoute', a: 'BER', b: 'PAR' }).route;
   run(s, 20);
   for (const r of [...s.routes]) applyAction(s, { type: 'closeRoute', route: r.id });
-  assert.equal(introStep(s, new Set(['goal'])).id, 'route');
+  assert.equal(introStep(s, new Set(['goal', 'shape'])).id, 'route');
   assert.ok(route);
 });
 
@@ -88,20 +108,20 @@ test('closing the app in the guided flight: the step that stands is read from th
 test('every step: one short sentence without a word that was not shown yet; steps that wait have a clearer second sentence', () => {
   const words = (text) => text.split(/\s+/).length;
   const G = TEXT.guide;
-  const say = { goal: G.goal(60), route: G.route('Berlin', 'Paris'), fly: G.fly, shape: G.shape, city: G.city('München'), park: G.park, empty: G.empty, ring: G.ring('London'), lose: G.lose, win: G.win(60) };
+  const say = { route: G.route('Berlin', 'Paris'), fly: G.fly, goal: G.goal(60), shape: G.shape, city: G.city('München'), park: G.park, empty: G.empty, close: G.close, ring: G.ring('London'), lose: G.lose, stars: G.stars, win: G.win(60) };
   assert.deepEqual(Object.keys(say), CONFIG.guide.order);
   assert.deepEqual(Object.keys(STEPS).sort(), [...CONFIG.guide.order].sort());
-  for (const [id, text] of Object.entries(say)) {
+  for (const [id, text] of Object.entries({ ...say, routeAny: G.routeAny('Berlin', 'Paris'), cityFull: G.cityFull('London') })) {
     assert.ok(words(text) <= 12, `${id}: ${words(text)} words`);
     assert.equal(text.split(/[.!?]/).filter((part) => part.trim()).length, 1, `${id}: one sentence`);
     assert.ok(!/Halle|Hangar|Andrang|Kasse|Terminal|Umsetzen|Drehkreuz/.test(text), `${id} uses a word of a later level`);
   }
-  for (const id of ['route', 'city', 'park', 'empty', 'ring']) {
+  for (const id of ['route', 'city', 'park', 'empty', 'close', 'ring']) {
     assert.ok(!STEPS[id].time && typeof G[`${id}Again`] !== 'undefined', `${id} waits for the player and can say it again`);
-    assert.match(typeof G[`${id}Again`] === 'function' ? G[`${id}Again`]('Berlin', 'Paris') : G[`${id}Again`], /Leg den Finger/);
+    assert.match(typeof G[`${id}Again`] === 'function' ? G[`${id}Again`]('Berlin', 'Paris') : G[`${id}Again`], /Leg den Finger|Tippe auf/);
   }
   assert.equal(CONFIG.guide.nudge, 8);
-  assert.ok(STEPS.goal.hold && STEPS.route.hold, 'nothing happens before the first route');
+  assert.ok(STEPS.route.hold, 'nothing happens before the first route');
 });
 
 test('later levels: every new thing is said once, at its first moment', () => {
@@ -124,7 +144,27 @@ test('later levels: every new thing is said once, at its first moment', () => {
   hub.cities.MUC.waiting = Array(9).fill('ROM');
   assert.deepEqual(levelStep(hub, { ...all, build: false }, 0), { id: 'build', city: 'MUC' });
   // Every tip has its sentence and its mark.
-  for (const id of Object.keys(CONFIG.tips)) assert.ok(TEXT.tips[id] || TEXT.guide[id], id);
+  for (const id of Object.keys(CONFIG.tips)) assert.ok(TEXT.tips[id] || TEXT.guide[id === 'danger' ? 'lose' : id], id);
+  // Blind test 1. Who skipped the guided flight is told at the first ring what a full one means.
+  const first = open('scenario');
+  first.cities.BER.waiting = Array(22).fill('PAR'); run(first, 4);
+  assert.deepEqual(levelStep(first, {}, 0), { id: 'danger', city: 'BER' });
+  assert.notEqual(levelStep(first, { danger: true }, 0)?.id, 'danger');
+  // An empty till after a buy: the aircraft fly on, only buying has to wait.
+  const poor = open('alpine'); applyAction(poor, { type: 'buyPlane', plane: 'prop' }); poor.cash = 0;
+  assert.equal(levelStep(poor, { ...all, broke: false }, 0).id, 'broke');
+  assert.match(TEXT.tips.broke, /fliegen weiter/); assert.match(TEXT.tips.cash, /kaufst du Flugzeuge.*Pleite gehen kannst du nicht/);
+  // After the first buy: every type got dearer, and the sentence names the amounts.
+  const bought = open('alpine'); applyAction(bought, { type: 'buyPlane', plane: 'prop' });
+  assert.equal(levelStep(bought, { ...all, dearer: false }, 0).id, 'dearer');
+  // A route without an aircraft and none to spare: the guide shows (when the player waits) that a tap closes it.
+  const stuck = createGame('scenario', 3);
+  applyAction(stuck, { type: 'openRoute', a: 'BER', b: 'PAR' }); run(stuck, 16);
+  applyAction(stuck, { type: 'openRoute', a: 'BER', b: 'MUC' });
+  const third = applyAction(stuck, { type: 'openRoute', a: 'PAR', b: 'MUC' }).route;
+  assert.equal(levelStep(stuck, all, 0), null);
+  assert.deepEqual(levelStep(stuck, all, CONFIG.guide.nudge), { id: 'close', route: third });
+  assert.match(TEXT.guide.close, /tippe sie zum Schließen an/);
   assert.ok(none);
 });
 

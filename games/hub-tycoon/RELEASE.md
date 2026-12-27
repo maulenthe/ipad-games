@@ -1,10 +1,10 @@
 # Hub Tycoon – Release-Check
 
-Stand 26.12.2026, v0.86.0, Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52031322686 zu v0.86.0 (Commit 76f554c), 2.395 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
+Stand 27.12.2026, v0.87.0 (nach Gegenprobe 1), Claude-HT-Reserve. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52031322686 zu v0.86.0 (Commit 76f554c), 2.395 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
 
-**Urteil:** Kein A-Punkt offen. Ein B-Punkt offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
+**Urteil:** Kein A-Punkt offen. Ein B-Punkt offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Gegenprobe 1 (v0.86.0) nicht bestanden: 14 Befunde, alle in v0.87.0 behoben (Abschnitt „Gegenprobe 1“). Offen ist die Gegenprobe 2 mit einem neuen Tester.
 
-Belege: Tests in `tests/` (`node --test "games/hub-tycoon/tests/*.test.js"`, 61 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen vier Größen durch jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardYard`, `hardMenu`, `hardManual`, `hardLookup`, `hardCareer`, `hardLost`, `hardIntro`). Szenen: `node scripts/shots.mjs hub-tycoon <szene> [--vp 1180x660]`.
+Belege: Tests in `tests/` (`node --test "games/hub-tycoon/tests/*.test.js"`, 66 Tests), der Smoke-Test `window.__smoke` in `src/main.js` (läuft in allen vier Größen durch jeden Bildschirm: alles im Fenster, Schrift ab 13 px, Tap-Ziele ab 44 px mit 8 px Abstand, kein Text von seinem Feld abgeschnitten, nichts ragt aus dem Kasten, der es anordnet). **Härteprüfung:** Der ganze Ablauf läuft ein zweites Mal mit einer fremden, breiten Schrift (DejaVu Serif) und 110 % Textgröße (`harden()` in `main.js`; Bilder: Szenen `hardShop`, `hardYard`, `hardMenu`, `hardManual`, `hardLookup`, `hardCareer`, `hardLost`, `hardIntro`). Szenen: `node scripts/shots.mjs hub-tycoon <szene> [--vp 1180x660]`.
 
 ## Befunde
 
@@ -40,17 +40,17 @@ Gefunden in v0.85.0 durch Fotos jedes Bildschirms, Lesen des Codes und einen Sel
 | B6 | Kontrast: Nebentext 4,5 : 1 auf Papier und 3,8 : 1 auf getönten Knöpfen, Fahne 4,1 : 1 bei 16 px, rote Zahlen 4,2 : 1, zwei Routenfarben auf Papier 3,0 und 3,2 : 1. | behoben: Nebentext `#586470` (5,4 und 4,6 : 1), Fahne 19 px fett (große Schrift, Regel 3 : 1), rote Zahlen `#b02a1f` (5,8 : 1), Orange `#c56f0c` (3,3 : 1), Ocker `#987527` (3,8 : 1). Test „contrast“ |
 | B7 | Neues kam als ein Satz beim Levelstart, sieben Sekunden lang, ob gelesen oder nicht. | behoben: Tipp am Ding selbst beim ersten Auftreten (Fahne, Kasse, Schildchen, erster Kauf, Jumbo, Ausbau), einmal. `guide.js levelStep`, Test „later levels“, Szenen `moneyTip`, `buyTip`, `rushTip`, `buildTip` |
 | B8 | Nach einer Niederlage stand immer derselbe Rat. | behoben: `sim/advice.js` (kein Weg, freies Flugzeug unten, Geld übrig, zu wenig Flugzeuge). Test „a lost level names …“, Szenen `lost`, `lostNoWay` |
-| B9 | Das Wochenend-Blatt öffnet sich von selbst: Ein Tipp, der der Karte galt, konnte eine Belohnung wählen. | behoben: 350 ms Schutz (`CONFIG.ui.guardMs`). Im Selbstversuch viermal in diese Lage gekommen |
+| B9 | Das Wochenend-Blatt öffnet sich von selbst: Ein Tipp, der der Karte galt, konnte eine Belohnung wählen. | v0.86.0: 350 ms Schutz. **v0.87.0: Schutz entfernt** (er schluckte in der Gegenprobe echte Tipps, G8). Jetzt wartet das Blatt, bis kein Finger mehr auf dem Bild liegt (G9); der erste Tipp zählt |
 | B10 | Die Fahne schwebte neben dem Flughafen; bei Namen unter dem Flughafen sah sie aus, als gehöre sie zur Route. | behoben: Mast bis zum Flughafen, 19 px. Szene `rushTip` |
 | B11 | Schildchen lagen auf Stadtnamen. | behoben: `chipSpot` kennt die Breite mit Einheit. Szene `fullHall` |
-| B12 | Der Preis sprang nach dem ersten Kauf von 40 auf 58, ohne ein Wort. | behoben: Tipp „Jedes gekaufte Flugzeug macht das nächste 45 % teurer.“ |
+| B12 | Der Preis sprang nach dem ersten Kauf von 40 auf 58, ohne ein Wort. | v0.86.0: Tipp mit „45 % teurer“ (falsch, G7). **v0.87.0:** Regel und Satz sind feste Beträge: „Jeder Kauf macht alle Flugzeuge teurer: Propeller +18, Jet +32 Tsd. €.“ |
 | B13 | Ohne freies Flugzeug sagte die neue Route nichts, wenn gerade ein Hinweis stand. | behoben: „Kein Flugzeug frei: Zieh eins von einer anderen Route hierher.“ |
 | B14 | Namen unter einem Flughafen konnten hinter dem Laden liegen (Level 5 bei 1180 × 660). | behoben: Die Namenssuche kennt die Breite der Leiste (`fitLevel`). Szene `l5late` |
 | B15 | Der Smoke-Test hing vom Zufall ab (Seed aus der Uhr, „wartet bis zu 60 s“). | behoben: fester Seed 20261226 |
 | B16 | Ruft die Hilfe ein Flugzeug zu einer vollen Route, fehlte es danach dort, wo es herkam: Sie schickte dasselbe Flugzeug hin und her. | behoben: Das letzte Flugzeug einer Route wird nur empfohlen, wenn woanders deutlich mehr Reisende ohne Weg warten (`spare` in `guide.js`) |
 | B17 | **Level 3 bis 6 sind für langsame Spieler hart.** Ein Bot, der nur alle 10 Sekunden handelt, gewinnt 20 bis 39 von 64 Partien (Level 1: 63, Level 2: 55). | **offen.** Grund: Balance nur auf Auftrag. Level 1 ist leicht, die Einführung nicht verlierbar. Mit der Rückmeldung der Tester entscheiden (HT-021) |
 
-### C – Detail (9 gefunden, 5 offen)
+### C – Detail (11 gefunden, 7 offen)
 
 | # | Befund | Status |
 |---|---|---|
@@ -63,6 +63,33 @@ Gefunden in v0.85.0 durch Fotos jedes Bildschirms, Lesen des Codes und einen Sel
 | C7 | Drei Karten im Laden und drei freie Flugzeuge zugleich: Bei 1133 px brechen die Wörter der Karten um, und die Flugzeuge stehen in zwei Reihen. Szene `shopFull --vp 1133x744`. | offen (selten, alles bleibt tippbar) |
 | C8 | Titel und „So spielst du“: Die orange Route des Titel-Flugzeugs schaut unter dem Blatt hervor. | offen |
 | C9 | Im Abendbild (alle Level geschafft) sind auch Fahnen und Bäume abgedunkelt. | offen |
+| C10 | Bei 1180 × 660 mit sehr vollen Hallen kann ein Gewinn-Schildchen auf einem Stadtnamen liegen (Zürich in Szene `fullHall --vp 1180x660`): Der Name rückt mit der Halle nach außen, das Schildchen rechnet mit dem Platz der kleinen Halle. | offen (nur Safari mit Leiste, nicht die App) |
+| C11 | Landen zwei Flugzeuge kurz nacheinander, liegen zwei grüne „+1“ fast aufeinander. Der Hinweis zum ersten roten Ring kann zweimal kommen, wenn ein Wochenende ihn unterbricht. | offen |
+
+## Gegenprobe 1 (v0.86.0, 26.12.2026): nicht bestanden
+
+Ein fremder Tester spielte nur mit Bildern und Fingern (`scripts/play.mjs`, 201 Schritte, Bilder in `scripts/out/play/ht-t1/`). Er musste an mehreren Stellen raten. Alle 14 Befunde sind in v0.87.0 an der Ursache behoben und durch eine Prüfung gesichert.
+
+| Nr. | Befund | Stand in v0.87.0 | Prüfung, die den Fehler künftig findet |
+|---|---|---|---|
+| G1 | Erster Schritt der Einführung: Berlin umkreist, aber kein Satz. | behoben: Der Satz steht im ersten Bild („Reisende in Berlin wollen nach Paris: Zieh mit dem Finger hin.“), der Finger zieht sofort. Kein stiller Vorlauf mehr (`guide.js introStep`). | `guide.test.js` „blind test 1“, Smoke (erstes Bild trägt den Satz) |
+| G2 | Niederlage und Sterne wurden im Spiel nicht erklärt. | behoben: Die Einführung zeigt am ersten Ring „Läuft ein roter Ring ganz herum, ist das Level verloren.“ und danach „Bleibt jeder Ring unter 30 %, gibt es am Ende 3 Sterne.“ Im Kopf stehen drei Sterne; sie verblassen bei 30 % und 60 %, dazu ein Satz („Ein Ring kam über 30 %: noch 2 Sterne.“). Wer die Einführung überspringt, liest den Ring-Satz am ersten Ring im Level. | `guide.test.js` (Reihenfolge, `danger`), Smoke (Sterne im Kopf = Sterne im Schlussblatt) |
+| G3 | Level 3: Wozu ist das Geld da? | behoben: Erster Tipp „Neu ist die Kasse: Damit kaufst du Flugzeuge. Pleite gehen kannst du nicht.“ Bei leerer Kasse: „Die Kasse ist leer: Deine Flugzeuge fliegen weiter, nur kaufen geht gerade nicht.“ Das Schlussblatt nennt die Kasse: „In der Kasse blieben 12 Tsd. €. Geld zählt nicht für die Sterne.“ Die Regel bleibt (Geld kauft Flugzeuge und Ausbau, eine echte Wahl); eine Pleite gibt es nicht. | Smoke (Wörter des Kassen-Tipps, Tipp `broke`, Schlussblatt), `guide.test.js` |
+| G4 | Belohnungen am Wochenende blind gewählt. | behoben: Jede Karte hat eine dritte Zeile zur Lage jetzt, Zahl aus der Simulation (`sim/advice.js perkEffect`): „Berlin–Warschau hat kein Flugzeug.“, „Amsterdam–London: 7 warten auf einen Platz.“, „Propeller: 0,7 s statt 1,4 s am Boden.“ Nach der Wahl ein Satz, was dazukam. | `release.test.js` „rewards: what a card says … is what the simulation then does“, Smoke (`.card .now` gefüllt) |
+| G5 | „Dein Flughafen“: gestricheltes Feld sah tippbar aus. | behoben: Unter dem Titel „Wächst mit jedem geschafften Level.“ Das Feld trägt „Nach Level 2: Turm“, ist flach, ohne Schatten und kein Knopf. | Smoke (`.sub`, `.plot` ohne Zeiger-Ereignisse) |
+| G6 | Eine Route blieb ohne Flugzeug; Schließen kannte nur die Anleitung. | behoben: Steht eine Route leer und kein Flugzeug ist frei, sagt der Hinweis „Route ohne Flugzeug: Zieh eins herüber oder tippe sie zum Schließen an.“ und zeigt auf die Route. | `guide.test.js` (`close`), Smoke |
+| G7 | Preis-Satz falsch („45 % teurer“; der Propeller stieg um 18, der Jet stieg mit). | behoben: Regel und Satz sind dasselbe. Jeder Kauf macht jedes Modell um seinen festen Betrag teurer (`CONFIG.planes.*.step`: 18 / 32 / 43), der Satz liest die Beträge aus `config.js`. Ausbau: +11 Tsd. € je Ausbau. | `release.test.js` „prices: the sentence about dearer aircraft is the rule“ |
+| G8 | Belohnungs-Karte reagierte zweimal nicht auf den ersten Tipp. | Ursache gefunden, zwei Teile. (1) Mein 350-ms-Schutz maß Seitenzeit; unter der stehenden Uhr von `play.mjs` blieb er nach einem Befehl aktiv. Entfernt: Der erste Tipp zählt, die Karte drückt sich sichtbar ein. (2) Werkzeug: Unter der stehenden Uhr erzeugt der erste Tipp nach jedem Ziehen keinen Klick (siehe „Wunsch an `scripts/`“). Mit echter Uhr gemessen: Klick 1–2 ms nach dem Loslassen, auch nach einem Ziehen. | `release.test.js` (kein `guardMs`/`openedAt`), Smoke (erster Klick wählt) |
+| G9 | Das Wochenend-Blatt kam beim Ziehen; die Route war weg. | behoben: Das Blatt wartet, bis kein Finger mehr im Bild ist. Eine Route oder ein Flugzeugzug, der genau in das Wochenende fällt, wird nach der Wahl ausgeführt. | Smoke (Blatt wartet auf den Finger, Route danach da), `release.test.js` |
+| G10 | Rotes „+N“ und grünes „+6“ lagen übereinander (London). | behoben: Das grüne „+3“ steigt je Flughafen an einer festen freien Stelle auf (`view.js fit.pop`): weg vom Namen, von der roten Zahl und von den Nachbarn. | `release.test.js` „the bars … never lie on an airport …“ (alle Level, vier Größen) |
+| G11 | Fünfte Route fast weiß, ihre Reisenden ocker. | behoben: eine Palette für Linie, Flugzeug-Leitwerk und Reisende (`theme.js routes`). Creme ist gestrichen, die fünfte Route ist Himmelblau `#2a86c4`. Alle acht Farben haben mindestens 3 : 1 auf Papier. | `release.test.js` „palette“ |
+| G12 | Nach `reload` sprang das Tempo von 2× auf 1×. | behoben: Das Tempo liegt im Spielstand des Spielers (`career.fast`) und gilt nach dem Neustart der App weiter. Ein neues Level beginnt mit 1×. | Smoke, `career.test.js` |
+| G13 | Ziehen ins Leere blieb ohne Antwort. | behoben: An der Stelle erscheint kurz ein gestrichelter Kreis mit Kreuz, dazu „Dort ist kein Flughafen: Zieh bis zu einem Flughafen.“ oder „Lass das Flugzeug auf einer Route los.“ | Smoke, `release.test.js` |
+| G14 | Kauf-Leiste bei 1180 × 660 sehr nah an Lissabon (CEO). | behoben: Der freie Bereich rechnet mit der größten Halle des Levels (`view.js maxHall`, `reachOf`): Kopf und Leiste liegen nie auf einem Flughafen oder seinem Ring. In den drei Größen der App gilt das für jede Halle. Bei 660 Höhe (Safari mit Leiste) gilt es bis zu einem Terminal oder einer Hallen-Belohnung; eine noch größere Halle an einem Rand-Flughafen kann dort die Leiste berühren. | `release.test.js` wie G10 |
+
+**Dazu gefunden im eigenen Spiel danach** (Einführung, Level 1, Level 2 zweimal, Anfang von Level 3, von Hand mit `play.mjs`): Die Fahne „Messe“ lag über den Reisenden von Kopenhagen, wenn Berlin Andrang hatte. Behoben: Die Fahne sucht sich wie das „+3“ eine freie Seite (`view.js fit.flag`), Test wie G10.
+
+**Nicht geändert:** „Tsd. €“ bleibt (Entscheidung CEO). Level 3 bis 6 werden erst nach dem Test leichter (Entscheidung CEO).
 
 ## Jede angezeigte Zahl und ihre Quelle
 
@@ -89,7 +116,7 @@ Gefunden in v0.85.0 durch Fotos jedes Bildschirms, Lesen des Codes und einen Sel
 | Karriere | „5 von 18 Sternen“, Sterne je Level | `careerLevels(career)` | `career.test.js` |
 | Karriere, Menü | „Bringe 390 Reisende ans Ziel.“ | `level.goal` | Smoke |
 | Titel, Menü | Version | `GAME.version` | Smoke, „versions agree“ |
-| Einführung, Tipps, Anleitung, Nachschlagen | 60 Reisende, 10 Plätze, Gruppen zu 5, 22 Sekunden, 45 Sekunden, 5 Sekunden, Level 3 und 5, 30 % und 60 %, Tempo 2×, 1,8 s am Boden, 2,2 Tsd. € je 1.000 km, 45 % und 25 % teurer | `texts.js` aus `CONFIG` | „So spielst du“ |
+| Einführung, Tipps, Anleitung, Nachschlagen | 60 Reisende, 10 Plätze, Gruppen zu 5, 22 Sekunden, 45 Sekunden, 5 Sekunden, Level 3 und 5, 30 % und 60 %, Tempo 2×, 1,8 s am Boden, 2,2 Tsd. € je 1.000 km, +18 / +32 / +43 Tsd. € je Kauf, +11 Tsd. € je Ausbau | `texts.js` aus `CONFIG` | „So spielst du“ |
 
 Format: `num()`, `money()`, `profit()`, `percent()` in `texts.js` (1.250 · 3,5 · −15 · +12 Tsd. € · 29 %), Test „German numbers“. Kein Wert kann NaN, undefined oder −0 zeigen (Fuzz, Test).
 
@@ -203,8 +230,10 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 | Überführungsflug | Kosten in der Kasse, auf keiner Route | Kosten auf der Zielroute | A4 |
 | Einführung | Hilfen in Level 1 | eigener Flug: 60 Reisende, 4 Städte, Ringe halten bei 85 %, Woche 32 s | Tutorial-Regeln |
 | Gemälde | 1024 hoch | 1088 hoch | A12 |
+| Preis je Flugzeug (v0.87.0) | `round(Preis × (1 + 0,45 × Käufe))` | `Preis + Schritt × Käufe`, Schritt 18 / 32 / 43 (Propeller, Jet, Jumbo) | G7: Der Satz nennt feste Beträge. Unterschied je Preis höchstens 1 Tsd. € |
+| Preis je Ausbau (v0.87.0) | `round(45 × (1 + 0,25 × Ausbauten))` | `45 + 11 × Ausbauten` | G7, Unterschied höchstens 1 Tsd. € |
 
-Keine Balance-Schranke wurde gelockert (`balance.test.js`, `build.test.js` unverändert grün).
+Keine Balance-Schranke wurde gelockert (`balance.test.js`, `build.test.js` unverändert grün). Nach der Preisänderung gemessen (32 Seeds, `measure.mjs`): Bot mit einer Aktion alle 2 s gewinnt 32 / 30 / 31 / 31 / 32 / 32 von 32 (Level 1–6), alle 10 s 31 / 29 / 18 / 12 / 20 / 16.
 
 ## Fragen an Mauritz (über den CEO)
 
@@ -223,3 +252,5 @@ Keine bestellt. Alle neue Grafik ist Canvas (Karriere, Anleitung, Icon). Ein Sto
 ## Wunsch an `scripts/` (CEO)
 
 `scripts/shots.mjs` leert den Speicher vor jedem Laden, auch in einem Frame. Eine Szene kann darum den Start mit einem vorbereiteten Speicher nicht zeigen (Level nach zwei Abstürzen entfernt). Der Fall ist im Test belegt; für ein Bild wäre ein Schalter „Speicher behalten“ nötig.
+
+**`scripts/play.mjs` (v0.87.0, erklärt G8):** Unter der stehenden Uhr (`page.clock`) erzeugt der erste Tipp nach jedem `drag` keinen Klick. Chromium wertet ihn als Abbruch eines Schwungs, der bei stehender Uhr nie endet; der Tipp bleibt auch über `run` hinweg liegen. Gemessen: ohne Pause 0 Klicks, mit 150 ms echter Pause vor dem Loslassen (ein letztes `touchMove` an derselben Stelle, dann warten) 1 Klick. Wunsch: `drag` und `up` ruhen 150 ms echte Zeit vor `touchEnd`. Bis dahin verliert jeder Tester den ersten Tipp nach jedem Ziehen, in jedem Spiel.

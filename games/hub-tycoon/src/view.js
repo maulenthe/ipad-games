@@ -13,13 +13,28 @@ const TAU = Math.PI * 2;
 const REACH = S.band + S.bandWidth / 2; // radius of an airport whose hall is full
 const GATE = REACH + 13; // aircraft on the ground stand outside of it
 const CHIP = 50; // half the width of a profit tag
+const POP = REACH + 36; // how far from the middle of an airport the "+3" of a landing stands
 const tmp = { x: 0, y: 0, angle: 0 };
 
 /** Radius on which the travellers stand: a bigger hall is a bigger circle – as big as the neighbours of the tightest level allow. */
 export const bandRadius = (hall) => Math.min(64, Math.max(S.band, hall * 2.85));
 
-/** Part of the painting that shows every airport of the level in the free part of the screen. */
-export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom, side: U.hudSide }) {
+/** The biggest hall an airport of this level can reach: every "bigger halls" reward of its first five weekends, and both terminals. */
+export function maxHall(level) {
+  let hall = CONFIG.airport.hall + (level.build ? CONFIG.build.terminal.hall * CONFIG.build.terminal.max : 0);
+  for (let week = 0; week < 5; week++) if (level.weekends[Math.min(week, level.weekends.length - 1)].includes('hall')) hall += CONFIG.perks.hall.hall;
+  return hall;
+}
+/** Outer edge of a full airport with this hall, from its middle. */
+export const reachOf = (hall) => bandRadius(hall) + S.bandWidth / 2;
+
+/**
+ * Part of the painting that shows every airport of the level in the free part of the screen.
+ * The bars at the top and the bottom never lie on an airport: the pad keeps room for the biggest hall of the level.
+ */
+export function fitLevel(level, w, h) {
+  const room = U.hudBar + reachOf(maxHall(level));
+  const pad = { top: room, bottom: room, side: U.hudSide };
   const foot = level.shop ? 110 + level.shop.length * 155 : 170; // half the width of the bar at the bottom: hangar, and the shop of the level
   const cities = level.cities.map(([id]) => CITY[id]);
   const xs = cities.map((c) => c.at[0]); const ys = cities.map((c) => c.at[1]);
@@ -27,7 +42,7 @@ export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom
   const k = Math.max(w / M.w, h / M.h, Math.min((w - 2 * pad.side) / (maxX - minX), (h - pad.top - pad.bottom) / (maxY - minY), U.maxScale));
   // The painting always covers the screen.
   const hold = (o, size, all) => Math.min(0, Math.max(size - all * k, o));
-  const fit = { w, h, k, ox: hold(w / 2 - ((minX + maxX) / 2) * k, w, M.w), oy: hold((pad.top + h - pad.bottom) / 2 - ((minY + maxY) / 2) * k, h, M.h),
+  const fit = { w, h, k, room, ox: hold(w / 2 - ((minX + maxX) / 2) * k, w, M.w), oy: hold((pad.top + h - pad.bottom) / 2 - ((minY + maxY) / 2) * k, h, M.h),
     at: {}, name: {}, arcs: {}, chips: {}, midX: 0, midY: 0 };
   for (const c of cities) {
     const p = (fit.at[c.id] = { x: c.at[0] * k + fit.ox, y: c.at[1] * k + fit.oy });
@@ -54,6 +69,51 @@ export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom
     }
     fit.name[c.id] = best;
     taken.push(best);
+  }
+  // Where "+3" rises after a landing: away from the name, and clear of the neighbours, their names and their red numbers.
+  fit.pop = {};
+  for (const c of cities) {
+    const p = fit.at[c.id]; const name = fit.name[c.id];
+    let best = null;
+    for (const [dx, dy] of [[-name.dx, -name.dy], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (dx === name.dx && dy === name.dy) continue;
+      const x = p.x + dx * POP; const y = p.y + dy * POP;
+      let cost = dx === -name.dx && dy === -name.dy ? 0 : 0.2;
+      if (x < 40 || x > w - 40 || y < 104 || y > h - 104) cost += 9;
+      for (const o of cities) {
+        const q = fit.at[o.id]; const n = fit.name[o.id];
+        // Towards a neighbour a route is likely, and aircraft stand there.
+        if (o !== c && ((q.x - p.x) * dx + (q.y - p.y) * dy) / Math.hypot(q.x - p.x, q.y - p.y) > 0.8) cost += 0.5;
+        if (o !== c && Math.hypot(q.x - x, q.y - y) < REACH + 34) cost += 3;
+        if (Math.hypot(q.x + REACH * 0.86 - x, q.y + REACH * 0.86 - y) < 44) cost += 3; // the red "+2" of an airport, also its own
+        if (Math.abs(n.x - x) < n.r + 26 && Math.abs(n.y - y) < 24) cost += 2;
+      }
+      if (!best || cost < best.cost) best = { dx, dy, cost };
+    }
+    fit.pop[c.id] = best;
+  }
+  // Where the flag of a crowd stands: above its airport, or below or beside it when a neighbour is in the way.
+  fit.flag = {};
+  const half = ((TEXT.rush[level.id] || '').length * 10.5 + 30) / 2;
+  for (const c of cities) {
+    const p = fit.at[c.id]; const name = fit.name[c.id];
+    let best = null;
+    for (const [dx, dy, extra] of [[0, -1, 0], [0, 1, 0.3], [1, 0, 0.4], [-1, 0, 0.4], [1, -0.5, 0.6], [-1, -0.5, 0.6], [1, 0.5, 0.7], [-1, 0.5, 0.7]]) {
+      const own = dx === name.dx && dy === name.dy; // beyond its own name
+      const far = dx ? REACH + 16 + half : REACH + 36 + (own ? 30 : 0);
+      const x = p.x + dx * far; const y = p.y + dy * far;
+      let cost = extra + (own && dx ? 9 : 0);
+      if (x - half < 8 || x + half > w - 8 || y < 104 || y > h - 104) cost += 9;
+      for (const o of cities) {
+        const q = fit.at[o.id]; const n = fit.name[o.id];
+        if (!(o === c && own) && Math.abs(n.x - x) < n.r + half + 4 && Math.abs(n.y - y) < 28) cost += 3;
+        if (o === c) continue;
+        if (((q.x - p.x) * dx + (q.y - p.y) * dy) / Math.hypot(q.x - p.x, q.y - p.y) / Math.hypot(dx, dy) > 0.8) cost += 0.5;
+        if (Math.abs(q.x - x) < REACH + half + 4 && Math.abs(q.y - y) < REACH + 20) cost += 6;
+      }
+      if (!best || cost < best.cost) best = { dx, dy, own, half, cost };
+    }
+    fit.flag[c.id] = best;
   }
   return fit;
 }

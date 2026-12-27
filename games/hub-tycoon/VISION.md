@@ -1,6 +1,6 @@
 # Hub Tycoon – Spezifikation
 
-> Stand v0.86 (26.12.2026, Release-Check: `RELEASE.md`). Neu geschrieben am 25.12.2026 (v0.83) nach der Vorgabe von Mauritz: Netz, Wirtschaft und Flughafenbau zusammen, aber **nacheinander freigeschaltet**. Die alte Wirtschafts-Simulation (Preise, Leasing, Ruf, Finanzen, Freies Spiel) steht in der Git-Historie vor v0.83.
+> Stand v0.87 (27.12.2026, Release-Check: `RELEASE.md`). Neu geschrieben am 25.12.2026 (v0.83) nach der Vorgabe von Mauritz: Netz, Wirtschaft und Flughafenbau zusammen, aber **nacheinander freigeschaltet**. Die alte Wirtschafts-Simulation (Preise, Leasing, Ruf, Finanzen, Freies Spiel) steht in der Git-Historie vor v0.83.
 
 ## 1. Kern
 **Mini Metro mit Flugzeugen.** Es brennt an drei Orten, du hast zwei Flugzeuge. Du ziehst Routen, setzt Flugzeuge um und hältst die Flughäfen frei.
@@ -10,7 +10,8 @@
 - **Überlaufen:** Die Wartehalle hat 10 Plätze. Steht einer mehr da, läuft ein roter Ring (22 s bis voll). Wird es leerer, läuft er doppelt so schnell zurück. Ein voller Ring verliert das Level. Pleite gibt es nicht.
 - **Flugzeuge:** Propeller (6 Plätze), Jet (8, genau doppelt so schnell), Jumbo (16, langes Einsteigen). Wer in der Luft umgesetzt wird, landet zuerst.
 - **Wochenende:** alle 45 s hält die Uhr an, eine von zwei Belohnungen.
-- **Sterne:** 3, wenn kein Ring über 30 % kam; 2 unter 60 %; sonst 1.
+- **Sterne:** 3, wenn kein Ring über 30 % kam; 2 unter 60 %; sonst 1. Die Sterne stehen im Kopf und verblassen an der Schwelle. Geld zählt nicht.
+- **Preise:** Jeder Kauf macht jedes Flugzeug um einen festen Betrag teurer (Propeller 18, Jet 32, Jumbo 43 Tsd. €), jeder Ausbau den nächsten um 11.
 
 ## 3. Level (`CONFIG.levels`)
 | Level | Neu | Stand |

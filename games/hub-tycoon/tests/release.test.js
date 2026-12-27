@@ -8,7 +8,9 @@ import { TEXT, money, num, percent, profit } from '../src/texts.js';
 import { THEME } from '../src/theme.js';
 import { createGame, step, hallOf, groundTime, flightProfit, weekSeconds, levelOf } from '../src/sim/state.js';
 import { applyAction, buildPrice, planePrice } from '../src/sim/actions.js';
-import { advise } from '../src/sim/advice.js';
+import { advise, perkEffect } from '../src/sim/advice.js';
+import { waitingFor } from '../src/sim/network.js';
+import { fitLevel, maxHall, reachOf } from '../src/view.js';
 import { distanceKm } from '../src/sim/geo.js';
 import { starsFor, levelById } from '../src/sim/levels.js';
 import { deserialize, isSound, serialize } from '../src/sim/save-format.js';
@@ -295,9 +297,9 @@ test('all words live in texts.js: every thing has its name, config.js holds none
   // Every reason a refused action gives has its words.
   for (const m of file('src/sim/actions.js').matchAll(/no\('(\w+)'/g)) assert.ok(TEXT.no[m[1]], `TEXT.no.${m[1]}`);
   const walk = (o, path) => {
-    if (typeof o === 'function') o = o(3, 20, 2);
+    if (typeof o === 'function') o = o(3, 20, 2, 4);
     if (typeof o === 'string') { assert.ok(o.length > 0 && !/undefined|NaN|null|\[object|Infinity/.test(o), `${path}: ${o}`); assert.ok(!/Safari|Browser|Homescreen|Home-Bildschirm|Startbildschirm|Tab\b|Webseite/i.test(o), `${path} speaks of the browser`); return; }
-    for (const k of Object.keys(o)) if (k !== 'planeFacts' && k !== 'planeCost') walk(o[k], `${path}.${k}`); // these two take an aircraft: checked above
+    for (const k of Object.keys(o)) if (k !== 'planeFacts' && k !== 'planeCost' && k !== 'dearer') walk(o[k], `${path}.${k}`); // these take an aircraft or a list: checked on their own
   };
   walk(TEXT, 'TEXT');
   const words = (o, path) => { if (typeof o === 'string') assert.ok(!/\s|[äöüÄÖÜß]/.test(o), `config.js holds a text at ${path}: "${o}"`); else if (o && typeof o === 'object') for (const k of Object.keys(o)) words(o[k], `${path}.${k}`); };
@@ -324,7 +326,7 @@ test('"So spielst du": at most five cards (goal, steering, money and building, d
   assert.match(TEXT.planeFacts('jet'), /8 Plätze · Tempo 2× · 1,8 s am Boden/);
   assert.match(TEXT.planeCost('prop').replace(/\u00a0/g, ' '), /ab 40 Tsd\. € · Flug über 1\.000 km: 2,2 Tsd\. €/);
   assert.match(TEXT.buildFacts.terminal.replace(/\u00a0/g, ' '), /\+6 Plätze.*2-mal.*45 Tsd\. €/);
-  assert.match(TEXT.buildNote, /25\s% teurer/); assert.match(TEXT.ticket, /45\s% teurer/);
+  assert.match(TEXT.buildNote.replace(/\u00a0/g, ' '), /11 Tsd\. € teurer/);
 });
 
 const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -341,13 +343,24 @@ test('contrast: every text colour stands at least 4.5 : 1 on its ground; travell
   assert.ok(contrast(C.ink, C.sun) >= 3);
   assert.match(file('src/render.js'), /function drawFlag[\s\S]{0,260}700 19px/);
   assert.match(file('src/airport.js'), /ctx\.fillStyle = C\.alarmInk;\s*ctx\.beginPath\(\); ctx\.arc\(bx, by/);
-  for (const [i, c] of THEME.routesOnPaper.entries()) {
+  for (const [i, c] of THEME.routes.entries()) {
     assert.ok(contrast(c, C.paper) >= 3, `route ${i} on paper: ${contrast(c, C.paper).toFixed(2)}`);
     assert.ok(contrast(c, C.alarmPale) >= 2.4, `route ${i} on a full hall: ${contrast(c, C.alarmPale).toFixed(2)}`);
     const [r, g, b] = [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
     assert.ok(!(r > 180 && g < 90 && b < 90), `route ${i} is red: red is the alarm`);
   }
-  assert.equal(THEME.routes.length, THEME.routesOnPaper.length);
+  // Blind test 1: one route was almost white on bright land, and its travellers had another colour than the line.
+  // One palette for line, aircraft and traveller; every colour differs clearly from every other one.
+  assert.equal(new Set(THEME.routes).size, 8);
+  assert.ok(!('routesOnPaper' in THEME) && !('cream' in THEME));
+  const rgb = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+  for (const [i, a] of THEME.routes.entries()) for (const b of THEME.routes.slice(i + 1)) {
+    const d = Math.hypot(...rgb(a).map((v, k) => v - rgb(b)[k]));
+    assert.ok(d >= 60 || contrast(a, b) >= 1.6, `${a} and ${b} look alike`);
+  }
+  const render = file('src/render.js');
+  assert.match(render, /return route \? routeColor\(route\) : null/, 'a traveller has the colour of the route line');
+  assert.match(render, /const color = route \? routeColor\(route\) : C\.inkSoft/, 'an aircraft has it too');
   assert.ok(Math.max(...CONFIG.levels.map((l) => l.maxRoutes)) <= THEME.routes.length, 'every route of a level has its own colour');
   const css = file('style.css');
   assert.ok(!/opacity: 0?\.[1-7]\d*;[^}]*}/.test(css.split('\n').filter((l) => /^\.(buy|step|level|card|btn)/.test(l) && !/canvas/.test(l)).join('\n')), 'no text is dimmed by opacity');
@@ -396,8 +409,112 @@ test('colour-blind: every city of a level has its own form, a traveller without 
     const shapes = level.cities.map(([id]) => CONFIG.cities[id].shape);
     assert.equal(new Set(shapes).size, shapes.length, level.id);
   }
-  assert.match(file('src/render.js'), /return route \? routeInk\(route\) : null/);
+  assert.match(file('src/render.js'), /return route \? routeColor\(route\) : null/);
   assert.match(file('src/airport.js'), /color \? r : r - 1\.2/);
   assert.equal(profit(5)[0], '+'); assert.equal(profit(-5)[0], '−');
   assert.ok(levelById('intro'));
+});
+
+// ---- Blind test 1 (docs/RELEASE_CHECK.md, "Gegenprobe") ----------------------------------------------------------------
+
+test('prices: the sentence about dearer aircraft is the rule – every buy adds a fixed amount to every type, and the game names the amounts', () => {
+  const s = quiet(createGame('europe', 3)); s.cash = 90000;
+  const P = CONFIG.planes;
+  for (let n = 0; n < 8; n++) {
+    for (const type of Object.keys(P)) assert.equal(planePrice(s, type), P[type].price + n * P[type].step, `${type} after ${n} buys`);
+    const before = Object.fromEntries(Object.keys(P).map((type) => [type, planePrice(s, type)]));
+    applyAction(s, { type: 'buyPlane', plane: n % 2 ? 'jet' : 'prop' });
+    // One buy – of whatever type – makes every type dearer by its own step.
+    for (const type of Object.keys(P)) assert.equal(planePrice(s, type) - before[type], P[type].step);
+  }
+  const said = TEXT.tips.dearer(['prop', 'jet']).replace(/\u00a0/g, ' ');
+  assert.equal(said, `Jeder Kauf macht alle Flugzeuge teurer: Propeller +${P.prop.step}, Jet +${P.jet.step} Tsd. €.`);
+  assert.match(TEXT.ticket.replace(/\u00a0/g, ' '), new RegExp(`Propeller \\+${P.prop.step}, Jet \\+${P.jet.step}, Jumbo \\+${P.jumbo.step} Tsd\\. €`));
+  for (const text of [TEXT.ticket, TEXT.buildNote, said]) assert.ok(!/%/.test(text), `no per cent in "${text}"`);
+  // Building: the same, one amount.
+  const b = quiet(createGame('hub', 3)); b.cash = 90000;
+  for (let n = 0; n < 4; n++) {
+    for (const what of Object.keys(CONFIG.build)) assert.equal(buildPrice(b, what), CONFIG.build[what].price + n * CONFIG.build[what].step);
+    applyAction(b, { type: 'build', city: Object.keys(b.cities)[n % 3], what: n === 3 ? 'runway' : 'terminal' });
+  }
+  assert.equal(CONFIG.build.terminal.step, CONFIG.build.runway.step);
+});
+
+test('rewards: what a card says it changes right now is what the simulation then does', () => {
+  const mid = (level) => { const { state } = play(level, 4, activeMove, { until: 40 }); state.choice = null; return state; };
+  // Bigger halls: the fullest airport, its travellers, its seats before and after.
+  let s = mid('alpine'); s.cities.ZRH.waiting = Array(9).fill('PAR');
+  let e = perkEffect(s, 'hall');
+  assert.deepEqual([e.code, e.city, e.n, e.from], ['hall', 'ZRH', 9, hallOf(s, 'ZRH')]);
+  s.choice = ['hall', 'cash']; applyAction(s, { type: 'choose', index: 0 });
+  assert.equal(hallOf(s, 'ZRH'), e.to);
+  // Money: the till afterwards, the cheapest aircraft, and whether it is enough.
+  s = mid('alpine'); s.cash = 5;
+  e = perkEffect(s, 'cash');
+  assert.deepEqual([e.code, e.total, e.plane, e.price, e.lacks], ['cash', 5 + CONFIG.perks.cash.cash, 'prop', planePrice(s, 'prop'), Math.max(0, planePrice(s, 'prop') - 65)]);
+  s.choice = ['cash', 'hall']; applyAction(s, { type: 'choose', index: 0 });
+  assert.equal(s.cash, e.total);
+  assert.equal(applyAction(s, { type: 'buyPlane', plane: e.plane }).ok, e.lacks === 0);
+  // Quick crews: seconds on the ground of the type that flies most, before and after.
+  s = mid('scenario');
+  e = perkEffect(s, 'crew');
+  const plane = s.planes.find((p) => p.type === e.plane); const where = Object.keys(s.cities)[0];
+  assert.equal(groundTime(s, { type: plane.type, at: where }), e.from);
+  s.choice = ['crew', 'prop']; applyAction(s, { type: 'choose', index: 0 });
+  assert.equal(groundTime(s, { type: plane.type, at: where }), e.to);
+  // An aircraft: the route without one, else the route most travellers wait for (counted like the picture counts them).
+  s = quiet(createGame('scenario', 2));
+  assert.deepEqual(perkEffect(s, 'jet'), { code: 'none' });
+  const first = applyAction(s, { type: 'openRoute', a: 'BER', b: 'PAR' }).route;
+  s.cities.BER.waiting = Array(7).fill('PAR'); s.cities.PAR.waiting = ['BER'];
+  assert.deepEqual(perkEffect(s, 'jet'), { code: 'busy', a: 'BER', b: 'PAR', n: 8 });
+  assert.equal(waitingFor(s, s.routes.find((r) => r.id === first)), 8);
+  s.time = 20; run(s, 0.1); s.cities.BER.waiting.length = 0; s.cities.PAR.waiting.length = 0;
+  applyAction(s, { type: 'movePlane', plane: s.planes[1].id, route: first });
+  applyAction(s, { type: 'openRoute', a: 'BER', b: 'MUC' });
+  assert.deepEqual(perkEffect(s, 'prop2'), { code: 'empty', a: 'BER', b: 'MUC' });
+  // Every reward of every level has its sentence.
+  const N = TEXT.perkNow;
+  for (const text of [N.empty('Berlin', 'Paris'), N.busy('Berlin', 'Paris', 8), N.busy('Berlin', 'Paris', 1), N.none, N.hall('Zürich', 9, 10, 14), N.ground('Propeller', 1.4, 0.7), N.cashEnough(65, 'Propeller'), N.cashShort(65, 'Jet', 5)]) {
+    assert.ok(text.length >= 12 && text.length <= 60 && !/undefined|NaN/.test(text), text);
+  }
+  for (const level of LEVELS) for (const pair of level.weekends) for (const id of pair) { const g = createGame(level.id, 2); assert.ok(perkEffect(g, id).code, `${level.id}: ${id}`); }
+});
+
+test('the bars at the top and the bottom never lie on an airport or its ring; "+3" and the flag never lie on a neighbour', () => {
+  const U = CONFIG.ui;
+  for (const level of LEVELS) for (const [w, h] of [[1180, 660], [1180, 820], [1366, 1024], [1133, 744]]) {
+    const fit = fitLevel(level, w, h);
+    // On the screens of the app the biggest hall of the level fits; with the browser bar (660 high) one terminal or one reward does.
+    const hall = h >= 744 ? maxHall(level) : Math.min(maxHall(level), CONFIG.airport.hall + CONFIG.build.terminal.hall);
+    const reach = reachOf(hall);
+    for (const [id, p] of Object.entries(fit.at)) {
+      assert.ok(p.y - reach >= U.hudBar - 1, `${level.id} ${w}×${h}: ${id} reaches under the head (${Math.round(p.y - reach)})`);
+      assert.ok(p.y + reach <= h - U.hudBar + 1, `${level.id} ${w}×${h}: ${id} reaches under the bar at the bottom (${Math.round(h - p.y - reach)})`);
+      // The "+3" of this airport, where it ends its rise: clear of every red number and of every other airport.
+      const d = fit.pop[id]; const out = reachOf(CONFIG.airport.hall) + 27; const x = p.x + d.dx * out; const y = p.y + d.dy * out;
+      for (const [other, q] of Object.entries(fit.at)) {
+        const badge = reachOf(CONFIG.airport.hall) * 0.86;
+        assert.ok(Math.hypot(q.x + badge - x, q.y + badge - y) >= 30, `${level.id} ${w}×${h}: the "+3" of ${id} lies on the red number of ${other}`);
+        if (other !== id) assert.ok(Math.hypot(q.x - x, q.y - y) >= reachOf(CONFIG.airport.hall) + 12, `${level.id} ${w}×${h}: the "+3" of ${id} lies on ${other}`);
+      }
+      // The flag of a crowd ("Messe") stands clear of every other airport and its travellers.
+      const f = fit.flag[id]; const base = reachOf(CONFIG.airport.hall);
+      const far = f.dx ? base + 16 + f.half : base + 36 + (f.own ? 30 : 0); const fx = p.x + f.dx * far; const fy = p.y + f.dy * far;
+      for (const [other, q] of Object.entries(fit.at)) {
+        if (other !== id && level.rush) assert.ok(Math.abs(q.x - fx) >= base + f.half || Math.abs(q.y - fy) >= base + 14, `${level.id} ${w}×${h}: the flag of ${id} lies on ${other}`);
+      }
+    }
+  }
+  assert.equal(maxHall(CONFIG.levels[0]), 14); assert.equal(maxHall(CONFIG.levels[4]), 22);
+  assert.ok(reachOf(22) > reachOf(10));
+});
+
+test('the weekend takes the first tap and waits for a lifted finger; a drag into the open is answered; the speed is stored', () => {
+  const main = file('src/main.js'); const ui = file('src/ui.js');
+  assert.ok(!/guardMs|openedAt|isTrusted/.test(main + ui + file('src/config.js')), 'no lock time on the reward cards: a tap that is seen is a tap that counts');
+  assert.match(main, /if \(state\.choice && !ui\.modalOpen && !busy\)/);
+  assert.match(main, /if \(state\.choice && action\.type !== 'choose'\) \{ queued = action;/);
+  assert.match(main, /renderer\.miss\(x, y\);/); assert.match(main, /TEXT\.say\.noAirport/); assert.match(main, /TEXT\.say\.noRoute/);
+  assert.match(main, /career\.fast = rate === 2; saver\.saveMeta\(career\)/);
 });

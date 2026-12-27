@@ -3,9 +3,9 @@ import { CONFIG, GAME } from './config.js';
 import { CITY } from './sim/geo.js';
 import { hallOf, levelOf, weekSeconds } from './sim/state.js';
 import { buildPrice, planePrice } from './sim/actions.js';
-import { careerLevels, levelById, LEVELS } from './sim/levels.js';
+import { careerLevels, levelById, starsFor, LEVELS } from './sim/levels.js';
 import { attachInput } from './engine/input.js';
-import { drawHomeAirport, tagSpot } from './career.js';
+import { drawHomeAirport, plotSpot, tagSpot } from './career.js';
 import { whenPainted } from './painting.js';
 import { buildPicture, cardPicture, cityPicture, perkPicture, planePicture, signPicture } from './pictures.js';
 import { planeIcon } from './planes.js';
@@ -55,7 +55,10 @@ export function createUI(root, on) {
   const goalCount = el('b');
   const goalBar = el('i');
   const goalPlane = el('span', { class: 'marker' }, planeIcon('jet', 22, 0, THEME.color.ink));
-  const goal = el('div', { class: 'goal' }, goalCount, el('div', { class: 'bar' }, goalBar, goalPlane));
+  // The stars the level would give right now: they fade when a ring passes its mark.
+  const goalStars = stars(3, 17);
+  const bar = el('div', { class: 'bar' }, goalBar, goalPlane);
+  const goal = el('div', { class: 'goal' }, goalCount, el('div', { class: 'track' }, bar, goalStars));
   const cash = el('span', { class: 'cash', 'aria-label': TEXT.cashLabel });
   const days = Array.from({ length: 7 }, () => el('i'));
   const dayName = el('span');
@@ -89,13 +92,12 @@ export function createUI(root, on) {
 
   // --- Sheets ---------------------------------------------------------------------
   let kind = ''; // which sheet is open ('' = none)
-  let openedAt = 0; // a sheet that opens by itself ignores the tap that was meant for the map below
   let career = null; // the open career picture: { canvas, ctx, done, stars, grow, at }
   function show(name, ...content) {
     career = null;
     modal.className = `modal open ${name}`;
     modal.replaceChildren(el('section', { class: 'sheet' }, ...content));
-    kind = name; openedAt = performance.now();
+    kind = name;
     on.modal(true);
   }
   function close() {
@@ -185,9 +187,10 @@ export function createUI(root, on) {
     show('weekend',
       el('h2', {}, TEXT.weekend.title),
       el('p', {}, state.level === CONFIG.intro.id ? TEXT.weekend.first : TEXT.weekend.sub),
-      el('div', { class: 'cards' }, ...state.choice.map((id, index) => el('button', { class: 'card', 'data-act': 'perk', onclick: (e) => { if (e.isTrusted && performance.now() - openedAt < CONFIG.ui.guardMs) return; close(); on.choose(index); } },
+      // Every card says what it is, and what it would change in the game as it stands. A tap chooses at once.
+      el('div', { class: 'cards' }, ...state.choice.map((id, index) => el('button', { class: 'card', 'data-act': 'perk', onclick: () => { close(); on.choose(index); } },
         perkPicture(id, true, index),
-        el('b', {}, TEXT.perk[id].title), el('span', {}, TEXT.perk[id].text)))));
+        el('b', {}, TEXT.perk[id].title), el('span', {}, TEXT.perk[id].text), el('span', { class: 'now' }, on.perkNow(id))))));
   }
 
   /** advice: { code, city?, n?, plane? } from sim/advice.js. */
@@ -196,12 +199,15 @@ export function createUI(root, on) {
     const { over } = state;
     const again = () => { close(); on.start(level.id); };
     if (state.level === CONFIG.intro.id) {
-      show('end', el('h2', {}, TEXT.end.won), el('p', {}, TEXT.end.intro), button(TEXT.end.toCareer, 'next', () => openCareer(), true));
+      // The guided flight ends like every level: with its stars and the sentence about the next one.
+      show('end', el('h2', {}, TEXT.end.won), stars(over.stars, 56), el('p', {}, TEXT.end.intro), el('p', {}, over.stars === 3 ? TEXT.end.best : TEXT.end.more(over.stars)),
+        button(TEXT.end.toCareer, 'next', () => openCareer(), true));
     } else if (over.won) {
       show('end',
         el('h2', {}, TEXT.end.won), stars(over.stars, 56),
         ringPicture(state.peak, TEXT.end.peak(state.peak)),
         el('p', {}, over.stars === 3 ? TEXT.end.best : TEXT.end.more(over.stars)),
+        state.cash === null ? null : el('p', { class: 'note' }, TEXT.end.cash(state.cash)),
         button(TEXT.next, 'next', () => openCareer(grown), true),
         button(TEXT.again, 'again', again));
     } else {
@@ -234,11 +240,14 @@ export function createUI(root, on) {
     }, el('b', {}, String(i + 1)), stars(level.stars, 17)) : null));
     const next = data.next && levelById(data.next);
     const note = el('p', { class: 'grown' });
+    // The staked plot is a preview, not a button: a note says what will stand there, and after which level.
+    const plot = next ? el('p', { class: 'plot' }, TEXT.home.nextPart(levelNo(next.id), TEXT.home.parts[levelNo(next.id)])) : null;
     on.home();
-    career = { canvas, ctx: canvas.getContext('2d'), tags, note, done: data.levels.map((l) => l.done), stars: data.levels.map((l) => l.stars), grow: null, from: 0, w: 0, h: 0 };
+    career = { canvas, ctx: canvas.getContext('2d'), tags, note, plot, part: next ? levelNo(next.id) : 0, done: data.levels.map((l) => l.done), stars: data.levels.map((l) => l.stars), grow: null, from: 0, w: 0, h: 0 };
     modal.className = 'modal open career';
     modal.replaceChildren(canvas,
-      el('div', { class: 'career-title' }, el('h2', {}, TEXT.home.title), el('p', {}, icon('star', 20), TEXT.home.stars(data.stars, LEVELS.length * 3)), note),
+      el('div', { class: 'career-title' }, el('h2', {}, TEXT.home.title), el('p', { class: 'sub' }, TEXT.home.sub), el('p', {}, icon('star', 20), TEXT.home.stars(data.stars, LEVELS.length * 3)), note),
+      plot,
       el('button', { class: 'key x', 'data-act': 'close', 'aria-label': TEXT.back, onclick: openHome }, icon('close')),
       ...tags.filter(Boolean),
       next ? el('button', { class: 'next', 'data-act': 'play', onclick: () => leave('play', () => on.start(next.id), () => openCareer()) },
@@ -269,6 +278,7 @@ export function createUI(root, on) {
     c.w = w; c.h = h;
     c.canvas.width = Math.round(w * dpr); c.canvas.height = Math.round(h * dpr);
     c.tags.forEach((tag, i) => { if (!tag) return; const p = tagSpot(i, w, h); tag.style.left = `${Math.round(p.x)}px`; tag.style.top = `${Math.round(p.y)}px`; });
+    if (c.plot) { const p = plotSpot(c.part, w, h); c.plot.style.left = `${Math.round(Math.max(110, Math.min(w - 110, p.x)))}px`; c.plot.style.top = `${Math.round(Math.min(h - 150, p.y))}px`; }
     paintCareer();
   }
   function paintCareer() {
@@ -320,7 +330,7 @@ export function createUI(root, on) {
     mark(what) {
       if (!changed('mark', what)) return;
       marked?.classList.remove('marked');
-      marked = what === 'goal' ? goal : what === 'cash' ? cash : what?.startsWith('shop:') ? shop.querySelector(`[data-type="${what.slice(5)}"]`) : null;
+      marked = what === 'goal' ? goal : what === 'stars' ? goalStars : what === 'cash' ? cash : what?.startsWith('shop:') ? shop.querySelector(`[data-type="${what.slice(5)}"]`) : null;
       marked?.classList.add('marked');
     },
     /** Middle of a parked aircraft in the foot, or null. */
@@ -390,7 +400,11 @@ export function createUI(root, on) {
         const share = Math.min(1, state.delivered / level.goal);
         goalCount.replaceChildren(String(Math.min(state.delivered, level.goal)), el('span', {}, TEXT.goalOf(level.goal)));
         goalBar.style.transform = `scaleX(${share})`;
-        goalPlane.style.transform = `translateX(${share * 200}px)`;
+        goalPlane.style.transform = `translateX(${share * bar.offsetWidth}px)`;
+      }
+      if (changed('stars', starsFor(state.peak))) {
+        [...goalStars.children].forEach((n, i) => n.classList.toggle('on', i < last.stars));
+        goalStars.setAttribute('aria-label', TEXT.starsLabel(last.stars));
       }
       if (changed('cash', state.cash)) {
         cash.hidden = state.cash === null;

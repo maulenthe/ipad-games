@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { CITY } from './sim/geo.js';
 import { hallOf, levelOf } from './sim/state.js';
 import { nextRoute } from './sim/network.js';
-import { THEME, routeColor, routeInk } from './theme.js';
+import { THEME, routeColor } from './theme.js';
 import { TEXT, profit } from './texts.js';
 import { paint, whenPainted } from './painting.js';
 import { drawAirport, drawTooMany } from './airport.js';
@@ -28,6 +28,7 @@ export function createRenderer(canvas) {
   let fit = null; let backKey = '';
   const shown = new Map(); // eased values of the picture (ring, birth of a city, route flash), by key
   const pops = []; // rising "+3" after a landing
+  let missed = null; // where a drag ended on nothing
 
   function resize() {
     w = window.innerWidth; h = window.innerHeight;
@@ -78,7 +79,7 @@ export function createRenderer(canvas) {
     if (view.planeDrag || view.plane) strokeArc(route.a, route.b, S.casing + 14, 'rgba(255,250,238,0.5)');
     strokeArc(route.a, route.b, S.casing + 4, C.shadow, 2, 5);
     strokeArc(route.a, route.b, S.casing, C.shadow, 2, 4);
-    strokeArc(route.a, route.b, S.casing + extra, route.color === THEME.cream ? C.ink : C.paper);
+    strokeArc(route.a, route.b, S.casing + extra, C.paper);
     if (!flown) ctx.setLineDash([2, 13]);
     strokeArc(route.a, route.b, S.route + extra * 0.7, color);
     ctx.setLineDash([]);
@@ -115,7 +116,7 @@ export function createRenderer(canvas) {
   const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, terminal: 0, runway: 0, ring: 0, grow: 1, sign: null, color: null };
   let crowd = null; let crowdOf = null; let crowdAt = '';
   stand.sign = (i) => CITY[crowd[i]].shape;
-  stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeInk(route) : null; };
+  stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeColor(route) : null; }; // a traveller has the colour of the route, exactly
 
   function drawCity(state, id, view, now, dt) {
     const p = fit.at[id];
@@ -158,15 +159,17 @@ export function createRenderer(canvas) {
     const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > hall * 0.58;
     const near = ease(`m${id}`, crowded ? wide : S.city - S.band - S.bandWidth / 2 + (at.dx ? 3 : 0) + state.cities[id].terminal * 7 + (at.dx && state.cities[id].runway ? 32 : 0), dt);
     drawText(TEXT.city[id], at.x + at.dx * near, at.y + at.dy * near);
-    if (state.rush?.city === id) drawFlag(TEXT.rush[state.level], p.x, at.dy < 0 ? at.y - near - 32 : p.y - bandRadius(hall) - 36, at.dy < 0 ? at.y - near - 18 : p.y - bandRadius(hall) - 10);
+    if (state.rush?.city === id) drawFlag(TEXT.rush[state.level], p, fit.flag[id], bandRadius(hall), Math.abs(at.y - p.y) + near);
   }
 
-  /** A crowd is announced by a flag above the airport, on a pole that stands in it. */
-  function drawFlag(text, x, y, foot) {
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x, foot); ctx.stroke();
+  /** A crowd is announced by a flag at the airport: above it on a pole, or where no neighbour stands (`fit.flag`). */
+  function drawFlag(text, p, f, reach, name) {
     ctx.font = `700 19px ${THEME.font}`;
     const width = ctx.measureText(text).width + 30;
+    const far = f.dx ? reach + 16 + width / 2 : f.own ? name + 32 : reach + 36;
+    const x = p.x + f.dx * far; const y = p.y + f.dy * far;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x - f.dx * (width / 2 - 2), y - f.dy * 12); ctx.lineTo(x - f.dx * (width / 2 + 12), y - f.dy * 26); ctx.stroke();
     for (const [color, dy] of [[C.shadow, 4], [C.sun, 0]]) {
       ctx.fillStyle = color;
       ctx.beginPath(); ctx.moveTo(x - width / 2, y - 14 + dy); ctx.lineTo(x + width / 2, y - 14 + dy); ctx.lineTo(x + width / 2 - 8, y + dy);
@@ -180,7 +183,7 @@ export function createRenderer(canvas) {
   function drawAircraft(state, plane, view) {
     if (view.planeDrag?.id === plane.id || !planeOnScreen(state, fit, plane, tmp)) return;
     const route = state.routes.find((r) => r.id === plane.route);
-    const color = !route ? C.inkSoft : route.color === THEME.cream ? routeInk(route) : routeColor(route);
+    const color = route ? routeColor(route) : C.inkSoft;
     const size = S.plane[plane.type];
     if (view.plane === plane.id || view.pressPlane === plane.id) {
       ctx.fillStyle = C.sun;
@@ -208,7 +211,7 @@ export function createRenderer(canvas) {
     const d = view.planeDrag;
     const route = state.routes.find((r) => r.id === d.target);
     const size = S.plane[d.type] * 1.35;
-    const color = !route ? C.sun : route.color === THEME.cream ? routeInk(route) : routeColor(route);
+    const color = route ? routeColor(route) : C.sun;
     drawPlane(ctx, d.type, d.x, d.y - 34, -0.35, size, color, 0, 1.6);
   }
 
@@ -279,10 +282,20 @@ export function createRenderer(canvas) {
     for (let i = pops.length - 1; i >= 0; i--) {
       const age = (now - pops[i].at) / 900;
       if (age >= 1) { pops.splice(i, 1); continue; }
-      const p = fit.at[pops[i].city]; const { dx, dy } = fit.name[pops[i].city];
+      const p = fit.at[pops[i].city]; const { dx, dy } = fit.pop[pops[i].city];
       const out = bandRadius(hallOf(state, pops[i].city)) + 30 + (calm.matches ? 12 : 12 * (1 - (1 - age) ** 3));
       ctx.globalAlpha = Math.min(1, (1 - age) * 3);
-      drawText(pops[i].text, p.x - dx * out, p.y - dy * out, 21, C.good);
+      drawText(pops[i].text, p.x + dx * out, p.y + dy * out, 21, C.good);
+      ctx.globalAlpha = 1;
+    }
+    if (missed && now - missed.at < 700) {
+      // Let go where no airport (or no route) is: a small empty place says so and fades.
+      const age = (now - missed.at) / 700;
+      ctx.globalAlpha = Math.min(1, (1 - age) * 2.5);
+      ctx.lineWidth = 3; ctx.strokeStyle = C.paper; ctx.setLineDash([5, 6]);
+      ctx.beginPath(); ctx.arc(missed.x, missed.y, S.city, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineWidth = 4; ctx.strokeStyle = C.ink;
+      ctx.beginPath(); ctx.moveTo(missed.x - 7, missed.y - 7); ctx.lineTo(missed.x + 7, missed.y + 7); ctx.moveTo(missed.x + 7, missed.y - 7); ctx.lineTo(missed.x - 7, missed.y + 7); ctx.stroke();
       ctx.globalAlpha = 1;
     }
     if (view.mark) drawMark(view.mark, now);
@@ -292,7 +305,8 @@ export function createRenderer(canvas) {
   return {
     resize, setLevel, draw, chipAt: (route) => chipSpot(fit, route.a, route.b),
     get fit() { return fit; },
-    forget() { shown.clear(); pops.length = 0; },
+    forget() { shown.clear(); pops.length = 0; missed = null; },
+    miss(x, y) { missed = { x, y, at: performance.now() }; },
     pop(city, text) { if (pops.length < 12) pops.push({ city, text, at: performance.now() }); },
   };
 }

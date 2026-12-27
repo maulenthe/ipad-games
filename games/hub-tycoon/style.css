@@ -36,7 +36,11 @@ canvas { display: block; }
 .goal { min-width: 200px; }
 .goal b { display: block; font-size: 18px; line-height: 22px; }
 .goal b span { font-weight: 400; }
-.bar { position: relative; width: 200px; height: 4px; margin-top: 10px; border-radius: 2px; background: rgba(40, 56, 74, 0.15); }
+.track { display: flex; align-items: center; gap: 20px; margin-top: 3px; }
+.track .stars { gap: 1px; flex: none; }
+.track .stars.marked { outline-offset: 2px; animation: none; }
+.track .stars .ico { transition: color 300ms var(--out); }
+.bar { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(40, 56, 74, 0.15); }
 .bar i { display: block; height: 100%; border-radius: 2px; background: var(--c-sun); transform: scaleX(0); transform-origin: left; transition: transform 250ms var(--out); }
 .marker { position: absolute; left: -11px; top: -9px; transition: transform 250ms var(--out); }
 .cash { min-width: 112px; font-size: 22px; font-weight: 700; }
@@ -131,6 +135,10 @@ canvas { display: block; }
 .career-title p { display: flex; align-items: center; gap: 6px; font-size: 18px; margin-top: 4px; }
 .career-title .ico { color: var(--c-sun); }
 .career-title .grown { font-weight: 700; }
+.career-title .sub { font-size: 16px; margin-top: 2px; }
+/* A note at the staked plot: plainly not a button (no paper card, no shadow, dashed like the plot itself). */
+.plot { position: absolute; transform: translate(-50%, 0); padding: 3px 12px; border: 2px dashed var(--c-paper); border-radius: 8px; background: rgba(40, 56, 74, 0.62); color: var(--c-paper); font-size: 15px; white-space: nowrap; pointer-events: none; transition: opacity 320ms var(--out); }
+.growing .plot { opacity: 0; }
 .career-title .grown:empty { display: none; }
 .career .x, .manual .x { flex: none; }
 .career .x { position: absolute; right: var(--edge); top: var(--top); }
@@ -174,10 +182,12 @@ canvas { display: block; }
 .card { width: 288px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 16px; border-radius: 14px; background: rgba(40, 56, 74, 0.07); overflow: hidden; }
 .card b { font-size: 22px; margin-top: 14px; }
 .card span { font-size: 17px; padding: 0 12px; }
+.card .now { margin-top: 8px; font-size: 15px; line-height: 1.3; color: var(--c-inkSoft); min-height: 39px; }
 .art { width: 288px; border-radius: 14px 14px 0 0; }
 
 .end .sheet { align-items: center; text-align: center; width: 460px; }
 .end .btn { width: 100%; }
+.end .note { margin-top: -4px; }
 .ring { position: relative; width: 120px; height: 120px; margin: 4px 0 30px; }
 .ring circle { fill: var(--c-alarmPale); stroke-width: 9; }
 .ring .track { stroke: rgba(210, 63, 49, 0.25); }

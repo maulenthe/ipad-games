@@ -5,11 +5,11 @@ import { addPlane, levelOf, placePlane, planeById, routeById, unload } from './s
 // A refusal names its reason as a code (and a number, if it has one); the words stand in texts.js.
 const no = (reason, n = 0) => ({ ok: false, reason, n });
 
-/** Thousand euros; every aircraft bought makes the next one dearer. */
-export const planePrice = (state, type) => Math.round(CONFIG.planes[type].price * (1 + CONFIG.priceStep * state.bought));
+/** Thousand euros; every aircraft bought makes every type dearer by its fixed step. */
+export const planePrice = (state, type) => CONFIG.planes[type].price + CONFIG.planes[type].step * state.bought;
 
 /** Thousand euros; every step built makes the next one dearer. */
-export const buildPrice = (state, what) => Math.round(CONFIG.build[what].price * (1 + CONFIG.buildStep * state.built));
+export const buildPrice = (state, what) => CONFIG.build[what].price + CONFIG.build[what].step * state.built;
 
 const ACTIONS = {
   /** Draw a route. A free aircraft starts on it at once. */

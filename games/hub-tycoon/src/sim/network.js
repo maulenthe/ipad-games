@@ -32,6 +32,13 @@ export function onTheWay(state, from, to, dest) {
   return cost[from][dest] < Infinity && distanceKm(from, to) + CHANGE_KM + cost[to][dest] <= cost[from][dest] + 1e-6;
 }
 
+/** Travellers at both ends who wait for this route. */
+export function waitingFor(state, route) {
+  let n = 0;
+  for (const id of [route.a, route.b]) for (const dest of state.cities[id].waiting) if (nextRoute(state, id, dest) === route) n += 1;
+  return n;
+}
+
 /** The route a traveller waiting in `from` will take, or null. */
 export function nextRoute(state, from, dest) {
   for (const r of state.routes) {
