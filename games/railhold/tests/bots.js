@@ -1,5 +1,6 @@
 // Players for the balance limits in FEEDBACK.md (v0.2): "warten" (one tower, one line), "tuerme" (no yards ever),
-// "wirt" (yards, trains, one tower) and "gut" (mixes). Options let a test forbid places: { yards, hills }.
+// "wirt" (yards, trains, one tower) and "gut" (mixes). Options let a test forbid or prefer things:
+// { yards, hills, flat, risk, riskWeight } for places, { special, ban } for the order of the special choices.
 import { CONFIG } from '../src/config.js';
 import { newGame, station, price, upPrice, yieldOf } from '../src/sim/state.js';
 import { applyAction as act } from '../src/sim/actions.js';
@@ -142,7 +143,7 @@ const BOTS = {
   gut(s, opt) {
     if (s.phase === 'intro') firstMove(s, opt);
     if (s.phase === 'reward') pickSpecial(s, opt.special ?? ['gold', 'marsh', 'clear', 'depot'], opt.ban);
-    if (!opt.noMove && s.depots.some((d) => d.id === 'd2') && !s.lines.some((l) => l.stops[0] === 'd2')) moveEast(s);
+    if (s.depots.some((d) => d.id === 'd2') && !s.lines.some((l) => l.stops[0] === 'd2')) moveEast(s);
     for (const t of s.towers) if (!linked(s, t.id)) connect(s, t.id, t.ware);
     // Economy grows with the towers: a yard after the first, third and fifth tower.
     const yards = yardsOf(s, opt), have = yards.filter((y) => linked(s, y.id)).length;
@@ -160,7 +161,6 @@ export const move = (bot, s, opt = {}) => BOTS[bot](s, opt);
 /** Plays a whole game; the bot acts every `every` seconds. */
 export function play(bot, seed, every = { warten: 1, tuerme: 5, wirt: 5, gut: 5 }[bot], until = 30 * 60, opt = {}) {
   const s = newGame(seed), n = Math.round(every * CONFIG.tickRate);
-  for (const k of opt.valley ?? []) s.valley[k] = true; // measurements: the valley starts changed
   for (let i = 0; i < until * CONFIG.tickRate && s.phase !== 'won' && s.phase !== 'lost'; i++) {
     if (i % n === 0 || s.phase === 'reward') BOTS[bot](s, opt);
     step(s); s._ev.length = 0;

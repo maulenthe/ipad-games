@@ -1,6 +1,6 @@
 # Railhold – Release-Check
 
-Stand 27.12.2026, v0.3.0, RH-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium; WebKit (Safari-Technik) prüft die CI, Ergebnis unter „Messungen“.
+Stand 27.12.2026, v0.3.0, RH-Lead. Maßstab: `docs/RELEASE_CHECK.md`. Geprüft in 1180 × 820, 1366 × 1024, 1133 × 744 und 1180 × 660 mit Chromium und WebKit (Safari-Technik): CI-Lauf 52043355717 zu v0.3.0, 2.427 Tests grün, alle vier Größen in beiden Browsern grün, jeweils auch in der Härteprüfung.
 
 **Urteil:** Kein A-Punkt offen. Zwei B-Punkte offen (mit Grund), dazu, was nur am Gerät prüfbar ist. Offen ist die Gegenprobe mit fremden Testern.
 
@@ -49,7 +49,7 @@ Gefunden in v0.2.0 durch Fotos jedes Bildschirms, einen Selbstversuch mit `scrip
 | B14 | **„Weg fluten“ ist die schwächste, „Wald roden“ die stärkste Wahl.** Als erste Wahl: Fluten 21 Siege, die anderen 39 bis 46. Ohne Roden 16, ohne Fluten 46. | **offen.** Grund: Der Bot stellt keinen Turm an die geflutete Stelle, ein Mensch tut das. Die Bots sind hier ein schwacher Richter. Balance nur auf Auftrag: mit der Rückmeldung der Tester entscheiden (RH-005) |
 | B15 | **Die erste Partie ist sehr leicht.** Im Selbstversuch stand das Tor nach 8,5 Minuten und 8 Angriffen bei 20 von 20. | **offen.** Grund: gewollt (erste Partie leichter, Tutorial-Regel). Ob sie zu leicht ist, zeigt erst ein fremder Tester (RH-006) |
 
-### C – Detail (10 gefunden, 4 offen)
+### C – Detail (11 gefunden, 4 offen)
 
 | # | Befund | Status |
 |---|---|---|
@@ -62,6 +62,7 @@ Gefunden in v0.2.0 durch Fotos jedes Bildschirms, einen Selbstversuch mit `scrip
 | C7 | Ein Gleis kann über einen Ertragsort laufen, ohne dort zu halten. Es sieht aus wie ein Halt. | offen (selten, kostet nichts) |
 | C8 | Das Blatt eines Turms kann den Pfeil des nächsten Angriffs verdecken. | offen (ein Tipp daneben schließt es) |
 | C9 | Der Hinweis zum Gehörnten kann erscheinen, wenn er schon besiegt ist. Dann fehlt der Ring. | offen |
+| C11 | Die Karte zeichnet runde Kästen mit `roundRect`. iPadOS 15 kennt das nicht, das Spiel bliebe dort stehen. | behoben: Ersatz in `paint.js`; der Smoke-Test läuft auch ohne die Funktion des Browsers |
 | C10 | Im Schritt „Spar auf den zweiten Turm“ wartet der Spieler etwa 30 Sekunden. In dieser Zeit kommt der erste Angriff. | offen (Idee: in der Einführung 10 Gold mehr) |
 
 ## Jede angezeigte Zahl und ihre Quelle
@@ -183,7 +184,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 - **Bildzeit, letzter Angriff** (64 Feinde, 12 Türme, Szene `perf`): Rechenzeit je Bild Median 1,0 ms, 95 % unter 3,3 ms, längstes Bild 3,5 ms, 60 Bilder je Sekunde bei 1180 × 820. Bei 1366 × 1024 mit doppelter Schärfe Median 0,8 ms, aber nur 49 Bilder je Sekunde: Die Software-Grafik des Bau-Rechners füllt die Fläche langsamer, die Messung der Rechenzeit sieht das nicht.
 - **Speicher über 30 Minuten Spielzeit** (Szene `soak`, jeder zweite Schritt wird gezeichnet): 0 min 1,45 MB · 5 min 2,29 · 10 min 2,43 · 15 min 2,67 · 20 min 2,64 · 25 min 2,70 · 30 min 2,72 MB (nach erzwungener Bereinigung). 121 DOM-Knoten durchgehend. Eine Partie gewonnen, die zweite in Angriff 12. Ab Minute 15 wächst der Speicher um 0,05 MB in 15 Minuten.
 - **Start bis bedienbar:** 148 ms bis zum tippbaren Titel, Titelbild nach 203 ms (lokaler Server, Szene `startTime`). Bis die sechs Bilder geladen sind, zeichnet der Code das Tal selbst.
-- **WebKit (CI):** siehe Bericht zum letzten Push.
+- **WebKit (CI):** Lauf 52040590773 (Teil 1) und 52043355717 (Teil 3): `railhold` in allen vier Größen grün, in Chromium und WebKit. Kein WebKit-Fehler gefunden.
 
 ## Balance-Änderungen (alt → neu)
 
@@ -206,7 +207,7 @@ Gemessen im Headless-Chromium auf dem Bau-Rechner (Software-Grafik). Am iPad sin
 
 ## Am Gerät offen (Sammlung)
 
-Safari am echten iPad (WebKit unter Linux prüft die CI, die Schriften des iPads sind andere) · sichere Ränder · Ziehen von Turm und Linie mit dem Finger (Abstand 52 px über dem Finger, Einrasten) · 60 Bilder je Sekunde im letzten Angriff · Startzeit · Anruf, Sperre und App-Wechsel · Doppeltipp-Zoom · Lesbarkeit der Zeile oben bei Sonne.
+Safari am echten iPad (WebKit unter Linux ist in der CI grün, die Schriften des iPads sind andere; nötig ist iPadOS 15.4 oder neuer) · sichere Ränder · Ziehen von Turm und Linie mit dem Finger (Abstand 52 px über dem Finger, Einrasten) · 60 Bilder je Sekunde im letzten Angriff · Startzeit · Anruf, Sperre und App-Wechsel · Doppeltipp-Zoom · Lesbarkeit der Zeile oben bei Sonne.
 
 ## Fehlende Bilder
 
