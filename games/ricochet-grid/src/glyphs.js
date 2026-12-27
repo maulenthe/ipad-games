@@ -34,13 +34,13 @@ const shield = (c, k) => { c.moveTo(0, -11 * k); c.lineTo(9 * k, -7 * k); c.line
 const chevrons = (c, n, w = 6) => { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w; poly(c, [x - 3.5, -7.5, x + 3.5, 0, x - 3.5, 7.5], false); } };
 const star = (c, r0, r1) => { for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 4; line(c, Math.cos(a) * r1, Math.sin(a) * r1, -Math.cos(a) * r1, -Math.sin(a) * r1); } if (r0) ring(c, 0, 0, r0); };
 
-// Signs of the field that are neither unit nor enemy (lookup in "So spielst du"): light, the circle that gathers it, arrival, lane, bolt, star.
+// Signs of the field that are neither unit nor enemy (lookup in "So spielst du"): light, arrival, lane, the life of a tough enemy, bolt, star.
 export const SIGN_GLYPH = {
   light: (c) => poly(c, [0, -11, 7.5, 0, 0, 11, -7.5, 0]),
   cross: (c) => { ring(c, 0, 0, 11.5); line(c, -5, -5, 5, 5); line(c, 5, -5, -5, 5); },
   lane: (c) => { line(c, -12, -6, 12, -6); line(c, -12, 6, 12, 6); poly(c, [-3, -3.5, 3, 0, -3, 3.5], false); },
   bolt: (c) => { ring(c, 5, 0, 4); ring(c, 5, 0, 1.2); line(c, 0, 0, -11, 0); },
-  ring: (c) => { for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; c.moveTo(Math.cos(a) * 11, Math.sin(a) * 11); c.arc(0, 0, 11, a, a + 0.22); } poly(c, [0, -4, 2.9, 0, 0, 4, -2.9, 0]); },
+  arc: (c) => { hexagon(c, 0, 0, 6, 0); c.moveTo(0, -11.5); c.arc(0, 0, 11.5, -Math.PI / 2, Math.PI * 0.8); }, // what is left of a tough enemy
   star: (c) => { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 4.8 : 11.5; if (i) c.lineTo(Math.cos(a) * r, Math.sin(a) * r); else c.moveTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); },
 };
 

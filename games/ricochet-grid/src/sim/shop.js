@@ -33,20 +33,24 @@ export function priceOf(state, type) {
 export function rerollCost(state) { return CONFIG.shop.rerollBase + CONFIG.shop.rerollStep * state.shop.rerolls; }
 export function sellValue(unit) { return Math.floor(unit.paid * CONFIG.economy.sellShare); }
 
-function pick(state, list, used) {
-  const left = list.filter(t => !used.includes(t));
+/** One of `list` that is not in `used` – and, while the stock lasts, not one of the cards just `shown`. */
+function pick(state, list, used, shown) {
+  const free = list.filter(t => !used.includes(t)), fresh = free.filter(t => !shown.includes(t)), left = fresh.length ? fresh : free;
   return left.length ? left[Math.floor(random(state) * left.length)] : undefined;
 }
 
-/** Fills the offers, all different: the first is a unit, the last an item, the two between are drawn. The first shop is a set one. */
-export function rollShop(state) {
+/**
+ * Fills the offers, all different: the first is a unit, the last an item, the two between are drawn. The first shop is
+ * a set one. `shown` = types of the cards that lie there now ("Neue Karten"): they do not come back at once.
+ */
+export function rollShop(state, shown = []) {
   const units = unitPool(state), items = Object.keys(CONFIG.items), used = [], n = CONFIG.shop.offers, core = CONFIG.cores[state.kind];
   state.shop.offers = Array.from({ length: n }, (_, i) => {
     let type = state.wave === 2 && !state.shop.rerolls ? CONFIG.start.offers[i] : undefined;
     if (type && core.ban && core.ban.includes(type)) type = core.swap === CONFIG.start.offers[2] ? 'weaver' : core.swap;
     if (!type) {
       const item = i === n - 1 || (i > 0 && random(state) < CONFIG.shop.itemShare);
-      type = (!item && pick(state, units, used)) || pick(state, items, used);
+      type = (!item && pick(state, units, used, shown)) || pick(state, items, used, shown);
     }
     used.push(type);
     return CONFIG.units[type] ? { kind: 'unit', type, price: priceOf(state, type), sold: false }
@@ -100,6 +104,6 @@ export function reroll(state) {
   if (state.light < cost) return false;
   state.light -= cost;
   state.shop.rerolls++;
-  rollShop(state);
+  rollShop(state, state.shop.offers.map(o => o.type)); // new cards are new: none of the four that lay there
   return true;
 }

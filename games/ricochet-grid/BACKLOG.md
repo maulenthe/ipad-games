@@ -2,14 +2,14 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 27.12., v0.19 Nichts hinter der Anzeige):** Gegenprobe 2 eingearbeitet, jeder Befund mit Ursache und Beleg in `RELEASE.md`.
-**Band der Kopfleiste** = `CONFIG.field.top` (84): `sim/enemies.js` hält Kreuze (`markRadius`), Gegner (auch nach Stößen), Bosse und Kugeln darunter; der Kern über `core.top`.
-**Sätze:** `ui.say(text, { band })`. In der laufenden Welle steht der Satz im Band zwischen Uhr und Licht (`place()` misst), sonst auf der Platte. Kein Ausweichen mehr. „Überspringen“ nur im Menü.
-`guide.js`: goal, mate (eigene Einheit), move, stop, cross (Welle 1), dodge, unit, light, clock, pick, buy, star, go, life. Jeder wartende Schritt braucht sein eigenes Ja (`okGoal` wird je Schritt gelöscht, `says(dt)`).
-Sim: `state.last` = { …, swept, boss, bosses, down } (SAVE_VERSION 13, Fixture v0.18), `ease.wait` (erster Gegner der Einführung 4 s später). Tipps: `fade` einmal, `boss` jedes Mal (`EVERY`).
-Bild: Licht ruhig, schrumpft am Ende, Zahl ab Wert 3; Kugeln mit Schweif; Treffer-Zahl am Kern (`fx.dmgs[].own`); kein Boss-Balken.
-`window.__smoke` neu: Finger-Probe für jeden Knopf (`elementFromPoint`), Zahlen und Satz im Band, Satz nie auf der Rechnung des Shops.
-Kerne mit dem neuen Band (64 Seeds): Prisma 29, Magnet 12, Pendel 29, Bankhaus 24, Spiegel 27, Glutkern 18. Magnet ist jetzt der schwerste (RG-019).
+**Übergabenotiz (RG-Lead, 27.12., v0.20 Ein klares Feld):** Gegenprobe 3 eingearbeitet, Tabelle in `RELEASE.md`.
+**Das Feld endet bei `CONFIG.field.top` (84) für alle:** Gegner, Kreuze, Kugeln, Licht (`sim/enemies.js`), Einheiten und Schüsse (`sim/units.js`: Abpraller prallen dort ab, die anderen gleiten). `render.js` zeichnet das Feld mit `clip()` nur darunter; die Kopfleiste ist glattes Glas.
+`rollShop(state, shown)`: „Neue Karten“ meidet die vier gezeigten. Boss fällt: `endTick = waveTick` (sofort Shop-Phase), `main.js` zeigt 1,3 s „Rammbock besiegt“ (`CONFIG.finale.boss`).
+Treffer: `emit('hitBy', x, y, Art, Kugel)` vor `coreHit`; `fx.dmgs[].kind/bolt`, `render.js` zeichnet das Zeichen neben die Zahl.
+Hinweise (`main.js`): gelten erst nach ihrer Standzeit als gesagt (`read()`); Start-Hinweise (Boss, neuer Gegner, volles Leben) nur in den ersten `tips.start` 10 s; `fade` kommt sofort nach vorn, mit Ring (`note.mark`). Zinsen-Hinweis entfernt: die Regel steht am Betrag.
+Einführung: erstes Kreuz nach `ease.wait` 2,5 s, steht `ease.cross` 4 s; Schritt `cross` endet mit dem Kreuz.
+Balance: `hpGrowth` 0.17 → 0.21 (kleineres Feld für Abpraller). Kerne, 64 Seeds: Prisma 25, Magnet 19, Pendel 22, Bankhaus 29, Spiegel 27, Glutkern 22. Die Messung streut stark (± 6); Skript-Idee: mehr Seeds.
+Selbst gespielt bis Welle 8 (253 Befehle); Wellen 10–20 nur über Szenen gesehen.
 
 - RG-018 Laufgefühl am iPad einstellen: Tempo 300, Stick-Weg 44 px, Totzone 5 px; Bildrate in Welle 18 messen (am Gerät offen)
 - RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`) (am Gerät offen)
@@ -22,11 +22,11 @@ Kerne mit dem neuen Band (64 Seeds): Prisma 29, Magnet 12, Pendel 29, Bankhaus 2
 - Mehr Gegenstände mit eigener Wirkung (nach dem Spaß-Test), Einheiten-Kombinationen
 - Englisch: zweite Tabelle neben `TEXT` in `src/texts.js`, Sprache im Menü
 - Karte nennt bei Spurleger und Anker „je Sekunde“; Schau-Kern auf dem iPhone-Titel neben den Knöpfen
-- Eigene Einheiten fliegen noch durch das Band der Kopfleiste (harmlos; nur falls Tester es stört)
 - Bot, der auf Sterne spielt (wenige Einheiten), als zweite Balance-Schranke
 
 ## Erledigt
 
+- v0.20 Gegenprobe 3: Feld endet unter der Kopfleiste, neue Karten sind neu, Boss besiegt = sofort geschafft, Verursacher am Treffer, ruhigeres Bild (v0.20.0)
 - v0.19 Gegenprobe 2: nichts Gefährliches hinter der Anzeige, Sätze in der Kopfleiste, Boss mit Regel und Ergebnis, Menü im Shop, Treffer-Zahl, Restlicht (v0.19.0)
 - v0.18 Gegenprobe 1: Ziel bleibt stehen, Steuerung richtig gezeigt, Schaden je Einheit im Shop, Anzeigen frei, Hinweise beim ersten Auftreten (v0.18.0)
 - RG-020 Kerne angeglichen, Prisma ist nicht mehr der schwächste (v0.17.0)

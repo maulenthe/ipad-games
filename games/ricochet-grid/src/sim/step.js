@@ -75,7 +75,11 @@ export function step(state) {
   if (state.phase !== 'wave') return;
   const rt = state.rt;
   moveCore(state);
-  while (rt.spawnAt < rt.spawns.length && rt.spawns[rt.spawnAt].tick <= rt.waveTick) { const p = rt.spawns[rt.spawnAt++]; announce(state, p.type, p.n); }
+  while (rt.spawnAt < rt.spawns.length && rt.spawns[rt.spawnAt].tick <= rt.waveTick) {
+    const p = rt.spawns[rt.spawnAt++];
+    // The very first sign of the guided run stands long enough to be read about.
+    announce(state, p.type, p.n, state.intro && state.wave === 1 && rt.spawnAt === 1 ? CONFIG.guide.ease.cross : undefined);
+  }
   arrive(state);
   for (let i = 0; i < state.units.length; i++) { moveUnit(state, state.units[i], i); unitActs(state, state.units[i], i); }
   if (rt.m.coreGun) coreFires(state);

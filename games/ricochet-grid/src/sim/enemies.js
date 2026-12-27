@@ -18,7 +18,7 @@ export const markRadius = (type, n) => CONFIG.enemies[type].r + (n > 1 ? 14 : 4)
  * A sign on the field: `n` enemies of `type` arrive here in a moment – inside the field or at the frame, never on top
  * of the core and never in the band of the numbers (the whole sign stands below it).
  */
-export function announce(state, type, n = 1) {
+export function announce(state, type, n = 1, time = M.time) {
   const rt = state.rt, me = rt.me, boss = CONFIG.enemies[type].boss, I = rt.inset + 24;
   const mark = rt.marks.find(o => !o.alive);
   if (!mark) return null;
@@ -31,7 +31,7 @@ export function announce(state, type, n = 1) {
     if (d > far) { far = d; bx = x; by = y; }
     if (d > M.clear * (boss ? 1.5 : 1)) break;
   }
-  mark.alive = true; mark.x = bx; mark.y = by; mark.type = type; mark.n = n; mark.born = rt.waveTick; mark.at = rt.waveTick + ticks(M.time);
+  mark.alive = true; mark.x = bx; mark.y = by; mark.type = type; mark.n = n; mark.born = rt.waveTick; mark.at = rt.waveTick + ticks(time);
   return mark;
 }
 
@@ -121,10 +121,8 @@ export function hurt(state, e, dmg, ang, knock = 0, burn = false) {
     spawnAt(state, def.split, e.x + nx, e.y + ny);
     spawnAt(state, def.split, e.x - nx, e.y - ny);
   }
-  // The last boss falls: the wave is won a moment later.
-  if (def.boss && !rt.enemies.some(o => o.alive && CONFIG.enemies[o.type].boss) && !rt.marks.some(o => o.alive && CONFIG.enemies[o.type].boss)) {
-    rt.endTick = Math.min(rt.endTick, rt.waveTick + ticks(1.5));
-  }
+  // The last boss falls: the wave is won at once – from this tick on nothing can hurt the core.
+  if (def.boss && !rt.enemies.some(o => o.alive && CONFIG.enemies[o.type].boss) && !rt.marks.some(o => o.alive && CONFIG.enemies[o.type].boss)) rt.endTick = rt.waveTick;
   return took;
 }
 
@@ -148,7 +146,7 @@ export function moveBolts(state) {
     b.x += b.vx * DT; b.y += b.vy * DT; b.life -= DT;
     if (b.life <= 0 || b.x < 0 || b.y < TOP || b.x > W || b.y > H) { b.alive = false; continue; }
     const dx = b.x - me.x, dy = b.y - me.y;
-    if (dx * dx + dy * dy < reach * reach && hitCore(state, b.dmg, b.type, b.x, b.y)) b.alive = false;
+    if (dx * dx + dy * dy < reach * reach && hitCore(state, b.dmg, b.type, b.x, b.y, true)) b.alive = false;
   }
 }
 

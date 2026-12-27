@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { createState } from '../src/sim/state.js';
+import { createState, addUnit } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { beginWave, step } from '../src/sim/step.js';
 import { spawnAt, announce, hurt, markRadius } from '../src/sim/enemies.js';
@@ -114,7 +114,7 @@ test('plan: everything of the row arrives before the end; light stays inside the
   assert.ok(dropScale(18) < 0.6);
 });
 
-test('nothing hides behind the numbers: no sign of an arrival, no enemy, no bolt and no light is ever in the band at the upper edge', () => {
+test('nothing hides behind the numbers: the field ends under the band – no sign of an arrival, no enemy, no bolt, no light, no unit and no shot is ever above it', () => {
   const TOP = CONFIG.field.top, M = CONFIG.mark;
   assert.ok(CONFIG.core.top - CONFIG.core.r - 11 >= TOP, 'the core with its ring of life stays below the band, too');
   // Every kind, announced a hundred times: the whole sign (its ring at its widest) stands below the band.
@@ -126,7 +126,9 @@ test('nothing hides behind the numbers: no sign of an arrival, no enemy, no bolt
   }
   // Whole waves with the core held at the very top (the pack comes up to it): the bosses, the throwers, the dividers.
   for (const wave of [5, 9, 10, 12, 20]) {
-    const s = createState(wave); s.wave = wave; beginWave(s);
+    const s = createState(wave); s.wave = wave;
+    for (const t of wave % 2 ? ['orbiter', 'pulsar', 'weaver', 'shuttle', 'gunner'] : ['tracer', 'anchor', 'orbiter', 'gunner', 'pulsar']) addUnit(s, t);
+    beginWave(s);
     const hands = runner();
     for (let t = 0; t < 40 * 60 && s.phase === 'wave'; t++) {
       if (t % 600 < 300) applyAction(s, { type: 'move', x: Math.sin(t / 90), y: -1 }); else hands(s);
@@ -136,6 +138,8 @@ test('nothing hides behind the numbers: no sign of an arrival, no enemy, no bolt
       for (const e of s.rt.enemies) if (e.alive) assert.ok(e.y - e.r >= TOP - 1e-9, `wave ${wave}: ${e.type} at y ${e.y.toFixed(1)}`);
       for (const b of s.rt.bolts) if (b.alive) assert.ok(b.y >= TOP, `wave ${wave}: a bolt at y ${b.y.toFixed(1)}`);
       for (const l of s.rt.shards) if (l.alive) assert.ok(l.y >= TOP, `wave ${wave}: light at y ${l.y.toFixed(1)}`);
+      for (const u of s.units) assert.ok(u.y - CONFIG.units[u.type].r >= TOP - 1e-6, `wave ${wave}: ${u.type} at y ${u.y.toFixed(1)}`);
+      for (const b of s.rt.shots) if (b.alive) assert.ok(b.y >= TOP, `wave ${wave}: a shot at y ${b.y.toFixed(1)}`);
     }
   }
 });
@@ -153,8 +157,10 @@ test('a boss wave has an outcome: beaten (the wave ends at once, its light is yo
   const boss = b.rt.enemies.find(e => e.alive && e.type === 'ram'), at = b.rt.waveTick;
   hurt(b, boss, 1e6, 0);
   assert.equal(b.last.down, 1);
-  while (b.phase === 'wave') { b.core.hp = b.core.maxHp; step(b); }
-  assert.ok(b.rt.waveTick - at <= 1.5 * 60 + 1, 'the wave ends at once');
+  const hp = b.core.hp;
+  step(b);
+  assert.equal(b.phase, 'shop', 'the wave ends at once: the very next tick is the shop'); assert.ok(b.rt.waveTick - at <= 1);
+  assert.equal(b.core.hp, hp, 'nothing hurts any more'); assert.ok(!b.rt.enemies.some(e => e.alive) && !b.rt.bolts.some(o => o.alive));
   assert.ok(b.last.swept >= CONFIG.enemies.ram.light && b.last.collected >= b.last.swept, 'its light was swept up with the rest');
   // A wave without a boss knows none.
   const c = createState(4); c.wave = 3; beginWave(c); assert.deepEqual([c.last.boss, c.last.bosses], ['', 0]);

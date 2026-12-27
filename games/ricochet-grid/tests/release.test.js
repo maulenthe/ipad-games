@@ -65,8 +65,8 @@ function fakeStorage(init = {}) {
   return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k), map };
 }
 
-test('saves of v0.16, v0.17 and v0.18 load: same shop, same units, same light, and the run plays on', () => {
-  for (const [name, version] of [['save-v0.16.json', 10], ['save-v0.17.json', 11], ['save-v0.18.json', 12]]) loads(name, version);
+test('saves of v0.16, v0.17, v0.18 and v0.19 load: same shop, same units, same light, and the run plays on', () => {
+  for (const [name, version] of [['save-v0.16.json', 10], ['save-v0.17.json', 11], ['save-v0.18.json', 12], ['save-v0.19.json', 13]]) loads(name, version);
 });
 function loads(name, version) {
   const raw = file(`tests/fixtures/${name}`), old = JSON.parse(raw);
@@ -76,7 +76,8 @@ function loads(name, version) {
   assert.deepEqual([s.phase, s.wave, s.light, s.kind, s.intro], ['shop', old.wave, old.light, old.kind, !!old.intro]);
   if (version < 12) for (const u of s.units) assert.equal(u.dealt, 0, 'no damage is known from the wave before');
   else assert.deepEqual(s.units.map(u => u.dealt), old.units.map(u => u.dealt));
-  assert.deepEqual([s.last.swept, s.last.boss, s.last.bosses, s.last.down], [0, '', 0, 0], 'a wave from before knows no swept light and no boss');
+  if (version < 13) assert.deepEqual([s.last.swept, s.last.boss, s.last.bosses, s.last.down], [0, '', 0, 0], 'a wave from before knows no swept light and no boss');
+  else assert.equal(s.last.swept, old.last.swept);
   assert.deepEqual(s.units.map(u => [u.type, u.tier]), old.units.map(u => [u.type, u.tier]));
   assert.deepEqual(s.items, old.items); assert.deepEqual(s.shop.offers, old.shop.offers);
   assert.deepEqual(s.last.by, old.last.by || {});
@@ -246,7 +247,10 @@ test('shop: selling pays the shown amount, new cards cost the shown amount, inte
   // What the texts say about interest is what the sim pays – also for the Bankhaus.
   const b = createState(1, { core: 'bank' });
   assert.ok(TEXT.cores.bank.plus.includes(`1 je ${interestPer(b)} Licht, bis ${interestCap(b)}`));
-  assert.ok(TEXT.tips.interest(interestPer(w), interestCap(w)).includes('Je 10') && TEXT.cards[4].lines[2].includes(`Je ${interestPer(w)}`) && TEXT.cards[4].lines[2].includes(`höchstens ${interestCap(w)}`));
+  assert.equal(TEXT.interestOf(3, interestPer(w), interestCap(w)), '+3 Zinsen (1 je 10 Licht)', 'the rule stands where the number stands');
+  assert.equal(TEXT.interestOf(5, interestPer(w), interestCap(w)), '+5 Zinsen (1 je 10 Licht, höchstens 5)');
+  assert.ok(file('src/ui.js').includes('TEXT.interestOf(last.interest, interestPer(state), interestCap(state))'));
+  assert.ok(TEXT.cards[4].lines[2].includes(`Je ${interestPer(w)}`) && TEXT.cards[4].lines[2].includes(`höchstens ${interestCap(w)}`));
 });
 
 test('HUD and end sheet: the clock counts whole seconds to zero; light, kills and the fallen wave are the run', () => {
@@ -315,11 +319,11 @@ test('lines of a running wave are short enough for their room in the band of the
     ...Object.keys(CONFIG.enemies).filter(t => CONFIG.enemies[t].boss).map(t => T.boss(TEXT.enemies[t].name)), ...names.map(n => G.unit(n))];
   for (const l of lines) { assert.equal(typeof l, 'string'); assert.ok(l.length <= 72, `${l.length} signs: ${l}`); }
   for (const t of Object.keys(CONFIG.enemies).filter(t => CONFIG.enemies[t].boss)) assert.ok(/Halte durch/.test(T.boss(TEXT.enemies[t].name)) && /Besiegst du ihn/.test(T.boss(TEXT.enemies[t].name)), 'a boss wave says what counts');
-  assert.ok(T.fade.includes(String(CONFIG.economy.fade)) && /Wellenende/.test(T.fade), 'light runs out, and what lies at the end is yours: said once');
+  assert.ok(/[Bb]lass/.test(T.fade) && /Wellenende/.test(T.fade), 'pale light runs out, and what lies at the end is yours: said once, while it can be seen');
 });
 
 test('what the shop says about the wave before: swept light, the boss – and armour says what it does to a hit, also below zero', () => {
-  assert.equal(TEXT.swept(9), 'davon Restlicht +9');
+  assert.equal(TEXT.swept(9), 'davon lag am Ende noch da: 9');
   assert.ok(TEXT.bossDown('Rammbock', CONFIG.enemies.ram.light).includes(`${CONFIG.enemies.ram.light} Licht`)); assert.ok(TEXT.bossLeft('Rammbock').includes('nicht besiegt'));
   assert.ok(TEXT.bossRule('Rammbock', 30).includes('30 Licht') && TEXT.bossRule('Rammbock', 30).includes('endet die Welle sofort'));
   assert.equal(TEXT.armorHit(-1), 'Treffer +1'); assert.equal(TEXT.armorHit(3), 'Treffer −3');
@@ -336,7 +340,9 @@ test('the picture: light lies still and shrinks before it goes out, a big light 
   assert.ok(/s\.val >= LOOK\.worth/.test(r) && CONFIG.look.worth <= CONFIG.enemies.brute.light, 'a Brocken, an Elite and a boss drop light that shows its number');
   assert.ok(/BOLT_TAIL/.test(r) && !/sprites\.bolt[^\n]*Math\.sin/.test(r), 'a bolt is a steady dot with a tail');
   assert.ok(!/shards[\s\S]{0,400}Math\.sin\(time/.test(r.slice(r.indexOf('Light lies still'), r.indexOf('drawUnits(state, fx, alpha, time)'))), 'light does not pulse');
-  assert.ok(/CONFIG\.field\.top/.test(r));
+  assert.ok(/ctx\.clip\(\)/.test(r) && /top: TOP/.test(r), 'the field is drawn below the band of the numbers only');
+  assert.ok(!/S\.near/.test(r), 'no ring around the core that nobody explains');
+  assert.ok(TEXT.signs.arc && TEXT.signs.bolt && /Kreis/.test(TEXT.values.collect.what), 'every sign of the field is in the lookup: the arc of life, the bolt, the dashed circle');
 });
 
 test('"So spielst du": at most five cards (goal, steering, light and shop, dangers, three tips), short lines, numbers from config.js', () => {

@@ -27,8 +27,9 @@ export function moveCore(state) {
   me.y = Math.min(H - lo, Math.max(Math.max(lo, C.top), me.y + me.vy * DT)); // the band under the numbers of the HUD stays free
 }
 
-/** Damage at the core from an enemy of `type` at (x, y). Returns false while the core is safe from the last hit. */
-export function hitCore(state, hit, type, x, y) {
+const KINDS = Object.keys(CONFIG.enemies);
+/** Damage at the core from an enemy of `type` at (x, y) – `bolt`: from its bolt. Returns false while the core is safe from the last hit. */
+export function hitCore(state, hit, type, x, y, bolt = false) {
   const rt = state.rt, me = rt.me;
   if (me.safe > 0) return false;
   me.safe = Math.round(C.safe * CONFIG.tickRate);
@@ -46,6 +47,7 @@ export function hitCore(state, hit, type, x, y) {
     const e = rt.enemies[i];
     if (e.alive && !CONFIG.enemies[e.type].boss && Math.hypot(e.x - me.x, e.y - me.y) < C.shove) e.kb = Math.round(C.shoveTime * CONFIG.tickRate);
   }
+  emit('hitBy', x, y, KINDS.indexOf(type), bolt ? 1 : 0); // who it was (the picture shows its sign beside the number)
   emit('coreHit', me.x, me.y, Math.atan2(y - me.y, x - me.x), state.demo ? 0 : dmg); // the show match behind the title costs nothing
   return true;
 }

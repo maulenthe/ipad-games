@@ -23,8 +23,10 @@ export const TEXT = {
   // HUD and shop.
   life: 'Leben', light: 'Licht', wave: 'Welle', seconds: 's',
   waveOf: (n, all) => `Welle ${n} von ${all}`, waveN: (n) => `Welle ${n}`,
-  done: (n) => `Welle ${n} geschafft`, interest: 'Zinsen', showFoes: 'Gegner ansehen', showBoss: 'Boss ansehen', // the button over "Welle n starten": what the next wave brings
-  swept: (n) => `davon Restlicht +${num(n)}`, // light that still lay on the field when the wave ended
+  done: (n) => `Welle ${n} geschafft`, showFoes: 'Gegner ansehen', showBoss: 'Boss ansehen', // the button over "Welle n starten": what the next wave brings
+  swept: (n) => `davon lag am Ende noch da: ${num(n)}`, // light that still lay on the field when the wave ended (it is part of the sum before)
+  interestOf: (n, per, cap) => `+${num(n)} Zinsen (1 je ${num(per)} Licht${n >= cap ? `, höchstens ${num(cap)}` : ''})`, // the rule stands where the number stands
+  beaten: 'besiegt', // the banner when a boss falls: its name above
   bossDown: (name, light) => `${name} besiegt (${num(light)} Licht)`, bossLeft: (name) => `${name} nicht besiegt`,
   // Before a boss wave (the list of its enemies) and after a won run.
   bossRule: (name, light) => `Boss-Welle: Halte durch, bis die Uhr abläuft. Besiegst du den ${name}, endet die Welle sofort und er lässt ${num(light)} Licht fallen.`,
@@ -81,11 +83,10 @@ export const TEXT = {
   tips: {
     foe: (name, tip) => `Neu: ${name}. ${tip}`,
     boss: (name) => `${name}: Halte durch bis 0. Besiegst du ihn, endet die Welle sofort.`,
-    fade: `Licht erlischt nach ${num(E.fade)} s. Der Rest am Wellenende gehört dir.`,
-    interest: (per, cap) => `Zinsen: Je ${per} gespartes Licht bringen 1 dazu, höchstens ${cap}.`,
+    fade: 'Blasses Licht erlischt gleich. Was am Wellenende liegt, gehört dir.',
     star: 'Gleiche Einheit noch einmal kaufen: ein Stern mehr.',
     refill: 'Jede Welle beginnt mit vollem Leben.',
-    safe: 'Nach einem Treffer bist du kurz geschützt: Der weiße Ring läuft ab.',
+    safe: 'Ein Treffer stößt Gegner weg und schützt dich kurz (weißer Ring).',
     hit: 'Ein Gegner blitzt weiß auf, wenn er getroffen wird.',
     prices: 'Mit jeder Welle werden die Karten etwas teurer.',
     reroll: `„Neue Karten“ kostet bei jedem Tipp ${C.shop.rerollStep} Licht mehr, im nächsten Shop wieder ${C.shop.rerollBase}.`,
@@ -121,14 +122,14 @@ export const TEXT = {
     dmg: { name: 'Schaden', what: 'So viel härter treffen deine Einheiten.' },
     speed: { name: 'Einheiten-Tempo', what: 'Deine Einheiten fliegen schneller und feuern öfter.' },
     move: { name: 'Lauftempo', what: 'So viel schneller läufst du.' },
-    collect: { name: 'Sammelradius', what: 'So viel weiter fliegt Licht zu dir.' },
+    collect: { name: 'Sammelradius', what: 'Der gestrichelte Kreis um dich: Licht darin fliegt zu dir.' },
     armor: { name: 'Rüstung', what: 'So viel weniger kostet jeder Treffer. Im Minus: mehr.' },
   },
   signs: {
     light: { name: 'Licht', what: 'Dein Geld. Eine Zahl daneben zeigt seinen Wert.' },
-    ring: { name: 'Sammelkreis', what: 'Licht in diesem Kreis fliegt zu dir.' },
     cross: { name: 'Kreuz', what: 'Hier erscheint gleich ein Gegner.' },
     lane: { name: 'Band', what: 'Hier stößt gleich ein Gegner durch: Geh zur Seite.' },
+    arc: { name: 'Bogen am Gegner', what: 'Sein Leben. Je kürzer, desto weniger.' },
     bolt: { name: 'Kugel', what: 'Heller Punkt mit Schweif. Langsam: Lauf quer.' },
     star: { name: 'Sterne', what: `Stärke einer Einheit, ★ bis ${'★'.repeat(C.tier.max)}.` },
   },

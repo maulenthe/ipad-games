@@ -4,7 +4,7 @@
 import { CONFIG } from './config.js';
 import { TEXT, num, pct } from './texts.js';
 import { rerollCost, sellValue, boardBlock, owned, powerOf } from './sim/shop.js';
-import { values } from './sim/mods.js';
+import { values, interestPer, interestCap } from './sim/mods.js';
 import { waveDef, bossOf, secondsLeft } from './sim/waves.js';
 import { slotCount } from './sim/state.js';
 import { coreOpen, dangerOpen, menuOpen } from './sim/meta.js';
@@ -50,6 +50,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
   }
 
   root.addEventListener('click', (e) => {
+    if (e.target.matches('.overlay.dim') && e.target.querySelector('.foes')) { act('no'); return; } // a tap beside the list of enemies closes it
     const el = e.target.closest('[data-act]');
     if (!el || !root.contains(el)) return;
     act(el.dataset.act, el.dataset.arg === undefined ? el.dataset.tab : Number(el.dataset.arg), el);
@@ -144,7 +145,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       menuBtn.hidden = mode !== 'wave' && mode !== 'shop';
       shop.classList.toggle('away', mode !== 'shop');
       root.classList.toggle('in-shop', mode === 'shop');
-      if (mode !== 'wave') banner.classList.remove('show');
+      if (mode !== 'wave' && mode !== 'end') banner.classList.remove('show');
       if (mode !== 'wave' && mode !== 'shop') { ui.say(null); ui.mark(''); }
     },
 
@@ -177,7 +178,7 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       // What the wave brought: all light of the wave, the part that was swept up at its end, interest – and its boss.
       const beat = !last.boss ? '' : `<span class="boss${last.down ? ' down' : ''}">${last.down ? TEXT.bossDown(TEXT.enemies[last.boss].name, last.down * CONFIG.enemies[last.boss].light) : TEXT.bossLeft(TEXT.enemies[last.boss].name)}</span>`;
       shop.innerHTML = `
-        <header><h2>${TEXT.done(state.wave - 1)}</h2><span class="got"><b class="num">${LT}+${num(last.collected)}</b>${last.swept ? `<span>${TEXT.swept(last.swept)}</span>` : ''}${last.interest ? `<span>+${num(last.interest)} ${TEXT.interest}</span>` : ''}${beat}</span>
+        <header><h2>${TEXT.done(state.wave - 1)}</h2><span class="got"><b class="num">${LT}+${num(last.collected)}</b>${last.swept ? `<span>${TEXT.swept(last.swept)}</span>` : ''}${last.interest ? `<span>${TEXT.interestOf(last.interest, interestPer(state), interestCap(state))}</span>` : ''}${beat}</span>
           <button class="btn small reroll${cost > state.light ? ' off' : ''}" data-act="reroll">${TEXT.reroll} <span class="num">${LT}${num(cost)}</span></button>
           <span class="purse">${LT}<b class="num">${num(state.light)}</b></span></header>
         <div class="cards">${state.shop.offers.map((o, i) => card(state, o, i, i === view.offer)).join('')}</div>
@@ -261,11 +262,12 @@ export function createUi(root, { iconUrl, drawMini, drawHelp, act }) {
       el.classList.add('deny');
     },
 
-    banner(state) {
-      const boss = bossOf(state.wave, state.danger);
+    /** The banner of a wave: its number (a boss wave: the name of the boss). `beaten` = a boss has just fallen: "Rammbock besiegt". */
+    banner(state, beaten = '') {
+      const boss = beaten || bossOf(state.wave, state.danger);
       banner.querySelector('.label').textContent = boss ? TEXT.enemies[boss].name : TEXT.wave;
-      banner.classList.toggle('boss', !!boss);
-      banner.querySelector('.num').textContent = num(state.wave);
+      banner.classList.toggle('boss', !!boss); banner.classList.toggle('word', !!beaten);
+      banner.querySelector('.num').textContent = beaten ? TEXT.beaten : num(state.wave);
       banner.classList.remove('show'); banner.getBoundingClientRect(); banner.classList.add('show');
     },
 

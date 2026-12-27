@@ -26,7 +26,8 @@ export function createFx() {
     sinceNum: 9,        // seconds since the last number splinter
     joltT: 9, joltLen: 1, joltAmp: 0, joltAng: 0, // the picture is pushed `joltAmp` px towards `joltAng`, fading over `joltLen` s
     warnT: 9,           // a boss is about to arrive
-    dmgs: Array.from({ length: DMGS }, () => ({ t: 9, x: 0, y: 0, text: '', own: false })), dmgAt: 0,
+    dmgs: Array.from({ length: DMGS }, () => ({ t: 9, x: 0, y: 0, text: '', own: false, kind: -1, bolt: false })), dmgAt: 0,
+    byKind: -1, byBolt: false, // who hit the core last (index into CONFIG.enemies, or its bolt)
     boom: 9, boomX: 0, boomY: 0,
     ring: 9,            // seconds since the wave-start ring left the core
     took: 9,            // seconds since the core took light (it flashes gold)
@@ -48,7 +49,7 @@ export function createFx() {
   }
   const ALL = Math.PI * 2;
   function jolt(kind, ang) { const [amp, len] = F.jolt[kind]; fx.joltT = 0; fx.joltAmp = amp; fx.joltLen = len; fx.joltAng = ang; }
-  const num = (x, y, text, own) => { const n = fx.dmgs[fx.dmgAt]; fx.dmgAt = (fx.dmgAt + 1) % DMGS; n.t = 0; n.x = x; n.y = y; n.text = text; n.own = own; };
+  const num = (x, y, text, own) => { const n = fx.dmgs[fx.dmgAt]; fx.dmgAt = (fx.dmgAt + 1) % DMGS; n.t = 0; n.x = x; n.y = y; n.text = text; n.own = own; n.kind = own ? fx.byKind : -1; n.bolt = own && fx.byBolt; };
   const pulse = (x, y, r, slot) => { const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = r; p.slot = slot; };
 
   /** Listener for sim/events.js. */
@@ -64,6 +65,7 @@ export function createFx() {
       case 'hit': burst(2, x, y, a, 1.2, 80, 220, EMBER, 0.18); break;
       case 'kill': burst(7 + Math.min(5, b / 5 | 0), x, y, a, 1.5, 120, 460, EMBER, 0.36); break;
       case 'fade': burst(4, x, y, 0, ALL, 40, 160, EMBER, 0.4); break; // the wave is over: what is left falls apart
+      case 'hitBy': fx.byKind = a; fx.byBolt = !!b; break;
       case 'coreHit': // the frame flashes, a ring throws the pack back, splinters fly towards the blow
         fx.coreHit = 0; fx.x = x; fx.y = y; jolt('coreHit', a + Math.PI);
         burst(16, x, y, a, 2.4, 120, 420, EMBER, 0.45);

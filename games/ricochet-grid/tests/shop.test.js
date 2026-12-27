@@ -88,3 +88,21 @@ test('short words: a unit says it in four words, an item in numbers', () => {
   for (const id of Object.keys(CONFIG.units)) { const u = TEXT.units[id]; assert.ok(u.name && u.text.split(' ').length <= 4 && u.special.split(' ').length <= 4, id); }
   for (const id of Object.keys(CONFIG.items)) assert.ok(TEXT.items[id] && Object.keys(CONFIG.items[id].fx).length <= 2, id);
 });
+
+test('"Neue Karten" brings new cards: none of the four that lay there comes back at once (while the stock lasts)', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = createState(seed); s.wave = 2 + (seed % 12); s.light = 999; toShop(s);
+    for (let n = 0; n < 6; n++) {
+      const before = s.shop.offers.map(o => o.type);
+      assert.ok(applyAction(s, { type: 'reroll' }));
+      const now = s.shop.offers.map(o => o.type);
+      assert.equal(new Set(now).size, now.length, 'four different cards');
+      for (const t of now) assert.ok(!before.includes(t), `seed ${seed}: ${t} came back at once (${before} → ${now})`);
+    }
+  }
+  // A small stock (full board, most units at ★★★★): rather a card again than an empty place.
+  const s = createState(3); s.wave = 9; s.light = 999; toShop(s);
+  for (const t of ['orbiter', 'gunner', 'shuttle', 'tracer', 'pulsar']) addUnit(s, t);
+  for (const u of s.units.slice(0, 5)) u.tier = CONFIG.tier.max;
+  for (let n = 0; n < 5; n++) { assert.ok(applyAction(s, { type: 'reroll' })); assert.equal(s.shop.offers.length, CONFIG.shop.offers); for (const o of s.shop.offers) assert.ok(o && (CONFIG.units[o.type] || CONFIG.items[o.type])); }
+});

@@ -30,21 +30,21 @@ Kein Dauer-Fortschritt über Partien außer den vorhandenen Kernen und Gefahr-St
 Die Schritte sind Daten in `CONFIG.guide.steps`, die Sätze stehen in `texts.js`, die Logik in `guide.js`. Immer ein Satz, am Ding selbst:
 1. Ziel („Du bist der Kern: Überlebe 20 Wellen“, Ring am Kern). Der Satz bleibt, bis der Spieler „Weiter“ tippt oder das Feld berührt.
 2. Die eigene Einheit, bevor sie fliegt: „Das ist dein Läufer. Er kämpft allein, du lenkst nur den Kern.“ (Ring am Läufer, wartet auf „Los“).
-3. Steuerung: Ein Finger schiebt ein Stück und bleibt liegen, ein blasser Kern läuft weiter; zurück zur Mitte: Er steht. Die Welle wartet auf den ersten Zug. Danach: „Lass los oder schieb zurück: Der Kern bleibt stehen.“ Der erste Gegner kommt erst 4 Sekunden später.
-4. Wirkung, jeweils im Moment: das erste Kreuz („Hier erscheint gleich ein Gegner“, Ring am Kreuz), Gegner bekommen Ringe („Orange ist Gefahr“), beim ersten Treffer der Läufer, dann das Licht mit dem Sammelkreis („Licht im gestrichelten Kreis fliegt zu dir“). In den letzten 6 Sekunden leuchtet die Uhr.
+3. Steuerung: Ein Finger schiebt ein Stück und bleibt liegen, ein blasser Kern läuft weiter; zurück zur Mitte: Er steht. Die Welle wartet auf den ersten Zug. Danach: „Lass los oder schieb zurück: Der Kern bleibt stehen.“ Das erste Kreuz kommt 2,5 Sekunden später und bleibt 4 Sekunden stehen.
+4. Wirkung, jeweils im Moment: das erste Kreuz („Hier erscheint gleich ein Gegner“, Ring am Kreuz; der Satz steht genau so lange wie das Kreuz), Gegner bekommen Ringe („Orange ist Gefahr“), beim ersten Treffer der Läufer, dann das Licht mit dem Sammelkreis („Licht im gestrichelten Kreis fliegt zu dir“). In den letzten 6 Sekunden leuchtet die Uhr.
 5. Kaufen: Ein Finger tippt auf eine bezahlbare Karte, dann auf „Kaufen“. Nach dem Kauf einer Einheit: was der zweite Stern bringt. Dann „Welle 2 starten“. Vor dem ersten Kauf startet die Welle nicht. Was die Welle brachte (mit Restlicht), bleibt oben rechts sichtbar.
 6. Verlieren: Zu Beginn von Welle 2 leuchtet das Leben („Bei 0 ist die Partie vorbei“).
 - Sätze, auf die die Welle wartet, stehen groß unter der Kopfleiste. In der laufenden Welle steht jeder Satz in der Kopfleiste, zwischen Uhr und Licht. „Einführung überspringen“ steht im Menü, nie neben „Weiter“.
 - Nach 8 Sekunden ohne die verlangte Handlung zeigt sich der Schritt noch einmal deutlicher.
 - Die Partie verzeiht: Welle 1 ist nicht verlierbar, dauert 30 statt 20 Sekunden, ihr Licht verlischt nicht und sie bringt mindestens 15 Licht. Bis Welle 5 kosten Treffer 30 % weniger.
-- **Einmal gesagt, wenn es passiert** (`CONFIG.tips`, eine Zeile zur Zeit): jede neue Gegner-Art, volles Leben je Welle, Schutz nach einem Treffer (weißer Ring), weißes Aufblitzen, Licht erlischt (der Rest am Wellenende gehört dir), Zinsen, die Zahl an den Einheiten, zweiter Stern, steigende Preise, Preis von „Neue Karten“. Nach dem Schließen mitten in einer Welle: „Welle n beginnt neu.“
+- **Einmal gesagt, wenn es passiert** (`CONFIG.tips`, eine Zeile zur Zeit; sie gilt erst als gesagt, wenn sie ihre Zeit stand): jede neue Gegner-Art, volles Leben je Welle (nur in den ersten 10 Sekunden einer Welle), Stoß und Schutz nach einem Treffer, weißes Aufblitzen, blasses Licht erlischt (mit Ring am Licht), die Zahl an den Einheiten, zweiter Stern, steigende Preise, Preis von „Neue Karten“. Nach dem Schließen mitten in einer Welle: „Welle n beginnt neu.“
 
 ## Kern
 
-- **Das Band der Kopfleiste (`CONFIG.field.top`, feine Linie):** Darüber stehen Leben, Uhr, Licht und der Satz des Spiels. Kein Kreuz, kein Gegner, keine Kugel und kein Licht ist je in diesem Band; der Kern bleibt darunter (`CONFIG.core.top`). Nur eigene Einheiten fliegen hindurch. Nichts Gefährliches liegt hinter einer Anzeige.
-- Ein Treffer zeigt am Kern, was er kostet („−9“).
+- **Das Feld endet unter der Kopfleiste (`CONFIG.field.top`):** Darüber stehen Leben, Uhr, Licht und der Satz des Spiels auf glattem Glas. Der Rahmen des Feldes beginnt darunter. Kreuze, Gegner, Kugeln, Licht, eigene Einheiten (sie prallen dort ab) und Schüsse bleiben im Feld; gezeichnet wird nur dort. Nichts liegt hinter einer Anzeige.
+- Ein Treffer zeigt am Kern, was er kostet und wer es war („−9“ und das Zeichen der Gegner-Art oder der Kugel).
 - 100 Leben (Prisma 115), 300 px/s. Eine Berührung oder Kugel kostet Leben, danach 0,7 s geschützt (blasser Kern, ein Ring läuft ab); der Treffer wirft die Gegner in der Nähe zurück.
-- Licht im Sammelradius fliegt zum Kern. Liegen gelassenes Licht erlischt nach 9 Sekunden (in den letzten 2,5 schrumpft es). Was am Wellenende noch liegt, wird eingesammelt; der Shop nennt es („davon Restlicht +9“). Licht ab 3 Wert trägt seine Zahl.
+- Licht im Sammelradius fliegt zum Kern. Liegen gelassenes Licht erlischt nach 9 Sekunden (in den letzten 2,5 schrumpft es). Was am Wellenende noch liegt, wird eingesammelt; der Shop nennt es („davon lag am Ende noch da: 9“). Zinsen tragen ihre Regel („+2 Zinsen (1 je 10 Licht)“). Licht ab 3 Wert trägt seine Zahl.
 - Der Stick erscheint unter dem Finger. Ein zweiter Finger ändert nichts. Läuft der Kern unter den Finger, zeigt ihn ein Ring.
 
 ## Einheiten (höchstens 6, gleiche werden ★★ bis ★★★★)
@@ -84,7 +84,9 @@ Orange bis Rot. Sie kommen vom Rand und aus dem Feld, immer 0,85 s vorher angek�
 | Rammbock (Welle 10) | rammt quer durchs Feld, ruft Schwärme, wirft unter halbem Leben Kugeln im Kreis | Bahn lesen |
 | Gegen-Kern (Welle 20) | Spirale aus Kugeln, rückt den Rahmen nach innen | mitlaufen |
 
-**Boss-Wellen:** Es zählt, bis zum Ende der Uhr zu überleben. Fällt der Boss vorher, endet die Welle sofort und er lässt sein Licht fallen (Rammbock 30, Gegen-Kern 40). Das sagt die Liste vor der Welle, eine Zeile zu ihrem Beginn, und der Shop danach nennt das Ergebnis („Rammbock besiegt (30 Licht)“ oder „Rammbock nicht besiegt“).
+**Boss-Wellen:** Es zählt, bis zum Ende der Uhr zu überleben. Fällt der Boss vorher, endet die Welle im selben Augenblick (nichts tut mehr weh, „Rammbock besiegt“ steht 1,3 Sekunden) und er lässt sein Licht fallen (Rammbock 30, Gegen-Kern 40). Das sagt die Liste vor der Welle, eine Zeile zu ihrem Beginn, und der Shop danach nennt das Ergebnis („Rammbock besiegt (30 Licht)“ oder „Rammbock nicht besiegt“).
+
+**Neue Karten:** Die vier Karten, die gerade lagen, kommen beim Tausch nicht sofort wieder (solange der Vorrat reicht).
 
 ## Kerne und Gefahr
 

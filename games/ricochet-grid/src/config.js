@@ -1,11 +1,12 @@
 // Ricochet Grid – every balance value and the version live here (CLAUDE.md: no magic numbers in code).
 // No words for the player in here: every text lives in texts.js and takes its numbers from this file.
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
-// `field.top` = the band of the numbers (Leben, Uhr, Licht) at the upper edge: no enemy, no sign of an arrival, no bolt
-// and no light is ever above this line, and the lines the game says stand inside it – nothing hides behind the display.
+// `field.top` = the band of the numbers (Leben, Uhr, Licht) at the upper edge. The field ends at its lower edge for
+// everything: enemies, signs of an arrival, bolts, light and the player's units (they bounce there). The lines the
+// game says stand inside the band – nothing hides behind the display.
 
 export const CONFIG = {
-  version: '0.19.0',
+  version: '0.20.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40, top: 84 },
@@ -80,7 +81,7 @@ export const CONFIG = {
   apart: 0.5,           // enemies that overlap push each other apart by this share per tick
   look: { dim: 0.78, far: 620, near: 260, lifeFrom: 40, worth: 3 }, // far enemies are quieter lines · light worth `worth` or more shows its number
   shrink: 55,           // Gegen-Kern: every stage moves the frame in by this much on all four sides
-  hpGrowth: 0.17,       // enemy life grows by this share per wave after wave 1 …
+  hpGrowth: 0.21,       // enemy life grows by this share per wave after wave 1 … (0.17 until v0.19: the field now ends under the band, bouncers meet more)
   hpGrowth2: 0.04,     // … plus this share times the square of the waves passed
   speedGrowth: 0.008,   // enemies walk faster by this share per wave after wave 1
   hitGrowth: 0.04,      // … and hit harder
@@ -186,13 +187,13 @@ export const CONFIG = {
   // The run itself forgives: wave 1 cannot be lost, its light does not go out and it pays at least `light` (enough for
   // the first card, so the first shop always teaches buying); hits cost `hit` of their damage through wave `until`.
   guide: {
-    nudge: 8, ease: { hit: 0.7, until: 5, light: 15, more: 10, wait: 4 }, // `more` = seconds the first wave lasts longer · `wait` = its first enemy comes this much later (time to learn the finger)
+    nudge: 8, ease: { hit: 0.7, until: 5, light: 15, more: 10, wait: 2.5, cross: 4 }, // `more` = seconds the first wave lasts longer · `wait` = its first sign of an arrival comes this much later (time to learn the finger) · `cross` = and stands this long (the sentence about it is read while it is there)
     steps: [
       { id: 'goal', at: 'wave', hold: true, mark: 'core' },       // stays until the player says "Weiter" or touches the field
       { id: 'mate', at: 'wave', hold: true, mark: 'unit' },       // the unit is yours and fights alone: said before it flies
       { id: 'move', at: 'wave', hold: true, mark: 'finger' },     // until the finger pulls
       { id: 'stop', at: 'wave', time: 4, mark: '' },              // letting go stops the core
-      { id: 'cross', at: 'wave', time: 4, mark: 'cross' },        // the first sign of an arrival stands on the field
+      { id: 'cross', at: 'wave', time: 6, mark: 'cross' },        // only while a sign of an arrival stands on the field (at most `time`)
       { id: 'dodge', at: 'wave', mark: 'foe' },                   // enemies are on the field
       { id: 'unit', at: 'wave', time: 4, mark: 'unit' },          // at the first kill: the unit fights by itself
       { id: 'light', at: 'wave', mark: 'light', need: 3 },
@@ -201,14 +202,14 @@ export const CONFIG = {
       { id: 'buy', at: 'shop', mark: 'buy' },
       { id: 'star', at: 'shop', time: 6, mark: 'star' },          // a unit was bought: what its star means
       { id: 'go', at: 'shop', mark: 'go' },
-      { id: 'life', at: 'wave', time: 6, mark: 'life' },
+      { id: 'life', at: 'wave', time: 4, mark: 'life' },
     ],
   },
   // One line the first time something shows up (kept in the lasting progress): every enemy kind when its wave starts,
-  // and the things in `keys`. `time` = seconds a line stays in a wave · `hold` = seconds a line of the shop stays at
+  // and the things in `keys` (`start` = a line about the start of a wave is said in its first seconds or next time). `time` = seconds a line stays in a wave · `hold` = seconds a line of the shop stays at
   // least (then the next tap takes it away) · `max` = lines that may wait at once.
-  tips: { time: 5, hold: 2, max: 4, keys: ['refill', 'safe', 'hit', 'fade', 'interest', 'dealt', 'star', 'prices', 'reroll'] },
-  finale: { won: 1.4, lost: 1.6 }, // seconds of the end scene before the end sheet (a tap skips it)
+  tips: { time: 5, hold: 2, max: 4, start: 10, keys: ['refill', 'safe', 'hit', 'fade', 'dealt', 'star', 'prices', 'reroll'] },
+  finale: { won: 1.4, lost: 1.6, boss: 1.3 }, // seconds of the end scene before the end sheet (a tap skips it) · `boss` = a boss fell: its name stands this long before the shop
   demo: { units: ['runner', 'orbiter', 'gunner', 'tracer'], wave: 3 }, // title: a quiet show match behind the name
   save: { slug: 'ricochet-grid' },
   // Weight of a blow (fx.js, only the picture – the sim never waits). A blow is heavy when it takes `share` of the

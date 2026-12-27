@@ -31,7 +31,9 @@ test('order: goal, the own unit, steering, the cross, danger, what the unit does
   pass(g, see, 1); assert.equal(g.id(), 'stop', 'it waits for the finger to let go');
   see.pulling = false; pass(g, see, 0.6); assert.equal(g.id(), '', 'the core stood once');
   see.marks = true; g.update(0.1, see); assert.equal(g.id(), 'cross', 'the first sign of an arrival is explained while it stands there');
-  see.marks = false; see.foes = 3; pass(g, see, 4.2); g.update(0.1, see); assert.equal(g.id(), 'dodge', 'enemies are on the field');
+  pass(g, see, 3); assert.equal(g.id(), 'cross', 'the sentence stays as long as the cross');
+  see.marks = false; see.foes = 3; g.update(0.1, see); assert.equal(g.id(), '', 'the cross is gone: so is its sentence');
+  g.update(0.1, see); assert.equal(g.id(), 'dodge', 'enemies are on the field');
   see.marks = true; pass(g, see, 5); assert.equal(g.id(), 'dodge', 'the cross is not said twice');
   see.kills = 1; see.lying = 1; g.update(0.1, see); assert.equal(g.id(), 'unit', 'the first kill is the moment to say that the unit fights by itself');
   pass(g, see, 4.1); g.update(0.1, see); assert.equal(g.id(), 'light');
@@ -124,6 +126,12 @@ test('the guided run forgives: wave 1 cannot be lost and pays for a first card, 
     beginWave(s);
     assert.equal(s.rt.endTick, (CONFIG.waveTable[0].len + CONFIG.guide.ease.more) * CONFIG.tickRate, 'the first wave of the guided run lasts longer');
     assert.ok(s.rt.spawns[0].tick >= CONFIG.guide.ease.wait * CONFIG.tickRate, 'its first enemy waits until the finger is learnt');
+    { // the very first cross stands long enough to read its sentence; the later ones come as always
+      const t = createState(seed, { intro: true }); beginWave(t);
+      const stands = () => { while (!t.rt.marks.some(m => m.alive)) step(t); const m = t.rt.marks.find(o => o.alive), from = t.rt.waveTick; while (m.alive) step(t); return (t.rt.waveTick - from) / CONFIG.tickRate; };
+      assert.ok(Math.abs(stands() - CONFIG.guide.ease.cross) < 0.1, 'the first cross of the guided run stands four seconds'); assert.ok(CONFIG.guide.ease.cross >= 3.5);
+      assert.ok(stands() < 1, 'the second one stands as always');
+    }
     assert.ok(s.rt.spawns.at(-1).tick + CONFIG.mark.time * CONFIG.tickRate < s.rt.endTick - 5 * CONFIG.tickRate, 'and its last one has come well before the clock runs out');
     while (s.phase === 'wave') step(s); // nobody touches the glass
     assert.equal(s.phase, 'shop', `seed ${seed}: the first wave of the guided run ends in the shop`);

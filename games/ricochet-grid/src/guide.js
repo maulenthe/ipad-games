@@ -63,7 +63,7 @@ export function createGuide() {
     else if (id === 'move') { if (see.pulling) go('stop'); }
     else if (see.left <= CLOCK) { if (id !== 'clock') go('clock'); }
     else if (id === 'stop') { if ((!see.pulling && g.t > 0.4) || g.t >= step.time) rest(); }
-    else if (id === 'cross') { if (g.t >= step.time) rest(); }
+    else if (id === 'cross') { if (!see.marks || g.t >= step.time) rest(); } // it stands exactly while a cross does
     else if (id === 'dodge') { if (see.kills > 0) go('unit'); }
     else if (id === 'unit') { if (g.t >= step.time) rest(); }
     else if (id === 'light') { if (see.collected >= step.need) rest(); }

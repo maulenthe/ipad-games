@@ -6,7 +6,7 @@ import { hurt } from './enemies.js';
 import { value } from './mods.js';
 
 const DT = 1 / CONFIG.tickRate;
-const { w: W, h: H } = CONFIG.field;
+const { w: W, h: H, top: TOP } = CONFIG.field; // TOP = upper edge of the field (the band of the numbers lies above it)
 const PAUSE = CONFIG.ramPause * CONFIG.tickRate;
 const MAX = CONFIG.tier.max;
 /** Difference of two angles in (-π, π]. */
@@ -101,8 +101,10 @@ export function moveUnit(state, u, slot) {
         if (u.type === 'runner' && u.tier === MAX) u.hot = true;
         emit('bounce', touch.x, touch.y, side, slot);
       }
+      return;
     }
   }
+  if (u.y < TOP + def.r) u.y = TOP + def.r; // units that hang on the core slide along the upper edge of the field
 }
 
 /** Where the last advance() touched the frame. */
@@ -117,7 +119,8 @@ export function advance(u, inset = 0) {
   const sx = Math.abs(u.vx) * DT + 1e-6, sy = Math.abs(u.vy) * DT + 1e-6;
   if (u.x < r && u.vx < 0) { if (r - u.x < sx) u.x = 2 * r - u.x; u.vx = -u.vx; side = 3; touch.x = I; touch.y = u.y; }
   else if (u.x > W - r && u.vx > 0) { if (u.x - W + r < sx) u.x = 2 * (W - r) - u.x; u.vx = -u.vx; side = 1; touch.x = W - I; touch.y = u.y; }
-  if (u.y < r && u.vy < 0) { if (r - u.y < sy) u.y = 2 * r - u.y; u.vy = -u.vy; side = 0; touch.x = u.x; touch.y = I; }
+  const top = Math.max(r, TOP + r - I); // the upper edge of the field is the lower edge of the band of the numbers
+  if (u.y < top && u.vy < 0) { if (top - u.y < sy) u.y = 2 * top - u.y; u.vy = -u.vy; side = 0; touch.x = u.x; touch.y = Math.max(I, TOP); }
   else if (u.y > H - r && u.vy > 0) { if (u.y - H + r < sy) u.y = 2 * (H - r) - u.y; u.vy = -u.vy; side = 2; touch.x = u.x; touch.y = H - I; }
   return side;
 }
@@ -237,7 +240,7 @@ export function moveShots(state) {
     if (!s.alive) continue;
     s.px = s.x; s.py = s.y;
     s.x += s.vx * DT; s.y += s.vy * DT; s.life -= DT;
-    if (s.x < 0 || s.y < 0 || s.x > W || s.y > H || s.life <= 0) { s.alive = false; continue; }
+    if (s.x < 0 || s.y < TOP || s.x > W || s.y > H || s.life <= 0) { s.alive = false; continue; }
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];
       if (!e.alive || i === s.last) continue;

@@ -4,7 +4,7 @@ import { deflateSync, crc32 } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
 /** A player who has been through the guided run (most scenes start there). */
-const known = (page, runs = 1) => page.evaluate((runs) => { const g = window.__game; g.meta.guided = true; g.meta.runs = runs; for (const t of ['runner', 'swarm', 'charger', 'brute', 'shooter', 'divider', 'elite', 'ram', 'anticore', 'interest', 'star']) g.meta.seen[t] = true; }, runs);
+const known = (page, runs = 1) => page.evaluate((runs) => { const g = window.__game; g.meta.guided = true; g.meta.runs = runs; for (const t of ['runner', 'swarm', 'charger', 'brute', 'shooter', 'divider', 'elite', 'ram', 'anticore', 'star', 'refill', 'safe', 'hit', 'fade']) g.meta.seen[t] = true; }, runs);
 // A real wave as it comes: `units` = [type, stars], `sec` seconds played by the bot that dodges (tests/bots.js).
 const play = async (page, wave, sec, units, items = [], pick = true) => {
   await known(page);
@@ -152,6 +152,18 @@ export default {
   bossLeft: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game, s = g.state; s.wave = 11; s.last = { wave: 10, collected: 21, interest: 2, damage: 61, by: {}, swept: 4, boss: 'ram', bosses: 1, down: 0 }; g.showShop(false); }); await page.waitForTimeout(300); },
   // Before a boss wave: the button says "Boss", the list says what counts.
   bossFoes: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game; g.state.wave = 10; g.showShop(false); }); await page.locator('.next').tap(); await page.waitForTimeout(400); },
+  // A boss falls: the wave ends at once, its name stands for a moment, then the shop.
+  bossDown: async (page) => {
+    await play(page, 10, 6, MID);
+    await page.evaluate(async () => {
+      clearInterval(window.__bot);
+      const { hurt } = await import('./src/sim/enemies.js');
+      const g = window.__game, s = g.state, boss = s.rt.enemies.find(e => e.alive && e.type === 'ram');
+      if (!boss) throw new Error('no boss on the field');
+      hurt(s, boss, 1e6, 0);
+    });
+    await page.waitForTimeout(650);
+  },
   // A hit on the core shows what it cost; a big light shows what it is worth; light that runs out shrinks.
   hit: async (page) => {
     await play(page, 6, 9, EARLY);
@@ -191,7 +203,7 @@ export default {
 
   // What the next wave brings (a tap on its signs), a line that is said once, coming back into a wave that was running.
   foes: async (page) => { await shop(page, OFFERS, -1); await page.locator('.next').tap(); await page.waitForTimeout(400); },
-  shopTip: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game; for (const k of ['interest', 'dealt', 'star', 'prices']) delete g.meta.seen[k]; g.saver.save(g.state); g.act('quit'); g.act('resume'); }); await page.waitForTimeout(900); },
+  shopTip: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game; for (const k of ['dealt', 'star', 'prices']) delete g.meta.seen[k]; g.saver.save(g.state); g.act('quit'); g.act('resume'); }); await page.waitForTimeout(900); },
   again: async (page) => { await shop(page, OFFERS, -1); await page.evaluate(() => { const g = window.__game; g.saver.save(g.state); g.meta.inWave = g.state.wave; g.saver.saveMeta(g.meta); g.act('quit'); g.act('resume'); }); await page.waitForTimeout(900); },
   // The core as high as it gets: the numbers of the HUD stay free and fully visible.
   top: async (page) => {

@@ -6,7 +6,7 @@ import { createSaver } from './engine/save.js';
 import { createStick } from './engine/stick.js';
 import { createState, addUnit } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
-import { recalc, interestPer, interestCap } from './sim/mods.js';
+import { recalc } from './sim/mods.js';
 import { owned, boardBlock, canBuy } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
@@ -135,8 +135,6 @@ function enterShop() {
   if (meta.inWave) { meta.inWave = 0; saver.saveMeta(meta); }
   // Said once, the first time it matters (the guided first shop has its own sentences).
   if (!guide.on) {
-    const last = state.last || { interest: 0, wave: 0 };
-    if (last.interest > 0) tip('interest');
     if (state.units.some(u => u.dealt > 0)) tip('dealt');
     if (state.shop.offers.some(o => o.kind === 'unit' && owned(state, o.type))) tip('star');
     if (state.wave >= 4) tip('prices');
@@ -176,12 +174,17 @@ function tip(key) {
   if ((meta.seen[key] && !EVERY[key]) || tips.includes(key) || tips.length >= CONFIG.tips.max) return;
   tips.push(key);
 }
+/** The line on the plate has stood its time: only now it counts as said (a line that a wave end cut off comes again). */
+function read() {
+  if (!note || EVERY[note.key] || meta.seen[note.key]) return;
+  meta.seen[note.key] = true; saver.saveMeta(meta);
+}
 /** The text and sign of a line. */
 function tipText(key) {
   if (CONFIG.enemies[key]) return { text: TEXT.tips.foe(TEXT.enemies[key].name, TEXT.enemies[key].tip), icon: renderer.iconUrl('enemy', key, 28) };
   const T = TEXT.tips;
   if (key === 'boss') { const b = bossOf(state.wave, state.danger); return { text: T.boss(TEXT.enemies[b].name), icon: renderer.iconUrl('enemy', b, 28) }; }
-  return { text: key === 'interest' ? T.interest(interestPer(state), interestCap(state)) : key === 'again' ? T.again(state.wave) : T[key], icon: '' };
+  return { text: key === 'again' ? T.again(state.wave) : T[key], icon: '', mark: key === 'fade' ? 'fade' : '' };
 }
 
 /** What the guide needs to see (reused: nothing is allocated per frame). */
@@ -194,7 +197,8 @@ function look() {
   see.lying = 0; see.marks = false;
   let fading = false;
   for (let i = 0; i < rt.shardTop; i++) { const s = rt.shards[i]; if (s.alive && !s.pull) { see.lying++; if (rt.waveTick - s.born > FADING) fading = true; } }
-  if (fading && !(state.intro && state.wave === 1)) tip('fade'); // the first light that runs out: said once
+  // The first light that runs out: said now, while it can be seen (before any line that waits), with a ring on it.
+  if (fading && !meta.seen.fade && !tips.includes('fade') && !(note && note.key === 'fade') && !(state.intro && state.wave === 1)) tips.unshift('fade');
   for (const m of rt.marks) if (m.alive) see.marks = true;
   see.offer = view.offer; see.afford = shop && canBuy(state, view.offer); see.bought = shop && boughtNow(); see.canBuy = shop && canBuyAny();
   see.unit = shop && state.shop.offers.some(o => o.sold && o.kind === 'unit');
@@ -234,13 +238,12 @@ function talk() {
     if (mark === 'card') arg = Math.max(0, state.shop.offers.findIndex((o, i) => canBuy(state, i)));
   } else {
     // The guide is silent: the next line that waits takes the plate (in a wave for a few seconds, in the shop until a tap).
-    if (note && note.until && time > note.until) note = null;
+    if (note && note.until && time > note.until) { read(); note = null; }
     if (!note && tips.length && !guide.on) {
       const key = tips.shift();
-      if (!meta.seen[key] || EVERY[key]) {
-        note = { ...tipText(key), since: time, until: wave ? time + CONFIG.tips.time : 0 };
-        if (!EVERY[key]) { meta.seen[key] = true; saver.saveMeta(meta); }
-      }
+      // A line about the start of a wave (its boss, a new enemy, the full life) is said in its first seconds – or next time.
+      const late = wave && (key === 'boss' || key === 'refill' || CONFIG.enemies[key]) && state.rt.waveTick > CONFIG.tips.start * CONFIG.tickRate;
+      if (!late && (!meta.seen[key] || EVERY[key])) note = { ...tipText(key), key, since: time, until: wave ? time + CONFIG.tips.time : 0 };
     }
     if (note) { text = note.text; icon = note.icon; }
   }
@@ -292,7 +295,7 @@ function closeSheet() {
 }
 
 function act(name, arg) {
-  if (view.inShop && !sheet && note && !note.until && time - note.since > CONFIG.tips.hold) note = null; // a line of the shop stays until a tap
+  if (view.inShop && !sheet && note && !note.until && time - note.since > CONFIG.tips.hold) { read(); note = null; } // a line of the shop stays until a tap
   switch (name) {
     case 'new': if (!coreOpen(meta, pick.core)) break; saver.clear(); startGame(null); break;
     // Title: core and danger of the next run.
@@ -362,9 +365,11 @@ function phaseChanged() {
   if (mode === 'title') { beginWave(state); return; }
   note = null; tips.length = 0;
   if (meta.inWave) { meta.inWave = 0; saver.saveMeta(meta); } // the wave is over: nothing begins anew
-  if (state.phase === 'shop') { // a breath: the light flies home before the shop opens
+  if (state.phase === 'shop') { // a breath: the light flies home before the shop opens; a fallen boss gets its moment
+    const beaten = state.last && state.last.down > 0 ? state.last.boss : '';
     setMode('end'); clearTimeout(endTimer);
-    endTimer = setTimeout(enterShop, 420);
+    if (beaten) ui.banner(state, beaten);
+    endTimer = setTimeout(enterShop, beaten ? CONFIG.finale.boss * 1000 : 420);
     return;
   }
   // The run is over (or won). A won run stays saved – it may go on.
@@ -414,7 +419,7 @@ const loop = createLoop({
     if (fx.freeze > 0) fx.freeze -= dt; // a boss falls: the picture holds its breath for 90 ms
     else if (!paused) { time += dt; fx.update(dt); }
     if (mode === 'game' && !paused && (wave || view.inShop)) says(dt);
-    view.guide.mark = mode === 'game' ? guide.mark() : ''; view.guide.t = guide.t; view.guide.bold = guide.bold; view.calm = calm.matches;
+    view.guide.mark = mode === 'game' ? guide.mark() || (note && !guide.on && note.mark) || '' : ''; view.guide.t = guide.t; view.guide.bold = guide.bold; view.calm = calm.matches;
     renderer.render(state, fx, run ? alpha : 1, time, view);
     if (mode === 'game') ui.frame(state, fx);
     ui.tick(time, calm.matches);
@@ -622,7 +627,10 @@ window.__smoke = () => {
   frame();
   if (!state.rt.marks.some(m => m.alive) || guide.id() !== 'cross') fail(`The first cross must be explained while it stands on the field (the guide stands at "${guide.id()}")`);
   check('first cross');
-  frame(45);
+  // The sentence stands exactly as long as the cross: long enough to read, and gone when the enemies stand there.
+  { const from = state.rt.waveTick; for (let i = 0; i < 600 && state.rt.marks.some(m => m.alive); i++) { update(); if (i % 6 === 0) frame(); } if (state.rt.waveTick - from < 3 * CONFIG.tickRate) fail('The first cross must stand long enough to be read about'); }
+  frame();
+  if (guide.id() === 'cross') fail('The sentence about the cross must go when no cross stands there any more');
   // The first kill is the moment for "your unit fights by itself".
   frame(6); state.stats.kills = 1; frame(); state.stats.kills = 0;
   if (guide.id() !== 'unit' || !$('.coach p').textContent.includes(TEXT.units[state.units[0].type].name)) fail(`At the first kill the guide must name the unit that fights (it stands at "${guide.id()}")`);
@@ -694,8 +702,13 @@ window.__smoke = () => {
   if (did[0][0] !== '123' || did[1][0] !== '62' || did[0][1] !== 'scaleX(1)' || did[1][1] !== 'scaleX(0.5)') fail(`The places must show the damage of the last wave (${JSON.stringify(did)})`);
   // Lines that are said once: they take the plate one after the other, stay through the first taps and never lie on a sheet.
   frame();
-  if ($('.coach').hidden || !(meta.seen.dealt || meta.seen.interest)) fail('The first shop after the guide must say one of the lines that are said once');
+  if ($('.coach').hidden || !$('.coach p').textContent.includes(TEXT.tips.dealt) || meta.seen.dealt) fail('The first shop after the guide must say the line about the numbers at the units (and it counts as said only when it has stood its time)');
   check('shop with a line');
+  // A line that was cut off before it could be read comes again; one that stood its time does not.
+  enterShop(); frame();
+  if (!$('.coach p').textContent.includes(TEXT.tips.dealt)) fail('A line that was cut off must come again');
+  time += CONFIG.tips.hold + 1; act('offer', -1); frame();
+  if (!meta.seen.dealt) fail('A line that stood its time and was tapped away counts as said');
   $('.next').click();
   if (!$('.next.btn')) fail('The way to the enemies of the next wave must look like a button');
   if (sheet !== 'foes' || $$('.foes .entry').length !== Object.keys(waveDef(state.wave, state.danger).mix).length || !$('.foes .entry b').textContent) fail('A tap on the signs of the next wave must name every enemy kind of it');
@@ -703,6 +716,8 @@ window.__smoke = () => {
   check('next wave');
   $('.foes [data-act="no"]').click();
   if (sheet) fail('"back" must close the list of the next wave');
+  $('.next').click(); $('.overlay.dim').click();
+  if (sheet) fail('A tap beside the list of the next wave must close it, too');
   // The menu opens from the shop, too: a real tap on its sign reaches it.
   { const r = $('.menu-btn').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!hit || !hit.closest('.menu-btn')) fail('In the shop a tap on the menu sign must reach it'); }
   $('.menu-btn').click();
@@ -781,6 +796,9 @@ window.__smoke = () => {
   run(200);
   if (!state.rt.alive && !state.stats.kills) fail('No enemies after three seconds');
   check('wave');
+  // A line about the start of a wave is not said in its middle: it waits for the next wave.
+  tips.length = 0; note = null; delete meta.seen.refill; tips.push('refill'); state.rt.waveTick = (CONFIG.tips.start + 2) * CONFIG.tickRate; frame();
+  if (note || meta.seen.refill) fail('"Jede Welle beginnt mit vollem Leben" must not be said in the middle of a wave');
   };
   pass();
   // Once more with a foreign font and larger type: the real device has other metrics than this browser.

@@ -14,10 +14,11 @@ Stand v0.18: nur Wörter, die der Spieler im Spiel liest. Die Texte selbst stehe
 | Schaden | So viel härter treffen deine Einheiten. |
 | Einheiten-Tempo | Deine Einheiten fliegen schneller und feuern öfter. |
 | Lauftempo | So viel schneller läufst du. |
-| Sammelradius | So weit fliegt Licht zu dir (gestrichelter Kreis). |
+| Sammelradius | Der gestrichelte Kreis um dich: Licht darin fliegt zu dir. |
 | Rüstung | Jeder Treffer kostet so viel weniger Leben. Im Minus kostet er mehr („Treffer +1“). |
-| Restlicht | Licht, das am Ende der Welle noch lag. Es wird eingesammelt; der Shop nennt es. |
-| Sammelkreis | Der gestrichelte Kreis um den Kern: Licht darin fliegt zu dir. |
+| „lag am Ende noch da“ | Licht, das am Ende der Welle noch lag. Es wird eingesammelt; der Shop nennt es. |
+| Zinsen | 1 Licht je 10 gespartes Licht nach jeder Welle, höchstens 5. Steht mit der Regel im Shop. |
+| Bogen am Gegner | Das Leben eines zähen Gegners oder Bosses. Er wird kürzer. |
 | Bremse | So viel langsamer sind Gegner im Kreis des Ankers. |
 | Neue Karten | Vier neue Angebote im Shop, kostet Licht. |
 | Schaden letzte Welle | Die Zahl an jeder Einheit im Shop: so viel Leben hat sie den Gegnern in der letzten Welle genommen. |

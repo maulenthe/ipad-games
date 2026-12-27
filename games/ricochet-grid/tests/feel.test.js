@@ -130,10 +130,11 @@ test('a heavy blow is reported by the sim; small blows and burns are not', () =>
 
 test('the picture never stops while the player steers – only when a boss falls; numbers of heavy blows are few', () => {
   const fx = createFx(), F = CONFIG.feel;
-  fx.on('big', 100, 100, 55, 0); fx.on('big', 100, 100, 56, 1); fx.on('coreHit', 100, 100, 0, 9);
+  fx.on('big', 100, 100, 55, 0); fx.on('big', 100, 100, 56, 1); fx.on('hitBy', 130, 100, 2, 0); fx.on('coreHit', 100, 100, 0, 9);
   assert.equal(fx.freeze, 0, 'a stop in the middle of a run would feel like a stutter');
   fx.update(F.numGap); fx.on('big', 100, 100, 80, 1);
   assert.deepEqual(fx.dmgs.filter(n => n.t < 1).map(n => [n.text, n.own]), [['55', false], ['−9', true], ['80', false]], 'a hit on the core shows what it cost, at the core');
+  assert.deepEqual(fx.dmgs.filter(n => n.own).map(n => [n.kind, n.bolt]), [[2, false]], 'and the sign of the enemy kind that did it stands beside the number');
   fx.on('bossDown', 200, 420, 0, 50);
   assert.equal(fx.freeze, F.bossDown); assert.ok(F.bossDown <= 0.1);
   assert.ok(Math.abs(fx.joltAng) < 1e-9, 'the boss stood left of the middle: the picture moves right');

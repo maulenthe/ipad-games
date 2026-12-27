@@ -1,5 +1,20 @@
 # Changelog Ricochet Grid
 
+## v0.20.0 – 2026-12-27 · Ein klares Feld
+- **Das Feld beginnt unter der Kopfleiste:** Leben, Uhr und Licht stehen auf glattem Glas. Nichts fliegt mehr dahinter durch, auch nicht deine Einheiten, ihre Spuren oder die Bahn eines Bosses. Deine Einheiten prallen am oberen Rand des Feldes ab.
+- **„Neue Karten“ bringt neue Karten:** Die vier, die gerade lagen, kommen beim Tausch nicht sofort wieder.
+- **Boss besiegt heißt geschafft:** Fällt der Boss, endet die Welle im selben Augenblick. Nichts tut mehr weh, „Rammbock besiegt“ steht kurz im Feld, dann öffnet der Shop.
+- **Wer hat mich getroffen?** Neben der Zahl am Kern steht jetzt das Zeichen des Gegners oder der Kugel.
+- **Ruhigeres Bild im Gedränge:** Die Spuren deiner Einheiten sind kürzer und leiser, Kugeln haben einen breiten weißen Kern. Der helle Ring um den Kern unter dem Finger ist weg, der Stoßring eines Treffers ist orange.
+- **Das erste Kreuz bleibt stehen,** bis du gelesen hast, was es bedeutet.
+- **Blasses Licht:** Wenn zum ersten Mal Licht blass wird, sagt das Spiel es und zeigt darauf.
+- **Der Shop rechnet in Worten:** „davon lag am Ende noch da: 5“ und „+2 Zinsen (1 je 10 Licht)“.
+- **Hinweise kommen rechtzeitig:** Ein Hinweis, der vom Wellenende abgeschnitten wurde, kommt wieder. „Jede Welle beginnt mit vollem Leben“ steht nur am Anfang einer Welle.
+- **Nachschlagen:** Der Bogen um zähe Gegner ist ihr Leben. Der gestrichelte Kreis ist dein Sammelradius.
+- **Kleinigkeiten:** Ein Tipp neben die Gegner-Liste schließt sie. Die Schrift im Knopf „Gegner ansehen“ klebt nicht mehr am Rand.
+- **Balance:** Gegner halten ab der Mitte etwas mehr aus, weil deine Einheiten im kleineren Feld öfter treffen.
+- Eine Partie aus v0.19 geht weiter.
+
 ## v0.19.0 – 2026-12-27 · Nichts hinter der Anzeige
 - **Oben ist frei:** Kein Kreuz, kein Gegner, keine Kugel und kein Licht liegt mehr hinter Leben, Uhr oder Licht. Alles Gefährliche bleibt unter der feinen Linie.
 - **Hinweise verdecken nichts mehr:** In der laufenden Welle steht jeder Satz oben in der Kopfleiste, zwischen Uhr und Licht.
