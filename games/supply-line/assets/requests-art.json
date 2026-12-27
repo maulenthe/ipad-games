@@ -42,212 +42,179 @@
   "background": "opaque"
  },
  {
-  "name": "probe-messingkueste-gemalt",
-  "provider": "gemini",
-  "aspect": "3:2",
-  "imageSize": "2K",
-  "background": "opaque",
-  "refs": [
-   "ref-messingkueste.png"
-  ],
-  "prompt": "Override for this image only: repaint the attached reference picture as a finished, beautiful game board. The reference is a plain placeholder map of a strategy game seen strictly from above. Keep the layout exactly: the brown enemy road must follow the same path with the same bends at the same positions, the blue water with its two landing stages on the right stays where it is, the fields, forests, rock piles and small farmhouses stay at their positions. Remove every icon, round black marker, label, heart, arrow and text. Paint it as a lovingly hand-built model railway landscape photographed from directly above in warm late-afternoon light: fields with visible furrows and hedgerows, round tree crowns with soft shadows, a loam track with wheel ruts and grass verges, water with a soft shoreline, reeds and gentle depth, small roofs with a light top-left edge, a dark wooden board frame with brass corner fittings. Rich but calm colours, clear shapes, soft shadows towards the lower right, slight hand-painted gouache texture, nothing glossy, no people, no text. One fully opaque image filling the whole canvas."
- },
- {
-  "name": "land-meadow",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: short model-railway meadow grass, soft olive green with subtle patches of lighter green and a little dry ochre, fine static-grass fibres, calm and low contrast.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-crop",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: ploughed and harvested field, warm straw-beige, straight parallel furrows running exactly vertical from top edge to bottom edge, exactly 16 evenly spaced furrows, soft shadow in each furrow.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-road",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: packed dark brown clay earth of a country road, tiny pebbles and fine cracks, no tracks, no direction, low contrast.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-water",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: calm deep teal-blue sea water painted with soft broad brush strokes and very gentle small ripples, low contrast, no foam, no shore.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-trees",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching: round broadleaf tree crowns of a model railway (foliage foam balls, almost no trunk visible). Each crown differs a little: one round, one slightly wider, one of three merged lumps, one smaller and lighter. Colour: rich dark to mid olive green with sunlit yellow-green tips at the upper left.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "transparent",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-hedge",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. One single long straight clipped hedge of model-railway foliage, exactly horizontal, seven times as long as it is thick, centred, spanning 90 percent of the picture width, both ends rounded, dark olive green with sunlit tips on the upper side.",
-  "provider": "gemini",
-  "aspect": "16:9",
-  "imageSize": "1K",
-  "background": "transparent",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-rocks",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching: top left a low heap of light grey rough stone with small orange copper-ore pieces, top right a low heap of shiny black coal lumps, bottom left one big rough grey boulder with two small stones beside it, bottom right a flat low group of light grey rocks.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "transparent",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-farm",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching, all seen from high above with the roof dominating: top left a small farmhouse with a red-brown tiled gable roof and white plaster walls and a chimney, top right a small wooden shed with a grey plank roof, bottom left one short straight horizontal wooden rail fence, bottom right a small open wooden cart loaded with hay.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "transparent",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-heath",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: dry mountain heath: short grey-green and ochre grass with fine grey gravel between, low contrast, no big stones.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-pines",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. Exactly 4 separate objects in a strict 2 by 2 grid, each centred in its quarter with wide empty space around it, none touching: conifer trees of a model railway, seen from high above so the crown looks like a layered star-shaped cone with its tip in the middle: top left a dark green spruce, top right a slimmer blue-green fir, bottom left a dark green spruce with thick white snow on its branches, bottom right a slimmer fir with thick white snow on its branches.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "transparent",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-snow",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: smooth settled snow, soft white with very subtle cool blue-grey wind ripples, matte, very low contrast.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-wood",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. This is a SEAMLESS TILEABLE TEXTURE seen exactly from straight above, orthographic, one single material filling the whole square edge to edge, even lighting, no vignette, no large bright or dark spots, no objects, no frame, no text. Material: one polished dark walnut wood board, the grain running exactly horizontal from the left edge to the right edge, fine even grain, no knots, no plank seams, satin varnish.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "land-corner",
-  "prompt": "Override for this image only: painted, realistic miniature model-railway diorama look exactly like the reference picture (same materials, same muted colours, same light), not flat vector art. Transparent background. No ground, no base plate, no cast shadow on the background, no text, no frame. Seen from high above, tilted slightly so that each object shows its height, light from the upper left. One single flat ornamental brass corner bracket of a wooden picture frame, for the TOP LEFT corner: an L shape whose outer edges run along the top and the left of the picture, the inner side a stepped curved ornament, two round screws, worn antique brass, seen exactly from straight above.",
-  "provider": "gemini",
-  "aspect": "1:1",
-  "imageSize": "1K",
-  "background": "transparent",
-  "refs": [
-   "probe-messingkueste-gemalt.png"
-  ]
- },
- {
-  "name": "look-a-papier",
+  "name": "map-sheet",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. Only the EMPTY old paper sheet of the reference picture, nothing drawn on it at all: warm cream paper, two soft fold creases (one vertical and one horizontal in the middle), a few faint tea stains, slightly darker and lightly worn edges. The paper fills the whole picture edge to edge, seen straight from above, flat even light. No ink, no lines, no text, no landscape.",
   "provider": "gemini",
   "aspect": "3:2",
   "imageSize": "1K",
   "background": "opaque",
   "refs": [
-   "ref-messingkueste.png"
-  ],
-  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: a handmade cut-paper diorama. Every element is a layer of thick coloured craft paper with visible fibres and slightly uneven scissor cuts; layers cast soft real shadows on each other; trees are curled paper tufts, water is glossy blue tissue paper, the road is a strip of brown kraft paper. Photographed from above on a wooden table in soft daylight. Warm, tactile, charming."
+   "look-b-aquarell.png"
+  ]
  },
  {
-  "name": "look-b-aquarell",
+  "name": "map-wash",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. This is a SEAMLESS TILEABLE TEXTURE, flat, seen straight from above, filling the whole square edge to edge, even light, no vignette, no drawing, no lines, no text, no frame. Material: one even transparent watercolour wash painted in plain neutral mid grey on rough watercolour paper: soft pigment granulation, gentle pools and brush blooms, low to medium contrast.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "opaque",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-blobs",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. Transparent background. Exactly 4 separate drawings in a strict 2 by 2 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Each is one irregular patch of transparent watercolour in plain neutral dark grey only: roundish to squarish with soft bays, the typical darker pigment line along its edge and granulation inside, a few tiny splashes beside it. No ink lines.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-trees",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Exactly 4 separate drawings in a strict 2 by 2 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Tree symbols of the reference map: top left one round broadleaf tree, top right two broadleaf trees close together, bottom left one taller oval broadleaf tree, bottom right a small round bush.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-pines",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Exactly 4 separate drawings in a strict 2 by 2 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Conifer symbols for the same map: top left one spruce, top right two spruces close together, bottom left one spruce with snow lying on its branches, bottom right two small spruces with snow lying on their branches.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-goods",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Exactly 4 separate drawings in a strict 2 by 2 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Deposit symbols for the same map: top left a low heap of angular ore rocks, top right a low heap of coal lumps filled with dense dark hatching, bottom left a low heap of round stones with small sparkles, bottom right two flat oil puddles filled with dark ink wash.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-country",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Drawn like symbols on an old map: small oblique view from the front and slightly above, all the same scale and line width. Exactly 9 separate drawings in a strict 3 by 3 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Row 1: small farmhouse with gable roof; wooden shed; short straight horizontal wooden rail fence. Row 2: hay cart; one big boulder; small rowing boat. Row 3: short dry stone wall; pile of logs; round spoil heap with hatched slopes.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-far",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Drawn like symbols on an old map: small oblique view from the front and slightly above, all the same scale and line width. Exactly 9 separate drawings in a strict 3 by 3 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Row 1: small hut with thick snow on its roof; canvas camp tent; wooden sled with a load. Row 2: rack with hanging fish; cairn of stacked stones; short snow fence of slanted boards. Row 3: striped lighthouse; group of three high mountain peaks with snow caps; short steam locomotive half buried in snow.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-works",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Drawn like symbols on an old map: small oblique view from the front and slightly above, all the same scale and line width. Exactly 9 separate drawings in a strict 3 by 3 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Row 1: sawmill with a big round saw blade; ore mine with a wooden headframe; coal mine with a brick winding tower and wheel. Row 2: copper mine entrance in a hill with rails; oil pump jack; salt works with flat pans and salt cones. Row 3: gas well with a small flame; laboratory house with a big glass flask on the roof; large town headquarters factory with saw-tooth roof, two chimneys, a big gear over the gate and a flag.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-halls",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Drawn like symbols on an old map: small oblique view from the front and slightly above, all the same scale and line width. Exactly 9 separate drawings in a strict 3 by 3 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Nine small workshops, each a low brick hall with a saw-tooth roof and one chimney, told apart by the one large sign on the front wall. Row 1 signs: anvil; flaming furnace mouth; round iron bomb with fuse. Row 2 signs: oil drop; bubbling acid flask; artillery shell. Row 3 signs: coil of copper wire; powder keg; cog wheel with a wrench.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-foes",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Exactly 9 separate drawings in a strict 3 by 3 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Small enemy figures of a clockwork army, seen from the front, compact and round, big readable silhouettes. Row 1: round wind-up soldier with one eye, short legs and a key on its head; small winged wasp-like clockwork insect; armoured clockwork beetle with six legs and a domed shell. Row 2: round wind-up soldier behind a big curved shield; kite-like flying machine with a propeller on top; round clockwork medic with a cross on its belly. Row 3: long cigar-shaped airship pointing to the right; loaded supply wagon with crates pointing to the right; round clockwork device with a tall antenna and a ball on top.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-foes2",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. INK ONLY, NO COLOUR: every object is drawn in dark sepia-brown ink (#3a281a) with confident slightly uneven outlines, a little hatching on its lower right side, and its inside is filled opaque with plain light cream paper (#f4ead2), so that a colour can be laid over it later. Transparent background outside the outline. No ground, no cast shadow, no text, no numbers, no frame, no grid lines. Clear, simple, bold shapes that stay readable at 40 pixels. Exactly 4 separate drawings in a strict 2 by 2 grid of equal cells, each centred in its own cell and filling about 75 percent of it, wide empty space between them, none touching. Big clockwork enemies, seen from the front, large readable silhouettes. Top left: huge armoured walking dome with riveted plates and one glowing eye; top right: giant armoured dome with a crest of three spikes and one eye, richly decorated; bottom left: pointed triangular saboteur machine with a pair of pincers pointing up; bottom right: half-dome digging machine with a big drill pointing up.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "map-rose",
+  "prompt": "Override for this image only: exactly the hand of the reference picture – an old hand-drawn field map, fine sepia-brown ink lines with small hatching. Transparent background. One compass rose exactly like the one in the reference picture, thin sepia ink, eight points, faded red accents, a small lily on the north point, no letters, centred.",
+  "provider": "gemini",
+  "aspect": "1:1",
+  "imageSize": "1K",
+  "background": "transparent",
+  "refs": [
+   "look-b-aquarell.png"
+  ]
+ },
+ {
+  "name": "chapter-1-karte",
+  "prompt": "Override for this image only: a wide illustration in exactly the style of the reference picture: old hand-drawn field map come alive, fine sepia ink lines and loose transparent watercolour on cream paper with visible fibres. The paint fades out into empty cream paper towards all edges. View from high above at an angle, a small brass-age supply railway seen as a drawn landscape. No text, no letters, no people, no frame. The left third stays almost empty paper. Scene: coal district: a factory town with saw-tooth roofs, smoking chimneys, a winding tower, fields and woods, a railway line with a tiny steam train, soft greens and ochre.",
   "provider": "gemini",
   "aspect": "3:2",
   "imageSize": "1K",
   "background": "opaque",
   "refs": [
-   "ref-messingkueste.png"
-  ],
-  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: an old hand-drawn campaign map in ink and watercolour on cream paper. Loose brown pen outlines with a slightly shaky hand, soft watercolour washes that bleed a little over the lines, tiny hatched trees, hand-inked field furrows, a compass rose, coffee-stain paper texture and worn fold lines. Muted greens, ochre, sepia and a soft blue wash for the water."
+   "look-b-aquarell.png"
+  ]
  },
  {
-  "name": "look-c-miniatur",
+  "name": "chapter-2-karte",
+  "prompt": "Override for this image only: a wide illustration in exactly the style of the reference picture: old hand-drawn field map come alive, fine sepia ink lines and loose transparent watercolour on cream paper with visible fibres. The paint fades out into empty cream paper towards all edges. View from high above at an angle, a small brass-age supply railway seen as a drawn landscape. No text, no letters, no people, no frame. The left third stays almost empty paper. Scene: coast and mountains: a harbour town with a lighthouse and a quay, pale blue sea, above it grey-blue mountains with a railway viaduct and a tiny steam train.",
   "provider": "gemini",
   "aspect": "3:2",
   "imageSize": "1K",
   "background": "opaque",
   "refs": [
-   "ref-messingkueste.png"
-  ],
-  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: a real hand-built model railway miniature photographed with a tilt-shift lens from a steep angle of about 55 degrees, so everything has real height. Static-grass meadows, tiny foam trees, plaster rocks, resin water with reflections, miniature farmhouses with red roofs, a gravel road. Strong shallow depth of field, warm golden-hour light with long soft shadows. Looks like a photo of a physical miniature."
+   "look-b-aquarell.png"
+  ]
  },
  {
-  "name": "look-d-lowpoly",
+  "name": "chapter-3-karte",
+  "prompt": "Override for this image only: a wide illustration in exactly the style of the reference picture: old hand-drawn field map come alive, fine sepia ink lines and loose transparent watercolour on cream paper with visible fibres. The paint fades out into empty cream paper towards all edges. View from high above at an angle, a small brass-age supply railway seen as a drawn landscape. No text, no letters, no people, no frame. The left third stays almost empty paper. Scene: winter front: snowy plain almost white paper with pale blue shadows, a frozen lake, spruces with snow, a small fortified railway station with warm yellow windows, a tiny steam train.",
   "provider": "gemini",
   "aspect": "3:2",
   "imageSize": "1K",
   "background": "opaque",
   "refs": [
-   "ref-messingkueste.png"
-  ],
-  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: bright low-poly 3D, isometric view at 45 degrees. Faceted terrain in clean flat-shaded polygons, chunky stylised trees made of a few green polyhedra, crisp water plane with white foam edge, small blocky houses, a tan road with clear edges. Soft ambient occlusion, sunny cheerful palette, slight vignette. Like a polished indie game screenshot."
- },
- {
-  "name": "look-e-nacht",
-  "provider": "gemini",
-  "aspect": "3:2",
-  "imageSize": "1K",
-  "background": "opaque",
-  "refs": [
-   "ref-messingkueste.png"
-  ],
-  "prompt": "Override for this image only: this is a style proposal for a strategy game map. The attached reference is a plain placeholder map seen from above: a brown enemy road winding through fields, small forests, rock piles, farmhouses, and blue water with an island on the right. Keep the same layout and the same road path. Remove all icons, markers, labels, arrows and text. One fully opaque image filling the whole canvas, no text, no people. Style: a moody night board in linocut print style. Deep blue-black ground, bold carved shapes with visible gouge marks and slightly misregistered ink, only four inks: night blue, moss green, warm brass and signal red. Fields as carved stripe patterns, trees as round stamped clusters, water as flowing carved lines with moon glints, the road as a pale band, a few windows glowing warm brass. Graphic, bold, unmistakable."
+   "look-b-aquarell.png"
+  ]
  }
 ]
