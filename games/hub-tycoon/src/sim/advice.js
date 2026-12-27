@@ -1,11 +1,11 @@
 // What would help: after a lost level, and before a reward is chosen. Pure, no words (texts.js: end.advice, perkNow).
 import { CONFIG } from '../config.js';
-import { hallOf, levelOf, otherEnd } from './state.js';
+import { flightProfit, hallOf, levelOf, otherEnd } from './state.js';
 import { planePrice } from './actions.js';
-import { nextRoute, reachable, waitingFor } from './network.js';
+import { nextRoute, planeNeed, reachable, waitingFor } from './network.js';
 import { distanceKm } from './geo.js';
 
-/** { code: 'noWay' | 'parked' | 'rich' | 'thin', city?, n?, plane? } or null for a level that was not lost by an airport. */
+/** { code: 'noWay' | 'parked' | 'rich' | 'thin' | 'crowded', city?, n?, plane?, planes? } or null for a level that was not lost by an airport. */
 export function advise(state) {
   const id = state.over?.city;
   if (!id) return null;
@@ -23,8 +23,10 @@ export function advise(state) {
   if (state.planes.some((p) => p.route === null && p.at === null)) return { code: 'parked' };
   const type = levelOf(state).shop?.find((t) => state.cash >= planePrice(state, t));
   if (type) return { code: 'rich', n: state.cash, plane: type };
-  const [route] = count((dest) => nextRoute(state, id, dest));
-  return { code: 'thin', city: otherEnd(route, id) };
+  // The route most of them waited for, with what flew there: the advice knows the situation (blind test 3).
+  const [route, n] = count((dest) => nextRoute(state, id, dest));
+  const planes = state.planes.filter((p) => p.route === route.id).length;
+  return { code: planes > 1 ? 'crowded' : 'thin', city: otherEnd(route, id), n, planes };
 }
 
 /** Seats per minute that these aircraft carry on one route: every leg takes the flight and the time on the ground. */
@@ -39,27 +41,19 @@ const flown = (state, route) => state.planes.filter((p) => p.route === route.id)
 
 /**
  * What a reward would change in the game as it stands. Every card speaks of itself: its own numbers, never the same sentence twice.
- * Aircraft go where the need is greatest: a city without a route first, then a route without an aircraft, then the fullest route.
- * { code: 'new', city, to, per } | { code: 'empty', a, b, per } | { code: 'busy', a, b, from, to } | { code: 'none' }
+ * Aircraft fly at once where the need is greatest (network.js planeNeed).
+ * { code: 'empty', a, b, per } | { code: 'busy', a, b, from, to } | { code: 'none' }
  * | { code: 'hall', city, n, from, to } | { code: 'ground', plane, from, to } | { code: 'cash', from, total, plane?, lacks? }
  */
 export function perkEffect(state, id) {
   const perk = CONFIG.perks[id];
   if (perk.planes) {
-    const ids = Object.keys(state.cities);
-    const parked = state.planes.filter((p) => p.route === null).length;
-    const lonely = parked ? null : ids.find((c) => !state.routes.some((r) => r.a === c || r.b === c));
-    if (lonely && ids.length > 1) {
-      const to = ids.filter((c) => c !== lonely).sort((x, y) => distanceKm(lonely, x) - distanceKm(lonely, y))[0];
-      return { code: 'new', city: lonely, to, per: seatsPerMinute(state, lonely, to, perk.planes) };
-    }
-    const empty = state.routes.find((r) => !flown(state, r).length);
-    if (empty) return { code: 'empty', a: empty.a, b: empty.b, per: seatsPerMinute(state, empty.a, empty.b, perk.planes) };
-    let best = null; let most = -1;
-    for (const r of state.routes) { const n = waitingFor(state, r); if (n > most) { most = n; best = r; } }
-    if (!best) return { code: 'none' };
-    const now = flown(state, best);
-    return { code: 'busy', a: best.a, b: best.b, from: seatsPerMinute(state, best.a, best.b, now), to: seatsPerMinute(state, best.a, best.b, [...now, ...perk.planes]) };
+    const need = planeNeed(state);
+    if (!need) return { code: 'none' };
+    const { a, b } = need.route;
+    if (need.kind === 'empty') return { code: 'empty', a, b, per: seatsPerMinute(state, a, b, perk.planes) };
+    const now = flown(state, need.route);
+    return { code: 'busy', a, b, from: seatsPerMinute(state, a, b, now), to: seatsPerMinute(state, a, b, [...now, ...perk.planes]) };
   }
   if (perk.hall) {
     const city = Object.keys(state.cities).reduce((x, y) => (state.cities[y].waiting.length / hallOf(state, y) > state.cities[x].waiting.length / hallOf(state, x) ? y : x));
@@ -79,4 +73,54 @@ export function perkEffect(state, id) {
   if (fresh) return { code: 'cash', from: state.cash, total, plane: fresh, lacks: 0 };
   const far = shop.reverse().find((t) => planePrice(state, t) > total); // the cheapest one still out of reach
   return far ? { code: 'cash', from: state.cash, total, plane: far, lacks: planePrice(state, far) - total } : { code: 'cash', from: state.cash, total, plane: null, lacks: 0 };
+}
+
+/** Cost of one flight and the travellers it needs for a profit (null: none even when full). Only in levels with money. */
+function flightMoney(state, type, a, b) {
+  if (levelOf(state).money === undefined) return null;
+  const km = distanceKm(a, b); const { seats } = CONFIG.planes[type];
+  let even = null;
+  for (let n = 1; n <= seats && even === null; n++) if (flightProfit(type, km, n) > 0) even = n;
+  return { cost: -flightProfit(type, km, 0), even, seats };
+}
+
+/**
+ * What it means to put this aircraft on this route – before it is done (blind test 3: costs, the way of the travellers
+ * and the loss of a last aircraft showed only afterwards).
+ * { waiting, type, money: { cost, even, seats } | null, ferry (seconds until it is there), last: { a, b, n } | null }
+ * route null: only `last` counts (the aircraft is lifted, or goes back below).
+ */
+export function movePreview(state, planeId, routeId) {
+  const plane = state.planes.find((p) => p.id === planeId);
+  const route = state.routes.find((r) => r.id === routeId) ?? null;
+  if (!plane) return null;
+  const old = state.routes.find((r) => r.id === plane.route) ?? null;
+  // The game as it would be after the move: travellers choose their way anew (a route counts only with an aircraft).
+  const after = { ...state, planes: state.planes.map((p) => (p === plane ? { ...p, route: route && route !== old ? route.id : null } : p)) };
+  const alone = old && old !== route && state.planes.filter((p) => p.route === old.id).length === 1;
+  const last = alone ? { a: old.a, b: old.b, n: lostWays(state, after) } : null;
+  if (!route || route === old) return { waiting: 0, type: plane.type, money: null, ferry: 0, last };
+  // The way there: from where it stands (or lands) to the nearer end of the route.
+  const from = plane.to ?? plane.at;
+  const km = from === null || from === route.a || from === route.b ? 0 : Math.min(distanceKm(from, route.a), distanceKm(from, route.b));
+  const rest = plane.to ? (1 - plane.t) * distanceKm(plane.at, plane.to) : 0;
+  return { waiting: waitingFor(after, route), type: plane.type, money: flightMoney(state, plane.type, route.a, route.b),
+    ferry: Math.round((km + rest) / CONFIG.planes[plane.type].kmPerSec), last };
+}
+
+/** Travellers who have a way now and none after the move. */
+function lostWays(state, after) {
+  let n = 0;
+  for (const id in state.cities) for (const dest of state.cities[id].waiting) if (reachable(state, id, dest) && !reachable(after, id, dest)) n += 1;
+  return n;
+}
+
+/** A new route before it is drawn: the aircraft that will fly it (the first free one, as openRoute takes it), its money, and who would take it. */
+export function routePreview(state, a, b) {
+  const free = state.planes.find((p) => p.route === null);
+  // Who would take it: the game with this route and an aircraft on it.
+  const route = { id: -1, a, b };
+  const flown = free ? state.planes.map((p) => (p === free ? { ...p, route: -1 } : p)) : [...state.planes, { route: -1 }];
+  const waiting = waitingFor({ ...state, routes: [...state.routes, route], planes: flown }, route);
+  return { type: free?.type ?? null, money: free ? flightMoney(state, free.type, a, b) : null, waiting };
 }

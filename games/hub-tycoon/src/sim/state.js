@@ -197,7 +197,7 @@ function stepWeek(state, level) {
   state.week += 1;
   for (const route of state.routes) route.profit = 0;
   // So close to the goal a reward changes nothing any more: the week just turns.
-  if (level.goal - state.delivered <= level.goal * CONFIG.lastStretch) return;
+  if (level.goal - state.delivered <= level.goal * CONFIG.lastStretch) { emit(state, 'noReward'); return; }
   state.choice = level.weekends[Math.min(state.week, level.weekends.length) - 1].slice();
   emit(state, 'weekend');
 }

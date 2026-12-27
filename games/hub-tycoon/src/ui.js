@@ -80,14 +80,15 @@ export function createUI(root, on) {
     onTap: () => on.hangarTap(), onDragMove: (x, y) => on.dragMove(x, y), onDragEnd: (x, y) => on.dragEnd(x, y), onCancel: () => on.dragCancel(),
   });
 
-  const chip = el('button', { class: 'close-route', 'data-act': 'close-route', onclick: () => on.closeRoute() }, TEXT.closeRoute);
+  const chip = el('button', { class: 'close-route', 'data-act': 'close-route', onclick: () => on.closeRoute() }, TEXT.closeRoute(0));
+  const preview = el('div', { class: 'preview', 'aria-hidden': 'true' });
   const yard = el('div', { class: 'yard' });
   const skip = el('button', { class: 'skip', 'data-act': 'skip', onclick: () => on.skip() }, TEXT.skip);
   // The hand of the guide: its fingertip is the top left of the box.
   const finger = el('div', { class: 'finger', 'aria-hidden': 'true' });
   finger.innerHTML = '<i></i><svg width="46" height="58" viewBox="0 0 46 58"><path d="M14 3.5c-2.8 0-4.8 2-4.8 5v22.3l-2.6-2.4c-1.9-1.7-4.6-1.5-6 .5-1.200 1.800-1 4 .4 5.800l10 13.800c2.200 3 5.500 4.700 9.200 4.700h9.600c6.200 0 10.700-4.500 10.700-10.700V27.800c0-2.800-2-4.700-4.500-4.700-1 0-1.900.3-2.600.8-.5-2.200-2.300-3.600-4.400-3.600-1 0-1.900.3-2.700.9-.7-1.900-2.400-3.100-4.300-3.100-.8 0-1.600.2-2.200.6V8.500c0-3-2-5-4.800-5z"/></svg>';
   const modal = el('div', { class: 'modal' });
-  root.append(head, hangar, chip, yard, skip, finger, modal);
+  root.append(head, hangar, chip, yard, skip, preview, finger, modal);
   document.querySelector('.rotate-hint').replaceChildren(icon('turn', 72), el('p', {}, TEXT.rotate));
 
   // --- Sheets ---------------------------------------------------------------------
@@ -309,6 +310,15 @@ export function createUI(root, on) {
       hint.textContent = text;
       hint.className = 'hint show';
     },
+    /** Before a move is made: what it means, in a few short lines beside the finger. lines: [{ text, warn }] or null. */
+    preview(lines, x = 0, y = 0) {
+      const key = lines ? lines.map((l) => l.text).join('|') : '';
+      if (changed('preview', key)) {
+        preview.replaceChildren(...(lines ?? []).map((l) => el('span', { class: l.warn ? 'warn' : '' }, l.text)));
+        preview.classList.toggle('show', Boolean(lines));
+      }
+      if (lines) preview.style.transform = `translate(${Math.max(170, Math.min(window.innerWidth - 170, x))}px, ${Math.max(150, y)}px) translate(-50%, -100%)`;
+    },
     /** Drop the sentence of the moment (a new level begins). */
     hush() { clearTimeout(hintTimer); last.toast = null; last.hint = undefined; this.hint(null); },
     /** The sentence of the guide. bold: said again, more clearly. */
@@ -346,9 +356,11 @@ export function createUI(root, on) {
     },
     setRate(rate) { speed.textContent = TEXT.rate(rate); },
     /** Chip next to the tapped route. */
-    chip(at) {
+    /** The button at a tapped route. planes: aircraft on it – the button says what closing does to them. */
+    chip(at, planes = 0) {
       chip.classList.toggle('show', Boolean(at));
-      if (at) chip.style.transform = `translate(${Math.max(110, Math.min(window.innerWidth - 110, at.x))}px, ${at.y}px) translate(-50%, 26px)`;
+      if (at && changed('chip', planes)) chip.textContent = TEXT.closeRoute(planes);
+      if (at) chip.style.transform = `translate(${Math.max(200, Math.min(window.innerWidth - 200, at.x))}px, ${at.y}px) translate(-50%, 26px)`;
     },
     /** What can be built at the tapped airport, right beside it: effect before and after, and the price. */
     yard(state, id, at) {
@@ -358,7 +370,9 @@ export function createUI(root, on) {
         if (!id) return;
         // The steps stay the same nodes while the sheet is open; only their words change.
         yard.replaceChildren(el('b', {}, TEXT.city[id]), ...Object.keys(CONFIG.build).map((what) => el('button', { class: 'step', 'data-act': 'build', 'data-what': what, onclick: () => on.build(id, what) },
-          buildPicture(what), el('span', {}, el('b', {}, TEXT.build[what].name), el('span', { class: 'gain' })), el('span', { class: 'price' }, el('span', { class: 'cost' }), el('small')))));
+          buildPicture(what), el('span', {}, el('b', {}, TEXT.build[what].name), el('span', { class: 'gain' })), el('span', { class: 'price' }, el('span', { class: 'cost' }), el('small')))),
+          // The rule about prices stands on the sheet before the first step is built.
+          el('small', { class: 'note' }, TEXT.buildDearer));
         last.yardWords = undefined;
       }
       if (!id) return;

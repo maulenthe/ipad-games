@@ -2,7 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createGame, step, hallOf, levelOf, planeById, routeById } from './sim/state.js';
 import { applyAction, buildPrice, planePrice } from './sim/actions.js';
-import { advise, perkEffect } from './sim/advice.js';
+import { advise, movePreview, perkEffect, routePreview } from './sim/advice.js';
 import { careerLevels, cleanCareer, levelById, recordWin, starsFor, LEVELS } from './sim/levels.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -48,16 +48,25 @@ const ui = createUI(document.getElementById('ui'), {
   skip() { career.learned = true; saver.saveMeta(career); saver.clear(); running = false; state = createGame(LEVELS[0].id); renderer.forget(); ui.openCareer(); },
   choose(index) {
     const id = state.choice?.[index];
-    if (!dispatch({ type: 'choose', index }).ok) return;
-    // What the reward gave, at once. In the guided flight the next step says it.
-    const perk = CONFIG.perks[id];
-    if (state.level !== INTRO) ui.toast(perk.planes ? (perk.planes.length > 1 ? TEXT.chose.planes : TEXT.chose.plane) : perk.hall ? TEXT.chose.hall(perk.hall) : perk.ground ? TEXT.chose.crew : TEXT.chose.cash(perk.cash));
-    // A route drawn or an aircraft moved while the weekend began is carried out now.
-    if (queued) { const action = queued; queued = null; dispatch(action); }
+    const result = dispatch({ type: 'choose', index });
+    if (!result.ok) return;
+    // What the reward gave, at once: a new aircraft flies where its card said (actions.js choose). In the guided flight the next step speaks.
+    const perk = CONFIG.perks[id]; const r = routeById(state, result.route); const C = TEXT.chose; const many = perk.planes?.length > 1;
+    if (state.level !== INTRO) {
+      ui.toast(perk.planes ? (r ? (many ? C.planes : C.plane)(TEXT.city[r.a], TEXT.city[r.b]) : many ? C.planesWait : C.planeWaits)
+        : perk.hall ? C.hall(perk.hall) : perk.ground ? C.crew : C.cash(perk.cash));
+    }
     save();
   },
   perkNow,
-  buy(type) { if (dispatch({ type: 'buyPlane', plane: type }).ok) { save(); ui.toast(TEXT.say.bought); } },
+  buy(type) {
+    const price = planePrice(state, type);
+    const result = dispatch({ type: 'buyPlane', plane: type });
+    if (!result.ok) { lacking = price; return; }
+    save();
+    const r = routeById(state, result.route);
+    ui.toast(r ? TEXT.chose.plane(TEXT.city[r.a], TEXT.city[r.b]) : TEXT.chose.planeWaits);
+  },
   build(city, what) {
     if (dispatch({ type: 'build', city, what }).ok) { save(); renderer.pop(city, what === 'terminal' ? TEXT.popSeats(CONFIG.build.terminal.hall) : TEXT.build.runway.name); }
   },
@@ -76,7 +85,6 @@ function refresh() {
 function perkNow(id) {
   const e = perkEffect(state, id); const N = TEXT.perkNow; const name = (c) => TEXT.city[c];
   switch (e.code) {
-    case 'new': return N.fresh(name(e.city), name(e.to), e.per);
     case 'empty': return N.empty(name(e.a), name(e.b), e.per);
     case 'busy': return N.busy(name(e.a), name(e.b), e.from, e.to);
     case 'hall': return N.hall(name(e.city), e.n, e.from, e.to);
@@ -91,7 +99,7 @@ function start(levelId, seed = (Date.now() & 0xffffff) + 1) {
   state = createGame(levelId, seed);
   running = true; paused = false; rate = 1; seenEvent = state.eventId;
   if (career.fast || career.intro.length) { career.fast = false; career.intro = []; saver.saveMeta(career); }
-  seen.clear(); stepId = ''; idle = 0; queued = null; starsNow = 3;
+  seen.clear(); stepId = ''; idle = 0; lacking = null; starsNow = 3;
   ui.hush();
   saver.crashes(0);
   if (ui.modalOpen) ui.close();
@@ -106,10 +114,9 @@ function start(levelId, seed = (Date.now() & 0xffffff) + 1) {
 /** Why something did not work, in the words of texts.js. */
 const reason = (result) => { const t = TEXT.no[result.reason] ?? TEXT.no.unknown; return typeof t === 'function' ? t(result.n) : t; };
 
-let queued = null; // a move the player finished while the weekend began: done right after the reward
+let lacking = null; // the price a refused buy needed: its sentence ends when the till has it
 
 function dispatch(action) {
-  if (state.choice && action.type !== 'choose') { queued = action; return { ok: false, queued: true }; }
   const result = applyAction(state, action);
   // A move that worked ends the sentence of the moment: "your new aircraft stands below" must not stand there while it flies.
   if (result.ok) { idle = 0; ui.hush(); } else wrong(reason(result));
@@ -126,11 +133,12 @@ function select({ plane = null, route = null, city = null }) {
   view.plane = plane;
   view.route = route;
   const r = routeById(state, route);
-  ui.chip(r ? onArc(fit(), r.a, r.b, 0.5) : null);
+  ui.chip(r ? onArc(fit(), r.a, r.b, 0.5) : null, r ? state.planes.filter((p) => p.route === r.id).length : 0);
 }
 
 function letGo() {
   view.press = view.pressPlane = view.drag = view.planeDrag = null;
+  ui.preview(null);
 }
 
 // --- Fingers ---------------------------------------------------------------------
@@ -151,6 +159,54 @@ function movePlane(x, y) {
   if (!d) return;
   d.x = x; d.y = y;
   d.target = ui.overHangar(x, y) ? null : pickRoute(state, fit(), x, y - 14, 60);
+  showPreview();
+}
+
+let previewAt = 0;
+const spot = { x: 0, y: 0 };
+/** Where the words stand beside the finger: above it, or beside it when an airport would lie under them. */
+function clearSpot(x, y) {
+  const at = fit().at;
+  for (const [dx, dy] of [[0, -64], [-230, -24], [230, -24], [0, -150]]) {
+    spot.x = x + dx; spot.y = y + dy;
+    let free = spot.x > 170 && spot.x < innerWidth - 170 && spot.y > 190;
+    for (const id in at) if (Math.abs(at[id].x - spot.x) < 215 && at[id].y > spot.y - 125 && at[id].y < spot.y + 50) free = false;
+    if (free) return spot;
+  }
+  spot.x = x; spot.y = y - 64;
+  return spot;
+}
+/** The words beside the finger, for the move as it stands. Asked again while the finger rests: travellers keep arriving. */
+function showPreview() {
+  previewAt = performance.now();
+  const p = view.planeDrag; const d = view.drag;
+  if (p) { const at = clearSpot(p.x, p.y); ui.preview(moveLines(p.id, p.target), at.x, at.y); return; }
+  if (!d) return;
+  // Before a route is drawn: which aircraft will fly it, who would take it, and what a flight costs.
+  let lines = null;
+  if (d.target && d.valid) {
+    const v = routePreview(state, d.from, d.target);
+    lines = v.type ? [{ text: TEXT.preview.route(TEXT.plane[v.type].name) }] : [{ text: TEXT.preview.noPlane, warn: true }];
+    lines.push({ text: TEXT.preview.waiting(v.waiting) });
+    if (v.money) lines.push({ text: TEXT.preview.money(TEXT.plane[v.type].name, v.money.cost, v.money.even) });
+  }
+  // At a target the words stand above the airport and its name, not on them.
+  const at = d.target ? fit().at[d.target] : null;
+  if (at) ui.preview(lines, at.x, at.y - (fit().name[d.target].dy < 0 ? 104 : 70)); else ui.preview(lines, d.x, d.y - 64);
+}
+
+/** Before an aircraft is let go: who waits there, what a flight costs, how long the way is – and what its old route loses. */
+function moveLines(planeId, routeId) {
+  const v = movePreview(state, planeId, routeId); const P = TEXT.preview; const name = (c) => TEXT.city[c];
+  if (!v) return null;
+  const lines = [];
+  if (v.last) lines.push({ text: P.last(name(v.last.a), name(v.last.b), v.last.n), warn: true });
+  if (routeId !== null && routeById(state, routeId)?.id !== planeById(state, planeId)?.route) {
+    lines.push({ text: P.waiting(v.waiting) });
+    if (v.money) lines.push({ text: P.money(TEXT.plane[v.type].name, v.money.cost, v.money.even) });
+    if (v.ferry >= 3) lines.push({ text: P.ferry(v.ferry) });
+  }
+  return lines.length ? lines : null;
 }
 
 function dropPlane(x, y) {
@@ -161,13 +217,17 @@ function dropPlane(x, y) {
   const plane = planeById(state, d.id);
   if (!plane) return;
   if (d.target !== null) assign(plane, d.target);
-  else if (ui.overHangar(x, y)) { if (plane.route !== null) dispatch({ type: 'movePlane', plane: d.id, route: null }); }
+  else if (ui.overHangar(x, y)) { if (plane.route !== null) assign(plane, null); }
   else { renderer.miss(x, y - 34); wrong(TEXT.say.noRoute); } // let go on nothing: say so
 }
 
 function assign(plane, routeId) {
   if (plane.route === routeId) return;
-  if (dispatch({ type: 'movePlane', plane: plane.id, route: routeId }).ok) save();
+  const last = movePreview(state, plane.id, routeId)?.last;
+  if (!dispatch({ type: 'movePlane', plane: plane.id, route: routeId }).ok) return;
+  save();
+  // Its old route has no aircraft now: say what that means, at once.
+  if (last) ui.toast(TEXT.say.stranded(TEXT.city[last.a], TEXT.city[last.b], last.n));
 }
 
 attachInput(canvas, {
@@ -208,6 +268,7 @@ attachInput(canvas, {
     const hit = pickCity(state, fit(), x, y, CONFIG.ui.citySnapPx);
     d.target = hit && hit.id !== d.from ? hit.id : null;
     d.valid = !d.target || !state.routes.some((r) => (r.a === d.from && r.b === d.target) || (r.b === d.from && r.a === d.target));
+    showPreview();
   },
   onDragEnd(x, y) {
     if (view.planeDrag) { dropPlane(x, y); return; }
@@ -220,7 +281,7 @@ attachInput(canvas, {
       return;
     }
     const result = dispatch({ type: 'openRoute', a: d.from, b: d.target });
-    if (result.ok && result.plane === null && state.level !== INTRO) ui.toast(TEXT.say.noPlane);
+    if (result.ok && result.plane === null && state.level !== INTRO) ui.toast(levelOf(state).shop?.some((t) => state.cash >= planePrice(state, t)) ? TEXT.say.noPlaneBuy : TEXT.say.noPlane);
     if (result.ok) save();
   },
   onCancel: letGo,
@@ -235,7 +296,10 @@ function showEvents() {
     if (e.id <= seenEvent) continue;
     seenEvent = e.id;
     if (e.type === 'land' && e.arrived) renderer.pop(e.city, `+${e.arrived}`);
-    else if (e.type === 'city' && state.level !== INTRO && state.time > 0) ui.toast(TEXT.say.newCity(TEXT.city[e.city], state.planes.some((p) => p.route === null && p.at === null)));
+    else if (e.type === 'city' && state.level !== INTRO && state.time > 0) ui.toast(TEXT.say.newCity(TEXT.city[e.city], state.planes.some((p) => p.route === null && p.at === null), Boolean(levelOf(state).shop?.some((t) => state.cash >= planePrice(state, t)))));
+    // The first crowd of a level is announced in words; later ones by their flag alone ("Messe +7").
+    else if (e.type === 'rush' && state.rushes === 1 && state.rush) ui.toast(TEXT.say.rush(TEXT.rush[state.level], TEXT.city[e.city], state.rush.left));
+    else if (e.type === 'noReward') ui.toast(TEXT.say.noReward);
     else if (e.type === 'over') finishLevel();
   }
   // The weekend waits until the finger is up: a route in the making is finished first.
@@ -245,6 +309,8 @@ function showEvents() {
   const stars = starsFor(state.peak);
   if (stars < starsNow && state.level !== INTRO && !state.over) ui.toast(TEXT.say.starLost(stars));
   starsNow = stars;
+  // "Es fehlen 10" ends when the till has the money.
+  if (lacking !== null) { if (!ui.toasting) lacking = null; else if (state.cash >= lacking) { lacking = null; ui.hush(); } }
   if (state.over && !ui.modalOpen && !view.home) ui.openEnd(state, advise(state), grown);
 }
 
@@ -282,11 +348,13 @@ function sentence(s) {
     case 'fly': return G.fly;
     case 'goal': return G.goal(levelOf(state).goal);
     case 'shape': return G.shape;
-    case 'city': return bold ? G.cityAgain(name(s.cities[0]), name(s.cities[1])) : G.city(name(s.cities[1]), state.cities[s.cities[1]].ring > 0, s.plane);
-    case 'park': { const r = routeById(state, s.route); return bold || !r ? G.parkAgain : G.park(name(r.a), name(r.b), s.n); }
-    case 'empty': return bold ? G.emptyAgain : G.empty;
-    case 'close': return bold ? G.closeAgain : G.close;
-    case 'ring': return (bold ? G.ringAgain : G.ring)(name(s.city));
+    case 'city': return bold ? G.cityAgain(name(s.cities[0]), name(s.cities[1])) : G.city(name(s.cities[1]), state.cities[s.cities[1]].ring > 0, s.plane, s.buy);
+    case 'park': { const r = routeById(state, s.route); return bold || !r ? G.parkAgain : s.n > 1 ? G.park(name(r.a), name(r.b), s.n, s.k) : G.parkAny; }
+    case 'empty': return bold ? G.emptyAgain : s.buy ? G.emptyBuy : G.empty;
+    case 'close': return G.close;
+    case 'full': return G.full(name(s.city));
+    case 'buyFor': { const r = routeById(state, s.route); return T.buyFor(name(r.a), name(r.b), TEXT.plane[s.type].name); }
+    case 'ring': return (bold ? G.ringAgain : s.buy ? G.ringBuy : G.ring)(name(s.city));
     case 'lose': return G.lose;
     case 'danger': return T.danger;
     case 'stars': return G.stars;
@@ -294,7 +362,6 @@ function sentence(s) {
     case 'cash': return T.cash;
     case 'broke': return T.broke;
     case 'jumbo': return T.jumbo;
-    case 'rush': return T.rush(TEXT.rush[state.level], name(s.city), state.rush?.left ?? levelOf(state).rushSize);
     case 'build': return T.build(name(s.city));
     case 'buy': return T.buy(TEXT.plane[s.type].name);
     default: return T.profit;
@@ -326,7 +393,7 @@ function point(s, now) {
     if (from && route) { mark.from = put(fromAt, from); mark.to = put(toAt, onArc(f, route.a, route.b, 0.3, tmp)); }
   }
   ui.mark(dom);
-  const busy = view.drag || view.planeDrag || view.plane !== null; // the player is at it: the finger steps aside
+  const busy = view.drag || view.planeDrag || view.plane !== null || (tap && (kind === 'route' ? view.route === s.route : view.city === s.city)); // the player is at it (dragging, or this airport or route is already tapped): the finger steps aside
   view.mark = busy || (!mark.from && !mark.ring) ? null : mark;
   if (busy || !(mark.from || tap)) { ui.finger(0, 0, 0); return; }
   const t = calm.matches ? 0.7 : (now % 1900) / 1900;
@@ -378,6 +445,7 @@ const loop = createLoop({
     const dt = Math.min(0.25, (now - lastFrame) / 1000);
     lastFrame = now;
     showEvents();
+    if ((view.planeDrag || view.drag) && now - previewAt > 400) showPreview();
     guide(dt, now);
     ui.update(state, view);
     ui.yard(state, view.city, fit().at);
@@ -636,8 +704,11 @@ window.__smoke = async () => {
     begin(LEVELS[0].id);
     if (rate !== 1 || career.fast) fail('A new level must start at single speed');
     pull(fit().at.BER, fit().at.PAR); run(16); pull(fit().at.BER, fit().at.MUC); pull(fit().at.PAR, fit().at.MUC); ui.hush();
-    idle = CONFIG.guide.nudge; frame();
-    if (stepId !== 'close' || !view.mark?.ring || $('.hint').textContent !== TEXT.guide.close) fail(`An empty route with no aircraft to spare must show how to close it (step "${stepId}")`);
+    career.tips.close = false; frame();
+    if (stepId !== 'close' || !view.mark?.ring || $('.hint').textContent !== TEXT.guide.close) fail(`An empty route with no aircraft to spare must say once that it can be closed (step "${stepId}")`);
+    // Blind test 3: said once, never urged – not even when the player waits.
+    career.tips.close = true; idle = CONFIG.guide.nudge; frame();
+    if (stepId === 'close') fail('Closing an empty route must not be urged a second time');
     check('level 1: empty route');
 
     // Level 3: money. The till is explained first, then buying. Price shown = price paid.
@@ -648,9 +719,17 @@ window.__smoke = async () => {
     if (!/kaufst du Flugzeuge/.test($('.hint').textContent) || !/Pleite gehen kannst du nicht/.test($('.hint').textContent)) fail('Level 3 must say what money is for and that nobody goes bankrupt');
     check('level 3: the till');
     pull(fit().at.ZRH, fit().at.PAR);
-    career.tips.cash = true; frame();
+    career.tips.cash = true; state.cities.VIE.waiting = Array(8).fill('ZRH'); frame();
     if (stepId !== 'buy' || !$('.buy.marked')) fail(`Level 3 must point at the first aircraft the player can buy (step "${stepId}")`);
     check('level 3: buy');
+    // Blind test 3: before a route is drawn, the game says which aircraft flies it and what a flight costs. The words leave with the finger.
+    { const z = fit().at.ZRH; const w = fit().at.VIE; const pv = routePreview(state, 'ZRH', 'VIE');
+      touch('pointerdown', z.x, z.y); touch('pointermove', (z.x + w.x) / 2, (z.y + w.y) / 2); touch('pointermove', w.x, w.y); frame();
+      const said = $('.preview.show')?.textContent ?? '';
+      if (!said.includes(TEXT.preview.route(TEXT.plane[pv.type].name)) || !said.includes(TEXT.preview.money(TEXT.plane[pv.type].name, pv.money.cost, pv.money.even))) fail(`A route in the making must name its aircraft and the cost of a flight ("${said}")`);
+      check('level 3: route preview');
+      touch('pointerup', w.x, w.y); frame();
+      if ($('.preview.show') || !state.routes.some((r) => (r.a === 'VIE' || r.b === 'VIE'))) fail('The preview must leave with the finger, and the route must stand'); }
     const card = $('.buy'); const price = planePrice(state, card.dataset.type); const cash = state.cash;
     if (!card.textContent.includes(money(price)) || !card.textContent.includes(TEXT.plane[card.dataset.type].fact)) fail('A card of the shop must show price and effect');
     // Blind test 2: the rule about prices stands on the card before the first buy – and what it says is what the buy then does, for every card.

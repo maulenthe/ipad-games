@@ -1,5 +1,5 @@
 // All tunable values. Levels unlock ideas one by one: network (1–2), money (3–4), airport building (5–6).
-export const GAME = { slug: 'hub-tycoon', version: '0.88.0' };
+export const GAME = { slug: 'hub-tycoon', version: '0.89.0' };
 
 export const SAVE_VERSION = 36;
 
@@ -127,6 +127,7 @@ export const CONFIG = {
   // mark: what the finger or the ring points at. After `nudge` seconds without the move the step shows itself again, bolder.
   guide: {
     nudge: 8,
+    parkFrom: 3, // a free aircraft is only urged onto a route where at least this many wait: with fewer it would fly empty
     steps: {
       route: { mark: 'drag', hold: true }, // the first sentence says what the travellers want and what to do
       fly: { mark: 'plane' },
@@ -135,13 +136,14 @@ export const CONFIG = {
       city: { mark: 'drag' },
       park: { mark: 'hangar' },
       empty: { mark: 'move' },
-      close: { mark: 'route' },
+      close: { mark: 'route', time: 8 },
+      full: { mark: 'ring', hold: true, time: 5 }, // what the red number means, before the ring is spoken of
       ring: { mark: 'move' },
-      lose: { mark: 'ring', hold: true, time: 6 }, // the clock holds: the rule is read before a star is lost
-      stars: { mark: 'stars', hold: true, time: 6 },
+      lose: { mark: 'ring', hold: true, time: 5 }, // the clock holds: the rule is read before a star is lost
+      stars: { mark: 'stars', hold: true, time: 5 },
       win: { mark: 'goal', time: 6 },
     },
-    order: ['route', 'fly', 'goal', 'shape', 'city', 'park', 'empty', 'close', 'lose', 'stars', 'ring', 'win'],
+    order: ['route', 'fly', 'goal', 'shape', 'city', 'park', 'empty', 'close', 'full', 'lose', 'stars', 'ring', 'win'],
   },
   // Said once, the first time it matters. time: seconds the sentence stands; without it the tip waits for the move (at most `tipWait`).
   tips: {
@@ -150,7 +152,8 @@ export const CONFIG = {
     ring: { mark: 'move' },
     cash: { mark: 'cash', time: 8 },
     jumbo: { mark: 'shop', time: 8 },
-    rush: { mark: 'flag', time: 8 },
+    close: { mark: 'route', time: 8 }, // said once: a route without an aircraft can be closed – never urged
+    buyFor: { mark: 'shop' }, // a route without an aircraft, and the till pays for one
     build: { mark: 'tap' },
     buy: { mark: 'shop' },
     broke: { mark: 'cash', time: 8 },

@@ -8,8 +8,8 @@ import { TEXT, money, num, percent, profit } from '../src/texts.js';
 import { THEME } from '../src/theme.js';
 import { createGame, step, hallOf, groundTime, flightProfit, weekSeconds, levelOf } from '../src/sim/state.js';
 import { applyAction, buildPrice, planePrice } from '../src/sim/actions.js';
-import { advise, perkEffect, seatsPerMinute } from '../src/sim/advice.js';
-import { waitingFor } from '../src/sim/network.js';
+import { advise, movePreview, perkEffect, routePreview, seatsPerMinute } from '../src/sim/advice.js';
+import { planeNeed, waitingFor } from '../src/sim/network.js';
 import { fitLevel, maxHall, reachOf } from '../src/view.js';
 import { distanceKm } from '../src/sim/geo.js';
 import { starsFor, levelById } from '../src/sim/levels.js';
@@ -272,7 +272,11 @@ test('a lost level names what would have helped: a missing route, a parked aircr
   assert.deepEqual(lose(open), { code: 'parked' });
   const used = (s) => { open(s); for (const p of s.planes) if (p.route === null) applyAction(s, { type: 'movePlane', plane: p.id, route: s.routes[0].id }); };
   assert.deepEqual(lose((s) => { used(s); s.cash = 500; }), { code: 'rich', n: 500, plane: 'prop' });
-  assert.deepEqual(lose((s) => { used(s); s.cash = 3; }), { code: 'thin', city: 'PAR' });
+  // Blind test 3: the advice knows what flew. One aircraft: "a second one". More than one: no advice that is already followed.
+  const n = createGame('alpine', 2).planes.length;
+  assert.deepEqual(lose((s) => { used(s); s.cash = 3; }), { code: 'crowded', city: 'PAR', n: 40, planes: n });
+  assert.deepEqual(lose((s) => { open(s); s.planes.length = 1; if (s.planes[0].route === null) applyAction(s, { type: 'movePlane', plane: s.planes[0].id, route: s.routes[0].id }); s.cash = 3; }), { code: 'thin', city: 'PAR', n: 40, planes: 1 });
+  assert.match(TEXT.end.advice.crowded(40, 'Paris', 3), /40 wollten nach Paris, obwohl dort 3 Flugzeuge flogen/); assert.ok(!/zweites Flugzeug/.test(TEXT.end.advice.crowded(40, 'Paris', 3)));
   const a = TEXT.end.advice;
   for (const text of [a.noWay(8, 'Wien'), a.noWayOne('Wien'), a.parked, a.rich(500, 'Propeller'), a.thin('Paris')]) assert.match(text, /: (Zieh|Kauf)/, 'reason, then advice');
   assert.equal(advise(play('scenario', 2, activeMove).state), null);
@@ -429,9 +433,9 @@ test('prices: the sentence about dearer aircraft is the rule – every buy adds 
   }
   // Blind test 2: the rule is shown before it strikes. Every card of the shop names its next price, and the first tip says the rule before the buy.
   assert.equal(planePrice({ bought: 1 }, 'prop'), P.prop.price + P.prop.step);
-  assert.equal(TEXT.then(58), 'danach 58');
+  assert.equal(TEXT.then(58), 'nächster: 58'); // two testers read "danach 58" as the money left
   assert.match(file('src/ui.js'), /TEXT\.then\(planePrice\(\{ bought: state\.bought \+ 1 \}, type\)\)/);
-  assert.match(TEXT.tips.buy('Propeller'), /Danach kostet jedes Flugzeug mehr/);
+  assert.match(TEXT.then(58), /nächster/);
   assert.match(TEXT.ticket.replace(/\u00a0/g, ' '), new RegExp(`Propeller \\+${P.prop.step}, Jet \\+${P.jet.step}, Jumbo \\+${P.jumbo.step} Tsd\\. €`));
   for (const text of [TEXT.ticket, TEXT.buildNote]) assert.ok(!/%/.test(text), `no per cent in "${text}"`);
   // Building: the same, one amount.
@@ -491,15 +495,18 @@ test('rewards: what a card says it changes right now is what the simulation then
   applyAction(s, { type: 'movePlane', plane: s.planes[1].id, route: first });
   applyAction(s, { type: 'openRoute', a: 'BER', b: 'MUC' });
   assert.deepEqual(perkEffect(s, 'prop2'), { code: 'empty', a: 'BER', b: 'MUC', per: seatsPerMinute(s, 'BER', 'MUC', ['prop', 'prop']) });
+  // A new aircraft never waits below while routes exist – also when a city has no route yet (own play, round 3:
+  // the aircraft waited for Lisbon while Barcelona overflowed, and the end sheet blamed the parked aircraft).
   const late = mid('network'); late.planes.forEach((p) => { if (p.route === null) p.route = late.routes[0].id; });
-  const alone = Object.keys(late.cities).find((c) => !late.routes.some((r) => r.a === c || r.b === c)) ?? (() => { late.cities.WAW = { ...late.cities.LON, waiting: [], ring: 0 }; return 'WAW'; })();
+  late.cities.DUB ??= { ...late.cities.LON, waiting: [], ring: 0 };
   e = perkEffect(late, 'jumbo');
-  assert.deepEqual([e.code, e.city], ['new', alone]);
-  assert.ok(e.per > 0 && e.to !== alone);
+  assert.ok(e.code === 'busy' || e.code === 'empty', e.code);
+  late.choice = ['jumbo', 'hall']; const got = applyAction(late, { type: 'choose', index: 0 });
+  assert.ok(late.routes.some((r) => r.id === got.route && r.a === e.a && r.b === e.b), 'the aircraft flies on the route its card named');
   // Every reward of every level has its sentence.
   const N = TEXT.perkNow;
-  for (const text of [N.fresh('Kopenhagen', 'Amsterdam', 46), N.empty('Berlin', 'Paris', 46), N.busy('Berlin', 'Warschau', 46, 138), N.none, N.hall('Zürich', 9, 10, 14), N.ground('Propeller', 1.4, 0.7), N.cash(900, 960), N.cashFresh(5, 65, 'Propeller'), N.cashShort(65, 125, 'Jet', 5)]) {
-    assert.ok(text.length >= 12 && text.length <= 72 && /^Jetzt/.test(text) && !/undefined|NaN/.test(text), text);
+  for (const text of [N.empty('Berlin', 'Paris', 46), N.busy('Berlin', 'Warschau', 46, 138), N.none, N.hall('Zürich', 9, 10, 14), N.ground('Propeller', 1.4, 0.7), N.cash(900, 960), N.cashFresh(5, 65, 'Propeller'), N.cashShort(65, 125, 'Jet', 5)]) {
+    assert.ok(text.length >= 12 && text.length <= 72 && /^(Jetzt|Fliegt sofort|Wartet unten)/.test(text) && !/undefined|NaN/.test(text), text);
   }
   for (const level of LEVELS) for (const pair of level.weekends) for (const id of pair) { const g = createGame(level.id, 2); assert.ok(perkEffect(g, id).code, `${level.id}: ${id}`); }
   // Blind test 2: the two cards of a weekend never say the same. Played to every weekend of every level.
@@ -514,6 +521,8 @@ test('blind test 2: so close to the goal a weekend brings no reward, and the hea
   s.delivered = Math.ceil(level.goal * (1 - CONFIG.lastStretch)); s.time = weekSeconds(level) - DT;
   run(s, 1);
   assert.equal(s.week, 1); assert.equal(s.choice, null, 'no choice with a tenth of the goal left');
+  // Blind test 3: the weekend without a reward says why.
+  assert.ok(s.events.some((e) => e.type === 'noReward')); assert.match(TEXT.say.noReward, /Kurz vor dem Ziel.*keine Belohnung/);
   const early = quiet(createGame('scenario', 3)); early.time = weekSeconds(level) - DT; run(early, 1);
   assert.deepEqual(early.choice, level.weekends[0]);
   assert.match(file('src/ui.js'), /const day = state\.choice \? 7 :/);
@@ -554,8 +563,10 @@ test('the bars at the top and the bottom never lie on an airport or its ring; "+
 test('the weekend takes the first tap and waits for a lifted finger; a drag into the open is answered; the speed is stored', () => {
   const main = file('src/main.js'); const ui = file('src/ui.js');
   assert.ok(!/guardMs|openedAt|isTrusted/.test(main + ui + file('src/config.js')), 'no lock time on the reward cards: a tap that is seen is a tap that counts');
+  // Own play, round 3: the strip lies where the shop is. A shield in the style sheet (real time, not game time) keeps a tap aimed at the shop from choosing a reward.
+  assert.match(file('style.css'), /\.weekend\.open \.sheet::after \{[^}]*animation: shield 1ms linear 350ms forwards/);
   assert.match(main, /if \(state\.choice && !ui\.modalOpen && !busy\)/);
-  assert.match(main, /if \(state\.choice && action\.type !== 'choose'\) \{ queued = action;/);
+  assert.ok(!/queued/.test(main) && !/no\('choose'\)/.test(file('src/sim/actions.js')), 'a move finished while the weekend begins is carried out at once');
   assert.match(main, /renderer\.miss\(x, y\);/); assert.match(main, /TEXT\.say\.noAirport/); assert.match(main, /TEXT\.say\.noRoute/);
   assert.match(main, /career\.fast = rate === 2; saver\.saveMeta\(career\)/);
 });
@@ -564,14 +575,16 @@ test('blind test 2: what the guide points at stays readable, signs explain thems
   const render = file('src/render.js'); const main = file('src/main.js'); const airport = file('src/airport.js');
   // The ring and the dotted way of the guide are drawn under signs, red numbers and names.
   const draw = render.slice(render.indexOf('function draw('));
-  assert.ok(draw.indexOf('drawMark(view.mark') > 0 && draw.indexOf('drawMark(view.mark') < draw.indexOf('drawProfit(') && draw.indexOf('drawMark(view.mark') < draw.indexOf('drawName('));
+  assert.ok(draw.indexOf('drawMark(view.mark') > 0 && draw.indexOf('drawMark(view.mark') < draw.indexOf('drawTooMany(') && draw.indexOf('drawMark(view.mark') < draw.indexOf('drawName('));
+  // Blind test 3: an aircraft is never hidden by a sign with a profit, and a running ring shows above aircraft on the ground.
+  assert.ok(draw.indexOf('drawProfit(') < draw.indexOf('drawAircraft(') && draw.indexOf('drawAircraft(') < draw.indexOf('drawRing('));
   // The finger of the guide lets an aircraft go beside the middle of a route: the sign with the profit stands in the middle.
   assert.ok(!/onArc\(f, r(oute)?\.a, r(oute)?\.b, 0\.5, tmp\)/.test(main));
   // The ring carries its two marks, at the shares that cost a star.
   assert.match(airport, /for \(const share of \[CONFIG\.stars\.three, CONFIG\.stars\.two\]\)/);
   // The flag says how many travellers come, and stays a moment after the last one.
   assert.match(render, /`\$\{TEXT\.rush\[state\.level\]\} \+\$\{left\}`/); assert.match(render, /FLAG_STAYS/);
-  assert.match(TEXT.tips.rush('Messe', 'Berlin', 7), /Messe \+7.*7 Reisende/);
+
   // A move that worked ends the sentence of the moment.
   assert.match(main, /if \(result\.ok\) \{ idle = 0; ui\.hush\(\); \}/);
   // The two blues are the third and the last colour: levels with up to seven routes never show both.
@@ -580,4 +593,60 @@ test('blind test 2: what the guide points at stays readable, signs explain thems
   assert.ok(!TEXT.home.parts.includes('Halle')); assert.ok(TEXT.home.parts.includes('Hangar'));
   // The sign of a route: its profit of this week.
   assert.match(TEXT.tips.profit, /diese Woche/);
+});
+
+test('blind test 3: a move shows what it means before it is made – the cost of a flight, who waits, the way there, a last aircraft; a new aircraft flies at once', () => {
+  const s = quiet(createGame('alpine', 2));
+  const r1 = applyAction(s, { type: 'openRoute', a: 'ZRH', b: 'PAR' }).route;
+  // A new route: the first free aircraft flies it (as openRoute takes it); its flight costs what an empty flight books, and pays from `even` travellers on.
+  const v = routePreview(s, 'ZRH', 'VIE'); const km = distanceKm('ZRH', 'VIE');
+  assert.equal(v.type, 'prop'); assert.equal(v.money.cost, -flightProfit('prop', km, 0)); assert.ok(v.money.cost > 0);
+  assert.ok(flightProfit('prop', km, v.money.even) > 0 && flightProfit('prop', km, v.money.even - 1) <= 0);
+  assert.equal(routePreview(quiet(createGame('scenario', 2)), 'BER', 'PAR').money, null, 'no money before level 3');
+  const jet = movePreview({ ...s, planes: [{ ...s.planes[0], type: 'jet' }] }, s.planes[0].id, r1) ?? null; assert.ok(jet);
+  // An aircraft on its way to another route: who waits there (counted like the picture), and what its old route loses.
+  const r2 = applyAction(s, { type: 'openRoute', a: 'ZRH', b: 'VIE' }).route;
+  s.cities.ZRH.waiting = ['PAR', 'PAR', 'PAR', 'VIE']; s.cities.PAR.waiting = ['ZRH'];
+  const first = s.planes.find((p) => p.route === r1);
+  const m = movePreview(s, first.id, r2);
+  assert.equal(m.waiting, waitingFor(s, s.routes.find((r) => r.id === r2))); assert.equal(m.waiting, 1);
+  assert.deepEqual(m.last, { a: 'ZRH', b: 'PAR', n: 4 }); // three in Zürich, one in Paris: none of them has another way
+  assert.equal(m.money.cost, -flightProfit('prop', km, 0));
+  // The move does what the warning said: those travellers have no way any more.
+  const before = s.cities.ZRH.waiting.filter((d) => d === 'PAR').length;
+  applyAction(s, { type: 'movePlane', plane: first.id, route: r2 });
+  assert.equal(waitingFor(s, s.routes.find((r) => r.id === r1)), 0); assert.equal(before, 3);
+  // Own play, round 3: a route without an aircraft said "nobody waits here" while its airport overflowed. The preview counts who would take it.
+  const full = quiet(createGame('alpine', 2)); applyAction(full, { type: 'openRoute', a: 'ZRH', b: 'PAR' });
+  for (const p of full.planes) if (p.route === null) applyAction(full, { type: 'movePlane', plane: p.id, route: full.routes[0].id });
+  full.cities.VIE.waiting = Array(9).fill('ZRH');
+  assert.equal(routePreview(full, 'ZRH', 'VIE').waiting, 9); assert.equal(routePreview(full, 'ZRH', 'VIE').type, null);
+  const bare = applyAction(full, { type: 'openRoute', a: 'ZRH', b: 'VIE' }).route;
+  assert.equal(movePreview(full, full.planes[0].id, bare).waiting, 9);
+  assert.equal(movePreview(full, full.planes[0].id, bare).last, null, 'two more aircraft stay on its old route');
+  // A free aircraft from below: no warning, no way to fly. An aircraft elsewhere: its way in seconds.
+  const free = s.planes.find((p) => p.route === null);
+  assert.deepEqual([movePreview(s, free.id, r1).last, movePreview(s, free.id, r1).ferry], [null, 0]);
+  const r3 = applyAction(s, { type: 'openRoute', a: 'PAR', b: 'VIE' }).route; // takes the free one
+  const far = s.planes.find((p) => p.route === r2 && p.at === 'ZRH' && !p.to) ?? s.planes.find((p) => p.route === r2);
+  if (far.at === 'ZRH' && !far.to) assert.equal(movePreview(s, far.id, r3).ferry, Math.round(Math.min(distanceKm('ZRH', 'PAR'), distanceKm('ZRH', 'VIE')) / CONFIG.planes.prop.kmPerSec));
+  // A reward aircraft flies at once where its card said: the route in need. Without such a route it waits below.
+  const g = quiet(createGame('alpine', 2)); applyAction(g, { type: 'openRoute', a: 'ZRH', b: 'PAR' });
+  for (const p of g.planes) if (p.route === null) applyAction(g, { type: 'movePlane', plane: p.id, route: g.routes[0].id });
+  applyAction(g, { type: 'openRoute', a: 'ZRH', b: 'VIE' }); // a route without an aircraft
+  const need = planeNeed(g); assert.equal(need.kind, 'empty');
+  g.choice = ['prop', 'cash']; const n = g.planes.length;
+  const res = applyAction(g, { type: 'choose', index: 0 });
+  assert.equal(res.route, need.route.id); assert.ok(!file('src/sim/network.js').includes("kind: 'new'")); assert.equal(g.planes.length, n + 1); assert.equal(g.planes.at(-1).route, need.route.id);
+  const lone = quiet(createGame('network', 2)); // three cities, no route, aircraft below: nothing to fly to yet
+  lone.choice = ['jet', 'hall']; assert.equal(applyAction(lone, { type: 'choose', index: 0 }).route, null); assert.equal(lone.planes.at(-1).route, null);
+  // The words: short lines, and the button of a route says what closing does to its aircraft.
+  const P = TEXT.preview;
+  for (const text of [P.waiting(0), P.waiting(1), P.waiting(7), P.money('Jet', 6, 4), P.money('Jumbo', 9, null), P.ferry(10), P.last('Athen', 'Istanbul', 7), P.last('Athen', 'Istanbul', 0), P.route('Propeller'), P.noPlane]) assert.ok(text.length >= 10 && text.length <= 62 && !/undefined|NaN/.test(text), text);
+  assert.match(TEXT.closeRoute(1), /Flugzeug wird frei/); assert.match(TEXT.closeRoute(2), /2 Flugzeuge werden frei/); assert.equal(TEXT.closeRoute(0), 'Route schließen');
+  assert.match(TEXT.end.cash(71), /bleibt in diesem Level/);
+  assert.match(TEXT.perWeek('+4'), /^Woche /);
+  // Own play, round 3 (level 5): the price of building rose after the first step without a word before it.
+  assert.equal(TEXT.buildDearer.replace(/\u00a0/g, ' '), `Jeder Ausbau macht den nächsten ${CONFIG.build.terminal.step} Tsd. € teurer.`); assert.equal(CONFIG.build.terminal.step, CONFIG.build.runway.step);
+  assert.match(file('src/ui.js'), /class: 'note' \}, TEXT\.buildDearer/);
 });

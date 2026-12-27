@@ -4,7 +4,7 @@
 // A step: { id, cities?: [from, to], plane?, route?, city? }
 import { CONFIG } from './config.js';
 import { distanceKm } from './sim/geo.js';
-import { nextRoute, reachable, waitingFor } from './sim/network.js';
+import { nextRoute, planeNeed, reachable, waitingFor } from './sim/network.js';
 import { hallOf, levelOf } from './sim/state.js';
 import { buildPrice, planePrice } from './sim/actions.js';
 
@@ -64,19 +64,23 @@ function basics(state) {
   const lonely = alone(state);
   // plane: an aircraft waits below for the new route; without one the sentence says where to take one from.
   if (lonely) return { id: 'city', cities: lonely, plane: Boolean(parked) };
-  const empty = state.routes.find((r) => !planesOn(state, r).length);
+  // Only a route without an aircraft that would be used: nobody is sent to fly an aircraft where no one waits (network.js planeNeed).
+  const wanted = planeNeed(state);
+  const empty = wanted?.kind === 'empty' ? wanted.route : null;
   if (parked) {
     const route = empty ?? state.routes.reduce((x, y) => (waitingFor(state, y) > waitingFor(state, x) ? y : x));
-    return { id: 'park', plane: parked.id, route: route.id, n: waitingFor(state, route) }; // n: the reason for this route
+    return { id: 'park', plane: parked.id, route: route.id, n: waitingFor(state, route), k: state.planes.filter(isParked).length }; // n: the reason for this route; k: free aircraft below
   }
   if (empty) {
     const plane = spare(state, empty, strandedAt(state, empty));
     // No aircraft to spare: the route can wait for one, or be closed – the player must know that a tap does that.
-    if (!plane) return { id: 'close', route: empty.id };
+    if (!plane) return { id: 'close', route: empty.id, wanted: true };
     const hot = [empty.a, empty.b].filter((id) => state.cities[id].ring > 0).sort((x, y) => state.cities[y].ring - state.cities[x].ring)[0];
     return hot ? { id: 'ring', city: hot, plane: plane.id, route: empty.id } : { id: 'empty', plane: plane.id, route: empty.id };
   }
-  return null;
+  // A route nobody would take stands without an aircraft: it can be closed (said once), nothing else is advised.
+  const idle = state.routes.find((r) => !planesOn(state, r).length);
+  return idle ? { id: 'close', route: idle.id, wanted: false } : null;
 }
 
 /** An airport overflows although its route is flown: one more aircraft for that route. */
@@ -100,7 +104,8 @@ export function introStep(state, seen) {
   if (need?.id === 'route') return need;
   // The first ring: the clock holds, and the rules are said before they strike – how to lose, then what the marks on the ring cost.
   const hot = trouble(state);
-  if ((hot || state.peak > 0) && !seen.has('lose')) return { id: 'lose', city: hot?.city ?? fullest(state) };
+  if ((hot || state.peak > 0) && !seen.has('full')) return { id: 'full', city: hot?.city ?? fullest(state) };
+  if (seen.has('full') && !seen.has('lose')) return { id: 'lose', city: hot?.city ?? fullest(state) };
   if (seen.has('lose') && !seen.has('stars')) return { id: 'stars', city: hot?.city ?? null };
   // What the first route does comes before the spare aircraft: one thing at a time.
   if (need && need.id !== 'park') return need;
@@ -124,20 +129,34 @@ export function levelStep(state, tips, idle) {
   const fresh = (id) => !tips[id];
   // Who skipped the guided flight learns at the first ring what a full one means.
   if (fresh('danger')) { const t = trouble(state); if (t) return { id: 'danger', city: t.city }; }
-  const need = basics(state);
+  let need = basics(state);
+  // Advice must fit the situation (blind test 3) – a wrong one is worse than none.
+  // A free aircraft is urged onto a route only where enough travellers wait; with fewer it would fly empty and cost money.
+  if (need?.id === 'park' && need.n < CONFIG.guide.parkFrom && !trouble(state)) need = null;
+  // A route without an aircraft and none to spare: buy one if the till pays for it. Otherwise nothing is urged;
+  // that such a route can be closed is said once.
+  if (need?.id === 'close') {
+    const type = level.shop?.find((t) => state.cash >= planePrice(state, t));
+    need = type && need.wanted ? { id: 'buyFor', route: need.route, type } : fresh('close') ? { id: 'close', route: need.route } : null;
+  }
+  if (need?.id === 'buyFor') return need;
+  // An aircraft can be spared elsewhere – and the till could pay for a new one: the sentence names both ways.
+  const canBuy = Boolean(level.shop?.some((t) => state.cash >= planePrice(state, t)));
+  if (need?.id === 'empty' || need?.id === 'city' || need?.id === 'ring') need.buy = canBuy;
   // The basics of the guided flight come back only when the player waits.
   if (need && (idle >= CONFIG.guide.nudge || (fresh(need.id) && Object.hasOwn(CONFIG.tips, need.id)))) return need;
-  if (fresh('ring')) { const help = rescue(state); if (help) return help; }
+  if (fresh('ring')) { const help = rescue(state); if (help) { help.buy = canBuy; return help; } }
   if (level.money !== undefined && fresh('cash')) return { id: 'cash' };
   if (level.money !== undefined && fresh('broke') && state.cash === 0 && state.bought) return { id: 'broke' };
   if (level.shop?.includes('jumbo') && fresh('jumbo')) return { id: 'jumbo' };
-  if (state.rush && fresh('rush')) return { id: 'rush', city: state.rush.city };
   if (level.build && fresh('build') && !state.built && state.cash >= buildPrice(state, 'terminal')) {
     const ids = Object.keys(state.cities);
     const city = ids.reduce((x, y) => (state.cities[y].waiting.length / hallOf(state, y) > state.cities[x].waiting.length / hallOf(state, x) ? y : x));
     if (state.cities[city].waiting.length >= hallOf(state, city) * CONFIG.airport.rushAt) return { id: 'build', city };
   }
-  if (level.shop && fresh('buy') && !state.bought && state.routes.length) {
+  // Buying is shown when it would help: an airport fills up. Before that a new aircraft would fly empty and cost money.
+  const filling = Object.keys(state.cities).some((id) => state.cities[id].waiting.length >= hallOf(state, id) * CONFIG.airport.rushAt);
+  if (level.shop && fresh('buy') && !state.bought && state.routes.length && filling) {
     const type = level.shop.find((t) => state.cash >= planePrice(state, t));
     if (type) return { id: 'buy', type };
   }

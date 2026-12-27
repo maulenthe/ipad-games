@@ -51,7 +51,9 @@ export function drawAirport(ctx, o) {
       ctx.lineWidth = 3; ctx.strokeStyle = C.ink;
       ctx.beginPath(); ctx.moveTo(x + cos * (outer - 6), y + sin * (outer - 6)); ctx.lineTo(x + cos * (outer + 6), y + sin * (outer + 6)); ctx.stroke();
       const sx = x + cos * (outer + 16); const sy = y + sin * (outer + 16);
-      ctx.fillStyle = o.ring >= share ? C.inkSoft : C.sun; ctx.strokeStyle = C.paper; ctx.lineWidth = 2.5;
+      // Grey like the star in the head: lost for the level once any ring ran over this mark (o.stars: stars left, from the highest ring).
+      const lost = o.stars === undefined ? o.ring >= share : o.stars < (share === CONFIG.stars.three ? 3 : 2);
+      ctx.fillStyle = lost ? C.inkSoft : C.sun; ctx.strokeStyle = C.paper; ctx.lineWidth = 2.5;
       ctx.beginPath();
       for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.6 : 8; const t = -TAU / 4 + (i * TAU) / 10; ctx[i ? 'lineTo' : 'moveTo'](sx + Math.cos(t) * r, sy + Math.sin(t) * r); }
       ctx.closePath(); ctx.stroke(); ctx.fill();
@@ -101,4 +103,10 @@ export function drawTooMany(ctx, x, y, hall, n) {
   ctx.fillStyle = C.paper;
   ctx.font = `700 15px ${THEME.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(`+${n - hall}`, bx - 1, by + 1);
+}
+
+/** Only the running red ring, once more: above aircraft that stand at the airport. */
+export function drawRing(ctx, x, y, hall, ring) {
+  ctx.lineCap = 'round'; ctx.lineWidth = S.ringWidth; ctx.strokeStyle = C.alarm;
+  ctx.beginPath(); ctx.arc(x, y, bandRadius(hall) + S.bandWidth / 2, -TAU / 4, -TAU / 4 + TAU * Math.max(0.01, ring)); ctx.stroke();
 }

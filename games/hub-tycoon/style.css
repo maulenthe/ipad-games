@@ -80,23 +80,30 @@ canvas { display: block; }
 .plane { width: 72px; height: 72px; display: grid; place-items: center; touch-action: none; }
 .plane canvas, .buy canvas, .step canvas { pointer-events: none; }
 .plane.picked { transform: translateY(-8px); }
-.buy { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 8px 22px 8px 14px; text-align: left; flex: 0 1 auto; }
+.buy { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 5px 20px 5px 12px; text-align: left; flex: 0 1 auto; }
 .buy canvas { flex: none; }
 .buy > span { display: block; }
 .buy b { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; font-size: 18px; line-height: 22px; white-space: nowrap; }
 .buy > span > span { display: block; font-size: 15px; line-height: 20px; }
-.buy .line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
-.buy .then { color: var(--c-inkSoft); white-space: nowrap; }
+/* The next price has a line of its own: three cards and three free aircraft still fit side by side at 1133 px. */
+.buy .line { display: block; }
+.buy .line > span { display: block; white-space: nowrap; }
+.buy .then { color: var(--c-inkSoft); font-size: 14px; line-height: 17px; }
 .buy.short { color: var(--c-inkSoft); }
 .buy.short canvas { opacity: 0.45; }
 .close-route { position: absolute; left: 0; top: 0; min-height: 52px; padding: 8px 24px; display: none; white-space: nowrap; }
 .close-route.show { display: block; }
+/* Before a move is made: what it means, beside the finger. */
+.preview { position: absolute; left: 0; top: 0; display: none; flex-direction: column; gap: 2px; width: max-content; max-width: 330px; padding: 8px 14px; border-radius: 12px; background: var(--c-paper); box-shadow: 0 3px 0 rgba(40, 56, 74, 0.28); font-size: 15px; line-height: 1.25; text-align: center; pointer-events: none; }
+.preview.show { display: flex; }
+.preview .warn { color: var(--c-alarmInk); font-weight: 700; }
 
 /* Building at one airport: a paper beside it. */
 .yard { position: absolute; left: 0; top: 0; width: max-content; min-width: 356px; max-width: calc(100vw - 24px); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; visibility: hidden; opacity: 0; transition: opacity 140ms var(--out); }
 .yard.show { visibility: visible; opacity: 1; }
 #ui .yard:not(.show) button { pointer-events: none; }
 .yard > b { font-size: 20px; padding-left: 4px; }
+.yard > .note { font-size: 14px; color: var(--c-inkSoft); padding-left: 4px; }
 .step { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 12px 6px 6px; border-radius: 12px; background: var(--tint); text-align: left; }
 .step > span { display: block; }
 .step b { display: block; font-size: 17px; line-height: 21px; white-space: nowrap; }
@@ -187,6 +194,11 @@ canvas { display: block; }
 /* The weekend is a strip at the bottom, no higher than the bar it lies on (CONFIG.ui.hudBar): the map stays in view for the choice. */
 .modal.weekend { place-items: end center; background: rgba(30, 58, 68, 0.1); }
 .weekend .sheet { flex-direction: row; align-items: stretch; width: min(1100px, calc(100vw - 32px)); max-width: none; gap: 12px; padding: 8px 12px 8px 20px; margin-bottom: max(8px, env(safe-area-inset-bottom)); }
+/* The strip lies where the shop is: a tap aimed at the shop must not choose a reward. A shield lies on the cards for the
+   first 350 ms (real time, also when the page clock stands), then it is gone. */
+.weekend .sheet { position: relative; }
+.weekend.open .sheet::after { content: ''; position: absolute; inset: 0; animation: shield 1ms linear 350ms forwards; }
+@keyframes shield { to { visibility: hidden; } }
 .ask-row { flex: none; width: 176px; align-self: center; }
 .ask-row h2 { font-size: 22px; line-height: 1.2; }
 .ask-row p { font-size: 14px; line-height: 1.25; }

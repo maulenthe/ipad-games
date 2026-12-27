@@ -101,7 +101,8 @@ test('the weekend stops the clock until one of two rewards is chosen', () => {
   assert.equal(s.choice.length, 2);
   const t = s.time; run(s, 2);
   assert.equal(s.time, t);
-  assert.equal(open(s, 'BER', 'PAR').ok, false);
+  // The reward only stops the clock: a route the player finishes in that moment counts (blind test 3: it was lost without a word).
+  assert.notEqual(open(s, 'BER', 'PAR').reason, 'choose');
   const planes = s.planes.length;
   assert.equal(applyAction(s, { type: 'choose', index: 5 }).ok, false);
   assert.ok(applyAction(s, { type: 'choose', index: 0 }).ok);

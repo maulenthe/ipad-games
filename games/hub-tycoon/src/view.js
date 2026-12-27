@@ -12,7 +12,8 @@ const SAMPLES = 20;
 const TAU = Math.PI * 2;
 const REACH = S.band + S.bandWidth / 2; // radius of an airport whose hall is full
 const GATE = REACH + 13; // aircraft on the ground stand outside of it
-const CHIP = 50; // half the width of a profit tag
+const CHIP = 72; // half the width of a profit tag ("Woche +12 Tsd. €")
+const other = { x: 0, y: 0, angle: 0 };
 const POP = REACH + 36; // how far from the middle of an airport the "+3" of a landing stands
 const tmp = { x: 0, y: 0, angle: 0 };
 
@@ -168,7 +169,7 @@ export const seatStep = (hall) => TAU / (hall + (hall > GROUP ? Math.ceil(hall /
 export const seatAngle = (start, i, hall) => start + (i + Math.floor(i / GROUP) * GAP - (Math.min(GROUP, hall) - 1) / 2) * seatStep(hall);
 
 /** Where the profit of a route stands: beside its line, clear of airports, names and other profits. */
-export function chipSpot(fit, a, b) {
+export function chipSpot(fit, a, b, routes = []) {
   const key = a + b;
   if (fit.chips[key]) return fit.chips[key];
   let best = null; let least = Infinity;
@@ -181,6 +182,15 @@ export function chipSpot(fit, a, b) {
       if (Math.abs(fit.at[id].x - x) < REACH + CHIP + 4 && Math.abs(fit.at[id].y - y) < REACH + 18) n += 2;
       const q = fit.name[id];
       if (Math.abs(q.x - x) < q.r + CHIP + 4 && Math.abs(q.y - y) < 28) n += 2;
+      // A full hall pushes its name outwards, and a crowd raises its flag: the sign keeps clear of both places.
+      if (Math.abs(q.x + q.dx * 30 - x) < q.r + CHIP + 4 && Math.abs(q.y + q.dy * 30 - y) < 28) n += 1;
+      const f = fit.flag[id];
+      if (Math.abs(f.x - x) < f.half + CHIP + 4 && Math.abs(f.y - y) < 32) n += 1.5;
+    }
+    // Never on the line of another route: there it would read as that route's sign.
+    for (const r of routes) {
+      if ((r.a === a && r.b === b) || (r.a === b && r.b === a)) continue;
+      for (const u of [0.2, 0.35, 0.5, 0.65, 0.8]) { onArc(fit, r.a, r.b, u, other); if (Math.abs(other.x - x) < CHIP + 6 && Math.abs(other.y - y) < 24) { n += 1.5; break; } }
     }
     for (const k in fit.chips) if (Math.abs(fit.chips[k].x - x) < CHIP * 2 + 6 && Math.abs(fit.chips[k].y - y) < 34) n += 2;
     if (n < least) { least = n; best = { x, y }; }

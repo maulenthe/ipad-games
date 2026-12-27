@@ -40,15 +40,18 @@ function fly({ react = 2, until = 400, act = follow } = {}) {
 test('the guided flight follows the order: what to do (at once), what it does, the goal, reward, how to lose and what the stars cost (before a ring strikes), the rescue, how to win', () => {
   const { state, order, at, real } = fly();
   assert.ok(state.over?.won, 'who follows the finger wins');
-  for (const id of ['route', 'fly', 'goal', 'shape', 'city', 'park', 'ring', 'lose', 'stars', 'win']) assert.ok(order.includes(id), `step ${id} never stood (${order})`);
+  for (const id of ['route', 'fly', 'goal', 'shape', 'city', 'full', 'lose', 'stars', 'ring', 'win']) assert.ok(order.includes(id), `step ${id} never stood (${order})`);
   const rank = (id) => CONFIG.guide.order.indexOf(id);
-  for (const [a, b] of [['route', 'fly'], ['fly', 'goal'], ['goal', 'shape'], ['lose', 'stars'], ['stars', 'ring'], ['stars', 'win']]) {
+  for (const [a, b] of [['route', 'fly'], ['fly', 'goal'], ['goal', 'shape'], ['full', 'lose'], ['lose', 'stars'], ['stars', 'ring'], ['stars', 'win']]) {
     assert.ok(order.indexOf(a) < order.indexOf(b), `${a} before ${b} (${order})`);
     assert.ok(rank(a) < rank(b));
   }
   assert.equal(at.lose.week >= 1, true, 'the first reward comes before the first danger');
   // Blind test 2: a rule is shown before it strikes. The clock holds while the two sentences stand; no star is lost before they are over.
-  assert.ok(STEPS.lose.hold && STEPS.stars.hold && STEPS.lose.time && STEPS.stars.time);
+  assert.ok(STEPS.full.hold && STEPS.full.time && STEPS.lose.hold && STEPS.stars.hold && STEPS.lose.time && STEPS.stars.time);
+  // Blind test 3: the red number is named first (it is what the player sees first), then the ring, then its marks.
+  assert.match(TEXT.guide.full('London'), /London ist zu voll: Die rote Zahl/);
+  assert.ok(at.full.peak < 0.02);
   assert.ok(at.lose.peak < 0.02 && at.stars.peak < 0.02, `the ring stood at ${at.stars.peak} when the rules were said`);
   assert.ok(at.ring.peak < CONFIG.stars.three, 'three stars are still there when the player is asked to act');
   assert.ok(at.fly.real < 15 && state.delivered > 0);
@@ -70,7 +73,7 @@ test('blind test 1: the first picture says what to do; a quick player still lear
     assert.ok(state.over?.won);
     for (const id of ['lose', 'stars', 'win']) assert.ok(order.includes(id), `react ${react}: step ${id} never stood (${order})`);
   }
-  assert.match(TEXT.guide.lose, /rote Ring läuft.*ganz herum.*verloren/);
+  assert.match(TEXT.guide.lose, /läuft der rote Ring: Ganz herum heißt verloren/);
   assert.match(TEXT.guide.stars, /zwei Marken.*Stern/);
   assert.equal(CONFIG.stars.three, 0.3);
 });
@@ -112,15 +115,15 @@ test('closing the app in the guided flight: the step that stands is read from th
 test('every step: one short sentence without a word that was not shown yet; steps that wait have a clearer second sentence', () => {
   const words = (text) => text.split(/\s+/).length;
   const G = TEXT.guide;
-  const say = { route: G.route('Berlin', 'Paris'), fly: G.fly, goal: G.goal(60), shape: G.shape, city: G.city('München', false, true), park: G.park('Berlin', 'Paris', 5), empty: G.empty, close: G.close, lose: G.lose, stars: G.stars, ring: G.ring('London'), win: G.win(60) };
+  const say = { route: G.route('Berlin', 'Paris'), fly: G.fly, goal: G.goal(60), shape: G.shape, city: G.city('München', false, true), park: G.park('Berlin', 'Paris', 5), empty: G.empty, close: G.close, full: G.full('London'), lose: G.lose, stars: G.stars, ring: G.ring('London'), win: G.win(60) };
   assert.deepEqual(Object.keys(say), CONFIG.guide.order);
   assert.deepEqual(Object.keys(STEPS).sort(), [...CONFIG.guide.order].sort());
-  for (const [id, text] of Object.entries({ ...say, routeAny: G.routeAny('Berlin', 'Paris'), cityFull: G.city('London', true, true), cityNoPlane: G.city('Kopenhagen', false, false), cityFullNoPlane: G.city('Kopenhagen', true, false), parkAny: G.park('Berlin', 'Paris', 0) })) {
+  for (const [id, text] of Object.entries({ ...say, routeAny: G.routeAny('Berlin', 'Paris'), cityFull: G.city('London', true, true), cityNoPlane: G.city('Kopenhagen', false, false), cityFullNoPlane: G.city('Kopenhagen', true, false), parkAny: G.parkAny, parkTwo: G.park('Berlin', 'Paris', 5, 2) })) {
     assert.ok(words(text) <= 12, `${id}: ${words(text)} words`);
     assert.equal(text.split(/[.!?]/).filter((part) => part.trim()).length, 1, `${id}: one sentence`);
     assert.ok(!/Halle|Hangar|Andrang|Kasse|Terminal|Umsetzen|Drehkreuz/.test(text), `${id} uses a word of a later level`);
   }
-  for (const id of ['route', 'city', 'park', 'empty', 'close', 'ring']) {
+  for (const id of ['route', 'city', 'park', 'empty', 'ring']) {
     assert.ok(!STEPS[id].time && typeof G[`${id}Again`] !== 'undefined', `${id} waits for the player and can say it again`);
     assert.match(typeof G[`${id}Again`] === 'function' ? G[`${id}Again`]('Berlin', 'Paris') : G[`${id}Again`], /Leg den Finger|Tippe auf/);
   }
@@ -135,7 +138,11 @@ test('later levels: every new thing is said once, at its first moment', () => {
   // Level 3: the till first, then the first aircraft to buy, later the profit tag.
   const money = open('alpine');
   assert.equal(levelStep(money, { empty: true, ring: true }, 0).id, 'cash');
+  // Own play, round 3: buying is not urged while the halls are empty (the aircraft would fly empty and cost money) – only when an airport fills up.
+  assert.notEqual(levelStep(money, { empty: true, ring: true, cash: true }, 0)?.id, 'buy');
+  money.cities.ZRH.waiting = Array(Math.ceil(10 * CONFIG.airport.rushAt)).fill('VIE');
   assert.equal(levelStep(money, { empty: true, ring: true, cash: true }, 0).id, 'buy');
+  money.cities.ZRH.waiting.length = 0;
   run(money, 12);
   assert.equal(levelStep(money, { empty: true, ring: true, cash: true, buy: true }, 0).id, 'profit');
   assert.equal(levelStep(money, all, 0), null);
@@ -143,7 +150,9 @@ test('later levels: every new thing is said once, at its first moment', () => {
   assert.equal(levelStep(open('transatlantic'), { ...all, jumbo: false }, 0).id, 'jumbo');
   const fair = open('network');
   while (!fair.rush) step(fair, DT);
-  assert.deepEqual(levelStep(fair, { ...all, rush: false }, 0), { id: 'rush', city: fair.rush.city });
+  // Blind test 3: the first crowd of every level is announced in words (main.js, event "rush"), the flag carries its number.
+  assert.ok(fair.events.some((e) => e.type === 'rush' && e.city === fair.rush.city) && fair.rushes === 1);
+  assert.match(TEXT.say.rush('Skiferien', 'Wien', 7), /Skiferien in Wien: Gleich kommen 7 Reisende dazu/);
   const hub = open('hub');
   hub.cities.MUC.waiting = Array(9).fill('ROM');
   assert.deepEqual(levelStep(hub, { ...all, build: false }, 0), { id: 'build', city: 'MUC' });
@@ -159,7 +168,7 @@ test('later levels: every new thing is said once, at its first moment', () => {
   assert.equal(levelStep(poor, { ...all, broke: false }, 0).id, 'broke');
   assert.match(TEXT.tips.broke, /fliegen weiter/); assert.match(TEXT.tips.cash, /kaufst du Flugzeuge.*Pleite gehen kannst du nicht/);
   // Blind test 2: the rule about prices is said before the first buy, not after it (the card of the shop shows the next price as well).
-  assert.match(TEXT.tips.buy('Propeller'), /Danach kostet jedes Flugzeug mehr/);
+  assert.match(TEXT.tips.buy('Propeller'), /Tippe unten darauf/);
   assert.ok(!('dearer' in CONFIG.tips));
   // Blind test 2: the advice fits the situation. A new city with no aircraft to spare: the sentence names both moves.
   const grown = open('scenario'); run(grown, 20);
@@ -167,6 +176,8 @@ test('later levels: every new thing is said once, at its first moment', () => {
   if (lonely?.id === 'city') assert.equal(lonely.plane, grown.planes.some((p) => p.route === null && p.at === null));
   assert.match(TEXT.guide.city('Rom', false, false), /Route hin, dann ein Flugzeug herüber/);
   assert.match(TEXT.say.newCity('Rom', false), /dann ein Flugzeug herüber/);
+  // Own play, round 3: with money for an aircraft the sentence says to buy one.
+  assert.match(TEXT.guide.city('Berlin', false, false, true), /Route hin und kauf unten ein Flugzeug/); assert.match(TEXT.say.newCity('Berlin', false, true), /kauf unten ein Flugzeug/);
   // A free aircraft: the sentence gives the reason for the route it points to.
   assert.match(TEXT.guide.park('Paris', 'Zürich', 5), /auf Paris–Zürich: Dort warten 5/);
   // A route without an aircraft and none to spare: the guide shows (when the player waits) that a tap closes it.
@@ -174,9 +185,41 @@ test('later levels: every new thing is said once, at its first moment', () => {
   applyAction(stuck, { type: 'openRoute', a: 'BER', b: 'PAR' }); run(stuck, 16);
   applyAction(stuck, { type: 'openRoute', a: 'BER', b: 'MUC' });
   const third = applyAction(stuck, { type: 'openRoute', a: 'PAR', b: 'MUC' }).route;
+  // Blind test 3: nothing is urged. That an empty route can be closed is said once, never again – not even to a player who waits.
+  assert.deepEqual(levelStep(stuck, { ...all, close: false }, 0), { id: 'close', route: third });
   assert.equal(levelStep(stuck, all, 0), null);
-  assert.deepEqual(levelStep(stuck, all, CONFIG.guide.nudge), { id: 'close', route: third });
-  assert.match(TEXT.guide.close, /tippe sie zum Schließen an/);
+  assert.equal(levelStep(stuck, all, CONFIG.guide.nudge), null);
+  assert.match(TEXT.guide.close, /kannst du antippen und schließen/);
+  // Own play, round 3 (level 5): the guide urged an aircraft onto a route nobody waited for, while two airports overflowed.
+  // A route without an aircraft is only pointed at when someone would take it.
+  const calmNet = createGame('scenario', 3);
+  applyAction(calmNet, { type: 'openRoute', a: 'BER', b: 'PAR' }); applyAction(calmNet, { type: 'openRoute', a: 'BER', b: 'MUC' });
+  for (const id of Object.keys(calmNet.cities)) calmNet.cities[id].waiting.length = 0;
+  const idleRoute = applyAction(calmNet, { type: 'openRoute', a: 'PAR', b: 'MUC' }).route; // both ends are served, nobody waits
+  assert.ok(!calmNet.planes.some((p) => p.route === idleRoute));
+  assert.notEqual(levelStep(calmNet, all, CONFIG.guide.nudge)?.id, 'empty');
+  calmNet.cities.PAR.waiting = Array(6).fill('MUC'); // now six would take it (it is the shorter way)
+  assert.equal(levelStep(calmNet, all, CONFIG.guide.nudge)?.route, idleRoute);
+  // With money for an aircraft the advice is to buy one – not to pull one over from another route.
+  const rich = open('alpine'); rich.planes.length = 1;
+  const [x, , z] = Object.keys(rich.cities); const bare = applyAction(rich, { type: 'openRoute', a: x, b: z }).route;
+  rich.cash = 500;
+  assert.deepEqual(levelStep(rich, all, 0), { id: 'buyFor', route: bare, type: 'prop' });
+  assert.match(TEXT.tips.buyFor('Zürich', 'Wien', 'Propeller'), /Zürich–Wien hat kein Flugzeug: Kauf unten einen Propeller/);
+  // Own play, round 3 (level 5): a red ring, money for an aircraft – the sentence names buying first.
+  const hotCity = open('alpine'); hotCity.cash = 500; hotCity.planes.push({ ...hotCity.planes[0], id: 99 }); // a second aircraft flies elsewhere: one could be pulled over
+  const hc = hotCity.routes[0]; hotCity.cities[hc.a].waiting = Array(30).fill(hc.b); run(hotCity, 1);
+  applyAction(hotCity, { type: 'openRoute', a: hc.a, b: Object.keys(hotCity.cities)[2] }); for (const p of hotCity.planes) if (p.route === null) applyAction(hotCity, { type: 'movePlane', plane: p.id, route: hotCity.routes[1].id });
+  const helpStep = levelStep(hotCity, { ...all, ring: false }, 0);
+  assert.deepEqual([helpStep.id, helpStep.buy], ['ring', true]);
+  assert.match(TEXT.guide.ringBuy('Zürich'), /Kauf unten ein Flugzeug oder zieh eins herüber/);
+  // A free aircraft is not urged onto a route where nearly nobody waits (it would fly empty and cost money).
+  const calm = open('scenario'); run(calm, 1);
+  for (const id of Object.keys(calm.cities)) calm.cities[id].waiting.length = 0;
+  assert.ok(calm.planes.some((p) => p.route === null && p.at === null));
+  assert.notEqual(levelStep(calm, all, CONFIG.guide.nudge)?.id, 'park');
+  const [c1, c2] = [calm.routes[0].a, calm.routes[0].b]; calm.cities[c1].waiting = Array(CONFIG.guide.parkFrom).fill(c2);
+  assert.equal(levelStep(calm, all, CONFIG.guide.nudge)?.id, 'park');
   assert.ok(none);
 });
 

@@ -4,9 +4,10 @@ import { CITY } from './sim/geo.js';
 import { hallOf, levelOf } from './sim/state.js';
 import { nextRoute } from './sim/network.js';
 import { THEME, routeColor } from './theme.js';
+import { starsFor } from './sim/levels.js';
 import { TEXT, profit } from './texts.js';
 import { paint, whenPainted } from './painting.js';
-import { drawAirport, drawTooMany } from './airport.js';
+import { drawAirport, drawRing, drawTooMany } from './airport.js';
 import { drawPlane, place, sprite } from './planes.js';
 import { bandRadius, bandStart, chipSpot, fitLevel, planeOnScreen, traceArc } from './view.js';
 
@@ -88,13 +89,13 @@ export function createRenderer(canvas) {
   }
 
   /** What a route earned this week, beside its line. No landing yet: no tag. The tag swells for a moment when its number changes. */
-  function drawProfit(route, now) {
+  function drawProfit(route, now, routes) {
     if (!route.profit) return;
-    const at = chipSpot(fit, route.a, route.b);
+    const at = chipSpot(fit, route.a, route.b, routes);
     const key = `p${route.id}`; const seen = shown.get(key);
     if (!seen || seen.v !== route.profit) shown.set(key, { v: route.profit, at: seen ? now : -1e9 });
     const swell = calm.matches ? 0 : Math.max(0, 1 - (now - shown.get(key).at) / 320);
-    const text = profit(route.profit);
+    const text = TEXT.perWeek(profit(route.profit)); // the sign counts one week: it says so
     ctx.font = `700 ${15 + swell * 3}px ${THEME.font}`;
     const width = ctx.measureText(text).width + 22; const high = 28 + swell * 4;
     for (const [color, dy] of [[C.shadow, 3], [C.paper, 0]]) {
@@ -115,7 +116,7 @@ export function createRenderer(canvas) {
   }
 
   // One object for all airports of a frame.
-  const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, terminal: 0, runway: 0, ring: 0, grow: 1, sign: null, color: null };
+  const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, terminal: 0, runway: 0, ring: 0, stars: 3, grow: 1, sign: null, color: null };
   let crowd = null; let crowdOf = null; let crowdAt = '';
   stand.sign = (i) => CITY[crowd[i]].shape;
   stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeColor(route) : null; }; // a traveller has the colour of the route, exactly
@@ -132,6 +133,7 @@ export function createRenderer(canvas) {
     stand.n = crowd.length;
     stand.shown = ease(`n${id}`, crowd.length, dt);
     stand.ring = ease(`q${id}`, city.ring, dt);
+    stand.stars = starsFor(state.peak);
     stand.grow = 0.7 + 0.3 * (1 - (1 - born) ** 3) + (held ? 0.16 : 0);
     if (view.drag && !held) {
       ctx.strokeStyle = C.paper; ctx.lineWidth = 3;
@@ -281,10 +283,14 @@ export function createRenderer(canvas) {
     for (const route of state.routes) drawRoute(state, route, view, now);
     if (view.drag) drawDrag(state, view);
     for (const id in state.cities) drawCity(state, id, view, now, dt);
+    // Signs with the profit lie under the aircraft: an aircraft is never hidden by one.
+    if (fit.net !== state.net) { fit.chips = {}; fit.net = state.net; } // the network changed: the signs look for their places again
+    if (state.cash !== null) for (const route of state.routes) drawProfit(route, now, state.routes);
     for (const plane of state.planes) drawAircraft(state, plane, view);
-    // The ring and the dotted way of the guide lie under names, numbers and signs: what the guide points at stays readable.
+    // A running ring is the alarm: it shows above aircraft that stand at the airport.
+    for (const id in state.cities) if (state.cities[id].ring > 0.004) drawRing(ctx, fit.at[id].x, fit.at[id].y, hallOf(state, id), ease(`q${id}`, state.cities[id].ring, 0));
+    // The ring and the dotted way of the guide lie under names and numbers: what the guide points at stays readable.
     if (view.mark) drawMark(view.mark, now);
-    if (state.cash !== null) for (const route of state.routes) drawProfit(route, now);
     for (const id in state.cities) drawTooMany(ctx, fit.at[id].x, fit.at[id].y, hallOf(state, id), state.cities[id].waiting.length);
     for (const id in state.cities) drawName(state, id, dt);
 

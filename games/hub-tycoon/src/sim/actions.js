@@ -1,6 +1,7 @@
 // The only way to change the state from outside: applyAction(state, action) -> { ok, reason?, ... }
 import { CONFIG } from '../config.js';
 import { addPlane, levelOf, placePlane, planeById, routeById, unload } from './state.js';
+import { planeNeed } from './network.js';
 
 // A refusal names its reason as a code (and a number, if it has one); the words stand in texts.js.
 const no = (reason, n = 0) => ({ ok: false, reason, n });
@@ -60,7 +61,12 @@ const ACTIONS = {
     if (state.cash < price) return no('short', price - state.cash);
     state.cash -= price;
     state.bought += 1;
-    return { ok: true, plane: addPlane(state, type).id };
+    // Like a reward: the new aircraft flies at once where one is needed most; without such a route it waits below.
+    const need = planeNeed(state);
+    const route = need?.route.id ?? null;
+    const plane = addPlane(state, type);
+    if (route !== null) ACTIONS.movePlane(state, { plane: plane.id, route });
+    return { ok: true, plane: plane.id, route };
   },
 
   /** Extend one airport: more seats or a shorter stay, only there. */
@@ -80,17 +86,19 @@ const ACTIONS = {
   choose(state, { index }) {
     const perk = Number.isInteger(index) && Object.hasOwn(CONFIG.perks, state.choice?.[index] ?? '') ? CONFIG.perks[state.choice[index]] : null;
     if (!perk) return no('pick');
-    for (const type of perk.planes ?? []) addPlane(state, type);
+    // A new aircraft flies at once where the card said it would (network.js planeNeed); without such a route it waits below.
+    const need = perk.planes ? planeNeed(state) : null;
+    const route = need?.route.id ?? null;
+    for (const type of perk.planes ?? []) { const plane = addPlane(state, type); if (route !== null) ACTIONS.movePlane(state, { plane: plane.id, route }); }
     state.hall += perk.hall ?? 0;
     state.ground *= perk.ground ?? 1;
     if (state.cash !== null) state.cash += perk.cash ?? 0;
     state.choice = null;
-    return { ok: true };
+    return { ok: true, route };
   },
 };
 
 export function applyAction(state, action) {
   if (state.over) return no('over');
-  if (state.choice && action.type !== 'choose') return no('choose');
   return Object.hasOwn(ACTIONS, action.type) ? ACTIONS[action.type](state, action) : no('unknown');
 }

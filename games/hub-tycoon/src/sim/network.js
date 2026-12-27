@@ -1,4 +1,5 @@
 // Which route a traveller takes. Only routes with an aircraft count.
+import { CONFIG } from '../config.js';
 import { distanceKm } from './geo.js';
 
 const CHANGE_KM = 500; // changing aircraft feels as long as this detour
@@ -45,4 +46,30 @@ export function nextRoute(state, from, dest) {
     if (r.a === from ? onTheWay(state, from, r.b, dest) : r.b === from && onTheWay(state, from, r.a, dest)) return r;
   }
   return null;
+}
+
+/**
+ * Where one more aircraft is needed most: a route without an aircraft that would be used, then the route that is
+ * shortest of seats for those who wait. A new aircraft flies there at once – it never waits below while routes exist.
+ * { kind: 'empty' | 'busy', route } | null (no route yet)
+ */
+export function planeNeed(state) {
+  // A route without an aircraft counts when it would be used: travellers would take it, or one of its ends has no flown route at all.
+  const flown = (c) => state.routes.some((r) => (r.a === c || r.b === c) && state.planes.some((p) => p.route === r.id));
+  let empty = null; let wants = 0;
+  for (const r of state.routes) {
+    if (state.planes.some((p) => p.route === r.id)) continue;
+    const n = waitingFor({ ...state, planes: [...state.planes, { route: r.id }] }, r) + (flown(r.a) && flown(r.b) ? 0 : 1000);
+    if (n > wants) { wants = n; empty = r; }
+  }
+  if (empty) return { kind: 'empty', route: empty };
+  // The route that is shortest of seats: travellers waiting for it, measured against what its aircraft carry.
+  let best = null; let most = -1;
+  for (const r of state.routes) {
+    const km = distanceKm(r.a, r.b); let power = 0;
+    for (const p of state.planes) if (p.route === r.id) { const P = CONFIG.planes[p.type]; power += P.seats / (P.ground * state.ground + km / P.kmPerSec); }
+    const n = waitingFor(state, r) / power;
+    if (n > most) { most = n; best = r; }
+  }
+  return best ? { kind: 'busy', route: best } : null;
 }

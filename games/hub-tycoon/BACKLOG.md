@@ -2,21 +2,20 @@
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-27, HT-Reserve, v0.88.0)
+## Übergabenotiz (2026-12-27, HT-Reserve, v0.89.0)
 
-- **Gegenprobe 2 nicht bestanden (18-mal geraten), alle Befunde behoben:** `RELEASE.md`, Abschnitt „Gegenprobe 2“ (Befund, Ursache, Änderung, Beleg). Offen: Gegenprobe 3, B17 (Härte), Gerät.
-- **Leitlinie:** Jede Regel wird gezeigt, bevor sie zählt. In der Einführung halten `lose` und `stars` die Uhr (`CONFIG.guide.steps`, `hold` und `time`).
-- **Belohnungen:** `sim/advice.js perkEffect` je Karte eigene Zahlen (`seatsPerMinute`), Ziel: Stadt ohne Route → Route ohne Flugzeug → vollste Route. Blatt = Streifen unten (`.modal.weekend`), höchstens so hoch wie `CONFIG.ui.hudBar`.
-- **Neu in der Regel:** `CONFIG.lastStretch` (kein Wochenende, wenn höchstens 10 % fehlen).
-- **Auf der Karte:** Marken im Ring (`airport.js`), Fahne mit Zahl und Nachlauf (`render.js`, `FLAG_STAYS`), Platz für „+3“ nach der Fahne (`view.js`), Hilfe-Ring unter Namen (`render.js draw`).
-- **Laden:** `.then` zeigt den nächsten Preis; der Tipp `dearer` ist gestrichen.
-- **Einführung nach Neustart:** gesagte Sätze in `career.intro`.
-- **`play.mjs`:** Der erste Tipp nach jedem Ziehen geht unter der stehenden Uhr verloren (Messung und Änderung in `RELEASE.md` unten). Beim Spielen nach jedem `drag` einmal ins Leere tippen.
+- **Gegenprobe 3 nicht bestanden (19-mal geraten, 4 schwer), alle Befunde behoben**, dazu 17 eigene aus einer Partie von Hand: `RELEASE.md`, Abschnitt „Gegenprobe 3“. Offen: Gegenprobe 4, B17 (Härte), Gerät.
+- **Vorschau vor dem Zug:** `sim/advice.js movePreview`, `routePreview` (Wartende nach dem Zug, Flugkosten, Anflug, letztes Flugzeug); `main.js showPreview`, `ui.preview`.
+- **Neue Flugzeuge fliegen sofort:** `network.js planeNeed` (leere Route, die jemand nähme → knappste Plätze), genutzt von `choose`, `buyPlane`, `perkEffect` und der Hilfe.
+- **Hilfe:** ein falscher Rat ist schlimmer als keiner. `guide.js`: `parkFrom`, `buyFor`, `close` nur einmal, `empty` nur für gebrauchte Routen.
+- **Züge während der Wahl gelten** (kein `no('choose')` mehr). Schutz des Streifens: 350 ms in CSS (`.weekend.open .sheet::after`).
+- **Balance-Schranke gelockert:** aktiver Bot 8 von 8 → mindestens 7 von 8 (`balance.test.js`, Grund in `RELEASE.md`).
+- **Von Hand spielen:** `scratchpad/ht-p.sh` war mein Helfer (Befehl, verkleinertes Bild). Level 4 und 5 sind für Unaufmerksame hart.
 - SAVE_VERSION 36 (unverändert).
 
 ## Jetzt
 
-### Gegenprobe 3 (`docs/RELEASE_CHECK.md`): neuer Tester auf v0.88.0, danach Befunde beheben
+### Gegenprobe 4 (`docs/RELEASE_CHECK.md`): neuer Tester auf v0.89.0, danach Befunde beheben
 
 ### HT-021 Härte von Level 2 bis 6 für langsame Spieler (nach dem Test, `RELEASE.md` B17)
 

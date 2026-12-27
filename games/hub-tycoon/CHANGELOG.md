@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.89.0 · 2026-12-27 · Vorher sehen, was ein Zug bedeutet
+
+Ein dritter fremder Tester kam bis Level 4 und musste 19-mal raten. Dazu kam eine ganze eigene Partie bis Level 6.
+
+- **Vorschau am Finger.** Bevor du eine Route ziehst oder ein Flugzeug umsetzt, steht da: wie viele dort warten, was ein Flug kostet und ab wie vielen Reisenden er sich lohnt, wie lang der Anflug dauert.
+- **Warnung vor dem letzten Flugzeug.** Ziehst du das einzige Flugzeug einer Route ab, steht da in Rot, wie viele Reisende ihren Weg verlieren.
+- **Neue Flugzeuge fliegen sofort.** Belohnung oder Kauf: Das Flugzeug fliegt gleich auf die Route, der die meisten Plätze fehlen. Die Karte sagt vorher, welche das ist.
+- **Ratschläge, die stimmen.** Nach einer Niederlage kennt der Rat die Zahl der Flugzeuge. Reicht die Kasse, heißt es „Kauf unten ein Flugzeug“. Niemand drängt dich mehr, eine Route zu schließen oder ein Flugzeug leer fliegen zu lassen.
+- **Einführung:** erst die rote Zahl, dann der Ring, dann die Sterne.
+- **Ein Zug im Augenblick des Wochenendes** geht nicht mehr verloren.
+- „nächster: 58“ statt „danach 58“. Das Schildchen sagt „Woche +12 Tsd. €“. Der erste Andrang jedes Levels wird angesagt.
+- „Route schließen“ sagt, dass die Flugzeuge frei werden. Das Ausbau-Blatt sagt, dass der nächste Ausbau teurer wird.
+- Flugzeuge liegen über den Schildchen, der rote Ring über den Flugzeugen. Die Stern-Marken am Ring zeigen dasselbe wie die Sterne oben.
+
 ## v0.88.0 · 2026-12-27 · Erst zeigen, dann zählen
 
 Ein zweiter fremder Tester hat v0.87.0 gespielt. Alle Zahlen stimmten, aber er musste 18-mal raten. Das ist behoben.
