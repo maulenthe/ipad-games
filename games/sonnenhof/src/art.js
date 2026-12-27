@@ -4,13 +4,13 @@ import {members,area} from './sim.js'
 const paint=['#7b9640','#a4b83a','#b13d29','#338047','#58983f','#257044','#668a37']
 function wheel(cx,r,rim) {
   const spokes=Array.from({length:8},(_,i)=>'<circle transform="rotate('+45*i+')" cy="-'+r*.24+'" r="1" fill="#534733"/>').join('')
-  return `<g transform="translate(${cx} ${100-r})">
+  return `<g transform="translate(${cx} ${100-r})"><g class="wheel-turn">
     <circle r="${r}" fill="#242c2a" stroke="#181e1c" stroke-width="4" stroke-dasharray="4 2"/>
     <circle r="${r*.77}" stroke="#48514b" stroke-width="3" fill="none"/>
     <circle r="${r*.6}" fill="${rim}" stroke="#e6c187" stroke-width="2"/>
     <circle r="${r*.36}" fill="#aa522c"/>${spokes}<circle r="${r*.15}" fill="#ebcf94"/>
     <path d="M${-r*.75} -3 Q-12 ${-r} 5 ${-r*.72}" fill="none" stroke="#fff" opacity=".23" stroke-width="3"/>
-  </g>`
+  </g></g>`
 }
 
 const attachments=[
@@ -86,7 +86,8 @@ export function mapView(s,selected) {
     const j=f.plan[0],active=j?.started
     const label=active?tasks[j.t]:['Brache','Saatbereit',crops[f.crop],'Erntereif','Stroh'][f.stage]
     const terrain=f.area?surface(i,f.stage,f.crop):''
-    const unit=active?`<div class="tracks t${j.t}"></div><div class="rig">${machine(j.id,j.t)}</div>`:''
+    const tractor=j?.id===0&&j?.t===0?'<img class="painted-tractor" src="./assets/feldschlepper.png" alt="">':machine(j?.id??0,j?.t??-1)
+    const unit=active?`<div class="tracks t${j.t}"></div><div class="rig"><div class="dust"><i></i><i></i><i></i></div>${tractor}</div>`:''
     return `<button class="plot ${f.area?'owned':''} ${selected===i?'selected':''}" data-plot="${i}" style="${position}">
       ${terrain}${unit}<span>${f.area?plots[i]+' · '+area(s,i)+' ha':'＋ '+plots[i]}<small>${f.area?label:landPrice[i].toLocaleString('de-DE')+' €'}</small></span></button>`
   }).join('')
